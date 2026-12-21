@@ -58,5 +58,5 @@ can't link those to their code; they were found by recording reads in an emulato
   In versions other than the USA one, a few routines that don't match keep their `Sub_` address label.
 - Explain the last bytes with no known reader. Many are spare copies of bit masks, or lie inside longer tables.
 - Give better names to the tables in `config/inferred.txt`, and move them to `config/data.txt`.
-- Put names to the songs and effects by listening; `docs/formats.md` lists them by number only.
+- Check the song and effect names in `docs/sounds.md` by listening; they come from the code that requests them.
 - Find out what sprite `$85` was for, and try the unused scroll commands (`$E7` and up) in a level.

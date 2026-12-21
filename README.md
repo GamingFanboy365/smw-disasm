@@ -76,6 +76,7 @@ Graphics, levels, music and sound effects are pulled from your dump at build tim
 | `docs/unused.md` | Unused code, rooms and objects |
 | `docs/formats.md` | ROM map and data formats |
 | `docs/notes.md` | Working notes, method, open questions |
+| `docs/sounds.md` | What every song and sound effect is used for |
 | `docs/testing.md` | How the routine names were tested, and which never ran |
 
 ## License

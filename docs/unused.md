@@ -103,11 +103,58 @@ The pictures and behaviour below come from placing each one in a level in an emu
 | `$79` | Growing vine, from block `$11A` in every third column |
 | `$7C`, `$A1` | Princess Peach and the bowling ball, in the last battle |
 
-**Level modes:** `03-07 0D 0F 12-1F`, although several of these have complete loaders.
-**Tilesets:** `0A 0E`. **Sprite graphics set:** `0F`.
-**Standard objects:** `03 07 16 22-2D`.
-**Extended objects:** `02-0F 10 12 13 15 20-22 26 27 2E 37-39 3B 42 43 5F 66-71 79-7B 81`.
-Many of the numbers in these lists may be undefined rather than cut.
+The rest of this section was settled by building each number into a test level in an emulator (USA version) and reading
+back which tiles it drew. The level data of all versions leaves out the same numbers.
+
+**Extended objects.** `$02`-`$0F` are undefined: their table entries are 0. The others all draw something:
+
+| ID | Tiles | What it is |
+|---|---|---|
+| `$10` | `01F` | Top half of the small door that only a small player can enter |
+| `$15` | `027` | The same for the door that exists while a P-switch is active |
+| `$12` | `024` | Invisible block that turns into note block `115` when hit |
+| `$26`, `$27` | `115`, `116` | Note blocks that hold nothing; `116` reacts on all four sides |
+| `$2E` | `129` | Turn block that holds nothing and becomes a used block |
+| `$37`, `$38` | `127`, `128` | "?" blocks that release a green Koopa shell |
+| `$39` | `12A` | Turn block hit from the sides. By its table entry it holds a feather, or a mushroom for a small player; not tried |
+| `$13` | `042` | Ground tile |
+| `$20`-`$22` | `048`, `036`, `037` | Single tiles that look like parts of the goal and midway gates |
+| `$3B`, `$42`, `$43` | `1E0`, `1D8 1DA`, `1DB 1DC` | Ground edges with a slope |
+| `$5F` | `077` | Fills a whole screen area with one background tile |
+| `$66`, `$67` | `07A`-`081` | Background stairs, rising and falling |
+| `$68`-`$6F` | `091 092 096 097 09A 09B 09F 0A0` | Single corner tiles of ground and bushes |
+| `$70`, `$79`-`$7B` | `084 085`, `081`-`083` | Single tiles; what they show depends on the tileset |
+| `$71` | `073`-`076`, `15C`-`160` | Box 3 tiles wide; it looks wrong in tilesets 0 and 3 |
+| `$81` | `0C9 0CA` | Window, two tiles high |
+
+**Standard objects for every tileset.**
+
+| ID | Tiles | What it is |
+|---|---|---|
+| `$03` | `023` | Rectangle of invisible note blocks |
+| `$07` | `003` | Rectangle of mud without a surface |
+| `$16` | `02C` | Rectangle of a second kind of coin. Collecting one gives a coin. Extended object `$40` places the same tile and is used |
+
+`$22`-`$2D` are undefined. They share a routine with the liquids `$18`-`$1B`, whose two tile tables have four entries each. Any
+higher number reads past the end, so the "tiles" they draw are bytes of code.
+
+**Objects that depend on the tileset.** Tilesets share five sets of `$2E`-`$3F`:
+
+| Tilesets | Never placed | Undefined (as above) |
+|---|---|---|
+| 0, 7, C | `$3E`: vertical ground edge, tile `098` | `$2E`, `$2F` |
+| 1 | | `$2E`-`$33` |
+| 2, 6, 8 | `$36`: platform, tile `157`. `$37`: steep slope, shared with tileset 1. `$3B`: steep line guides, two tiles per step; its size byte must start with 0 or 1 or the game hangs. `$3E`, `$3F`: solid yellow bar with end caps, lying (`159`-`15B`) or standing (`15C`-`15E`) | `$2E`-`$31` |
+| 3, 9, A, B, E | | `$2E`-`$33` |
+| 4, 5, D | `$2F`: wavy vertical columns, tile `082` | |
+
+**Level modes.** `$03`-`$07`, `$0D`, `$0F`, `$1E` and `$1F` are complete: each loaded and could be played. Layer 1 is
+vertical in `$03`, `$04` and `$0D`, layer 2 in `$05` and `$06`, and both in `$07`. All but `$0D` and `$1E` build layer 2 from
+objects. `$1E` and `$1F` swap which layers are on the main and sub screens, which tints the ground. `$12`-`$1D` are undefined: they have no screen layout, and the one tried (`$12`) did not load.
+
+**Tilesets** `$0A` and `$0E` load and work. Both draw the same objects as tileset 3. `$0A` has the
+graphics files of tileset 4; `$0E` has a mix no other tileset uses.
+**Sprite graphics set** `$0F` works too, and only differs from the others in its last file, `14`.
 
 ## Unreachable code
 
@@ -133,7 +180,8 @@ From `python3 tools/sound.py U`, which follows every song and effect the way the
   note, fine tune) have working routines, but no song uses them.
 - **Level music** has five pieces nothing points to: three 16-byte patterns (`$1430`, `$1450`, `$1470`), whose tracks
   are used elsewhere, and two loose tracks (`$3790`, 20 bytes; `$439F`, 51 bytes).
-- **Song `$0F`** in the level bank is the same as `$0E`, and no request for it was found.
+- **Songs `$04` and `$0F`** in the level bank are the same as `$16` and `$10`, and song `$0C` in the credits bank stands
+  alone. No request for any of them was found. `docs/sounds.md` lists what every song and effect is used for.
 - **Effects** with no request found: `$1A` and `$1B` on port 0; `$0D` and `$14` on port 3. Port 3 `$0D` is the
   same data as `$0C`. This is a static search, so a request built in an unusual way could be missed.
 
