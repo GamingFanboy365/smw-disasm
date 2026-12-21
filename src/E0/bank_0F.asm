@@ -22,7 +22,7 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FEFE0: no direct reference found
+; 0FEFE0: leftovers in free space
   .byte $00,$00,$00,$01,$00,$00,$08,$06,$00,$00,$20,$04,$00,$00,$40,$08
   .byte $00,$00,$02,$01,$00,$00,$42,$80,$00,$00,$02,$02,$00,$00,$51,$00
   .byte $00,$F6,$FF,$FF,$D6,$A1,$FF,$FF,$FE,$77,$FF,$FF,$8C,$F5,$FF,$FF
@@ -83,12 +83,12 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FF3A0: no direct reference found
+; 0FF3A0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$08,$00
 
   .res 32,$FF  ; free space
-; 0FF3E0: no direct reference found
+; 0FF3E0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00,$00,$00
 
@@ -137,7 +137,7 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FF6E0: no direct reference found
+; 0FF6E0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $26,$83,$FF,$FF,$A9,$9B,$FF,$FF,$D8,$C9,$FF,$FF,$59,$34,$FF,$FF
@@ -146,7 +146,7 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FF760: no direct reference found
+; 0FF760: leftovers in free space
   .byte $00,$04
 
   .res 30,$00  ; free space
@@ -180,7 +180,7 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FF960: no direct reference found
+; 0FF960: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$40,$00
 
@@ -241,7 +241,7 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FFD20: no direct reference found
+; 0FFD20: leftovers in free space
   .byte $00,$00,$00,$80
 
   .res 28,$00  ; free space
@@ -255,7 +255,7 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FFDE0: no direct reference found
+; 0FFDE0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$10
 
   .res 23,$00  ; free space
@@ -265,7 +265,7 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FFE60: no direct reference found
+; 0FFE60: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$08
 
   .res 25,$00  ; free space
@@ -287,12 +287,12 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FFFA0: no direct reference found
+; 0FFFA0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$08
 
   .res 22,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FFFE0: no direct reference found
+; 0FFFE0: leftovers in free space
   .byte $00,$00,$00,$02,$00,$00,$00,$01,$00,$00,$00,$08,$00,$00,$04,$00
   .byte $00,$00,$02,$88,$00,$00,$00,$08,$00,$00,$C0,$40,$00,$00,$08,$38

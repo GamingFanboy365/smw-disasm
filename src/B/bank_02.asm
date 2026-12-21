@@ -1569,10 +1569,10 @@ DoNothing:
 ; UNREACHABLE. Behind an RTS. Would spawn minor sprite $0B twice, one each side.
 Dead_MusicNotes:
   stz $00
-  jsr Sub_028BC0
+  jsr SpawnMusicNote
   inc $00
 
-Sub_028BC0:
+SpawnMusicNote:
   ldy #$0B
 loc_028BC2:
   lda MinorSpriteID,y
@@ -7468,7 +7468,7 @@ loc_02B5E4:
   sta $17FC,x
   rts
 
-; 02B5EC: no direct reference found
+; 02B5EC: leftovers in free space
   .byte $00,$1E,$00,$1E,$00,$00,$00,$94,$04,$B0,$02,$02,$06,$04,$05,$9E
   .byte $00,$60,$02,$F0,$00,$9A,$04,$00,$00,$00,$18,$00,$00,$60,$00,$50
   .byte $08,$10,$04,$00,$00,$20,$08,$00,$00,$B0,$07,$00,$00,$00,$00,$00
@@ -11925,7 +11925,7 @@ FacePlayerY:
 loc_02D51D:
   rts
 
-; 02D51E: no direct reference found
+; 02D51E: leftovers in free space
   .byte $8F,$07,$B4,$7E,$E2,$31,$E6,$15,$6B,$DF,$7E,$74,$55,$F9,$65,$DF
   .byte $7E,$9F,$7F,$F9,$65,$DF,$7E,$9F,$7F,$DF,$7E,$74,$55,$F9,$65,$DF
   .byte $7E,$9F,$7F,$F9,$65,$DF,$7E,$9F,$7F,$3F,$7E,$2A,$33,$52,$7E,$3F
@@ -18033,6 +18033,6 @@ loc_02FFDF:
   sta SpriteYSpeed,x
   rts
 
-; 02FFE2: no direct reference found
+; 02FFE2: leftovers in free space
   .byte $19,$6F,$00,$00,$E7,$4C,$00,$00,$EE,$FF,$00,$00,$7B,$7E,$00,$00
   .byte $FD,$FF,$00,$00,$7E,$DF,$00,$00,$FF,$FB,$00,$00,$E7,$F5

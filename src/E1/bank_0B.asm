@@ -54,19 +54,19 @@ GFX30:
 
 GFX31:
   .incbin "baserom.sfc",$5F88E,1293  ; gfx
-; 0BFD9B: no direct reference found
+; 0BFD9B: leftovers in free space
   .byte $FF,$FF,$FF,$FF,$FF
 
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFDE0: no direct reference found
+; 0BFDE0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20
 
   .res 21,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFE20: no direct reference found
+; 0BFE20: leftovers in free space
   .byte $00,$08,$0B
 
   .res 29,$00  ; free space
@@ -80,13 +80,13 @@ GFX31:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFEE0: no direct reference found
+; 0BFEE0: leftovers in free space
   .byte $80,$00,$C0,$00,$80,$00,$00,$02
 
   .res 24,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFF20: no direct reference found
+; 0BFF20: leftovers in free space
   .byte $00,$00,$00,$00,$02,$00,$08,$00,$00,$00,$20,$00,$00,$10
 
   .res 18,$00  ; free space
@@ -96,12 +96,12 @@ GFX31:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFFA0: no direct reference found
+; 0BFFA0: leftovers in free space
   .byte $00,$00,$80
 
   .res 29,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFFE0: no direct reference found
+; 0BFFE0: leftovers in free space
   .byte $00,$00,$01,$05,$00,$00,$20,$11,$00,$00,$24,$18,$00,$00,$C4,$3C
   .byte $00,$00,$10,$89,$00,$00,$43,$95,$00,$00,$06,$04,$00,$00,$46,$28

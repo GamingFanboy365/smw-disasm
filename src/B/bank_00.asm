@@ -2846,7 +2846,7 @@ loc_009740:
   inc GameMode
   jmp loc_0093F7
 
-Sub_00974C:
+DivideBy10_L:
   jsr DivideBy10
   rtl
 
@@ -3407,16 +3407,16 @@ loc_009B6D:
   ldx #$00
   jmp loc_009D39
 
-Sub_009B80:
+RunSaveMenu_L:
   phb
   phk
   plb
-  jsr Sub_009B88
+  jsr RunSaveMenu
   plb
   rtl
 
 
-Sub_009B88:
+RunSaveMenu:
   dec a
   jsl f:JumpThroughTable16
 
@@ -3438,16 +3438,16 @@ loc_009B9A:
 loc_009BA5:
   jmp GoToGameMode02
 
-Sub_009BA8:
+SaveMenuInput_L:
   phb
   phk
   plb
-  jsr Sub_009BB0
+  jsr SaveMenuInput
   plb
   rtl
 
 
-Sub_009BB0:
+SaveMenuInput:
   ldy #$06
   jsr MenuInput
   txa
@@ -3455,13 +3455,14 @@ Sub_009BB0:
   stz SoundPort3
   lda #$05
   sta SoundPort0
-  jsl f:Sub_009BC9
+  jsl f:SaveGame
 loc_009BC4:
-  jsl f:Sub_009C13
+  jsl f:CloseSaveMenu
   rts
 
 
-Sub_009BC9:
+; Write the map progress with its checksum.
+SaveGame:
   phb
   phk
   plb
@@ -3515,7 +3516,7 @@ loc_009C0F:
   rtl
 
 
-Sub_009C13:
+CloseSaveMenu:
   inc $1B87
   inc $1B88
   ldy #$1B
@@ -3548,7 +3549,7 @@ GameMode_07:
   inx
   stx $1DF4
 loc_009C82:
-  lda Sub_009C13+10,x
+  lda CloseSaveMenu+10,x
   cmp #$FF
   bne loc_009C8F
 
@@ -3561,7 +3562,7 @@ loc_009C8B:
 loc_009C8F:
   and #$DF
   sta PadHeldA
-  cmp Sub_009C13+10,x
+  cmp CloseSaveMenu+10,x
   bne loc_009C9A
   and #$9F
 loc_009C9A:
@@ -4828,7 +4829,7 @@ UploadMapTilemapPart_DMAP1:
 UploadMapTilemapPart_DMAP12:
   .byte $01,$18,$00,$E4,$7E,$00,$08
 
-Sub_00A591:
+LoadMapPalette_L:
   phb
   phk
   plb
@@ -5998,7 +5999,7 @@ FadeStepBits:
   .byte $00,$80,$00,$40,$00,$20,$00,$10,$00,$08,$00,$04,$00,$02,$00,$01
   .byte $80,$00,$40,$00,$20,$00,$10,$00,$08,$00,$04,$00,$02,$00,$01,$00
 
-Sub_00AF14:
+FadeLevelAtGoal:
   ldy LevelEndTimer
   lda FrameCounter
   lsr a
@@ -6008,21 +6009,21 @@ Sub_00AF14:
   sty LevelEndTimer
 loc_00AF22:
   cpy #$A0
-  bcs Sub_00AF32
+  bcs FadeLevelPalette
   lda #$04
   trb $40
   lda #$09
   sta $3E
-  jsl f:Sub_05CBFF
+  jsl f:CourseClearScreen_L
 
-Sub_00AF32:
+FadeLevelPalette:
   lda FrameCounter
   and #$03
   bne loc_00AF9F
   lda $1495
   cmp #$40
   bcs loc_00AF9F
-  jsr Sub_00AFA0
+  jsr FadePaletteStep
 .a16
 .i16
   lda #$01FE
@@ -6035,7 +6036,7 @@ loc_00AF50:
   lda $0905,x
   sta $02
   lda $0703,x
-  jsr Sub_00AFBD
+  jsr FadeColour
   lda $04
   sta $0905,x
   dex
@@ -6052,7 +6053,7 @@ loc_00AF71:
   lda $091F,x
   sta $02
   lda $071D,x
-  jsr Sub_00AFBD
+  jsr FadeColour
   lda $04
   sta $091F,x
   dex
@@ -6061,7 +6062,7 @@ loc_00AF71:
   lda $0701
   sta $02
   lda $0903
-  jsr Sub_00AFBD
+  jsr FadeColour
   lda $04
   sta $0701
   sep #$30
@@ -6074,7 +6075,7 @@ loc_00AF9F:
   rts
 
 
-Sub_00AFA0:
+FadePaletteStep:
   tay
   inc a
   inc a
@@ -6097,7 +6098,7 @@ Sub_00AFA0:
   rts
 
 
-Sub_00AFBD:
+FadeColour:
   sta $0A
   and #$001F
   asl a
@@ -6138,13 +6139,13 @@ loc_00AFF6:
   rts
 
 
-Sub_00B003:
+FadeMapPalette:
 .a8
 .i8
   phb
   phk
   plb
-  jsr Sub_00AFA0
+  jsr FadePaletteStep
 .a16
 .i16
   ldx #$006E
@@ -6155,7 +6156,7 @@ loc_00B00F:
   sta $02
   lda $0783,x
   phy
-  jsr Sub_00AFBD
+  jsr FadeColour
   ply
   lda $04
   sta $0907,x
@@ -6179,8 +6180,8 @@ loc_00B00F:
   rtl
 
 
-Sub_00B03B:
-  jsr Sub_00AF32
+FadeLevelPaletteAndBackdrop:
+  jsr FadeLevelPalette
   lda $0680
   cmp #$03
   bne loc_00B08D
@@ -6208,7 +6209,7 @@ loc_00B06A:
   lda $0A25,x
   sta $02
   lda $0823,x
-  jsr Sub_00AFBD
+  jsr FadeColour
   lda $04
   sta $0A25,x
   dex
@@ -7014,7 +7015,8 @@ MarkItemMemory_Scratch:
 ItemMemoryBits:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 
-Sub_00C00D:
+; Note that the block at BlockX, BlockY is used, so it stays gone when the player returns.
+MarkItemMemory:
   rep #$30
 .a16
 .i16
@@ -7078,7 +7080,7 @@ BlockToMakeTiles1:
 loc_00C074:
 .a8
 .i8
-  jsr Sub_00C00D
+  jsr MarkItemMemory
 loc_00C077:
 .a8
 .i16
@@ -7123,7 +7125,7 @@ BlockToMakeTiles2:
 loc_00C0C1:
 .a8
 .i8
-  jsr Sub_00C00D
+  jsr MarkItemMemory
 loc_00C0C4:
   rep #$30
 .a16
@@ -7250,7 +7252,7 @@ loc_00C1AB:
 loc_00C1AC:
 .a8
 .i8
-  jsr Sub_00C00D
+  jsr MarkItemMemory
 .a8
 .i16
   rep #$30
@@ -8120,16 +8122,16 @@ loc_00C915:
   beq loc_00C96B
   lda PlayerInAir
   beq loc_00C935
-  jsr Sub_00CCE0
+  jsr PlayerPhysics
 loc_00C935:
   lda $13D2
   bne loc_00C948
-  jsr Sub_00B03B
+  jsr FadeLevelPaletteAndBackdrop
   lda $1495
   cmp #$40
   bcc loc_00C96A
 loc_00C944:
-  jsl f:Sub_05CBFF
+  jsl f:CourseClearScreen_L
 loc_00C948:
   ldy #$01
   sty FreezeSprites
@@ -8152,7 +8154,7 @@ loc_00C96A:
   rts
 
 loc_00C96B:
-  jsr Sub_00AF14
+  jsr FadeLevelAtGoal
   lda $1B99
   bne loc_00C9AF
   lda LevelEndTimer
@@ -8171,7 +8173,7 @@ loc_00C98B:
   lda PlayerXSpeed
   bne loc_00C9A4
   stz $1411
-  jsr Sub_00CA3E
+  jsr ResetIrisRadius
   inc $1B99
   lda #$40
   sta $1492
@@ -8194,7 +8196,7 @@ loc_00C9C1:
   rts
 
 loc_00C9C2:
-  jsr Sub_00CA44
+  jsr ShrinkKeyholeWindow
   lda #$01
   sta PadHeldA
   jsr PlayerMoveAndCollide
@@ -8265,13 +8267,13 @@ loc_00CA3A:
   rts
 
 
-Sub_00CA3E:
+ResetIrisRadius:
   lda #$F0
   sta $1433
   rts
 
 
-Sub_00CA44:
+ShrinkKeyholeWindow:
   lda $1433
   bne loc_00CA4A
   rts
@@ -8279,7 +8281,7 @@ Sub_00CA44:
 loc_00CA4A:
   jsr SetKeyholeWindowCentre
   lda #$FC
-  jsr Sub_00CA6D
+  jsr CentreWindowOnPlayer
   lda #$33
   sta $41
   sta $43
@@ -8303,7 +8305,7 @@ SetKeyholeWindowCentre:
   rts
 
 
-Sub_00CA6D:
+CentreWindowOnPlayer:
   clc
   adc $1433
   sta $1433
@@ -8510,12 +8512,12 @@ Debug_FreeMovement:
   asl a
   asl a
   ldx #$00
-  jsr Sub_00CC9F
+  jsr DebugMoveAxis
   lda PadHeldA
   and #$0C
   ldx #$02
 
-Sub_00CC9F:
+DebugMoveAxis:
   bit PadHeldA
   bvc loc_00CCA5
   ora #$02
@@ -8542,13 +8544,13 @@ loc_00CCBB:
   beq loc_00CCC3
   jmp loc_00C915
 loc_00CCC3:
-  jsr Sub_00CDDD
+  jsr ScrollCameraLR
   lda FreezeSprites
   bne loc_00CCDF
   stz $13E8
   stz $13DE
   lda $18BD
-  beq Sub_00CCE0
+  beq PlayerPhysics
   dec $18BD
   stz PlayerXSpeed
   lda #$0F
@@ -8557,7 +8559,7 @@ loc_00CCDF:
   rts
 
 
-Sub_00CCE0:
+PlayerPhysics:
   lda $0D9B
   bpl PlayerMoveAndCollide
   lsr a
@@ -8587,14 +8589,14 @@ Sub_00CCE0:
   and #$FFF0
   sta $1438
   sta $14B6
-  jsr Sub_00F9C9
+  jsr PlayerOnTiltedFloor
 .a8
 .i8
   bra loc_00CD1F
 loc_00CD1C:
   jsr PlayerMove
 loc_00CD1F:
-  jsr Sub_00F8F2
+  jsr KeepPlayerInBossArena
   bra loc_00CD36
 
 PlayerMoveAndCollide:
@@ -8704,7 +8706,8 @@ loc_00CDDC:
   rts
 
 
-Sub_00CDDD:
+; L and R shift the view sideways.
+ScrollCameraLR:
   lda $1411
   beq loc_00CDDC
   ldy $13FE
@@ -13469,7 +13472,7 @@ Data_00F8E8:
 BossRoomType:
   .byte $12,$00,$00,$00,$ED,$FF
 
-Sub_00F8F2:
+KeepPlayerInBossArena:
 .a8
 .i8
   jsr ClearPlayerBlocked
@@ -13537,7 +13540,7 @@ loc_00F94E:
   bpl loc_00F957
   jmp loc_00F997
 loc_00F957:
-  jsr Sub_00F9A8
+  jsr SetPlayerPivotPoint
   bcs loc_00F962
   jsr PlayerFloorCheck
   jmp loc_00F997
@@ -13555,7 +13558,7 @@ loc_00F962:
   and #$00F0
   sta $14B6
   sta $1438
-  jsr Sub_00F9C9
+  jsr PlayerOnTiltedFloor
 loc_00F983:
 .a8
 .i8
@@ -13585,7 +13588,7 @@ loc_00F997:
 loc_00F9A5:
   jmp loc_00E98C
 
-Sub_00F9A8:
+SetPlayerPivotPoint:
   rep #$20
 .a16
 .i8
@@ -13598,7 +13601,7 @@ Sub_00F9A8:
   adc #$0020
   sta $14B6
 
-Sub_00F9BC:
+TiltedFloorContact:
   sep #$20
 .a8
 .i8
@@ -13611,7 +13614,7 @@ Sub_00F9BC:
   rts
 
 
-Sub_00F9C9:
+PlayerOnTiltedFloor:
 .a16
 .i8
   lda $36
@@ -13619,7 +13622,7 @@ Sub_00F9C9:
   eor #$FFFF
   inc a
   sta $36
-  jsr Sub_00F9BC
+  jsr TiltedFloorContact
 .a8
 .i8
   rep #$20
@@ -13642,12 +13645,20 @@ Sub_00F9C9:
 .i8
   rts
 
-; 00F9F5: no direct reference found
+; 00F9F5: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
   .res 16,$FF  ; free space
-; 00FA10: no direct reference found
-  .byte $A2,$0B,$9E,$C8,$14,$CA,$10,$FA,$6B
+
+; UNREACHABLE. Zero all twelve sprite status slots.
+Dead_ClearAllSprites:
+  ldx #$0B
+loc_00FA12:
+  stz SpriteStatus,x
+  dex
+  bpl loc_00FA12
+  rtl
+
 
 GetSlopeHeight:
   ldy #$32
@@ -14466,7 +14477,7 @@ loc_00FF76:
 .i8
   rtl
 
-; 00FF93: no direct reference found
+; 00FF93: leftovers in free space
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
 
   .res 16,$00  ; free space

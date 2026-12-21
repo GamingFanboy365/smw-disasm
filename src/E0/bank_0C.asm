@@ -4867,7 +4867,7 @@ Background_0CF45A:
 
 MapLayer1:
   .incbin "baserom.sfc",$677DF,2048  ; map
-; 0CFFDF: no direct reference found
+; 0CFFDF: leftovers in free space
   .byte $FF,$00,$00,$08,$12,$00,$00,$1D,$00,$00,$00,$40,$00,$00,$00,$00
   .byte $42,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01,$01,$00,$00,$20
   .byte $01

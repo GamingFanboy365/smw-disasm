@@ -2522,31 +2522,31 @@ Stripe47:
   .res 31,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0CB6C0: no direct reference found
+; 0CB6C0: leftovers in free space
   .byte $00,$00,$05,$00,$80,$00,$00,$00,$00,$00,$04,$40,$02
 
   .res 19,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0CB700: no direct reference found
+; 0CB700: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$88
 
   .res 17,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0CB740: no direct reference found
+; 0CB740: leftovers in free space
   .byte $00,$00,$00,$44,$00,$00,$00,$00,$00,$04,$40,$21,$00,$00,$01
 
   .res 17,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0CB780: no direct reference found
+; 0CB780: leftovers in free space
   .byte $00,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10
 
   .res 19,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0CB7C0: no direct reference found
+; 0CB7C0: leftovers in free space
   .byte $00,$00,$80,$40,$00,$00,$00,$00,$00,$00,$00,$01,$00,$00,$04
 
   .res 17,$00  ; free space
@@ -4818,18 +4818,18 @@ loc_0CD858:
   sta $0480
   rts
 
-; 0CD86F: no direct reference found
+; 0CD86F: leftovers in free space
   .byte $00,$7D,$84,$00,$00,$A2,$5A,$00,$00,$29,$E5,$00,$00,$4D,$5E,$02
   .byte $00,$FF,$FF,$FF,$FF,$DB,$FF,$FF,$FF,$EF
 
   .res 23,$FF  ; free space
-; 0CD8A0: no direct reference found
+; 0CD8A0: leftovers in free space
   .byte $24,$00,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00
   .byte $2C,$BD,$00,$00,$F3,$5F,$00,$00,$E5,$D4,$00,$04,$49,$4B,$00,$00
   .byte $FF,$FF,$FF,$FF,$FE,$FD,$FF,$FF,$6F,$FF,$FF,$FF,$EF
 
   .res 19,$FF  ; free space
-; 0CD8E0: no direct reference found
+; 0CD8E0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $21,$AA,$00,$00,$E8,$4E,$00,$00,$A5,$71,$00,$00,$4D,$5D,$00,$00
 
@@ -4886,7 +4886,7 @@ Background_0CF45A:
 
 MapLayer1:
   .incbin "baserom.sfc",$677DF,2048  ; map
-; 0CFFDF: no direct reference found
+; 0CFFDF: leftovers in free space
   .byte $FF,$00,$00,$80,$20,$00,$00,$00,$14,$00,$00,$01,$40
 
   .res 20,$00  ; free space

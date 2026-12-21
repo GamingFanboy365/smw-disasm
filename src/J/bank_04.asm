@@ -2991,7 +2991,8 @@ loc_049A6F:
   rts
 
 
-Data_049A84:
+; Pieces of level names. See docs/formats.md.
+LevelNameText:
   .byte $47,$5A,$4A,$4B,$5A,$11,$82,$64,$59,$5A,$46,$41,$18,$01,$9E,$61
   .byte $59,$40,$63,$64,$59,$5A,$C3,$61,$59,$40,$63,$0D,$59,$01,$8E,$61
   .byte $59,$4B,$5A,$69,$59,$60,$65,$6B,$D9,$7B,$5A,$4A,$59,$69,$59,$60
@@ -3011,16 +3012,19 @@ Data_049A84:
   .byte $5A,$4A,$A7,$11,$55,$10,$D9,$6A,$61,$59,$66,$1E,$09,$D1,$04,$05
   .byte $57,$1E,$09,$D1,$09,$DC,$6C,$5A,$CA,$94,$DD
 
-Data_049B9F:
+; Offset of each first piece.
+LevelNamePieces1:
   .byte $1A,$01,$00,$00,$07,$00,$0F,$00,$17,$00,$1F,$00,$29,$00,$33,$00
   .byte $3A,$00,$40,$00,$47,$00,$4E,$00,$58,$00,$64,$00,$70,$00,$77,$00
   .byte $7E,$00,$88,$00,$91,$00
 
-Data_049BC5:
+; Offset of each middle piece.
+LevelNamePieces2:
   .byte $1A,$01,$97,$00,$9D,$00,$A3,$00,$AA,$00,$B2,$00,$B5,$00,$BC,$00
   .byte $BF,$00,$C3,$00,$C7,$00,$CC,$00,$D9,$00,$E4,$00
 
-Data_049BE1:
+; Offset of each last piece.
+LevelNamePieces3:
   .byte $1A,$01,$EF,$00,$F3,$00,$F7,$00,$FB,$00,$FF,$00,$03,$01,$07,$01
   .byte $0E,$01,$14,$01,$16,$01
 
@@ -3050,14 +3054,14 @@ DrawMapLevelName:
   and #$001F
   asl a
   tay
-  lda Data_049B9F,y
+  lda LevelNamePieces1,y
   tay
   sep #$20
 .a8
 .i16
-  lda Data_049A84,y
+  lda LevelNameText,y
   bmi loc_049C51
-  jsr Sub_049CAB
+  jsr DrawMapNamePiece
   lda $01
   asl a
   rol a
@@ -3073,7 +3077,7 @@ DrawMapLevelName:
   sep #$20
 .a8
 .i16
-  jsr Sub_049CAB
+  jsr DrawMapNamePiece
 loc_049C51:
   rep #$20
 .a16
@@ -3084,15 +3088,15 @@ loc_049C51:
   lsr a
   lsr a
   tay
-  lda Data_049BC5,y
+  lda LevelNamePieces2,y
   tay
   sep #$20
 .a8
 .i16
-  lda Data_049A84,y
+  lda LevelNameText,y
   cmp #$DD
   beq loc_049C84
-  jsr Sub_049CAB
+  jsr DrawMapNamePiece
   lda $01
   and #$20
   asl a
@@ -3110,7 +3114,7 @@ loc_049C51:
   sep #$20
 .a8
 .i16
-  jsr Sub_049CAB
+  jsr DrawMapNamePiece
 loc_049C84:
   rep #$20
 .a16
@@ -3119,17 +3123,17 @@ loc_049C84:
   and #$000F
   asl a
   tay
-  lda Data_049BE1,y
+  lda LevelNamePieces3,y
   tay
   sep #$20
 .a8
 .i16
-  jsr Sub_049CAB
+  jsr DrawMapNamePiece
 loc_049C96:
   cpx $02
   bcs loc_049CA2
   ldy #$011A
-  jsr Sub_049CAB
+  jsr DrawMapNamePiece
   bra loc_049C96
 loc_049CA2:
   lda #$FF
@@ -3140,10 +3144,11 @@ loc_049CA2:
   rts
 
 
-Sub_049CAB:
+; Draw one piece of a level name, moving voicing marks to the row above.
+DrawMapNamePiece:
 .a8
 .i16
-  lda Data_049A84,y
+  lda LevelNameText,y
   php
   cpx $02
   bcs loc_049CD9
@@ -3167,7 +3172,7 @@ loc_049CC3:
 loc_049CD9:
   iny
   plp
-  bpl Sub_049CAB
+  bpl DrawMapNamePiece
   rts
 
 

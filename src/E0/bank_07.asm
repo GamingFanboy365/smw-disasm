@@ -140,13 +140,13 @@ Level111_Layer1:
 
 Level111_Layer2:
   .incbin "baserom.sfc",$3A134,69  ; level
-; 07A179: no direct reference found
+; 07A179: leftovers in free space
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF
 
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07A1C0: no direct reference found
+; 07A1C0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$7F
@@ -1560,6 +1560,6 @@ loc_07FC52:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07FFE0: no direct reference found
+; 07FFE0: leftovers in free space
   .byte $00,$00,$00,$40,$00,$00,$00,$20,$00,$00,$80,$00,$00,$00,$00,$00
   .byte $00,$00,$25,$9B,$00,$00,$12,$20,$00,$00,$22,$04,$00,$00,$08,$82

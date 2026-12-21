@@ -100,6 +100,6 @@ GFX31:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFFE0: no direct reference found
+; 0BFFE0: leftovers in free space
   .byte $00,$00,$84,$22,$00,$00,$02,$00,$00,$00,$00,$80,$00,$00,$00,$20
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$12,$00,$00,$00,$08

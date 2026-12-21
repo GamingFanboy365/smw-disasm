@@ -1,0 +1,53 @@
+# Names for one version only, where its code or data differs too much to be matched with the USA version.
+#   VERSION address name [comment]          routine; a name starting with Dead_ marks unreachable code (/16: runs in 16-bit mode)
+#   VERSION address size name [comment]     table
+J 0084BB 172 StripeImagePointers Address of each stripe image, three bytes each, indexed by StripeImage.
+J 009CD2 16 FileSelectMarks Tiles added to the file menu, two bytes each.
+J 009CE2 DrawFileSelectText Draw the file menu with each file's state.
+J 00CC3F DebugMoveAxis
+J 049CAB DrawMapNamePiece Draw one piece of a level name, moving voicing marks to the row above.
+J 01C06D Dead_RaiseSprite Move sprite X up 76 pixels.
+J 028BBB Dead_MusicNotes Behind an RTS. Would spawn minor sprite $0B twice, one each side.
+J 028BC2 SpawnMusicNote
+J 049A84 283 LevelNameText Pieces of level names. See docs/formats.md.
+J 049B9F 38 LevelNamePieces1 Offset of each first piece.
+J 049BC5 28 LevelNamePieces2 Offset of each middle piece.
+J 049BE1 22 LevelNamePieces3 Offset of each last piece.
+J 05A580 8 MessageLineAddresses VRAM address of each message box line.
+J 05B2A9 175 FileSelectText Stripe images of the file menus.
+J 03AE5F 76 PeachMain_SpriteTimerA Use: SpriteTimerA.
+J 03D528 302 DrawPeachMessage_Tile Use: sprite buffer, tile.
+E0 009C24 69 TitleDemoInput Player input for the title screen: pairs of buttons and frames, ended by $FF.
+E0 00C835 40 NoYoshiIntroInput Player input for the scene before a castle or ghost house: pairs of buttons and frames, ended by $FF.
+E0 00D745 20 CapeFlightGravity Added to the rising or falling speed each frame, 16 bits. About 15% more than the bytes the USA version has here.
+E0 00D759 20 CapeFlightFallLimits Fastest fall in each state, 16 bits; the same limits as the USA version.
+E0 028BC0 SpawnMusicNote
+E0 00CA31 ResetIrisRadius
+E0 00CA37 ShrinkKeyholeWindow
+E1 009C26 69 TitleDemoInput Player input for the title screen: pairs of buttons and frames, ended by $FF.
+E1 00C835 40 NoYoshiIntroInput Player input for the scene before a castle or ghost house: pairs of buttons and frames, ended by $FF.
+E1 00D745 20 CapeFlightGravity Added to the rising or falling speed each frame, 16 bits. About 15% more than the bytes the USA version has here.
+E1 00D759 20 CapeFlightFallLimits Fastest fall in each state, 16 bits; the same limits as the USA version.
+E1 028BC0 SpawnMusicNote
+E1 00CA31 ResetIrisRadius
+E1 00CA37 ShrinkKeyholeWindow
+E1 01C069 Dead_RaiseSprite Move sprite X up 76 pixels.
+E1 058911 WholeLevelFirstPass
+E1 05897A WholeLevelSecondPass
+E1 05809E 13 LoadLevelClearStripe Stripe that clears part of the screen before a level is drawn. Not in any other version.
+SS 009BE2 19 WorldSelectStripe Stripe image for the start-world selector.
+SS 009BF5 7 WorldSelectDigits Tile for each world choice.
+SS 009D99 92 WorldSelectFlags Pairs of map level and flag bits preset for each start world.
+SS 009DF5 8 WorldSelectFlagsEnd End of each world's part of WorldSelectFlags; the first byte is the start.
+SS 009DFD 287 WorldSelectMapState Seven records of 41 bytes: map events, player positions and counters for each start world.
+SS 009F1C 14 WorldSelectMapStateEnd Offset of the last byte of each record.
+SS 00A1AC LoadProgressBuffer
+SS 00CC9F DebugMoveAxis
+SS 028BC0 SpawnMusicNote
+B 00CC9F DebugMoveAxis
+B 028BC0 SpawnMusicNote
+B 049253 Dead_MapSpotDirections/16 Would test which directions the spot under the player has open.
+B 049667 Dead_OpenOppositePath/16 Would open the direction opposite to the one the player left by, on the spot arrived at.
+E0 00D77C 13 HandleCapeFlight_Limit2 Use: compared with a value.
+E1 00D77C 13 HandleCapeFlight_Limit2 Use: compared with a value.
+SS 05B6DC 364 WorldSelectText Stripe images of the start-world selector.

@@ -1953,7 +1953,7 @@ loc_058DD9:
 .i8
   rtl
 
-; 058E19: no direct reference found
+; 058E19: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00
 
   .res 32,$FF  ; free space
@@ -1961,7 +1961,7 @@ loc_058DD9:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 058E80: no direct reference found
+; 058E80: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04
 
   .res 17,$00  ; free space
@@ -1971,19 +1971,19 @@ loc_058DD9:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 058F00: no direct reference found
+; 058F00: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$08
 
   .res 22,$00  ; free space
 
   .res 32,$FF  ; free space
-; 058F40: no direct reference found
+; 058F40: leftovers in free space
   .byte $00,$00,$00,$04
 
   .res 28,$00  ; free space
 
   .res 32,$FF  ; free space
-; 058F80: no direct reference found
+; 058F80: leftovers in free space
   .byte $00,$00,$00,$04
 
   .res 28,$00  ; free space
@@ -2395,9 +2395,22 @@ loc_05B35A:
 
 LevelFlagBits:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
-; 05B363: no direct reference found
-  .byte $98,$29,$07,$48,$98,$4A,$4A,$4A,$AA,$BD,$02,$1F,$FA,$3F,$5B,$B3
-  .byte $05,$6B
+
+; UNREACHABLE. Reads bit Y of the level flags at $1F02.
+Dead_ReadLevelFlag:
+  tya
+  and #$07
+  pha
+  tya
+  lsr a
+  lsr a
+  lsr a
+  tax
+  lda $1F02,x
+  plx
+  and f:LevelFlagBits,x
+  rtl
+
 
 Stripe01:
   .incbin "baserom.sfc",$2B375,905  ; tilemap
@@ -4734,16 +4747,16 @@ InitFirstScrollCommand_To144E:
 RunSecondScrollCommand_Scratch:
   .byte $72,$60,$42,$20,$10,$40,$22,$20,$10
 
-Sub_05CBFF:
+CourseClearScreen_L:
   phb
   phk
   plb
-  jsr Sub_05CC07
+  jsr CourseClearScreen
   plb
   rtl
 
 
-Sub_05CC07:
+CourseClearScreen:
   lda MapProcess
   jsl f:JumpThroughTable16
 
@@ -4848,7 +4861,7 @@ loc_05CCF9:
   sep #$10
 .a8
 .i8
-  jsr Sub_05CE4C
+  jsr CalculateTimeBonus
   rep #$20
 .a16
 .i8
@@ -4857,7 +4870,7 @@ loc_05CCF9:
   sta $0F40
   ldx #$42
   ldy #$00
-  jsr Sub_05CDFD
+  jsr BonusToDigits
   ldx #$00
 loc_05CD10:
   lda f:$7F83BD,x
@@ -4963,7 +4976,7 @@ Data_05CDEB:
   .byte $10,$27,$00,$00,$E8,$03,$00,$00,$64,$00,$00,$00,$0A,$00,$00,$00
   .byte $01,$00
 
-Sub_05CDFD:
+BonusToDigits:
 .a16
 .i8
   lda f:$7F837B,x
@@ -4997,7 +5010,7 @@ loc_05CE2F:
   iny
   iny
   cpy #$14
-  bne Sub_05CDFD
+  bne BonusToDigits
   rts
 
 
@@ -5009,7 +5022,7 @@ TimeHundreds:
 CalculateTimeBonus_WRMPYA:
   .byte $00,$0A,$14,$1E,$28,$32,$3C,$46,$50,$5A
 
-Sub_05CE4C:
+CalculateTimeBonus:
 .a8
 .i8
   rep #$20
@@ -5167,7 +5180,7 @@ loc_05CF59:
   adc #$0006
   tax
   ldy #$00
-  jsr Sub_05CDFD
+  jsr BonusToDigits
   lda f:$7F837B
   clc
   adc #$0008
@@ -5230,7 +5243,7 @@ loc_05CFDC:
 loc_05CFE9:
   rts
 
-; 05CFEA: no direct reference found
+; 05CFEA: leftovers in free space
   .byte $4C,$41,$02,$1C,$31,$35,$08,$20,$20,$12,$00,$00,$00,$00,$00,$20
   .byte $00,$00,$00,$00,$10,$14
 
@@ -5937,55 +5950,55 @@ loc_05DC45:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DCA0: no direct reference found
+; 05DCA0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$80,$00,$00,$40
 
   .res 20,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DCE0: no direct reference found
+; 05DCE0: leftovers in free space
   .byte $00,$00,$00,$02
 
   .res 28,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DD20: no direct reference found
+; 05DD20: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04
 
   .res 17,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DD60: no direct reference found
+; 05DD60: leftovers in free space
   .byte $00,$00,$04
 
   .res 29,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DDA0: no direct reference found
+; 05DDA0: leftovers in free space
   .byte $00,$10,$00,$00,$00,$00,$08,$00,$00,$00,$00,$00,$00,$09
 
   .res 18,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DDE0: no direct reference found
+; 05DDE0: leftovers in free space
   .byte $00,$00,$00,$00,$10
 
   .res 27,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DE20: no direct reference found
+; 05DE20: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01
 
   .res 21,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DE60: no direct reference found
+; 05DE60: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04
 
   .res 21,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DEA0: no direct reference found
+; 05DEA0: leftovers in free space
   .byte $00,$00,$00,$02,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10
 
   .res 17,$00  ; free space
@@ -5995,25 +6008,25 @@ loc_05DC45:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DF20: no direct reference found
+; 05DF20: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$04
 
   .res 17,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DF60: no direct reference found
+; 05DF60: leftovers in free space
   .byte $00,$00,$00,$00,$20
 
   .res 27,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DFA0: no direct reference found
+; 05DFA0: leftovers in free space
   .byte $00,$00,$00,$00,$08,$00,$00,$00,$00,$00,$80,$10
 
   .res 20,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DFE0: no direct reference found
+; 05DFE0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$80
 
   .res 19,$00  ; free space

@@ -23,3 +23,4 @@
 049E9B Dead_HexToDecimal Split A into tens (Y) and ones (A).
 05BD7B Dead_ScrollSetup Unused variant of the layer 2 scroll set-up.
 05C1AE Dead_ScrollRun Unused scroll handler.
+05B363 Dead_ReadLevelFlag Reads bit Y of the level flags at $1F02.

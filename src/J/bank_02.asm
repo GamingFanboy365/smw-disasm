@@ -1565,12 +1565,52 @@ DoNothing_L:
 DoNothing:
   rts
 
-; 028BBB: no direct reference found
-  .byte $64,$00,$20,$C2,$8B,$E6,$00,$A0,$0B,$B9,$F0,$17,$F0,$04,$88,$10
-  .byte $F8,$60,$A9,$0B,$99,$F0,$17,$A9,$00,$99,$50,$18,$B5,$D8,$18,$69
-  .byte $1C,$99,$FC,$17,$BD,$D4,$14,$69,$00,$99,$14,$18,$A5,$94,$85,$02
-  .byte $A5,$95,$85,$03,$DA,$A6,$00,$BD,$0B,$8C,$99,$2C,$18,$A5,$02,$18
-  .byte $7D,$0D,$8C,$99,$08,$18,$A5,$03,$7D,$0F,$8C,$99,$EA,$18,$FA,$60
+
+; UNREACHABLE. Behind an RTS. Would spawn minor sprite $0B twice, one each side.
+Dead_MusicNotes:
+  stz $00
+  jsr SpawnMusicNote
+  inc $00
+
+SpawnMusicNote:
+  ldy #$0B
+loc_028BC4:
+  lda MinorSpriteID,y
+  beq loc_028BCD
+  dey
+  bpl loc_028BC4
+  rts
+
+loc_028BCD:
+  lda #$0B
+  sta MinorSpriteID,y
+  lda #$00
+  sta $1850,y
+  lda SpriteYLow,x
+  clc
+  adc #$1C
+  sta $17FC,y
+  lda SpriteYHigh,x
+  adc #$00
+  sta $1814,y
+  lda PlayerX
+  sta $02
+  lda $95
+  sta $03
+  phx
+  ldx $00
+  lda SpawnMusicNote_To182C,x
+  sta $182C,y
+  lda $02
+  clc
+  adc SpawnMusicNote_To1808,x
+  sta $1808,y
+  lda $03
+  adc SpawnMusicNote_To18EA,x
+  sta $18EA,y
+  plx
+  rts
+
 
 ; Use: $182C.
 SpawnMusicNote_To182C:
@@ -17980,5 +18020,5 @@ loc_02FFF8:
   sta SpriteYSpeed,x
   rts
 
-; 02FFFB: no direct reference found
+; 02FFFB: leftovers in free space
   .byte $FF,$FF,$FF,$FF,$FF

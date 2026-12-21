@@ -261,12 +261,12 @@ loc_048261:
   jsr AnimateMapTiles
   lda $13D2
   beq loc_048275
-  jsr Sub_04F290
+  jsr MapSwitchBlockBurst
   jmp loc_04840D
 loc_048275:
   lda $13C9
   beq loc_048281
-  jsl f:Sub_009B80
+  jsl f:RunSaveMenu_L
   jmp loc_048410
 loc_048281:
   lda $1B87
@@ -276,7 +276,7 @@ loc_048281:
   ldy $0DB2
   beq loc_048295
 loc_04828F:
-  jsr Sub_04F3E5
+  jsr RunMapMenu
   jmp loc_048413
 loc_048295:
   lda Paused
@@ -453,13 +453,13 @@ loc_04839A:
   lda PadHeldA
   and #$03
   asl a
-  jsr Sub_048415
+  jsr ScrollMapAxis
   ldx #$02
   lda PadHeldA
   and #$0C
   ora #$10
   lsr a
-  jsr Sub_048415
+  jsr ScrollMapAxis
   ldy #$15
   lda FrameCounter
   and #$18
@@ -509,7 +509,7 @@ loc_0483FE:
   sta SoundPort0
   bra loc_04840D
 loc_04840A:
-  jsr Sub_048576
+  jsr RunMapProcess
 loc_04840D:
   jsr RunMapLightning
 loc_048410:
@@ -519,7 +519,7 @@ loc_048413:
   rtl
 
 
-Sub_048415:
+ScrollMapAxis:
   tay
   rep #$20
 .a16
@@ -571,7 +571,7 @@ MapWarpDestY:
   .byte $68,$01,$F8,$00,$88,$01,$08,$01,$D8,$01,$38,$00,$38,$01,$88,$01
   .byte $78,$00,$D8,$01,$D8,$01
 
-Sub_048509:
+FindMapPosition:
   ldy CurrentPlayer
   lda $1F11,y
   sta $01
@@ -644,24 +644,24 @@ MapWarpPlayer:
   rtl
 
 
-Sub_048576:
+RunMapProcess:
   lda MapProcess
   jsl f:JumpThroughTable24
 
-JumpTable_04857D:
-  .faraddr loc_048EBF
-  .faraddr loc_04E570
-  .faraddr loc_048F55
-  .faraddr loc_0490EE
-  .faraddr loc_04941C
-  .faraddr loc_049D59
-  .faraddr loc_049DE1
-  .faraddr loc_049D90
-  .faraddr loc_049DE1
-  .faraddr loc_049E0B
-  .faraddr loc_04DAEF
-  .faraddr loc_049E11
-  .faraddr loc_049885
+MapProcessTable:
+  .faraddr MapProcess_00
+  .faraddr MapProcess_01
+  .faraddr MapProcess_02
+  .faraddr MapProcess_03
+  .faraddr MapProcess_04
+  .faraddr MapProcess_05
+  .faraddr MapProcess_06
+  .faraddr MapProcess_07
+  .faraddr MapProcess_06
+  .faraddr MapProcess_09
+  .faraddr MapProcess_0A
+  .faraddr MapProcess_0B
+  .faraddr MapProcess_0C
 
 DrawMapPlayerAndBorder:
   jsr DrawMapPlayer
@@ -1441,7 +1441,8 @@ loc_048EAF:
   jsr DrawMapPlayerAndBorder
   jsr LoadMapAnimatedTiles
   jmp AnimateMapTiles
-loc_048EBF:
+
+MapProcess_00:
   lda #$08
   sta $0DB1
   lda $1F11
@@ -1530,10 +1531,11 @@ loc_048F48:
 ; Use: compared with a value.
 MapProcess_02_Limit:
   .byte $58,$59,$5D,$63,$77,$79,$7E,$80
-loc_048F55:
+
+MapProcess_02:
 .a8
 .i8
-  jsr Sub_0498C2
+  jsr MapCheckExitPath
   ldx #$07
 loc_048F5A:
   lda $13C1
@@ -1586,7 +1588,7 @@ loc_048F64:
 
 loc_048FB7:
   inc $13CA
-  jsr Sub_049005
+  jsr SaveMapProgress
   lda #$02
   sta $0DB1
   lda #$04
@@ -1635,11 +1637,16 @@ loc_048FD1:
   rts
 
 
-Sub_049005:
+; Copy the level flags to the save buffer.
+SaveMapProgress:
+.a16
+.i16
   phx
   phy
   php
   sep #$30
+.a8
+.i8
   lda $13CA
   beq loc_049022
   ldx #$5F
@@ -1653,6 +1660,8 @@ loc_049011:
   sta $1B87
 loc_049022:
   plp
+.a16
+.i16
   ply
   plx
   rts
@@ -1706,7 +1715,10 @@ MapScriptedDirections:
 MapProcess_03_Index2:
   .byte $00,$06,$0C,$10,$14,$1A,$20,$2F,$3E,$41,$08,$00,$04,$00,$02,$00
   .byte $01,$00
-loc_0490EE:
+
+MapProcess_03:
+.a8
+.i8
   stz $0DD8
   ldy $0EF7
   bmi loc_049158
@@ -1718,8 +1730,13 @@ loc_049100:
   lda PadPressedA
   and #$20
   bra loc_04910F
-; 049106: no direct reference found
-  .byte $AD,$C1,$13,$F0,$19,$C9,$56,$F0,$15
+
+; UNREACHABLE. Skipped by the BRA above. Would allow the star warp from map tiles 0 and $56 (Yoshi's House area).
+Dead_StarWarpAnywhere:
+  lda $13C1
+  beq loc_049124
+  cmp #$56
+  beq loc_049124
 loc_04910F:
   lda PadPressedA
   ora PadPressedB
@@ -1731,7 +1748,8 @@ loc_04911A:
   lda $13C1
   cmp #$5F
   bne loc_04913C
-  jsr Sub_048509
+loc_049124:
+  jsr FindMapPosition
   bne loc_049157
   stz $1DF7
   stz $1DF8
@@ -1739,7 +1757,7 @@ loc_04911A:
   sta SoundPort0
   lda #$0B
   sta MapProcess
-  jmp loc_049E11
+  jmp MapProcess_0B
 loc_04913C:
   lda $13C1
   cmp #$82
@@ -1747,7 +1765,7 @@ loc_04913C:
   cmp #$5B
   bne loc_049158
 loc_049147:
-  jsr Sub_048509
+  jsr FindMapPosition
   bne loc_049157
 loc_04914C:
   inc $1B9C
@@ -1838,7 +1856,7 @@ loc_0491E9:
   bne loc_0491FA
   lda #$0005
   sta MapProcess
-  jsr Sub_049005
+  jsr SaveMapProgress
   brl loc_0493D0
 loc_0491FA:
   dey
@@ -1896,9 +1914,20 @@ loc_04924B:
 .i16
   and #$00FF
   jmp loc_04926C
-; 049253: no direct reference found
-  .byte $48,$64,$06,$A6,$04,$BF,$00,$D0,$7E,$29,$FF,$00,$AA,$68,$3D,$A2
-  .byte $1E,$29,$0F,$00,$D0,$03,$4C,$D0,$93
+
+; UNREACHABLE. Would test which directions the spot under the player has open.
+Dead_MapSpotDirections:
+  pha
+  stz $06
+  ldx $04
+  lda f:$7ED000,x
+  and #$00FF
+  tax
+  pla
+  and LevelFlags,x
+  and #$000F
+  bne loc_04926C
+  jmp loc_0493D0
 loc_04926C:
   rep #$30
   and #$00FF
@@ -2115,9 +2144,10 @@ Data_0493F0:
 ; Use: index into another table.
 MapProcess_04_Index:
   .byte $01,$01,$00,$01,$01,$00,$00,$00,$01,$00,$00,$01,$00,$01,$00
-loc_04941C:
+
+MapProcess_04:
 .a8
-.i8
+.i16
   lda $0DD8
   beq loc_049427
   lda #$08
@@ -2263,7 +2293,7 @@ loc_0494E1:
   sta $00
   jsr DrawMapLevelName
   inc MapProcess
-  jsr Sub_049005
+  jsr SaveMapProgress
   jmp CentreMapOnPlayer
 loc_04951B:
   lda $13C1
@@ -2359,11 +2389,11 @@ loc_0495D5:
   cmp MapProcess_04_Limit,x
   bne loc_049604
   phy
-  jsr Sub_0499E3
+  jsr MapSwitchSubmap
   ply
   lda #$01
   sta $1B9E
-  jsr Sub_04F407
+  jsr CloseMapWindow
   stz $1B8C
   rep #$20
 .a16
@@ -2429,10 +2459,27 @@ loc_049646:
   sta SoundPort3
 loc_049664:
   jmp loc_049691
-; 049667: no direct reference found
-  .byte $AD,$C1,$13,$29,$FF,$00,$C9,$82,$00,$F0,$1F,$5A,$98,$29,$FF,$00
-  .byte $49,$02,$00,$A8,$64,$06,$A6,$04,$BF,$00,$D0,$7E,$29,$FF,$00,$AA
-  .byte $B9,$DD,$93,$1D,$A2,$1E,$9D,$A2,$1E,$7A
+
+; UNREACHABLE. Would open the direction opposite to the one the player left by, on the spot arrived at.
+Dead_OpenOppositePath:
+  lda $13C1
+  and #$00FF
+  cmp #$0082
+  beq loc_049691
+  phy
+  tya
+  and #$00FF
+  eor #$0002
+  tay
+  stz $06
+  ldx $04
+  lda f:$7ED000,x
+  and #$00FF
+  tax
+  lda MapProcess_04_LevelFlags,y
+  ora LevelFlags,x
+  sta LevelFlags,x
+  ply
 loc_049691:
   lda $0DD6
   lsr a
@@ -2592,7 +2639,7 @@ loc_0497B3:
   lda MapProcess
   cmp #$0A
   beq CentreMapOnPlayer
-  jmp loc_04941C
+  jmp MapProcess_04
 loc_0497C0:
 .a16
 .i16
@@ -2680,7 +2727,7 @@ loc_049841:
 ; Tilemap offset for a map position.
 MapTileIndex:
 .a16
-.i8
+.i16
   lda $00
   and #$000F
   sta $04
@@ -2718,7 +2765,8 @@ loc_049874:
 loc_049884:
   rts
 
-loc_049885:
+
+MapProcess_0C:
 .a8
 .i8
   stz $1F13
@@ -2745,14 +2793,14 @@ loc_04989D:
   cmp #$78
   bne loc_0498B9
   stz MapProcess
-  jsl f:Sub_009BC9
+  jsl f:SaveGame
 loc_0498B9:
   rts
 
 ; 0498BA: no direct reference found
   .byte $08,$00,$04,$00,$02,$00,$01,$00
 
-Sub_0498C2:
+MapCheckExitPath:
   ldx $0DD5
   beq loc_049884
   bmi loc_049884
@@ -2856,7 +2904,7 @@ Data_0499CD:
   .byte $D8,$FF,$EF,$FF,$80,$00,$EF,$FF,$28,$01,$F0,$00,$D8,$FF,$F0,$00
   .byte $80,$00,$F0,$00,$28,$01
 
-Sub_0499E3:
+MapSwitchSubmap:
   rep #$20
 .a16
 .i8
@@ -3089,7 +3137,8 @@ loc_049D54:
   bpl DrawMapNamePiece
   rts
 
-loc_049D59:
+
+MapProcess_05:
 .a8
 .i8
   lda $0DB2
@@ -3123,7 +3172,8 @@ loc_049D8B:
 .a16
 .i16
   jmp CentreMapOnPlayer
-loc_049D90:
+
+MapProcess_07:
 .a8
 .i8
   lda CurrentPlayer
@@ -3161,7 +3211,8 @@ loc_049D90:
   inc $0DD8
   rts
 
-loc_049DE1:
+
+MapProcess_06:
   dec $0DB1
   bpl loc_049E0A
   lda #$02
@@ -3180,12 +3231,14 @@ loc_049DE1:
 loc_049E0A:
   rts
 
-loc_049E0B:
+
+MapProcess_09:
   lda #$03
   sta MapProcess
   rts
 
-loc_049E11:
+
+MapProcess_0B:
   lda $1DF7
   bne loc_049E22
   inc $1DF8
@@ -3232,8 +3285,19 @@ loc_049E55:
 .a8
 .i8
   jmp loc_04914C
-; 049E5A: no direct reference found
-  .byte $A0,$00,$C9,$0A,$90,$05,$E9,$0A,$C8,$80,$F7,$60
+
+; UNREACHABLE. Split A into tens (Y) and ones (A).
+Dead_HexToDecimal:
+  ldy #$00
+loc_049E5C:
+  cmp #$0A
+  bcc loc_049E65
+  sbc #$0A
+  iny
+  bra loc_049E5C
+loc_049E65:
+  rts
+
 
 ; Player step for each path tile, two signed bytes.
 MapPathStep:
@@ -3312,7 +3376,7 @@ LevelNames:
   .byte $C0,$02,$0B,$00,$0A,$00,$09,$00,$08,$00,$C0,$02,$00,$1C,$00,$1D
   .byte $00,$1E,$E0,$00,$C0,$02,$C0,$02,$D2,$02,$C0,$02,$D3,$02,$C0,$02
   .byte $D1,$02,$D4,$02,$D5,$02,$C0,$02,$C0,$02
-; 04A175: no direct reference found
+; 04A175: leftovers in free space
   .byte $00,$78,$00,$9C,$00,$55,$00,$5B,$00,$1D,$00,$71,$00,$9B,$00,$5B
   .byte $00,$A1,$00,$79,$00,$8C,$00,$90,$00,$07,$00,$06,$00,$22,$00,$1B
   .byte $00,$4C,$00,$4D,$00,$8E,$00,$42,$00,$A3,$00,$9A,$00,$A5,$00,$7C
@@ -3708,7 +3772,8 @@ loc_04DAE9:
   bcc UnpackMapLayer2
   rts
 
-loc_04DAEF:
+
+MapProcess_0A:
 .a8
 .i8
   sep #$30
@@ -3825,7 +3890,7 @@ loc_04DB9D:
   tax
   lda f:MapProcess_0A_Tileset,x
   sta Tileset
-  jsl f:Sub_00A591
+  jsl f:LoadMapPalette_L
   lda #$FE
   sta $0703
   lda #$01
@@ -4434,7 +4499,8 @@ loc_04E56B:
   bpl loc_04E525
   rts
 
-loc_04E570:
+
+MapProcess_01:
 .a8
 .i8
   lda $1B86
@@ -4639,7 +4705,7 @@ loc_04E6F8:
   rts
 
 loc_04E6F9:
-  jsr Sub_04EA62
+  jsr StartMapTileFade
   lda #$7F
   sta $0E
   rep #$30
@@ -4683,10 +4749,10 @@ loc_04E6F9:
   lda $1B84
   cmp #$0900
   bcc loc_04E74F
-  jsr Sub_04E76C
+  jsr QueueMapTiles2x2
   jmp loc_04E752
 loc_04E74F:
-  jsr Sub_04E824
+  jsr QueueMapTiles6x6
 loc_04E752:
   lda #$00FF
   sta f:$7F837D,x
@@ -4702,7 +4768,7 @@ loc_04E752:
   rts
 
 
-Sub_04E76C:
+QueueMapTiles2x2:
 .a16
 .i16
   lda #$0001
@@ -4810,7 +4876,7 @@ loc_04E823:
   rts
 
 
-Sub_04E824:
+QueueMapTiles6x6:
   lda #$0005
   sta $06
   lda f:$7F837B
@@ -5028,7 +5094,7 @@ loc_04EA5A:
   lda $0F
   jmp loc_04E9F9
 
-Sub_04EA62:
+StartMapTileFade:
   stz $1495
   stz $1494
   ldx #$6F
@@ -5073,7 +5139,7 @@ loc_04EAA4:
   cmp #$40
   bcc loc_04EAC9
   inc $1B86
-  jsr Sub_04EE30
+  jsr QueueMapEventTiles
   jsr ApplyMapEventTiles
   rep #$20
 .a16
@@ -5091,7 +5157,7 @@ loc_04EAC8:
   rts
 
 loc_04EAC9:
-  jsr Sub_04EC67
+  jsr MapEventScreenPosition
   rep #$30
 .a16
 .i16
@@ -5162,7 +5228,7 @@ loc_04EB46:
   sty $8A
 loc_04EB48:
   lda $1495
-  jsl f:Sub_00B003
+  jsl f:FadeMapPalette
   dec $8A
   bne loc_04EB48
   jmp loc_04EA8B
@@ -5206,7 +5272,7 @@ loc_04EBF4:
   cmp #$10
   bne loc_04EC07
   pha
-  jsr Sub_04ED83
+  jsr ChangeMapLevelTile
   pla
 loc_04EC07:
   lsr a
@@ -5214,14 +5280,14 @@ loc_04EC07:
   tax
   lda MapProcess_01_Scratch,x
   sta $02
-  jsr Sub_04EC67
+  jsr MapEventScreenPosition
   ldx #$28
   jmp loc_04EC2E
 loc_04EC17:
   cmp #$18
   bne loc_04EC20
   pha
-  jsr Sub_04EEAA
+  jsr QueueDestroyedCastle
   pla
 loc_04EC20:
   and #$FC
@@ -5231,7 +5297,7 @@ loc_04EC20:
   tay
   lda MapProcess_01_Scratch2,y
   sta $02
-  jsr Sub_04EC67
+  jsr MapEventScreenPosition
 loc_04EC2E:
   lda #$03
   sta $03
@@ -5263,7 +5329,7 @@ loc_04EC34:
   rts
 
 
-Sub_04EC67:
+MapEventScreenPosition:
   lda $1B82
   sec
   sbc Layer2X
@@ -5346,7 +5412,7 @@ MapTileAfterGraphics:
   .byte $82,$1D,$92,$1D,$83,$1D,$93,$1D,$86,$99,$86,$19,$86,$D9,$86,$59
   .byte $86,$99,$86,$19,$86,$D9,$86,$59,$A8,$11,$B8,$11,$A9,$11,$B9,$11
 
-Sub_04ED83:
+ChangeMapLevelTile:
   lda #$7E
   sta $0F
   rep #$30
@@ -5440,7 +5506,7 @@ loc_04EDE6:
   rts
 
 
-Sub_04EE30:
+QueueMapEventTiles:
   sep #$20
   lda #$7F
   sta $0E
@@ -5466,10 +5532,10 @@ Sub_04EE30:
   lda f:MapEventPieces,x
   cmp #$0900
   bcc loc_04EE68
-  jsr Sub_04E76C
+  jsr QueueMapTiles2x2
   jmp loc_04EE6B
 loc_04EE68:
-  jsr Sub_04E824
+  jsr QueueMapTiles6x6
 loc_04EE6B:
   lda #$00FF
   sta f:$7F837D,x
@@ -5487,7 +5553,7 @@ CastleRuinGraphics:
   .byte $EA,$01,$EA,$01,$EA,$C1,$EA,$C1,$EA,$01,$EA,$01,$EA,$C1,$EA,$C1
   .byte $22,$01,$22,$01,$22,$01,$22,$01,$8A,$15,$9A,$15,$8B,$15,$9B,$15
 
-Sub_04EEAA:
+QueueDestroyedCastle:
   sep #$30
   lda #$7E
   sta $0F
@@ -5561,23 +5627,23 @@ loc_04EF38:
   ldy #$0028
 loc_04EF3B:
   jmp loc_04EDE6
-; 04EF3E: no direct reference found
+; 04EF3E: leftovers in free space
   .byte $00,$00
 
   .res 32,$FF  ; free space
-; 04EF60: no direct reference found
+; 04EF60: leftovers in free space
   .byte $A0,$01,$02,$01,$00,$00,$00,$00,$00,$08,$04
 
   .res 21,$00  ; free space
 
   .res 32,$FF  ; free space
-; 04EFA0: no direct reference found
+; 04EFA0: leftovers in free space
   .byte $80,$20,$10,$01,$00,$00,$00,$00,$00,$00,$40,$00,$00,$40,$02
 
   .res 17,$00  ; free space
 
   .res 32,$FF  ; free space
-; 04EFE0: no direct reference found
+; 04EFE0: leftovers in free space
   .byte $20,$00,$01,$11,$00,$00,$00,$00,$00,$00,$00,$10,$00,$00,$05,$08
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$E4,$FF,$FF,$17,$DC,$FF,$FF,$F3,$F6,$FF,$FF,$B3,$3C,$FF,$FF
@@ -5586,48 +5652,48 @@ loc_04EF3B:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10,$00,$09,$00,$00,$00
 
   .res 32,$FF  ; free space
-; 04F060: no direct reference found
+; 04F060: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$04,$00,$00,$00,$08,$00,$00,$00
 
   .res 32,$FF  ; free space
-; 04F0A0: no direct reference found
+; 04F0A0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$02,$00,$00,$00,$00,$00,$00,$00,$04,$00
 
   .res 32,$FF  ; free space
-; 04F0E0: no direct reference found
+; 04F0E0: leftovers in free space
   .byte $00,$00,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$05,$00,$00,$00,$10,$00,$00,$00
 
   .res 32,$FF  ; free space
-; 04F120: no direct reference found
+; 04F120: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$10,$00,$00,$00,$00,$00,$21,$00
 
   .res 32,$FF  ; free space
-; 04F160: no direct reference found
+; 04F160: leftovers in free space
   .byte $00,$80,$00,$08,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00,$00,$29,$00,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$BF
 
   .res 24,$FF  ; free space
-; 04F1A0: no direct reference found
+; 04F1A0: leftovers in free space
   .byte $00,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$10,$00,$00,$40,$00,$00,$00,$00,$00,$00,$00,$82,$46,$20,$00
 
   .res 32,$FF  ; free space
-; 04F1E0: no direct reference found
+; 04F1E0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $40,$00,$00,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00,$00,$01,$00
 
   .res 32,$FF  ; free space
-; 04F220: no direct reference found
+; 04F220: leftovers in free space
   .byte $00,$00,$00,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$44,$04,$60
 
   .res 32,$FF  ; free space
-; 04F260: no direct reference found
+; 04F260: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$80,$40,$08,$00,$00,$00,$00,$00,$00,$00,$00,$40,$A0
 
@@ -5638,7 +5704,7 @@ SwitchBurstXSpeed:
 SwitchBurstYSpeed:
   .byte $D0,$D8,$D8,$00,$00,$28,$28,$30
 
-Sub_04F290:
+MapSwitchBlockBurst:
 .a8
 .i8
   ldy $1439
@@ -5705,9 +5771,9 @@ loc_04F314:
 loc_04F31E:
   phx
   ldy #$00
-  jsr Sub_04F39C
-  jsr Sub_04F397
-  jsr Sub_04F397
+  jsr BurstBlockMoveAxis
+  jsr BurstBlockNextAxis
+  jsr BurstBlockNextAxis
   plx
   lda f:$7EBA40,x
   clc
@@ -5772,13 +5838,13 @@ loc_04F396:
   rts
 
 
-Sub_04F397:
+BurstBlockNextAxis:
   txa
   clc
   adc #$28
   tax
 
-Sub_04F39C:
+BurstBlockMoveAxis:
   phy
   lda f:$7EB9F0,x
   asl a
@@ -5824,7 +5890,7 @@ loc_04F3BF:
   rts
 
 
-Sub_04F3E5:
+RunMapMenu:
   dec a
   jsl f:JumpThroughTable16
 
@@ -5838,7 +5904,7 @@ JumpTable_04F3EA:
   .word .loword(loc_04F3FA)
   .word .loword(loc_04F415)
 loc_04F3FA:
-  jsl f:Sub_009BA8
+  jsl f:SaveMenuInput_L
   rts
 
 loc_04F3FF:
@@ -5846,7 +5912,7 @@ loc_04F3FF:
   sta SoundPort3
   inc $1B87
 
-Sub_04F407:
+CloseMapWindow:
   stz $41
   stz $42
   stz $43
@@ -5885,7 +5951,7 @@ loc_04F43D:
   bne loc_04F44A
   stz $1B87
   stz $1B88
-  bra Sub_04F407
+  bra CloseMapWindow
 loc_04F44A:
   rts
 
@@ -5975,7 +6041,7 @@ loc_04F513:
   ldx CurrentPlayer
   lda $0DB4,x
   sta $0DBE
-  jsl f:Sub_009C13
+  jsl f:CloseSaveMenu
   rts
 
 loc_04F52B:
@@ -6085,17 +6151,17 @@ loc_04F600:
 .a8
 .i8
   lda $0DB4
-  jsr Sub_04F60E
+  jsr DrawLivesExchangeDigits
   txa
   clc
   adc #$0A
   tax
   lda $0DB5
 
-Sub_04F60E:
+DrawLivesExchangeDigits:
   inc a
   phx
-  jsl f:Sub_00974C
+  jsl f:DivideBy10_L
   txy
   bne loc_04F619
   ldx #$FC
@@ -6134,7 +6200,7 @@ InitMapSprites:
   ldx #$0C
   ldy #$4B
 loc_04F67C:
-  lda Sub_04F60E+8,y
+  lda DrawLivesExchangeDigits+8,y
   sta $0DE8,x
   cmp #$01
   beq loc_04F68A
@@ -6144,9 +6210,9 @@ loc_04F68A:
   lda #$40
   sta $0E58,x
 loc_04F68F:
-  lda Sub_04F60E+9,y
+  lda DrawLivesExchangeDigits+9,y
   sta $0E38,x
-  lda Sub_04F60E+10,y
+  lda DrawLivesExchangeDigits+10,y
   sta $0E68,x
   lda loc_04F619,y
   sta $0E48,x
@@ -7522,10 +7588,10 @@ loc_04FF98:
   sta $0EB5,x
   rts
 
-; 04FFB1: no direct reference found
+; 04FFB1: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
   .res 32,$FF  ; free space
-; 04FFE0: no direct reference found
+; 04FFE0: leftovers in free space
   .byte $0D,$B3,$82,$20,$F0,$71,$00,$00,$08,$4A,$10,$00,$90,$90,$00,$A0
   .byte $03,$28,$00,$00,$21,$20,$00,$00,$0A,$09,$00,$00,$9E,$89,$00,$00

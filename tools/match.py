@@ -3,8 +3,11 @@
 Starting from the hardware vectors, instructions with the same opcode at paired
 addresses are paired, and so are their call targets, branch targets, jump-table
 entries and ROM data operands.  Where the programs differ the walk stops and the
-spot is recorded, which doubles as a list of real code differences.
+spot is recorded, which doubles as a list of real code differences.  Routines the
+walk misses are then paired when both programs have the same instructions in the
+same order, and the walk goes on from there.
 """
+import difflib
 from cpu65816 import OPS
 from versions import pc as off
 
@@ -25,7 +28,15 @@ def pair(A, B):
         for i in range(min(ta['n'], tb['n'])):
             x, y = A.tent(a, ta, i), B.tent(b, tb, i)
             if x in A.ins and y in B.ins: push(x, y)
-    while st:
+    def missed():
+        """Unpaired routines with identical opcodes, in address order."""
+        done = set(m.values()); key = lambda T, a: tuple(routine(T, a))
+        U = [a for a in sorted(A.calls) if a in A.ins and a not in m]; V = [b for b in sorted(B.calls) if b in B.ins and b not in done]
+        for i, j, n in difflib.SequenceMatcher(None, [key(A, a) for a in U], [key(B, b) for b in V], False).get_matching_blocks():
+            for k in range(n):
+                if len(key(A, U[i+k])) > 3 or U[i+k] == V[j+k]: push(U[i+k], V[j+k])
+        return bool(st)
+    while st or missed():
         a, b = st.pop()
         ia, ib = A.ins.get(a), B.ins.get(b)
         if not ia or not ib or ia[0] != ib[0] or ia[1] != ib[1]:
@@ -51,6 +62,12 @@ def pair(A, B):
         if name == 'jsl': tab(na, nb)
         if name not in ('bra','brl','jmp','jml','rts','rtl','rti') and na in A.ins and nb in B.ins: push(na, nb)
     return m, data, diff
+
+def routine(T, a):
+    """Opcodes from an address up to the first return."""
+    while a in T.ins:
+        op, n = T.ins[a][:2]; yield a >> 16, op; a += n
+        if OPS[op][0] in ('rts', 'rtl', 'rti', 'jmp', 'jml', 'bra', 'brl'): return
 
 def resync(A, B, a, b, span=24):
     def seq(T, p):

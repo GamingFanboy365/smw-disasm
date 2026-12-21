@@ -54,5 +54,5 @@ GFX30:
 
 GFX31:
   .incbin "baserom.sfc",$5F845,1293  ; gfx
-; 0BFD52: no direct reference found
+; 0BFD52: leftovers in free space
   .incbin "baserom.sfc",$5FD52,686

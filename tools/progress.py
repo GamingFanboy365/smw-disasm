@@ -4,10 +4,10 @@ import os, re, sys
 from versions import *
 from disasm import Source
 def measure(s):
-    k = s.kind; n = 0x80000; c = [0]*7
+    k = s.kind; n = 0x80000; c = [0]*8
     for x in k: c[x] += 1
     named = sum(1 for a in s.t.calls if a in s.t.ins and not s.lab.get(a, 'Sub_').startswith(('Sub_', 'loc_')))
-    return dict(code=c[1], asset=c[2], table=c[4], doc=c[6], data=c[5], free=c[3], unk=c[0], dead=len(s.deadbytes),
+    return dict(code=c[1], asset=c[2], table=c[4], doc=c[6], data=c[5], free=c[3], left=c[7], unk=c[0], dead=len(s.deadbytes),
                 subs=sum(a in s.t.ins for a in s.t.calls), named=named, note=sum(1 for v in s.note.values() if v))
 def chk(v):
     import hashlib
@@ -21,13 +21,13 @@ def main():
     for v in TREES:
         if have(v): rows[v] = measure(ref if v == 'U' else Source(v, ref))
     N = 0x80000; P = lambda x: f'{100*x/N:.1f}%'
-    m = rows['U']; ident = lambda m: m['code'] + m['asset'] + m['table'] + m['doc'] + m['free']
+    m = rows['U']; ident = lambda m: m['code'] + m['asset'] + m['table'] + m['doc'] + m['free'] + m['left']
     pct = 100*ident(m)/N; bar = '█'*round(pct/4) + '░'*(25 - round(pct/4))
     t = [f'**USA version: {pct:.1f}% of the ROM identified**', '', f'`{bar}` {pct:.1f}%', '',
-         '| Version | Identified | Code | Parsed assets | Jump tables | Documented tables | Free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |', '|---|---|---|---|---|---|---|---|---|---|---|']
+         '| Version | Identified | Code | Parsed assets | Jump tables | Documented tables | Free space | Leftovers in free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
     for v, m in rows.items():
         nm = v + (f' / {TREES[v]}' if TREES[v] else '')
-        t.append(f"| {nm} | **{P(ident(m))}** | {P(m['code'])} | {P(m['asset'])} | {P(m['table'])} | {P(m['doc'])} | {P(m['free'])} | {P(m['data'])} | {P(m['unk'])} | {m['named']}/{m['subs']} ({100*m['named']//m['subs']}%) | {chk(v)} |")
+        t.append(f"| {nm} | **{P(ident(m))}** | {P(m['code'])} | {P(m['asset'])} | {P(m['table'])} | {P(m['doc'])} | {P(m['free'])} | {P(m['left'])} | {P(m['data'])} | {P(m['unk'])} | {m['named']}/{m['subs']} ({100*m['named']//m['subs']}%) | {chk(v)} |")
     import sound
     q = sound.Program(load('U')); calls = {v['@'] for a, (_, mn, _, v) in q.ins.items() if mn == 'call'}
     calls |= {q.word(0x0f90 + 2*i) for i in range(25)} - {0}

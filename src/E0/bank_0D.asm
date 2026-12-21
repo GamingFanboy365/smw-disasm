@@ -7016,7 +7016,7 @@ loc_0DF07B:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DF1E0: no direct reference found
+; 0DF1E0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FB

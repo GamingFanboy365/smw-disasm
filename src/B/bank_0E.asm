@@ -22,15 +22,15 @@ SPC_Music_0EAEEE:
 
 SPC_Start_0EF0EF:
   .incbin "baserom.sfc",$770EF,4  ; sound
-; 0EF0F3: no direct reference found
+; 0EF0F3: leftovers in free space
   .incbin "baserom.sfc",$770F3,2045
 
   .res 48,$00  ; free space
-; 0EF920: no direct reference found
+; 0EF920: leftovers in free space
   .byte $18,$18,$24,$3C,$24,$3C,$18,$18
 
   .res 58,$00  ; free space
-; 0EF962: no direct reference found
+; 0EF962: leftovers in free space
   .byte $47,$47,$B8,$FF,$47,$7F,$38,$38,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$80,$80,$40,$C0,$80,$80,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -42,7 +42,7 @@ SPC_Start_0EF0EF:
   .byte $00,$00,$18,$18,$24,$3C,$5A,$7E,$5A,$7E,$24,$3C,$18,$18
 
   .res 50,$00  ; free space
-; 0EFA22: no direct reference found
+; 0EFA22: leftovers in free space
   .incbin "baserom.sfc",$77A22,654
 
   .res 848,$00  ; free space

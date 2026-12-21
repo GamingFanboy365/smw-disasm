@@ -10,21 +10,22 @@ regenerate it and notes on how the versions differ and what they leave unused.
 
 `█████████████████████████` 99.9%
 
-| Version | Identified | Code | Parsed assets | Jump tables | Documented tables | Free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |
-|---|---|---|---|---|---|---|---|---|---|---|
-| J / JC | **99.6%** | 25.4% | 58.7% | 0.8% | 9.0% | 5.8% | 0.2% | 0.1% | 1150/1154 (99%) | yes |
-| U / UC | **99.9%** | 25.4% | 59.1% | 0.8% | 9.3% | 5.3% | 0.0% | 0.1% | 1160/1160 (100%) | yes |
-| E0 | **99.6%** | 25.4% | 59.1% | 0.8% | 9.3% | 5.1% | 0.1% | 0.3% | 1138/1156 (98%) | yes |
-| E1 | **97.9%** | 25.4% | 59.2% | 0.8% | 9.3% | 3.3% | 0.1% | 2.0% | 1134/1154 (98%) | yes |
-| SS | **98.2%** | 25.3% | 59.1% | 0.8% | 9.2% | 3.7% | 0.1% | 1.7% | 1151/1155 (99%) | yes |
-| B | **97.4%** | 25.3% | 59.2% | 0.8% | 9.3% | 2.8% | 0.0% | 2.6% | 1108/1157 (95%) | yes |
+| Version | Identified | Code | Parsed assets | Jump tables | Documented tables | Free space | Leftovers in free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| J / JC | **99.9%** | 25.4% | 58.7% | 0.8% | 9.2% | 5.8% | 0.0% | 0.0% | 0.1% | 1159/1159 (100%) | yes |
+| U / UC | **99.9%** | 25.4% | 59.1% | 0.8% | 9.3% | 5.3% | 0.0% | 0.0% | 0.1% | 1161/1161 (100%) | yes |
+| E0 | **99.9%** | 25.4% | 59.1% | 0.8% | 9.3% | 5.1% | 0.2% | 0.0% | 0.1% | 1157/1157 (100%) | yes |
+| E1 | **99.9%** | 25.4% | 59.2% | 0.8% | 9.3% | 3.3% | 1.9% | 0.0% | 0.1% | 1157/1157 (100%) | yes |
+| SS | **99.9%** | 25.3% | 59.1% | 0.8% | 9.4% | 3.7% | 1.5% | 0.0% | 0.1% | 1156/1156 (100%) | yes |
+| B | **99.9%** | 25.4% | 59.2% | 0.8% | 9.3% | 2.8% | 2.5% | 0.0% | 0.1% | 1163/1163 (100%) | yes |
 
 **Sound program:** 100.0% of its 3,646 bytes are code or known tables; 61/61 routines named. Its bytes count as parsed assets above.
 <!-- /progress -->
 
 *Identified* means code reached from the hardware vectors (or listed as unreachable), data whose format the
 tools parse completely, jump tables, tables described in `config/data.txt` or named
-automatically from how the code uses them (`config/inferred.txt`), and filler. It does not mean everything is
+automatically from how the code uses them (`config/inferred.txt`), filler, and stray or leftover bytes in places that are
+empty in the USA version. It does not mean everything is
 **understood**: the names come from reading the code. `docs/testing.md` says how they were tested in an emulator and which never ran.
 Refresh with `python3 tools/progress.py`.
 

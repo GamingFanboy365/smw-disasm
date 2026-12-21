@@ -55,8 +55,9 @@ can't link those to their code; they were found by recording reads in an emulato
 - Trigger the last live routines that never ran in the emulator tests; `docs/testing.md` lists them.
   Enemy names were assigned from the sprite ID each routine handles, cross-checked with a public list of sprite IDs
   and with pictures of each sprite in the emulator.
-  In versions other than the USA one, a few routines that don't match keep their `Sub_` address label.
+  Other versions take their names from matching code: first by following both programs in step, then by pairing routines
+  with the same instructions in the same order. What still differs is named by hand in `config/versions.txt`.
 - Explain the last bytes with no known reader. Many are spare copies of bit masks, or lie inside longer tables.
 - Give better names to the tables in `config/inferred.txt`, and move them to `config/data.txt`.
 - Check the song and effect names in `docs/sounds.md` by listening; they come from the code that requests them.
-- Find out what sprite `$85` was for, and try the unused scroll commands (`$E7` and up) in a level.
+- Find out what sprite `$85` was for.

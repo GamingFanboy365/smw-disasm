@@ -3523,7 +3523,9 @@ CloseSaveMenu:
   jsr QueueStripe
   rtl
 
-; 009C26: no direct reference found
+
+; Player input for the title screen: pairs of buttons and frames, ended by $FF.
+TitleDemoInput:
   .byte $41
 
 Data_009C27:
@@ -5997,7 +5999,7 @@ FadeStepBits:
   .byte $00,$80,$00,$40,$00,$20,$00,$10,$00,$08,$00,$04,$00,$02,$00,$01
   .byte $80,$00,$40,$00,$20,$00,$10,$00,$08,$00,$04,$00,$02,$00,$01,$00
 
-Sub_00AF1E:
+FadeLevelAtGoal:
   ldy LevelEndTimer
   lda FrameCounter
   lsr a
@@ -6007,14 +6009,14 @@ Sub_00AF1E:
   sty LevelEndTimer
 loc_00AF2C:
   cpy #$B0
-  bcs Sub_00AF3C
+  bcs FadeLevelPalette
   lda #$04
   trb $40
   lda #$09
   sta $3E
-  jsl f:Sub_05CBFF
+  jsl f:CourseClearScreen_L
 
-Sub_00AF3C:
+FadeLevelPalette:
   lda FrameCounter
   and #$03
   bne loc_00AFA9
@@ -6178,8 +6180,8 @@ loc_00B019:
   rtl
 
 
-Sub_00B045:
-  jsr Sub_00AF3C
+FadeLevelPaletteAndBackdrop:
+  jsr FadeLevelPalette
   lda $0680
   cmp #$03
   bne loc_00B097
@@ -7013,7 +7015,8 @@ MarkItemMemory_Scratch:
 ItemMemoryBits:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 
-Sub_00C00E:
+; Note that the block at BlockX, BlockY is used, so it stays gone when the player returns.
+MarkItemMemory:
   rep #$30
 .a16
 .i16
@@ -7077,7 +7080,7 @@ BlockToMakeTiles1:
 loc_00C075:
 .a8
 .i8
-  jsr Sub_00C00E
+  jsr MarkItemMemory
 loc_00C078:
 .a8
 .i16
@@ -7122,7 +7125,7 @@ BlockToMakeTiles2:
 loc_00C0C2:
 .a8
 .i8
-  jsr Sub_00C00E
+  jsr MarkItemMemory
 loc_00C0C5:
   rep #$30
 .a16
@@ -7249,7 +7252,7 @@ loc_00C1AC:
 loc_00C1AD:
 .a8
 .i8
-  jsr Sub_00C00E
+  jsr MarkItemMemory
 .a8
 .i16
   rep #$30
@@ -7997,7 +8000,9 @@ loc_00C814:
   jsr GoToSublevel
 loc_00C832:
   jmp loc_00CD2F
-; 00C835: no direct reference found
+
+; Player input for the scene before a castle or ghost house: pairs of buttons and frames, ended by $FF.
+NoYoshiIntroInput:
   .byte $01,$4C,$00,$30,$08,$30,$00,$20,$40,$01,$00,$30,$01,$80,$FF,$01
   .byte $2C,$00,$30,$20,$01,$80,$06,$00,$3A,$01,$30,$00,$30,$08,$30,$00
   .byte $20,$40,$01,$00,$30,$01,$80,$FF
@@ -8102,16 +8107,16 @@ loc_00C902:
   beq loc_00C95D
   lda PlayerInAir
   beq loc_00C922
-  jsr Sub_00CC80
+  jsr PlayerPhysics
 loc_00C922:
   lda $13D2
   bne loc_00C935
-  jsr Sub_00B045
+  jsr FadeLevelPaletteAndBackdrop
   lda $1495
   cmp #$40
   bcc loc_00C95C
 loc_00C931:
-  jsl f:Sub_05CBFF
+  jsl f:CourseClearScreen_L
 loc_00C935:
   ldy #$01
   sty FreezeSprites
@@ -8136,7 +8141,7 @@ loc_00C95C:
   rts
 
 loc_00C95D:
-  jsr Sub_00AF1E
+  jsr FadeLevelAtGoal
   lda $1B99
   bne loc_00C9A2
   lda LevelEndTimer
@@ -8155,7 +8160,7 @@ loc_00C97D:
   lda PlayerXSpeed
   bne loc_00C997
   stz $1411
-  jsr Sub_00CA31
+  jsr ResetIrisRadius
   inc $1B99
   lda #$6E
   sta $1492
@@ -8178,7 +8183,7 @@ loc_00C9B4:
   rts
 
 loc_00C9B5:
-  jsr Sub_00CA37
+  jsr ShrinkKeyholeWindow
   lda #$01
   sta PadHeldA
   jsr PlayerMoveAndCollide
@@ -8249,13 +8254,13 @@ loc_00CA2D:
   rts
 
 
-Sub_00CA31:
+ResetIrisRadius:
   lda #$F0
   sta $1433
   rts
 
 
-Sub_00CA37:
+ShrinkKeyholeWindow:
   lda $1433
   bne loc_00CA3D
   rts
@@ -8263,7 +8268,7 @@ Sub_00CA37:
 loc_00CA3D:
   jsr SetKeyholeWindowCentre
   lda #$FC
-  jsr Sub_00CA60
+  jsr CentreWindowOnPlayer
   lda #$33
   sta $41
   sta $43
@@ -8287,7 +8292,7 @@ SetKeyholeWindowCentre:
   rts
 
 
-Sub_00CA60:
+CentreWindowOnPlayer:
   clc
   adc $1433
   sta $1433
@@ -8472,13 +8477,13 @@ PlayerState_00:
   beq loc_00CC63
   jmp loc_00C902
 loc_00CC63:
-  jsr Sub_00CD7D
+  jsr ScrollCameraLR
   lda FreezeSprites
   bne loc_00CC7F
   stz $13E8
   stz $13DE
   lda $18BD
-  beq Sub_00CC80
+  beq PlayerPhysics
   dec $18BD
   stz PlayerXSpeed
   lda #$0F
@@ -8487,7 +8492,7 @@ loc_00CC7F:
   rts
 
 
-Sub_00CC80:
+PlayerPhysics:
   lda $0D9B
   bpl PlayerMoveAndCollide
   lsr a
@@ -8517,14 +8522,14 @@ Sub_00CC80:
   and #$FFF0
   sta $1438
   sta $14B6
-  jsr Sub_00F9B9
+  jsr PlayerOnTiltedFloor
 .a8
 .i8
   bra loc_00CCBF
 loc_00CCBC:
   jsr PlayerMove
 loc_00CCBF:
-  jsr Sub_00F8E2
+  jsr KeepPlayerInBossArena
   bra loc_00CCD6
 
 PlayerMoveAndCollide:
@@ -8634,7 +8639,8 @@ loc_00CD7C:
   rts
 
 
-Sub_00CD7D:
+; L and R shift the view sideways.
+ScrollCameraLR:
   lda $1411
   beq loc_00CD7C
   ldy $13FE
@@ -9709,11 +9715,13 @@ loc_00D744:
   rts
 
 
-Data_00D745:
+; Added to the rising or falling speed each frame, 16 bits. About 15% more than the bytes the USA version has here.
+CapeFlightGravity:
   .byte $E6,$06,$73,$03,$99,$04,$66,$12,$20,$F2,$26,$01,$73,$03,$99,$04
   .byte $C0,$05,$E6,$06
 
-Data_00D759:
+; Fastest fall in each state, 16 bits; the same limits as the USA version.
+CapeFlightFallLimits:
   .byte $00,$40,$00,$40,$00,$20,$00,$40,$00,$40,$00,$40,$00,$40,$00,$40
   .byte $00,$40,$00,$40
 
@@ -9723,7 +9731,9 @@ HandleCapeFlight_Limit:
 
 Data_00D77B:
   .byte $00
-; 00D77C: no direct reference found
+
+; Use: compared with a value.
+HandleCapeFlight_Limit2:
   .byte $01,$00,$10,$00,$30,$00,$30,$00,$38,$00,$38,$00,$40
 
 ; Use: $1407.
@@ -9948,9 +9958,9 @@ loc_00D8FA:
 .i8
   lda $7C
   bmi loc_00D917
-  cmp Data_00D759,y
+  cmp CapeFlightFallLimits,y
   bcc loc_00D90B
-  lda Data_00D759,y
+  lda CapeFlightFallLimits,y
 loc_00D90B:
   ldx PlayerInAir
   beq loc_00D917
@@ -9960,7 +9970,7 @@ loc_00D90B:
   stx PlayerInAir
 loc_00D917:
   clc
-  adc Data_00D745,y
+  adc CapeFlightGravity,y
   sep #$20
 .a8
 .i8
@@ -13449,7 +13459,7 @@ Data_00F8D8:
 BossRoomType:
   .byte $12,$00,$00,$00,$ED,$FF
 
-Sub_00F8E2:
+KeepPlayerInBossArena:
 .a8
 .i8
   jsr ClearPlayerBlocked
@@ -13517,7 +13527,7 @@ loc_00F93E:
   bpl loc_00F947
   jmp loc_00F987
 loc_00F947:
-  jsr Sub_00F998
+  jsr SetPlayerPivotPoint
   bcs loc_00F952
   jsr PlayerFloorCheck
   jmp loc_00F987
@@ -13535,7 +13545,7 @@ loc_00F952:
   and #$00F0
   sta $14B6
   sta $1438
-  jsr Sub_00F9B9
+  jsr PlayerOnTiltedFloor
 loc_00F973:
 .a8
 .i8
@@ -13565,7 +13575,7 @@ loc_00F987:
 loc_00F995:
   jmp loc_00E97C
 
-Sub_00F998:
+SetPlayerPivotPoint:
   rep #$20
 .a16
 .i8
@@ -13578,7 +13588,7 @@ Sub_00F998:
   adc #$0020
   sta $14B6
 
-Sub_00F9AC:
+TiltedFloorContact:
   sep #$20
 .a8
 .i8
@@ -13591,7 +13601,7 @@ Sub_00F9AC:
   rts
 
 
-Sub_00F9B9:
+PlayerOnTiltedFloor:
 .a16
 .i8
   lda $36
@@ -13599,7 +13609,7 @@ Sub_00F9B9:
   eor #$FFFF
   inc a
   sta $36
-  jsr Sub_00F9AC
+  jsr TiltedFloorContact
 .a8
 .i8
   rep #$20

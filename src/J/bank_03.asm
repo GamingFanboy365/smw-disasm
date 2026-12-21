@@ -6359,7 +6359,8 @@ loc_03AE5E:
   rts
 
 
-Data_03AE5F:
+; Use: SpriteTimerA.
+PeachMain_SpriteTimerA:
   .byte $08,$08,$00,$10,$08,$08,$00,$08,$08,$08,$08,$08,$08,$00,$08,$08
   .byte $08,$08,$10,$08,$08,$08,$00,$08,$03,$38,$04,$10,$04,$10,$0C,$08
   .byte $08,$08,$08,$08,$08,$04,$0C,$04,$10,$00,$08,$08,$08,$08,$08,$08
@@ -6373,7 +6374,7 @@ loc_03AEAB:
   cpy #$4C
   beq loc_03AEC4
   inc $1921
-  lda Data_03AE5F,y
+  lda PeachMain_SpriteTimerA,y
   sta SpriteTimerA,x
 loc_03AEC3:
   rts
@@ -9882,7 +9883,8 @@ loc_03D4EA:
 DrawPeachMessage_X:
   .byte $28,$30
 
-Data_03D528:
+; Use: sprite buffer, tile.
+DrawPeachMessage_Tile:
   .byte $88,$0E,$30,$30,$89,$0E,$38,$30,$8A,$0E,$38,$28,$8B,$0E,$48,$30
   .byte $88,$0E,$50,$30,$8C,$0E,$58,$30,$8D,$0E,$58,$28,$8B,$0E,$60,$30
   .byte $8E,$0E,$68,$30,$98,$0E,$70,$30,$99,$0E,$78,$30,$9A,$0E,$80,$30
@@ -9920,7 +9922,7 @@ loc_03D662:
   tax
   lda DrawPeachMessage_X,x
   sta $0200,y
-  lda Data_03D528,x
+  lda DrawPeachMessage_Tile,x
   sta $0202,y
   phy
   tya
@@ -10695,7 +10697,7 @@ SPC_Music_03E400:
 
 SPC_Start_03FDCA:
   .incbin "baserom.sfc",$1FDCA,4  ; sound
-; 03FDCE: no direct reference found
+; 03FDCE: leftovers in free space
   .byte $E8
 
   .res 17,$00  ; free space

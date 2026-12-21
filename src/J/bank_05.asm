@@ -1997,7 +1997,8 @@ Layer3Tilemap0B:
 
   .res 30,$FF  ; free space
 
-Data_05A580:
+; VRAM address of each message box line.
+MessageLineAddresses:
   .byte $51,$67,$51,$27,$50,$E7,$50,$A7
 
 ; Level for each message; bit 7 selects the second box.
@@ -2154,7 +2155,7 @@ loc_05AD79:
   tax
   ldy #$0006
 loc_05AD8D:
-  lda Data_05A580,y
+  lda MessageLineAddresses,y
   sta f:$7F837D,x
   xba
   clc
@@ -2361,13 +2362,28 @@ loc_05AF11:
 
 LevelFlagBits:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
-; 05AF1A: no direct reference found
-  .byte $98,$29,$07,$48,$98,$4A,$4A,$4A,$AA,$BD,$02,$1F,$FA,$3F,$12,$AF
-  .byte $05,$6B
+
+; UNREACHABLE. Reads bit Y of the level flags at $1F02.
+Dead_ReadLevelFlag:
+  tya
+  and #$07
+  pha
+  tya
+  lsr a
+  lsr a
+  lsr a
+  tax
+  lda $1F02,x
+  plx
+  and f:LevelFlagBits,x
+  rtl
+
 
 Stripe01:
   .incbin "baserom.sfc",$2AF2C,893  ; tilemap
-; 05B2A9: no direct reference found
+
+; Stripe images of the file menus.
+FileSelectText:
   .byte $52,$28,$40,$1C,$FC,$38,$52,$68,$40,$1C,$FC,$38,$52,$0A,$00,$1F
   .byte $84,$30,$85,$30,$86,$30,$FC,$38,$FC,$38,$71,$31,$FC,$38,$24,$38
   .byte $24,$38,$24,$38,$30,$31,$3B,$31,$32,$31,$33,$31,$34,$31,$FC,$38

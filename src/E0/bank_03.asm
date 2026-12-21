@@ -7790,7 +7790,7 @@ BigBooBossFadePalettes:
   .res 30,$00  ; free space
 
   .res 32,$FF  ; free space
-; 03BA40: no direct reference found
+; 03BA40: leftovers in free space
   .byte $01
 
   .res 31,$00  ; free space
@@ -7872,7 +7872,7 @@ BigBooBossFadePalettes:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 03BF40: no direct reference found
+; 03BF40: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$40,$00,$00
 
@@ -10793,7 +10793,7 @@ loc_03E042:
   plx
   rtl
 
-; 03E05C: no direct reference found
+; 03E05C: leftovers in free space
   .byte $FF,$FF,$FF,$FF
 
   .res 32,$00  ; free space

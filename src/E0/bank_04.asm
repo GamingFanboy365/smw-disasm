@@ -3414,7 +3414,7 @@ LevelNames:
   .byte $C0,$02,$0B,$00,$0A,$00,$09,$00,$08,$00,$C0,$02,$00,$1C,$00,$1D
   .byte $00,$1E,$E0,$00,$C0,$02,$C0,$02,$D2,$02,$C0,$02,$D3,$02,$C0,$02
   .byte $D1,$02,$D4,$02,$D5,$02,$C0,$02,$C0,$02
-; 04A1B6: no direct reference found
+; 04A1B6: leftovers in free space
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
 
   .res 32,$00  ; free space
@@ -5661,7 +5661,7 @@ loc_04EF38:
   ldy #$0028
 loc_04EF3B:
   jmp loc_04EDE6
-; 04EF3E: no direct reference found
+; 04EF3E: leftovers in free space
   .byte $00,$00
 
   .res 32,$FF  ; free space
@@ -5673,7 +5673,7 @@ loc_04EF3B:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 04EFE0: no direct reference found
+; 04EFE0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$9F,$FF,$FF,$BB,$E2,$FF,$FF,$BE,$50,$FF,$FF,$51,$FD,$FF,$FF
@@ -7608,10 +7608,10 @@ loc_04FF98:
   sta $0EB5,x
   rts
 
-; 04FFB1: no direct reference found
+; 04FFB1: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
   .res 32,$FF  ; free space
-; 04FFE0: no direct reference found
+; 04FFE0: leftovers in free space
   .byte $00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$04,$48,$00,$00,$00,$00
   .byte $00,$00,$80,$02,$00,$00,$04,$00,$00,$00,$18,$00,$00,$00,$00,$00

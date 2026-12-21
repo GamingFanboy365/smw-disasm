@@ -60,7 +60,7 @@ GFX31:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFD60: no direct reference found
+; 0BFD60: leftovers in free space
   .byte $10
 
   .res 31,$00  ; free space
@@ -70,13 +70,13 @@ GFX31:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFDE0: no direct reference found
+; 0BFDE0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20
 
   .res 21,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFE20: no direct reference found
+; 0BFE20: leftovers in free space
   .byte $00,$08,$03
 
   .res 29,$00  ; free space
@@ -90,13 +90,13 @@ GFX31:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFEE0: no direct reference found
+; 0BFEE0: leftovers in free space
   .byte $80,$00,$C0,$00,$00,$00,$00,$02
 
   .res 24,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFF20: no direct reference found
+; 0BFF20: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$08,$00,$00,$00,$20,$00,$00,$10
 
   .res 18,$00  ; free space
@@ -106,12 +106,12 @@ GFX31:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFFA0: no direct reference found
+; 0BFFA0: leftovers in free space
   .byte $00,$00,$80
 
   .res 29,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFFE0: no direct reference found
+; 0BFFE0: leftovers in free space
   .byte $00,$20,$01,$00,$00,$00,$20,$11,$00,$00,$24,$18,$00,$00,$C4,$3C
   .byte $00,$00,$00,$88,$00,$00,$43,$85,$00,$00,$06,$00,$00,$00,$46,$28

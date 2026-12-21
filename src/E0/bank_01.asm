@@ -14143,7 +14143,7 @@ loc_01E293:
   sta $1E52,y
   rts
 
-; 01E2B7: no direct reference found
+; 01E2B7: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF
   .byte $FF,$13,$14,$15,$16,$17,$18,$19
 
@@ -18111,10 +18111,10 @@ TiltBallFloorContact:
   plx
   rts
 
-; 01FFBF: no direct reference found
+; 01FFBF: leftovers in free space
   .byte $00
 
   .res 32,$FF  ; free space
-; 01FFE0: no direct reference found
+; 01FFE0: leftovers in free space
   .byte $00,$00,$43,$00,$00,$00,$08,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$40,$00,$00,$00,$00,$20,$00,$00,$00,$20,$00,$00,$02,$82

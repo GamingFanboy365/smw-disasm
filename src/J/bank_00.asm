@@ -672,7 +672,8 @@ Data_0084B9:
 Data_0084BA:
   .byte $83
 
-Data_0084BB:
+; Address of each stripe image, three bytes each, indexed by StripeImage.
+StripeImagePointers:
   .byte $7F,$2C,$AF,$05,$00,$A4,$04,$A8,$AC,$05,$F2,$B3,$05,$00,$BC,$0C
   .byte $58,$B3,$05,$9F,$81,$04,$E0,$81,$04,$91,$F4,$04,$B3,$B3,$05,$4C
   .byte $C3,$0C,$0D,$C3,$0C,$C6,$C2,$0C,$85,$C2,$0C,$4A,$C4,$0C,$03,$C4
@@ -692,7 +693,7 @@ UploadStripe:
   sta $00
   lda Data_0084BA,y
   sta $01
-  lda Data_0084BB,y
+  lda StripeImagePointers,y
   sta $02
   jsr WriteStripe
   lda StripeImage
@@ -3561,7 +3562,7 @@ loc_009C42:
   sta $0109
   jsr InitNewSaveData
   ldy #$0E
-  jsr Sub_009CE2
+  jsr DrawFileSelectText
   lda #$FF
   sta f:$7F8419
   jmp loc_0093AC
@@ -3600,7 +3601,7 @@ GameMode_08:
   bne loc_009C89
   stz $0DDE
   ldy #$0C
-  jmp Sub_009CE2
+  jmp DrawFileSelectText
 loc_009C89:
   stx $010A
   jsr CheckSaveFile
@@ -3653,10 +3654,12 @@ SetBackdropColour:
   rts
 
 
-Data_009CD2:
+; Tiles added to the file menu, two bytes each.
+FileSelectMarks:
   .byte $D4,$31,$FC,$38,$9D,$31,$FC,$38,$8D,$31,$FC,$38,$FC,$38,$FC,$38
 
-Sub_009CE2:
+; Draw the file menu with each file's state.
+DrawFileSelectText:
   stz $05
 loc_009CE4:
   sty $06
@@ -3701,7 +3704,7 @@ loc_009D19:
   sta f:$7F838F,x
   ldy $06
 loc_009D33:
-  lda Data_009CD2,y
+  lda FileSelectMarks,y
   sta f:$7F8383,x
   inx
   inx
@@ -6993,7 +6996,8 @@ MarkItemMemory_Scratch:
 ItemMemoryBits:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 
-Sub_00BFAD:
+; Note that the block at BlockX, BlockY is used, so it stays gone when the player returns.
+MarkItemMemory:
   rep #$30
 .a16
 .i16
@@ -7057,7 +7061,7 @@ BlockToMakeTiles1:
 loc_00C014:
 .a8
 .i8
-  jsr Sub_00BFAD
+  jsr MarkItemMemory
 loc_00C017:
 .a8
 .i16
@@ -7102,7 +7106,7 @@ BlockToMakeTiles2:
 loc_00C061:
 .a8
 .i8
-  jsr Sub_00BFAD
+  jsr MarkItemMemory
 loc_00C064:
   rep #$30
 .a16
@@ -7229,7 +7233,7 @@ loc_00C14B:
 loc_00C14C:
 .a8
 .i8
-  jsr Sub_00BFAD
+  jsr MarkItemMemory
 .a8
 .i16
   rep #$30
@@ -8489,12 +8493,12 @@ Dead_FreeMovement:
   asl a
   asl a
   ldx #$00
-  jsr Sub_00CC3F
+  jsr DebugMoveAxis
   lda PadHeldA
   and #$0C
   ldx #$02
 
-Sub_00CC3F:
+DebugMoveAxis:
   bit PadHeldA
   bvc loc_00CC45
   ora #$02

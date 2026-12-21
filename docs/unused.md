@@ -89,8 +89,25 @@ The pictures and behaviour below come from placing each one in a level in an emu
 | `$CE` | Generator of parachuting Goombas and Bob-ombs mixed; `$CC` and `$CD` are used | works |
 | `$DF` | Shell made from sprite `$09`, the bouncing green winged Koopa | works, as a green shell |
 | `$E4` | Group of twenty bats waiting along the ceiling, dropping one by one (cluster sprite `$08`) | works |
-| `$E7`, `$EB`, `$EC`, `$ED`, `$F1` | Scroll commands with working set-up code. `$E7` shares its set-up with `$E8` | not tried |
-| `$EE`, `$F0` | Scroll commands with little or no code: `$EE` is empty, `$F0` only has a second-layer half | not tried |
+| `$E7`, `$EB`, `$EC`, `$ED` | Scroll commands that work; see below | yes |
+| `$EE`, `$F0`, `$F1` | Scroll commands that are empty or incomplete; see below | yes, no effect or broken |
+
+### Scroll commands
+
+A scroll command is a sprite entry whose first byte, divided by 4, is a setting. Each unused one was put in level 105
+(USA version) with a header that lets the second layer move freely, and the camera was recorded while the player stood still.
+
+| ID | What happens |
+|---|---|
+| `$E7` | The same as `$E8`, which levels do use: the screen scrolls by itself along a preset path |
+| `$EB` | The second layer slides up (setting 0) or down (setting 1), picking up speed, and wraps around for ever |
+| `$EC` | The first layer scrolls right by itself at half a pixel per frame. The second layer is held still |
+| `$ED` | After a wait of about a second and a half, the second layer moves 144 pixels and stops. The code also makes it shake by a pixel late in the wait |
+| `$EE` | Nothing. All its handlers are a bare `RTS` |
+| `$F0` | Nothing. It is only handled as a second-layer command, but a sprite entry sets it as a first-layer one |
+| `$F1` | Broken. Its set-up replaces the command with pairs of `$E9` and `$EC`, so its own routine (`05C32E`) is never selected. Settings 0, 1 and 3 did nothing; setting 2 threw the second layer far off its place |
+
+Level 105 was not built for them, so its second layer looked wrong during some of these tests.
 
 **Not unused after all.** These are never placed, but the game creates them:
 
@@ -169,6 +186,9 @@ No static path reaches these. See `config/dead_code.txt` for the full list.
 | `02D0EA` | `Dead_ReadBlockAhead` | Reads the block next to a sprite; the live entry above jumps over it |
 | `05BD7B`, `05C1AE` | `Dead_ScrollSetup`, `Dead_ScrollRun` | A layer 2 scroll routine and its set-up |
 | `049E9B` | `Dead_HexToDecimal` | Number conversion |
+| `05B363` | `Dead_ReadLevelFlag` | Reads bit Y of the flags at `$1F02`; in every version |
+| `01C062` | `Dead_RaiseSprite` | Moves a sprite up 76 pixels; in every version |
+| `049253`, `049667` (B) | `Dead_MapSpotDirections`, `Dead_OpenOppositePath` | Only in the US prototype. Map code that would test which directions are open, and open the way back |
 
 ## Sound
 
@@ -184,6 +204,13 @@ From `python3 tools/sound.py U`, which follows every song and effect the way the
   alone. No request for any of them was found. `docs/sounds.md` lists what every song and effect is used for.
 - **Effects** with no request found: `$1A` and `$1B` on port 0; `$0D` and `$14` on port 3. Port 3 `$0D` is the
   same data as `$0C`. This is a static search, so a request built in an unusual way could be missed.
+
+## Stray bytes in free space
+
+The empty parts of the Japanese and USA versions are clean. In E1 and SS (and a little in E0) the same places hold rows
+of 32 bytes, alternately `$00` and `$FF`, with single bits flipped here and there: about 9,800 bytes in E1 and 8,100 in SS
+are not part of a clean run. Nothing refers to them and they form no format the tools know. Their origin is unknown; memory
+that was never written before the ROM image was saved would look like this. The source marks them as leftovers.
 
 ## Leftovers from another game
 

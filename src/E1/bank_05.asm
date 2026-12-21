@@ -82,7 +82,8 @@ loc_05809C:
   rtl
 
 
-Data_05809E:
+; Stripe that clears part of the screen before a level is drawn. Not in any other version.
+LoadLevelClearStripe:
   .byte $20,$00,$5F,$FE,$FA,$18,$30,$00,$5F,$FE,$FA,$18,$FF
 
 LoadWholeLevel:
@@ -90,7 +91,7 @@ LoadWholeLevel:
   sep #$20
   ldx #$0C
 loc_0580B0:
-  lda f:Data_05809E,x
+  lda f:LoadLevelClearStripe,x
   sta f:$7F837D,x
   dex
   bpl loc_0580B0
@@ -114,10 +115,10 @@ loc_0580B0:
   sta $55
 loc_0580E2:
   rep #$30
-  jsl f:Sub_058911
+  jsl f:WholeLevelFirstPass
 .a8
 .i8
-  jsl f:Sub_05897A
+  jsl f:WholeLevelSecondPass
   jsl f:UploadLevelTiles
   rep #$30
 .a16
@@ -1224,7 +1225,7 @@ JumpTable_0588B1:
   .faraddr loc_058C95
   .faraddr loc_058BB2
 
-Sub_058911:
+WholeLevelFirstPass:
 .a16
 .i16
   sep #$30
@@ -1267,7 +1268,7 @@ JumpTable_05891A:
   .faraddr loc_0589F3
   .faraddr loc_0589F3
 
-Sub_05897A:
+WholeLevelSecondPass:
   sep #$30
   lda LevelMode
   jsl f:JumpThroughTable24
@@ -1966,7 +1967,7 @@ loc_058DFE:
 .i8
   rtl
 
-; 058E3E: no direct reference found
+; 058E3E: leftovers in free space
   .byte $FF,$FF
 
   .res 32,$00  ; free space
@@ -1976,7 +1977,7 @@ loc_058DFE:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 058EC0: no direct reference found
+; 058EC0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$01
 
   .res 25,$00  ; free space
@@ -1994,7 +1995,7 @@ loc_058DFE:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 058FC0: no direct reference found
+; 058FC0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $FF,$FF,$3B,$5F,$FF,$FF,$62,$ED,$FF,$FF,$53,$5E,$FF,$FF,$FD,$7F
@@ -2401,9 +2402,22 @@ loc_05B35A:
 
 LevelFlagBits:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
-; 05B363: no direct reference found
-  .byte $98,$29,$07,$48,$98,$4A,$4A,$4A,$AA,$BD,$02,$1F,$FA,$3F,$5B,$B3
-  .byte $05,$6B
+
+; UNREACHABLE. Reads bit Y of the level flags at $1F02.
+Dead_ReadLevelFlag:
+  tya
+  and #$07
+  pha
+  tya
+  lsr a
+  lsr a
+  lsr a
+  tax
+  lda $1F02,x
+  plx
+  and f:LevelFlagBits,x
+  rtl
+
 
 Stripe01:
   .incbin "baserom.sfc",$2B375,921  ; tilemap
@@ -2576,7 +2590,7 @@ loc_05BB98:
   plb
   rtl
 
-; 05BBB6: no direct reference found
+; 05BBB6: leftovers in free space
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$0D,$28,$00,$00,$44,$10
   .byte $00,$00,$82,$80,$00,$00,$20,$40,$00,$00,$00,$24,$00,$00,$82,$10
   .byte $00,$00,$00,$20,$00,$00,$00,$20,$00,$00
@@ -4740,16 +4754,16 @@ InitFirstScrollCommand_To144E:
 RunSecondScrollCommand_Scratch:
   .byte $72,$60,$42,$22,$02,$40,$22,$20,$10
 
-Sub_05CBFF:
+CourseClearScreen_L:
   phb
   phk
   plb
-  jsr Sub_05CC07
+  jsr CourseClearScreen
   plb
   rtl
 
 
-Sub_05CC07:
+CourseClearScreen:
   lda MapProcess
   jsl f:JumpThroughTable16
 
@@ -4854,7 +4868,7 @@ loc_05CCF9:
   sep #$10
 .a8
 .i8
-  jsr Sub_05CE4C
+  jsr CalculateTimeBonus
   rep #$20
 .a16
 .i8
@@ -4863,7 +4877,7 @@ loc_05CCF9:
   sta $0F40
   ldx #$42
   ldy #$00
-  jsr Sub_05CDFD
+  jsr BonusToDigits
   ldx #$00
 loc_05CD10:
   lda f:$7F83BD,x
@@ -4969,7 +4983,7 @@ Data_05CDEB:
   .byte $10,$27,$00,$00,$E8,$03,$00,$00,$64,$00,$00,$00,$0A,$00,$00,$00
   .byte $01,$00
 
-Sub_05CDFD:
+BonusToDigits:
 .a16
 .i8
   lda f:$7F837B,x
@@ -5003,7 +5017,7 @@ loc_05CE2F:
   iny
   iny
   cpy #$14
-  bne Sub_05CDFD
+  bne BonusToDigits
   rts
 
 
@@ -5015,7 +5029,7 @@ TimeHundreds:
 CalculateTimeBonus_WRMPYA:
   .byte $00,$0A,$14,$1E,$28,$32,$3C,$46,$50,$5A
 
-Sub_05CE4C:
+CalculateTimeBonus:
 .a8
 .i8
   rep #$20
@@ -5173,7 +5187,7 @@ loc_05CF59:
   adc #$0006
   tax
   ldy #$00
-  jsr Sub_05CDFD
+  jsr BonusToDigits
   lda f:$7F837B
   clc
   adc #$0008
@@ -5236,7 +5250,7 @@ loc_05CFDC:
 loc_05CFE9:
   rts
 
-; 05CFEA: no direct reference found
+; 05CFEA: leftovers in free space
   .byte $AA,$00,$00,$00,$22,$48,$00,$00,$25,$68,$00,$00,$1D,$63,$00,$00
   .byte $53,$01,$00,$00,$00,$44
 
@@ -5951,12 +5965,12 @@ loc_05DC45:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DD20: no direct reference found
+; 05DD20: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04
 
   .res 32,$FF  ; free space
-; 05DD60: no direct reference found
+; 05DD60: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$00,$00,$00
 
@@ -5969,7 +5983,7 @@ loc_05DC45:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DE20: no direct reference found
+; 05DE20: leftovers in free space
   .byte $00,$00,$10
 
   .res 29,$00  ; free space
@@ -5999,7 +6013,7 @@ loc_05DC45:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DFE0: no direct reference found
+; 05DFE0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04
 
   .res 18,$00  ; free space

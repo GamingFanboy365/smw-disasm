@@ -3582,7 +3582,7 @@ loc_0DBB59:
 loc_0DBB63:
   ldx #$0E
   jmp loc_0DA8C3
-; 0DBB68: no direct reference found
+; 0DBB68: leftovers in free space
   .byte $BD,$0D,$82,$BD,$0D,$82,$BD,$0D,$82,$BD,$0D,$82,$BD,$0D,$82,$BD
   .byte $0D,$82,$BD,$0D,$82,$BD,$0D,$82,$BD,$0D,$82,$BD,$0D,$82,$BD,$0D
   .byte $82,$BD,$0D,$82,$BD,$0D,$82,$BD,$0D,$82,$BD,$0D,$82,$BD,$0D,$82
@@ -4149,7 +4149,7 @@ loc_0DC606:
   sta [$6B],y
   rts
 
-; 0DC620: no direct reference found
+; 0DC620: leftovers in free space
   .byte $0E,$B0,$C9,$04,$BC,$C0,$64,$FE,$FC,$8B,$FE,$8C,$8F,$6B,$17,$69
   .byte $68,$59,$69,$97,$17,$69,$94,$59,$69,$FE,$AB,$33,$FD,$2C,$33,$FC
   .byte $EC,$35,$26,$BC,$69,$69,$97,$69,$24,$BD,$22,$58,$BD,$22,$94,$97
@@ -4915,7 +4915,7 @@ loc_0DD267:
   bne loc_0DD25D
   rts
 
-; 0DD282: no direct reference found
+; 0DD282: leftovers in free space
   .byte $6A,$94,$69,$F0,$FF,$FF,$FF,$6E,$17,$D9,$6E,$55,$D9,$6E,$97,$D9
   .byte $9E,$B3,$D9,$2B,$C2,$D9,$6B,$C2,$D9,$70,$1B,$DA,$71,$9B,$C9,$8B
   .byte $B5,$C9,$2F,$C9,$C9,$6F,$D8,$C9,$6F,$C8,$C9,$F0,$FF,$FF,$FF,$F0
@@ -6997,7 +6997,7 @@ loc_0DF07B:
   bpl loc_0DF07B
   rts
 
-; 0DF08A: no direct reference found
+; 0DF08A: leftovers in free space
   .incbin "baserom.sfc",$6F08A,630
 
 Text_Cast:
@@ -7014,7 +7014,7 @@ Text_Cast:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DFEE0: no direct reference found
+; 0DFEE0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $FF,$BC,$FF,$FF,$BF,$F7,$FF,$FF,$77,$8E,$FF,$FF,$FD,$FE,$FF,$FF

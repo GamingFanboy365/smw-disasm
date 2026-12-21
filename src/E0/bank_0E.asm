@@ -264,6 +264,6 @@ SPC_Start_0EF0D7:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0EFFE0: no direct reference found
+; 0EFFE0: leftovers in free space
   .byte $00,$00,$4A,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$00,$00,$00,$80,$00

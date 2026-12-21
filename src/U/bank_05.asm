@@ -2357,9 +2357,22 @@ loc_05B35A:
 
 LevelFlagBits:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
-; 05B363: no direct reference found
-  .byte $98,$29,$07,$48,$98,$4A,$4A,$4A,$AA,$BD,$02,$1F,$FA,$3F,$5B,$B3
-  .byte $05,$6B
+
+; UNREACHABLE. Reads bit Y of the level flags at $1F02.
+Dead_ReadLevelFlag:
+  tya
+  and #$07
+  pha
+  tya
+  lsr a
+  lsr a
+  lsr a
+  tax
+  lda $1F02,x
+  plx
+  and f:LevelFlagBits,x
+  rtl
+
 
 Stripe01:
   .incbin "baserom.sfc",$2B375,905  ; tilemap

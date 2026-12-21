@@ -153,6 +153,7 @@ No level, graphics, sound or text changes. (E1's text is the same too.) The work
   slower-than-one-pixel movement now goes through the hardware multiplier (`00DC51`).
 - The player's table speeds are 25% higher per frame: 20, 36 and 48 become 25, 45 and 60 (`PlayerTopSpeed`). Speeding up
   and slowing down are raised too. Thrown items go from 46 and 52 to 55 and 62.
+- Cape flight uses 16-bit gravity (`CapeFlightGravity`, `00D745`), about 15% stronger than the USA bytes. The fall limits are the same.
 - Jump take-off speeds are not changed (`PlayerGroundControl_PlayerYSpeed`). Gravity is instead: 3, 4, 5 and 6 become
   3.45, 4.6, 5.75 and 6.9, so its table needs a fraction byte (before `00D76D`).
 - Walking steps are shown for longer at most speeds (`PlayerWalkFrameTime`; E1 adjusts them again).
@@ -166,6 +167,7 @@ No level, graphics, sound or text changes. (E1's text is the same too.) The work
 - Sets the 239-line display bit (`SETINI`, `008A79`), then adjusts everything that depended on 224 lines: window
   tables, off-screen tests, and boss arena positions.
 - Graphics files 18, 29, 2A and 2B are changed, consistent with a taller title frame.
+- Drawing a level first clears part of the screen with a small stripe image (`LoadLevelClearStripe`, `05809E`). No other version does this.
 - One castle tile (`$086`, tileset 1) has its top half no longer flipped upside down (`0DBC99`, `0DBC9D`).
 - The unpacker reads back-reference offsets low byte first, as in Japan, and the files are packed to match.
 
@@ -173,6 +175,8 @@ No level, graphics, sound or text changes. (E1's text is the same too.) The work
 
 - **No saving.** The save routines at `009B80`, `009BA8` and `009BC9` are reduced to a bare `RTL`, and the
   erase-file and file-select screens are replaced by a start-world selector.
+- The selector offers seven start worlds. Each has its own list of beaten map levels (`WorldSelectFlags`, `009D99`) and a
+  41-byte record of map events and player positions (`WorldSelectMapState`, `009DFD`), copied into the save buffer.
 - The intro message moves on by itself after a delay (`05B110` in SS).
 - Start+Select no longer leaves a beaten level; the routine is gone (`00A25B`).
 - Castle scenes can be hurried along with a button (`0CC951`).

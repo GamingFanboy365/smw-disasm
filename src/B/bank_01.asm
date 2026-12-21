@@ -18105,7 +18105,7 @@ TiltBallFloorContact:
   plx
   rts
 
-; 01FFBF: no direct reference found
+; 01FFBF: leftovers in free space
   .byte $00
 
   .res 32,$FF  ; free space

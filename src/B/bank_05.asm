@@ -1953,7 +1953,7 @@ loc_058DD9:
 .i8
   rtl
 
-; 058E19: no direct reference found
+; 058E19: leftovers in free space
   .byte $FF,$1A,$85,$0E,$A5,$0F,$10,$03,$49,$FF,$1A,$C5,$0E,$90,$03,$A4
   .byte $00,$60,$A5,$01,$1A,$1A,$A8,$60,$A0,$00,$A5,$22,$38,$FD,$10,$0D
   .byte $85,$0F,$A5,$23,$FD,$30,$0D,$10,$01,$C8,$60,$A0,$00,$A5,$20,$18
@@ -2387,9 +2387,22 @@ loc_05B351:
 
 LevelFlagBits:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
-; 05B35A: no direct reference found
-  .byte $98,$29,$07,$48,$98,$4A,$4A,$4A,$AA,$BD,$02,$1F,$FA,$3F,$52,$B3
-  .byte $05,$6B
+
+; UNREACHABLE. Reads bit Y of the level flags at $1F02.
+Dead_ReadLevelFlag:
+  tya
+  and #$07
+  pha
+  tya
+  lsr a
+  lsr a
+  lsr a
+  tax
+  lda $1F02,x
+  plx
+  and f:LevelFlagBits,x
+  rtl
+
 
 Stripe01:
   .incbin "baserom.sfc",$2B36C,893  ; tilemap
@@ -2562,7 +2575,7 @@ loc_05BB73:
   plb
   rtl
 
-; 05BB91: no direct reference found
+; 05BB91: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
   .res 32,$FF  ; free space
@@ -4728,16 +4741,16 @@ InitFirstScrollCommand_To144E:
 RunSecondScrollCommand_Scratch:
   .byte $72,$60,$42,$20,$10,$40,$22,$20,$10
 
-Sub_05CBFF:
+CourseClearScreen_L:
   phb
   phk
   plb
-  jsr Sub_05CC07
+  jsr CourseClearScreen
   plb
   rtl
 
 
-Sub_05CC07:
+CourseClearScreen:
   lda MapProcess
   jsl f:JumpThroughTable16
 
@@ -4842,7 +4855,7 @@ loc_05CCF9:
   sep #$10
 .a8
 .i8
-  jsr Sub_05CE4C
+  jsr CalculateTimeBonus
   rep #$20
 .a16
 .i8
@@ -4851,7 +4864,7 @@ loc_05CCF9:
   sta $0F40
   ldx #$42
   ldy #$00
-  jsr Sub_05CDFD
+  jsr BonusToDigits
   ldx #$00
 loc_05CD10:
   lda f:$7F83BD,x
@@ -4957,7 +4970,7 @@ Data_05CDEB:
   .byte $10,$27,$00,$00,$E8,$03,$00,$00,$64,$00,$00,$00,$0A,$00,$00,$00
   .byte $01,$00
 
-Sub_05CDFD:
+BonusToDigits:
 .a16
 .i8
   lda f:$7F837B,x
@@ -4991,7 +5004,7 @@ loc_05CE2F:
   iny
   iny
   cpy #$14
-  bne Sub_05CDFD
+  bne BonusToDigits
   rts
 
 
@@ -5003,7 +5016,7 @@ TimeHundreds:
 CalculateTimeBonus_WRMPYA:
   .byte $00,$0A,$14,$1E,$28,$32,$3C,$46,$50,$5A
 
-Sub_05CE4C:
+CalculateTimeBonus:
 .a8
 .i8
   rep #$20
@@ -5161,7 +5174,7 @@ loc_05CF59:
   adc #$0006
   tax
   ldy #$00
-  jsr Sub_05CDFD
+  jsr BonusToDigits
   lda f:$7F837B
   clc
   adc #$0008

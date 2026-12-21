@@ -27,6 +27,18 @@ def plain(files):
     for ln in (x for f in files if os.path.exists(os.path.join(CFG, f)) for x in cfg(f)):
         p = ln.split(None, 3); yield int(p[0], 16), int(p[1]), p[2], p[3] if len(p) > 3 else ''
 
+def own(v):
+    """config/versions.txt: names and tables of one version."""
+    nm, tb, wide = {}, [], set()
+    for ln in cfg('versions.txt'):
+        p = ln.split(None, 4)
+        if p[0] != v: continue
+        if p[2].isdigit(): tb.append((int(p[1], 16), int(p[2]), p[3], p[4] if len(p) > 4 else ''))
+        else:
+            nm[int(p[1], 16)] = (p[2].split('/')[0], ' '.join(p[3:]))
+            if '/16' in p[2]: wide.add(int(p[1], 16))
+    return nm, tb, wide
+
 class Source:
     def __init__(s, v, ref=None, inferred=True):
         s.v = v; s.rom = load(v); s.t = Trace(s.rom); s.assets = assets.find(s.rom)
@@ -46,7 +58,10 @@ class Source:
                     c = code[q] + u - q
                     if s.rom[pc(c):pc(c)+4] == ref.rom[pc(u):pc(u)+4]: a = c
             if a: s.dead[a] = (p[1], p[2] if len(p) > 2 else '')
-        s.t = Trace(s.rom, extra=[(a, 1, 1) for a in s.dead])
+        mine, tabs, wide = own(v)
+        for a, x in mine.items():
+            if x[0].startswith('Dead_'): s.dead[a] = x
+        s.t = Trace(s.rom, extra=[(a, a not in wide, a not in wide) for a in s.dead])
         s.deadbytes = set(s.t.owner) - live
         for a, (n, c) in s.dead.items():
             if a in live: s.lab[a] = n.replace('Dead_', 'Debug_'); s.note[a] = 'Reachable in this version, unlike the retail releases.'
@@ -62,8 +77,11 @@ class Source:
         for a, (n, c) in names().items():
             b = a if mp is None else mp.get(a, a if a >= 0x05e000 and a < 0x060000 else None)
             if b is not None: s.lab[b] = n; s.note[b] = c
-        s.plain = []
+        for a, (n, c) in mine.items():
+            if a not in s.dead: s.lab[a] = n; s.note[a] = c
+        s.plain = list(tabs); have_ = {x[2] for x in tabs}
         for a, n, nm, c in plain(('data.txt', 'inferred.txt') if inferred else ('data.txt',)):
+            if nm in have_: continue
             b = a if mp is None else mp.get(a, a if 0x05e000 <= a < 0x060000 else None)
             if b is None and ref:       # reached through a constant or not matched: same bytes, found once
                 k = ref.rom[pc(a):pc(a)+n]; i = s.rom.find(k)
@@ -75,10 +93,11 @@ class Source:
             if b is None: s.missing.append(nm)
             else: s.plain.append((b, n, nm, c))
         s.layout()
+        if ref: s.leftovers(ref, mp)
 
     def layout(s):
         t, rom = s.t, s.rom
-        s.kind = bytearray(0x80000)      # 0 unknown 1 code 2 asset 3 fill 4 jump table 5 referenced data 6 documented table
+        s.kind = bytearray(0x80000)      # 0 unknown 1 code 2 asset 3 fill 4 jump table 5 referenced data 6 documented table 7 leftovers in free space
         for a in t.owner: s.kind[pc(a)] = 1
         s.asset = {}
         for st, en, k, lab in s.assets:
@@ -133,6 +152,21 @@ class Source:
         for a in t.jumps:
             if a in t.ins: s.lab.setdefault(a, f'loc_{a:06X}')
         s.keys = sorted(a for a in s.lab)
+
+    def leftovers(s, ref, mp):
+        """Unreferenced bytes at a place that is empty in the USA version: stray data in free space (kind 7)."""
+        back = sorted((b, a) for a, b in mp.items()); keys = [b for b, _ in back]; o = 0
+        while o < 0x80000:
+            if s.kind[o]: o += 1; continue
+            e = o; lim = (o | 0x7fff) + 1
+            while e < lim and not s.kind[e]: e += 1
+            i = bisect.bisect_right(keys, snes(o)) - 1; d = {0}
+            if i >= 0 and keys[i] >> 16 == snes(o) >> 16: d.add(back[i][1] - keys[i])
+            for x in d:
+                if sum(0 <= q + x < 0x80000 and ref.kind[q + x] == 3 for q in range(o, e)) >= 0.9 * (e - o):
+                    for q in range(o, e): s.kind[q] = 7
+                    break
+            o = e
 
     def ref(s, a):
         """Symbol for a ROM address, falling back to label+offset."""
@@ -227,6 +261,7 @@ class Source:
             else:
                 e = o + 1
                 while e < end and s.kind[e] == k and snes(e) not in s.lab and e != 0x7fb0: e += 1
+                if k == 7: f.write(f'; {a:06X}: leftovers in free space\n')
                 if k == 0: f.write(f'; {a:06X}: no direct reference found\n')
                 if b >= 8 and e - o > 512: f.write(f'  .incbin "baserom.sfc",${o:05X},{e - o}\n')
                 else: s.bytes_(f, o, e)

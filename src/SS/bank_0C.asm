@@ -2511,14 +2511,14 @@ loc_0CB633:
 
 Stripe47:
   .incbin "baserom.sfc",$63636,57  ; tilemap
-; 0CB66F: no direct reference found
+; 0CB66F: leftovers in free space
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FE,$FF,$FF,$FF,$FF,$FF
   .byte $FF
 
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0CB6C0: no direct reference found
+; 0CB6C0: leftovers in free space
   .byte $00,$00,$25,$00,$00,$00,$00,$00,$00,$00,$04,$40,$02
 
   .res 19,$00  ; free space
@@ -2528,19 +2528,19 @@ Stripe47:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0CB740: no direct reference found
+; 0CB740: leftovers in free space
   .byte $00,$00,$00,$04,$00,$00,$00,$00,$00,$04,$00,$01,$00,$00,$01
 
   .res 17,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0CB780: no direct reference found
+; 0CB780: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10
 
   .res 19,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0CB7C0: no direct reference found
+; 0CB7C0: leftovers in free space
   .byte $00,$00,$80,$40,$00,$00,$00,$00,$00,$00,$00,$01
 
   .res 20,$00  ; free space
@@ -4834,13 +4834,13 @@ loc_0CD87F:
   sta $0480
   rts
 
-; 0CD896: no direct reference found
+; 0CD896: leftovers in free space
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$01,$00,$00,$42,$1C
   .byte $00,$00,$A1,$40,$00,$04,$49,$0B,$00,$00
 
   .res 32,$FF  ; free space
-; 0CD8E0: no direct reference found
+; 0CD8E0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $21,$20,$00,$00,$20,$00,$00,$00,$20,$01,$00,$00,$45,$00,$00,$00
 
@@ -4897,7 +4897,7 @@ Background_0CF45A:
 
 MapLayer1:
   .incbin "baserom.sfc",$677DF,2048  ; map
-; 0CFFDF: no direct reference found
+; 0CFFDF: leftovers in free space
   .byte $FF,$00,$00,$80,$20,$00,$00,$00,$00,$00,$00,$00,$40
 
   .res 20,$00  ; free space

@@ -3443,11 +3443,13 @@ loc_009BDB:
 GameMode_09_Index:
   .byte $00,$8F,$1E
 
-Data_009BE2:
+; Stripe image for the start-world selector.
+WorldSelectStripe:
   .byte $52,$06,$C0,$0C,$FC,$38,$52,$10,$C0,$08,$FC,$38,$52,$06,$00,$01
   .byte $FC,$38,$FF
 
-Data_009BF5:
+; Tile for each world choice.
+WorldSelectDigits:
   .byte $06,$46,$86,$C6,$10,$50,$90
 
 Data_009BFC:
@@ -3505,13 +3507,13 @@ loc_009C39:
 loc_009C49:
   ldx #$0000
 loc_009C4C:
-  lda Data_009BE2,x
+  lda WorldSelectStripe,x
   sta f:$7F837D,x
   inx
   cpx #$0013
   bne loc_009C4C
   ldx $1443
-  lda Data_009BF5,x
+  lda WorldSelectDigits,x
   sta f:$7F838A
   rep #$20
 .a16
@@ -3559,7 +3561,7 @@ DrawFileSelectText:
 .i16
   ldy #$0000
 loc_009C9D:
-  lda f:Data_05B6DC,x
+  lda f:WorldSelectText,x
   phx
   tyx
   sta f:$7F837D,x
@@ -3587,7 +3589,7 @@ loc_009CC1:
   ldy #$04
   jsr MenuInputCheckPads
   stx $0DB2
-  jsr Sub_00A1AC
+  jsr LoadProgressBuffer
   jsl f:LoadMapTilemaps
   lda #$80
   sta MusicPort
@@ -3693,7 +3695,8 @@ loc_009D8D:
   rts
 
 
-Data_009D99:
+; Pairs of map level and flag bits preset for each start world.
+WorldSelectFlags:
   .byte $28
 
 Data_009D9A:
@@ -3704,38 +3707,36 @@ Data_009D9A:
   .byte $89,$44,$8D,$47,$85,$20,$85,$22,$08,$22,$8A,$21,$85,$24,$8A,$23
   .byte $83,$1B,$85,$1D,$8A,$1C,$89,$1A,$8C,$18,$02
 
-Data_009DF5:
+; End of each world's part of WorldSelectFlags; the first byte is the start.
+WorldSelectFlagsEnd:
   .byte $00
 
 Data_009DF6:
   .byte $10,$1C,$2A,$38,$40,$4A,$5C
 
-Data_009DFD:
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; Seven records of 41 bytes: map events, player positions and counters for each start world.
+WorldSelectMapState:
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01
+  .byte $01,$02,$00,$02,$00,$68,$00,$78,$00,$68,$00,$78,$00,$06,$00,$07
+  .byte $00,$06,$00,$07,$00,$00,$00,$00,$00,$7E,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00,$02,$00,$58,$00
+  .byte $18,$01,$58,$00,$18,$01,$05,$00,$11,$00,$05,$00,$11,$00,$00,$01
+  .byte $00,$00,$7F,$6F,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$02,$02,$02,$00,$02,$00,$58,$00,$28,$01,$58,$00,$28,$01,$05
+  .byte $00,$12,$00,$05,$00,$12,$00,$01,$01,$00,$00,$7F,$6F,$05,$F8,$00
+  .byte $C0,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00,$02,$00
+  .byte $48,$01,$58,$00,$48,$01,$58,$00,$14,$00,$05,$00,$14,$00,$05,$00
+  .byte $01,$01,$00,$01,$7F,$6F,$05,$F8,$0D,$C0,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$03,$03,$02,$00,$02,$00,$88,$00,$78,$01,$88,$00,$78
+  .byte $01,$08,$00,$17,$00,$08,$00,$17,$00,$01,$01,$00,$01,$7F,$6F,$05
+  .byte $F8,$0D,$ED,$01,$00,$00,$00,$00,$00,$40,$00,$00,$00,$00,$02,$00
+  .byte $02,$00,$88,$01,$68,$01,$88,$01,$68,$01,$18,$00,$16,$00,$18,$00
+  .byte $16,$00,$01,$01,$01,$01,$7F,$6F,$05,$F8,$0D,$ED,$01,$00,$02,$7C
+  .byte $00,$00,$70,$00,$00,$00,$00,$02,$00,$02,$00,$E8,$00,$78,$01,$E8
+  .byte $00,$78,$01,$0E,$00,$17,$00,$0E,$00,$17,$00,$01,$01,$01,$01
 
-; Player state on the map at the start of a new game.
-NewSaveMapState:
-  .byte $01,$01,$02,$00,$02,$00,$68,$00,$78,$00,$68,$00,$78,$00,$06,$00
-  .byte $07,$00,$06,$00,$07,$00
-; 009E22: no direct reference found
-  .byte $00,$00,$00,$00,$7E,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$02,$00,$02,$00,$58,$00,$18,$01,$58,$00,$18
-  .byte $01,$05,$00,$11,$00,$05,$00,$11,$00,$00,$01,$00,$00,$7F,$6F,$00
-  .byte $00,$00,$80,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$02,$02,$00
-  .byte $02,$00,$58,$00,$28,$01,$58,$00,$28,$01,$05,$00,$12,$00,$05,$00
-  .byte $12,$00,$01,$01,$00,$00,$7F,$6F,$05,$F8,$00,$C0,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$02,$00,$02,$00,$48,$01,$58,$00,$48
-  .byte $01,$58,$00,$14,$00,$05,$00,$14,$00,$05,$00,$01,$01,$00,$01,$7F
-  .byte $6F,$05,$F8,$0D,$C0,$00,$00,$00,$00,$00,$00,$00,$00,$00,$03,$03
-  .byte $02,$00,$02,$00,$88,$00,$78,$01,$88,$00,$78,$01,$08,$00,$17,$00
-  .byte $08,$00,$17,$00,$01,$01,$00,$01,$7F,$6F,$05,$F8,$0D,$ED,$01,$00
-  .byte $00,$00,$00,$00,$40,$00,$00,$00,$00,$02,$00,$02,$00,$88,$01,$68
-  .byte $01,$88,$01,$68,$01,$18,$00,$16,$00,$18,$00,$16,$00,$01,$01,$01
-  .byte $01,$7F,$6F,$05,$F8,$0D,$ED,$01,$00,$02,$7C,$00,$00,$70,$00,$00
-  .byte $00,$00,$02,$00,$02,$00,$E8,$00,$78,$01,$E8,$00,$78,$01,$0E,$00
-  .byte $17,$00,$0E,$00,$17,$00,$01,$01,$01,$01
-
-Data_009F1C:
+; Offset of the last byte of each record.
+WorldSelectMapStateEnd:
   .byte $28,$00,$51,$00,$7A,$00,$A3,$00,$CC,$00,$F5,$00,$1E,$01
 
 InitNewSaveData:
@@ -3747,10 +3748,10 @@ loc_009F2C:
   ldx $1443
   lda Data_009DF6,x
   sta $00
-  lda Data_009DF5
+  lda WorldSelectFlagsEnd
   tax
 loc_009F3E:
-  ldy Data_009D99,x
+  ldy WorldSelectFlags,x
   lda Data_009D9A,x
   sta $1F49,y
   inx
@@ -3763,10 +3764,10 @@ loc_009F3E:
   lda $1443
   asl a
   tax
-  ldy Data_009F1C,x
+  ldy WorldSelectMapStateEnd,x
   ldx #$0028
 loc_009F5A:
-  lda Data_009DFD,y
+  lda WorldSelectMapState,y
   sta $1FA9,x
   dey
   dex
@@ -4072,7 +4073,7 @@ loc_00A19C:
 .i8
   jmp loc_0093F4
 
-Sub_00A1AC:
+LoadProgressBuffer:
   rep #$10
 .a8
 .i16
@@ -6446,7 +6447,7 @@ UnpackGraphicsFile:
   plb
   rtl
 
-; 00BA5D: no direct reference found
+; 00BA5D: leftovers in free space
   .byte $08,$00,$00
 
 ; Address of each screen's block data, horizontal levels.
@@ -6784,7 +6785,8 @@ MarkItemMemory_Scratch:
 ItemMemoryBits:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 
-Sub_00C00D:
+; Note that the block at BlockX, BlockY is used, so it stays gone when the player returns.
+MarkItemMemory:
   rep #$30
 .a16
 .i16
@@ -6848,7 +6850,7 @@ BlockToMakeTiles1:
 loc_00C074:
 .a8
 .i8
-  jsr Sub_00C00D
+  jsr MarkItemMemory
 loc_00C077:
 .a8
 .i16
@@ -6893,7 +6895,7 @@ BlockToMakeTiles2:
 loc_00C0C1:
 .a8
 .i8
-  jsr Sub_00C00D
+  jsr MarkItemMemory
 loc_00C0C4:
   rep #$30
 .a16
@@ -7020,7 +7022,7 @@ loc_00C1AB:
 loc_00C1AC:
 .a8
 .i8
-  jsr Sub_00C00D
+  jsr MarkItemMemory
 .a8
 .i16
   rep #$30
@@ -8280,12 +8282,12 @@ Dead_FreeMovement:
   asl a
   asl a
   ldx #$00
-  jsr Sub_00CC9F
+  jsr DebugMoveAxis
   lda PadHeldA
   and #$0C
   ldx #$02
 
-Sub_00CC9F:
+DebugMoveAxis:
   bit PadHeldA
   bvc loc_00CCA5
   ora #$02
@@ -13413,7 +13415,7 @@ PlayerOnTiltedFloor:
 .i8
   rts
 
-; 00F9F5: no direct reference found
+; 00F9F5: leftovers in free space
   .byte $04,$00,$00,$02,$40,$00,$00,$10,$42,$00,$00,$FF,$FF,$FF,$FF,$FE
   .byte $FF,$FF,$FF,$BF,$ED,$FF,$FF,$FF,$FF,$FF,$FF
 
@@ -14244,7 +14246,7 @@ loc_00FF76:
 .i8
   rtl
 
-; 00FF93: no direct reference found
+; 00FF93: leftovers in free space
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
 
   .res 16,$00  ; free space

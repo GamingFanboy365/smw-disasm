@@ -9328,9 +9328,19 @@ loc_01C065:
   ldx CurrentSprite
   rts
 
-; 01C069: no direct reference found
-  .byte $20,$7C,$C0,$B5,$D8,$38,$E9,$4C,$95,$D8,$BD,$D4,$14,$E9,$00,$9D
-  .byte $D4,$14,$60
+
+; UNREACHABLE. Move sprite X up 76 pixels.
+Dead_RaiseSprite:
+  jsr SpriteInit_7B
+  lda SpriteYLow,x
+  sec
+  sbc #$4C
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
+  sbc #$00
+  sta SpriteYHigh,x
+  rts
+
 
 SpriteInit_7B:
   lda SpriteXLow,x
@@ -14137,7 +14147,7 @@ loc_01E29A:
   sta $1E52,y
   rts
 
-; 01E2BE: no direct reference found
+; 01E2BE: leftovers in free space
   .byte $00,$00,$FF,$FF,$FF,$FF,$FF,$FD,$FF,$FF,$13,$14,$15,$16,$17,$18
   .byte $19
 
@@ -18105,7 +18115,7 @@ TiltBallFloorContact:
   plx
   rts
 
-; 01FFBF: no direct reference found
+; 01FFBF: leftovers in free space
   .byte $00
 
   .res 32,$FF  ; free space

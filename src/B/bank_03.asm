@@ -7790,83 +7790,83 @@ BigBooBossFadePalettes:
   .res 30,$00  ; free space
 
   .res 32,$FF  ; free space
-; 03BA40: no direct reference found
+; 03BA40: leftovers in free space
   .byte $00,$80,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$80,$00,$04,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$7F
 
   .res 20,$FF  ; free space
-; 03BA80: no direct reference found
+; 03BA80: leftovers in free space
   .byte $00,$89
 
   .res 30,$00  ; free space
 
   .res 32,$FF  ; free space
-; 03BAC0: no direct reference found
+; 03BAC0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$08
 
   .res 22,$00  ; free space
 
   .res 32,$FF  ; free space
-; 03BB00: no direct reference found
+; 03BB00: leftovers in free space
   .byte $00,$80
 
   .res 30,$00  ; free space
 
   .res 32,$FF  ; free space
-; 03BB40: no direct reference found
+; 03BB40: leftovers in free space
   .byte $00,$00,$00,$11
 
   .res 28,$00  ; free space
 
   .res 32,$FF  ; free space
-; 03BB80: no direct reference found
+; 03BB80: leftovers in free space
   .byte $20,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$80,$00,$00,$00
 
   .res 32,$FF  ; free space
-; 03BBC0: no direct reference found
+; 03BBC0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00
 
   .res 32,$FF  ; free space
-; 03BC00: no direct reference found
+; 03BC00: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$80,$00
 
   .res 32,$FF  ; free space
-; 03BC40: no direct reference found
+; 03BC40: leftovers in free space
   .byte $00,$00,$00,$80,$00,$00,$02,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00
 
   .res 32,$FF  ; free space
-; 03BC80: no direct reference found
+; 03BC80: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$08,$00,$46
 
   .res 32,$FF  ; free space
-; 03BCC0: no direct reference found
+; 03BCC0: leftovers in free space
   .byte $00,$00,$30,$00,$00,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$08,$00,$00,$00,$00,$20,$00,$00
 
   .res 32,$FF  ; free space
-; 03BD00: no direct reference found
+; 03BD00: leftovers in free space
   .byte $10,$00,$80
 
   .res 29,$00  ; free space
 
   .res 32,$FF  ; free space
-; 03BD40: no direct reference found
+; 03BD40: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01,$02,$00,$00
 
   .res 32,$FF  ; free space
-; 03BD80: no direct reference found
+; 03BD80: leftovers in free space
   .byte $00,$00,$40,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$00,$00,$01,$00,$00,$00
 
   .res 32,$FF  ; free space
-; 03BDC0: no direct reference found
+; 03BDC0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20
 
@@ -7875,7 +7875,7 @@ BigBooBossFadePalettes:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 03BE40: no direct reference found
+; 03BE40: leftovers in free space
   .byte $10,$00,$00,$00,$00,$00,$00,$00,$00,$20,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00,$00,$04,$08,$00,$40
 
@@ -7888,17 +7888,17 @@ BigBooBossFadePalettes:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 03BF00: no direct reference found
+; 03BF00: leftovers in free space
   .byte $00,$00,$00,$20,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
   .res 32,$FF  ; free space
-; 03BF40: no direct reference found
+; 03BF40: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20,$20
 
   .res 32,$FF  ; free space
-; 03BF80: no direct reference found
+; 03BF80: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$08
 
   .res 23,$00  ; free space
@@ -10075,7 +10075,7 @@ loc_03D6A8:
   plx
   rts
 
-; 03D6AC: no direct reference found
+; 03D6AC: leftovers in free space
   .byte $A4,$36,$30,$07,$38,$0F,$38,$27,$38,$66,$06,$00,$01,$2F,$38,$66
   .byte $24,$00,$07,$05,$38,$01,$38,$0F,$38,$2D,$38,$66,$62,$00,$0B,$34
   .byte $2C,$36,$30,$04,$38,$0F,$38,$05,$38,$26,$38,$FF,$FF,$C2,$10,$A2
@@ -10817,7 +10817,7 @@ loc_03E042:
   plx
   rtl
 
-; 03E05C: no direct reference found
+; 03E05C: leftovers in free space
   .byte $E6,$03,$E6,$03,$A5,$03,$C9,$32,$00,$B0,$03,$82,$9A,$FE,$E2,$30
   .byte $60,$E2,$30,$8B,$4B,$AB,$9C,$20,$0A,$20,$BD,$E2,$C2,$30,$64,$03
   .byte $64,$05,$64,$07,$A5,$05,$18,$65,$07,$18,$6D,$32,$02,$85,$0E,$18

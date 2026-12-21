@@ -9,7 +9,7 @@ MapEvent_Tiles:
 
 MapEvent_Attributes:
   .incbin "baserom.sfc",$60D00,1642  ; map
-; 0C936A: no direct reference found
+; 0C936A: leftovers in free space
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$28,$0B,$7F,$06,$28,$0B,$7F,$06,$28,$0B
   .byte $27,$0B,$11,$0B,$11,$0B
 
@@ -2512,7 +2512,7 @@ loc_0CB633:
 
 Stripe47:
   .incbin "baserom.sfc",$63636,57  ; tilemap
-; 0CB66F: no direct reference found
+; 0CB66F: leftovers in free space
   .byte $06,$12,$0D,$1D,$0D,$1E,$0D,$1F,$0D,$20,$0D,$21,$0D,$22,$0D,$23
   .byte $0D,$DF,$00,$DF,$00,$DF,$00,$DF,$00,$DF,$00,$DF,$00,$DF,$00,$8C
   .byte $06,$12,$0D,$24,$0D,$25,$0D,$26,$0D,$27,$0D,$28,$0D,$29,$0D,$2A
@@ -4805,7 +4805,7 @@ loc_0CD858:
   sta $0480
   rts
 
-; 0CD86F: no direct reference found
+; 0CD86F: leftovers in free space
   .byte $0C,$90,$0C,$90,$0C,$90,$0C,$E9,$0D,$DF,$00,$DF,$00,$DF,$00,$DF
   .byte $00,$7F,$06,$7F,$06,$7F,$06,$7F,$06,$7F,$06,$7F,$06,$7F,$06,$7F
   .byte $06,$7F,$06,$7F,$06,$7F,$06,$EA,$0D,$EB,$0D,$DF,$00,$DF,$00,$DF
@@ -4870,7 +4870,7 @@ Background_0CF45A:
 
 MapLayer1:
   .incbin "baserom.sfc",$677DF,2048  ; map
-; 0CFFDF: no direct reference found
+; 0CFFDF: leftovers in free space
   .byte $0B,$37,$0B,$38,$0B,$39,$0B,$37,$0B,$38,$0B,$39,$0B,$37,$0B,$38
   .byte $0B,$39,$0B,$37,$0B,$38,$0B,$39,$0B,$37,$0B,$38,$0B,$39,$0B,$37
   .byte $0B

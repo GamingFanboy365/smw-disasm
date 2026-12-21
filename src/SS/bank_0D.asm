@@ -3584,12 +3584,12 @@ loc_0DBB63:
   jmp loc_0DA8C3
 
   .res 24,$FF  ; free space
-; 0DBB80: no direct reference found
+; 0DBB80: leftovers in free space
   .byte $00,$00,$00,$00,$02,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $02,$02,$00,$00,$83,$04,$02,$00,$20,$00,$08,$00,$80,$00,$00,$00
 
   .res 32,$FF  ; free space
-; 0DBBC0: no direct reference found
+; 0DBBC0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $98,$30,$00,$00,$20,$84,$00,$00,$01,$80,$00,$00,$A0,$40,$00,$00
 
@@ -4150,49 +4150,49 @@ loc_0DC606:
   sta [$6B],y
   rts
 
-; 0DC620: no direct reference found
+; 0DC620: leftovers in free space
   .byte $01,$00,$10,$08,$14,$02,$08,$00,$00,$04
 
   .res 22,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DC660: no direct reference found
+; 0DC660: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10
 
   .res 20,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DC6A0: no direct reference found
+; 0DC6A0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$04
 
   .res 22,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DC6E0: no direct reference found
+; 0DC6E0: leftovers in free space
   .byte $01,$00,$00,$00,$00,$00,$00,$00,$00,$40,$00,$02
 
   .res 20,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DC720: no direct reference found
+; 0DC720: leftovers in free space
   .byte $00,$10,$00,$40,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10
 
   .res 18,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DC760: no direct reference found
+; 0DC760: leftovers in free space
   .byte $82,$00,$06,$00,$00,$00,$20,$20
 
   .res 24,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DC7A0: no direct reference found
+; 0DC7A0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$08,$00,$00,$00,$A0
 
   .res 21,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DC7E0: no direct reference found
+; 0DC7E0: leftovers in free space
   .byte $00,$00,$00,$02,$00,$00,$00,$00,$04,$00,$08
 
   .res 21,$00  ; free space
@@ -4933,36 +4933,36 @@ loc_0DD267:
 
 
   .res 30,$FF  ; free space
-; 0DD2A0: no direct reference found
+; 0DD2A0: leftovers in free space
   .byte $00,$00,$00,$00,$02,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $65,$0A,$40,$00,$88,$B4,$00,$00,$A0,$48,$00,$00,$84,$1C,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$EF,$FF,$FF,$FF,$FF,$FE
 
   .res 18,$FF  ; free space
-; 0DD2E0: no direct reference found
+; 0DD2E0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $D8,$0F,$00,$00,$27,$1E,$00,$00,$09,$C3,$00,$00,$24,$2C,$00,$04
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FE
 
   .res 18,$FF  ; free space
-; 0DD320: no direct reference found
+; 0DD320: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $59,$41,$00,$00,$0C,$92,$00,$00,$28,$62,$00,$00,$20,$40,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$EF
 
   .res 19,$FF  ; free space
-; 0DD360: no direct reference found
+; 0DD360: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $0A,$0C,$00,$00,$A8,$8A,$00,$00,$08,$28,$00,$00,$A0,$20,$00,$00
 
   .res 32,$FF  ; free space
-; 0DD3A0: no direct reference found
+; 0DD3A0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $D7,$26,$00,$00,$87,$B0,$00,$08,$88,$0A,$00,$40,$92,$3C,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FB
 
   .res 19,$FF  ; free space
-; 0DD3E0: no direct reference found
+; 0DD3E0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $8E,$2D,$00,$00,$8E,$34,$00,$00,$29,$A1,$00,$00,$92,$BC,$00,$00
 
@@ -6037,39 +6037,39 @@ loc_0DE182:
 loc_0DE185:
   rts
 
-; 0DE186: no direct reference found
+; 0DE186: leftovers in free space
   .byte $FF,$FF,$EF
 
   .res 23,$FF  ; free space
-; 0DE1A0: no direct reference found
+; 0DE1A0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $B1,$71,$00,$00,$25,$3A,$00,$40,$88,$4B,$00,$00,$36,$8C,$04,$00
 
   .res 32,$FF  ; free space
-; 0DE1E0: no direct reference found
+; 0DE1E0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $C4,$08,$00,$00,$0F,$34,$00,$00,$88,$61,$00,$00,$34,$E4,$00,$14
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$EF
 
   .res 23,$FF  ; free space
-; 0DE220: no direct reference found
+; 0DE220: leftovers in free space
   .byte $08,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $47,$16,$00,$00,$0F,$94,$00,$00,$28,$89,$08,$02,$86,$5C,$00,$01
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$7F
 
   .res 18,$FF  ; free space
-; 0DE260: no direct reference found
+; 0DE260: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $24,$6C,$20,$00,$0D,$9E,$00,$00,$20,$A2,$00,$00,$22,$F8,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7
 
   .res 18,$FF  ; free space
-; 0DE2A0: no direct reference found
+; 0DE2A0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$40,$00,$00,$00
   .byte $E9,$05,$00,$00,$A2,$B0,$00,$00,$00,$80,$00,$00,$26,$FC,$00,$00
 
   .res 32,$FF  ; free space
-; 0DE2E0: no direct reference found
+; 0DE2E0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20,$00,$00
   .byte $A7,$12,$00,$10,$AA,$18,$00,$00,$80,$81,$00,$00,$02,$34,$01,$20
 
@@ -7035,58 +7035,58 @@ loc_0DF07B:
 
 
   .res 22,$FF  ; free space
-; 0DF0A0: no direct reference found
+; 0DF0A0: leftovers in free space
   .byte $02,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00
   .byte $68,$07,$20,$00,$08,$8C,$00,$00,$08,$8A,$80,$00,$90,$7C,$20,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$EF
 
   .res 18,$FF  ; free space
-; 0DF0E0: no direct reference found
+; 0DF0E0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $C7,$33,$00,$00,$0B,$96,$00,$00,$00,$C9,$00,$00,$80,$20,$00,$00
 
   .res 32,$FF  ; free space
-; 0DF120: no direct reference found
+; 0DF120: leftovers in free space
   .byte $04,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $3F,$64,$00,$00,$AE,$30,$00,$01,$01,$01,$00,$00,$B6,$24,$00,$11
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$DF
 
   .res 22,$FF  ; free space
-; 0DF160: no direct reference found
+; 0DF160: leftovers in free space
   .byte $82,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $A7,$13,$00,$00,$8F,$88,$00,$00,$81,$21,$00,$00,$02,$60,$08,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$EF
 
   .res 23,$FF  ; free space
-; 0DF1A0: no direct reference found
+; 0DF1A0: leftovers in free space
   .byte $0A,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00,$00,$00
   .byte $3E,$26,$00,$00,$0B,$B6,$40,$00,$00,$2B,$00,$00,$22,$34,$02,$00
 
   .res 32,$FF  ; free space
-; 0DF1E0: no direct reference found
+; 0DF1E0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $A9,$44,$00,$00,$0D,$9C,$00,$00,$88,$CB,$00,$00,$34,$98,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$BF
 
   .res 21,$FF  ; free space
-; 0DF220: no direct reference found
+; 0DF220: leftovers in free space
   .byte $04,$00,$00,$00,$00,$00,$00,$00,$02,$00,$00,$00,$00,$00,$00,$00
   .byte $49,$17,$04,$00,$AF,$9C,$00,$00,$01,$83,$00,$00,$26,$10,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7
 
   .res 19,$FF  ; free space
-; 0DF260: no direct reference found
+; 0DF260: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $25,$50,$00,$00,$01,$2E,$00,$00,$01,$82,$00,$00,$06,$A8,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FB
 
   .res 19,$FF  ; free space
-; 0DF2A0: no direct reference found
+; 0DF2A0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00,$00,$00,$00,$00,$00
   .byte $F5,$18,$00,$00,$AF,$00,$00,$00,$00,$83,$00,$00,$36,$5C,$04,$00
 
   .res 32,$FF  ; free space
-; 0DF2E0: no direct reference found
+; 0DF2E0: leftovers in free space
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $3D,$6F,$00,$40,$2E,$A6,$18,$00,$00,$23,$04,$00,$A4,$20,$00,$00
 
@@ -7100,37 +7100,37 @@ Text_Cast:
   .byte $0A,$38,$1C,$38
 
   .res 19,$FF  ; free space
-; 0DFEA0: no direct reference found
+; 0DFEA0: leftovers in free space
   .byte $00,$00,$00,$00,$04,$00,$00,$10
 
   .res 24,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DFEE0: no direct reference found
+; 0DFEE0: leftovers in free space
   .byte $80,$08
 
   .res 30,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DFF20: no direct reference found
+; 0DFF20: leftovers in free space
   .byte $04,$00,$00,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$08,$00,$08
 
   .res 16,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DFF60: no direct reference found
+; 0DFF60: leftovers in free space
   .byte $10,$00,$00,$00,$00,$04
 
   .res 26,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DFFA0: no direct reference found
+; 0DFFA0: leftovers in free space
   .byte $00,$00,$80,$00,$08
 
   .res 27,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DFFE0: no direct reference found
+; 0DFFE0: leftovers in free space
   .byte $10,$00,$00,$0C,$00,$00,$00,$00,$00,$01
 
   .res 22,$00  ; free space
