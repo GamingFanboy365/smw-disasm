@@ -6,6 +6,18 @@ regenerate it and notes on how the versions differ and what they leave unused.
 ## Progress
 
 <!-- progress -->
+**USA version: 76.3% of the ROM identified**
+
+`███████████████████░░░░░░` 76.3%
+
+| Version | Identified | Code | Parsed assets | Jump tables | Free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |
+|---|---|---|---|---|---|---|---|---|---|
+| J / JC | **76.9%** | 25.2% | 44.2% | 0.8% | 6.7% | 11.4% | 11.7% | 55/1153 (5%) | yes |
+| U / UC | **76.3%** | 25.2% | 44.1% | 0.8% | 6.2% | 11.7% | 11.9% | 59/1159 (5%) | yes |
+| E0 | **76.0%** | 25.2% | 44.1% | 0.8% | 5.9% | 11.7% | 12.2% | 56/1155 (5%) | yes |
+| E1 | **74.4%** | 25.2% | 44.2% | 0.8% | 4.3% | 11.8% | 13.9% | 54/1153 (5%) | yes |
+| SS | **74.7%** | 25.1% | 44.1% | 0.8% | 4.6% | 11.8% | 13.5% | 58/1154 (5%) | yes |
+| B | **73.8%** | 25.2% | 44.2% | 0.8% | 3.7% | 14.3% | 11.9% | 56/1156 (5%) | yes |
 <!-- /progress -->
 
 *Identified* means code reached from the hardware vectors (or listed as unreachable), data whose format the

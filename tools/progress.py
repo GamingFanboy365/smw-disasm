@@ -29,6 +29,6 @@ def main():
         nm = v + (f' / {TREES[v]}' if TREES[v] else '')
         t.append(f"| {nm} | **{P(ident(m))}** | {P(m['code'])} | {P(m['asset'])} | {P(m['table'])} | {P(m['free'])} | {P(m['data'])} | {P(m['unk'])} | {m['named']}/{m['subs']} ({100*m['named']/m['subs']:.0f}%) | {chk(v)} |")
     f = os.path.join(ROOT, 'README.md'); r = open(f).read()
-    r = re.sub(r'(<!-- progress -->\n).*?(\n<!-- /progress -->)', lambda q: q[1] + '\n'.join(t) + q[2], r, flags=re.S); open(f, 'w').write(r)
+    r = re.sub(r'(<!-- progress -->\n).*?(<!-- /progress -->)', lambda q: q[1] + '\n'.join(t) + '\n' + q[2], r, count=1, flags=re.S); assert t[0] in r; open(f, 'w').write(r)
     print('\n'.join(t))
 if __name__ == '__main__': main()
