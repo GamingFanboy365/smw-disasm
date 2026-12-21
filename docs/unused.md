@@ -46,6 +46,12 @@ Island 2 rooms picked during play. Neither group is in the main level tables.
 
 277 of the 512 level numbers point at one placeholder, `068000`.
 
+### Map level name "#2 MORTON'S PLAINS"
+
+The map gives this name to slots `17` and `19` (`04A12A`, `04A12E`). Each slot number occurs once on the map grid. Slot
+`17` loads the same level and sprites as Donut Plains 1 (`15`); slot `19` loads the placeholder. Neither has a level of
+its own, so this looks like a leftover. Whether the player can ever stand on either spot was not tested.
+
 ## Never placed in a level
 
 From `tools/usage.py`, which counts every live level, the entrance scenes and the Chocolate Island 2 rooms.

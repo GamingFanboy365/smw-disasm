@@ -6,18 +6,18 @@ regenerate it and notes on how the versions differ and what they leave unused.
 ## Progress
 
 <!-- progress -->
-**USA version: 76.3% of the ROM identified**
+**USA version: 77.8% of the ROM identified**
 
-`███████████████████░░░░░░` 76.3%
+`███████████████████░░░░░░` 77.8%
 
 | Version | Identified | Code | Parsed assets | Jump tables | Free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |
 |---|---|---|---|---|---|---|---|---|---|
-| J / JC | **76.9%** | 25.2% | 44.2% | 0.8% | 6.7% | 11.4% | 11.7% | 55/1153 (5%) | yes |
-| U / UC | **76.3%** | 25.2% | 44.1% | 0.8% | 6.2% | 11.7% | 11.9% | 59/1159 (5%) | yes |
-| E0 | **76.0%** | 25.2% | 44.1% | 0.8% | 5.9% | 11.7% | 12.2% | 56/1155 (5%) | yes |
-| E1 | **74.4%** | 25.2% | 44.2% | 0.8% | 4.3% | 11.8% | 13.9% | 54/1153 (5%) | yes |
-| SS | **74.7%** | 25.1% | 44.1% | 0.8% | 4.6% | 11.8% | 13.5% | 58/1154 (5%) | yes |
-| B | **73.8%** | 25.2% | 44.2% | 0.8% | 3.7% | 14.3% | 11.9% | 56/1156 (5%) | yes |
+| J / JC | **77.7%** | 25.2% | 45.0% | 0.8% | 6.7% | 11.0% | 11.2% | 327/1153 (28%) | yes |
+| U / UC | **77.8%** | 25.2% | 45.6% | 0.8% | 6.2% | 10.8% | 11.4% | 333/1159 (29%) | yes |
+| E0 | **77.5%** | 25.2% | 45.6% | 0.8% | 5.9% | 10.8% | 11.7% | 330/1155 (29%) | yes |
+| E1 | **75.8%** | 25.2% | 45.6% | 0.8% | 4.3% | 10.8% | 13.3% | 328/1153 (28%) | yes |
+| SS | **76.1%** | 25.1% | 45.6% | 0.8% | 4.6% | 10.9% | 13.0% | 330/1154 (29%) | yes |
+| B | **75.3%** | 25.2% | 45.6% | 0.8% | 3.7% | 13.4% | 11.3% | 325/1156 (28%) | yes |
 <!-- /progress -->
 
 *Identified* means code reached from the hardware vectors (or listed as unreachable), data whose format the
@@ -64,6 +64,7 @@ Graphics, levels and sound data are pulled from your dump at build time.
 | `tools/disasm.py` | Regenerates `src/` |
 | `tools/trace.py` | Finds code by following control flow, tracking register widths |
 | `tools/match.py` | Pairs the same code across versions, so a name given once applies everywhere |
+| `tools/text.py` | Prints credits, cast, map names and messages, or compares them between versions |
 | `tools/assets.py`, `tools/usage.py` | Parse graphics, levels and sound; report what levels never use |
 | `docs/versions.md` | Differences between versions |
 | `docs/unused.md` | Unused code, rooms and objects |

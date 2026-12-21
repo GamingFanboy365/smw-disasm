@@ -82,4 +82,28 @@ The offset is stored high byte first in B, U, E0 and SS, but **low byte first in
 ## Message text
 
 One byte per character, in the USA version from `05A5D9`: `$00`-`$19` A-Z, `$1A` !, `$1B` full stop, `$1C` hyphen,
-`$1D` comma, `$1E` ?, `$1F` space, `$40`-`$59` a-z. Bit 7 marks the end of a line.
+`$1D` comma, `$1E` ?, `$1F` space, `$40`-`$59` a-z. Bit 7 marks the end of a line. `$64`-`$6A` are the digits 1-7, `$6B` 0,
+`$5A` #, `$5D` an apostrophe. `$32`-`$37` and `$38`-`$3C` hold ILLUSION and YELLOW in narrow lettering.
+
+A message is eight lines of up to 18 characters, padded with spaces after an end mark. Messages are found by level:
+`05A590` lists the level for each one (bit 7 selects the second box in that level), and `05A5A7` its offset.
+
+## Map level names
+
+`04A0FC` holds one word per map level, made of three indexes: high byte, high nibble, low nibble. Each picks an
+offset from its own table (`049C91`, `049CCF`, `049CED`) into the shared text at `049AC5`, in the message font. The
+pieces are joined and cut or padded to 19 characters, so "YELLOW SWITCH PALACE" fits only because of its narrow tiles.
+
+## Credits
+
+Rows start at `0C95C7`, and the word table at `0C9D18` gives the offset for each row on the scroll. A row is: column,
+data length minus one, then tile and attribute pairs. `$FF` is a blank row. Titles use `$0A`-`$23` for A-Z. Names use
+letters two tiles high: `$C0`-`$CF` for A-P and `$E0`-`$E9` for Q-Z, with the lower half `$10` further on in a second row.
+
+## Cast screens
+
+`0DF300` holds stripe images, one per screen, each ended by `$FF`; a second `$FF` ends the set. Stripe: VRAM address
+(high byte first), length minus one with flags (bit 14 = repeat one tile, bit 15 = vertical), then tiles and attributes.
+Names are the stripes with attribute `$38`.
+
+`tools/text.py` prints all of this; `--diff` compares versions.

@@ -27,9 +27,10 @@
 
 ## To do
 
-- Name routines. Most still have only an address.
+- Name more routines; the README shows the count. Names describe what the code does, and were read, not tested.
+- Find a character table for the Japanese messages and map names, so that they can be compared.
+- Trace the map paths, to see whether slots `17` and `19` can be reached.
 - Disassemble the sound program (SPC700 code).
-- Document backgrounds, map layout, credits and castle-scene data in banks 04, 05 and 0C.
-- List text changes between versions; the credits and cast names have not been compared.
+- Document backgrounds, map layout and castle-scene data in banks 04, 05 and 0C.
 - Find what the 24 extra bytes in the Japanese sound program do.
 - Check the candidate unused sprites for creation through tables.

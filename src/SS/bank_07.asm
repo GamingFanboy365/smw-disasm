@@ -1156,7 +1156,7 @@ Data_07F1AA:
 Sub_07F1CA:
 .a8
 .i8
-  lda $1540,x
+  lda SpriteTimerA,x
   sta $04
   stz $02
   lda $1594,x
@@ -1233,7 +1233,7 @@ loc_07F22A:
   inx
   bra Sub_07F200
 loc_07F24A:
-  ldx $15E9
+  ldx CurrentSprite
   rts
 
 
@@ -1252,7 +1252,7 @@ Sub_07F252:
   cmp #$50
   bne loc_07F26B
   lda #$0A
-  jsl f:Sub_02ACE5
+  jsl f:GiveScore
 loc_07F26B:
   rtl
 
@@ -1348,27 +1348,27 @@ Data_07F659:
   .byte $47,$45,$00,$00,$41,$41,$FF,$40,$40
 
 ClearSpriteTables:
-  stz $164A,x
+  stz SpriteInWater,x
   stz $1632,x
   stz SpriteState,x
   stz $151C,x
   stz $1528,x
   stz $1534,x
-  stz $157C,x
-  stz $1588,x
+  stz SpriteFacing,x
+  stz SpriteBlocked,x
   stz $15C4,x
-  stz $1602,x
-  stz $1540,x
+  stz SpriteFrame,x
+  stz SpriteTimerA,x
   stz $154C,x
-  stz $1558,x
-  stz $1564,x
+  stz SpriteTimerB,x
+  stz SpriteTimerC,x
   stz $1FE2,x
   stz $1626,x
   stz $1570,x
   stz SpriteXSpeed,x
-  stz $14F8,x
+  stz SpriteXSub,x
   stz SpriteYSpeed,x
-  stz $14EC,x
+  stz SpriteYSub,x
   stz $15DC,x
   stz $15D0,x
   stz $163E,x
@@ -1383,11 +1383,12 @@ ClearSpriteTables:
   stz $1504,x
   stz $1FD6,x
   lda #$01
-  sta $15A0,x
+  sta SpriteOffscreenX,x
   rtl
 
 
-Sub_07F78B:
+; Fill in the sprite's palette and property bits, then the rest of its attribute bytes.
+LoadSpritePalette:
   phy
   phx
   lda SpriteID,x
@@ -1395,13 +1396,14 @@ Sub_07F78B:
   lda f:Data_07F3FE,x
   and #$0F
   plx
-  sta $15F6,x
-  jsl f:Sub_07F7A0
+  sta SpriteAttributes,x
+  jsl f:LoadSpriteAttributes
   ply
   rtl
 
 
-Sub_07F7A0:
+; Copy the six attribute bytes for the sprite's ID.
+LoadSpriteAttributes:
   phy
   phx
   txy
@@ -1423,9 +1425,10 @@ Sub_07F7A0:
   rtl
 
 
-Sub_07F7D2:
+; Clear a slot's tables, then load its attributes.
+InitSpriteTables:
   jsl f:ClearSpriteTables
-  jsl f:Sub_07F78B
+  jsl f:LoadSpritePalette
   rtl
 
 
@@ -1507,7 +1510,8 @@ Data_07FC33:
 Data_07FC37:
   .byte $F0,$F0,$10,$10
 
-Sub_07FC3B:
+; Four extended sprites ($10) thrown outwards.
+SpawnFourSparks:
   phx
   ldx #$03
 loc_07FC3E:
@@ -1531,7 +1535,7 @@ loc_07FC52:
   lda #$10
   sta ExtendedSpriteID,y
   phx
-  ldx $15E9
+  ldx CurrentSprite
   lda SpriteYLow,x
   clc
   adc #$04

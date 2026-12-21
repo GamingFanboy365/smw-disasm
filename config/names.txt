@@ -33,3 +33,277 @@
 05E600 LevelLayer2Pointers
 05EC00 LevelSpritePointers
 07F722 ClearSpriteTables
+0DAA08 ObjHighByte1 Mark the tile at Y as being on the second Map16 page.
+0DAA0D ObjHighByte0 Mark the tile at Y as being on the first Map16 page.
+0DA95B ObjStoreTile Write low tile byte A at Y, then step right.
+0DA95D ObjStepRight Next column; crossing the screen edge moves on by one screen ($1B0 bytes).
+0DA97D ObjStepDown Next row, 16 tiles on.
+0DA987 ObjCarryToPage Row step crossed a 256-byte page: bump the high bytes of all tile pointers.
+0DA992 ObjStepDownLeft
+0DA9D6 ObjPrevScreen
+0DA9EF ObjNextScreen
+0DA6BA ObjRestorePointer Return to the row start saved by ObjSavePointer.
+0DA6B1 ObjSavePointer
+07F78B LoadSpritePalette Fill in the sprite's palette and property bits, then the rest of its attribute bytes.
+07F7D2 InitSpriteTables Clear a slot's tables, then load its attributes.
+01ABD8 SpriteMoveY Add the Y speed to the position; low four bits go to a sub-pixel counter.
+01ABCC SpriteMoveX SpriteMoveY run on the X tables, by offsetting X by 12.
+02D294 SpriteMoveY_Bank2 Copy of SpriteMoveY.
+02D288 SpriteMoveX_Bank2
+02B560 BulletMoveY The same routine for the $16xx-$17xx shooter tables.
+02B554 BulletMoveX
+0CD33A SceneMoveY The same routine again.
+0CD368 SceneMoveX
+0CA721 EndingMoveY The same routine for the objects in this part of bank 0C.
+0CA74F EndingMoveX
+01801A SpriteMoveY_L
+018022 SpriteMoveX_L
+01802A SpriteMoveWithGravity_L
+019032 SpriteMoveWithGravity Move on both axes; slower gravity and capped rise in water, then test for solid blocks.
+01AD30 FacePlayerX Y = 0 if the player is to the right, 1 if to the left; distance in $0F.
+02848D FacePlayerX_Bank2
+02D4FA FacePlayerX_Bank2b Second copy in the same bank.
+03B817 FacePlayerX_Bank3
+02D50C FacePlayerY Y = 0 if the player is below, 1 if above; distance in $0E.
+018008 SpriteTouchingWall
+01800E SpriteTouchingFloor
+018014 SpriteTouchingCeiling
+01AC31 DespawnOffscreen Remove the sprite once far enough from the screen and let it respawn later.
+01AC2B DespawnOffscreen_Far2
+02D025 DespawnOffscreen_Bank2
+03B85D DespawnOffscreen_Bank3
+01A365 GetSpriteDrawInfo Set the off-screen flags and return OAM index Y and screen position $00/$01.
+02D378 GetSpriteDrawInfo_Bank2
+03B760 GetSpriteDrawInfo_Bank3
+0180CB SpriteOffscreen Non-zero if off screen on either axis.
+01B7BB FinishOAM Set size and ninth X bit for the sprite's OAM entries, hiding those off screen.
+01B7B3 FinishOAM_L
+02B7A7 FinishOAM_Bank2
+019F0D DrawSprite16x16
+0190B2 DrawSprite16x16_L
+019D67 DrawSprite16x32
+019CF3 DrawSpriteTiles
+018E5F AnimateTwoFrames Alternate between two frames every eight ticks.
+019140 SpriteBlockCollision Test the sprite against level tiles and record touched sides in $1588.
+019138 SpriteBlockCollision_L
+019089 TurnAtWall
+019098 TurnAround Reverse unless already turning.
+018DBB SetWalkSpeed
+019A04 LandOnFloor Y speed on landing: 0 on flat ground, $18 on slopes.
+019A15 FaceMovement
+01A40D SpriteSpriteContact Test against the other sprites, on alternate frames.
+018032 SpriteSpriteContact_L
+018FC1 SpriteAndPlayerContact
+01803A SpriteAndPlayerContact_L
+01B457 SolidSpriteTop Let the player stand on the sprite.
+01B44F SolidSpriteTop_L
+03B664 GetPlayerHitbox
+03B69F GetSpriteHitbox Hitbox of sprite X into $04-$07, $0A, $0B.
+03B6E5 GetSpriteHitboxB Same, into $00-$03, $08, $09.
+03B72B HitboxOverlap Carry set if the two boxes overlap.
+01A728 PlayKickSound
+01AA33 BouncePlayer Bounce off a sprite: higher when jump is held.
+01AB99 ShowContactEffect
+01AB46 ScoreForStompChain Points and sound rise with each stomp; the ninth and later give an extra life.
+02ACE5 GiveScore
+02AD34 FindFreeScoreSlot
+02A9DE FindFreeSpriteSlotLow Slot search that leaves two more slots free.
+028663 SpawnBrickPieces
+02A3F6 ExtSpritePlayerContact
+02A802 LoadSpritesFromLevel Create the sprites on the column that is about to scroll in.
+02A1A4 DrawFireball
+01808C RunSprites Every sprite slot, then the cluster sprites.
+01CC28 Multiply16
+01CC94 WaitForMultiplier Eight NOPs.
+01CC9D TiltingPlatformContact Rotate the player's position into the Mode 7 platform and look up the tile there.
+01D0C0 LandOnTiltedFloor
+03A6C8 ClearOtherSprites After a boss is beaten: turn all but a few sprite types into smoke.
+03DEDF UpdateMode7Boss
+05B34A CollectCoin
+05C4F9 ScrollLayerBySpeed
+00BEB0 ChangeBlock Replace the level tile at $98/$9A with block type $9C and queue the redraw.
+00ACFF CopyPaletteBlock
+00ABED LoadLevelPalette
+00922F UploadPalette Whole palette by DMA.
+00937D BlankScreen Stop interrupts and HDMA, force blank.
+00F62D ClearPadInput
+00F44D ReadNextCollisionPoint Step to the next of the points around the player and look up the tile there.
+00F545 BlockAfterPSwitch Swap coins and used blocks while a P-switch runs.
+0085D2 UploadStripe Stripe image number $12.
+0085FA ClearLayer3
+008494 PackOAMHighTable Pack one size byte per sprite into the two-bit form the PPU wants.
+008A79 InitPPURegisters
+0087AD UploadLevelTiles Send the newly scrolled-in column or row of tiles.
+00A1A6 ClearGameRAM
+00A300 UploadPlayerGraphics
+00A9DA UploadSpriteGraphics Load only the four files that changed.
+00AFC0 FadeColour
+009045 DivideBy10 A = units, X = tens.
+009A74 DetectControllers
+00CEB1 AnimateCape
+00DC2D PlayerMove
+00E2BD DrawPlayer
+00E45D DrawPlayerTile
+05BB39 PickAnimatedTiles
+049885 MapTileIndex Tilemap offset for a map position.
+049D07 DrawMapLevelName Up to three pieces of text, padded to 19 characters. See docs/formats.md.
+049D7F DrawMapNamePiece
+04FE62 MapSpriteScreenPos
+04FE90 MapSpriteMove
+04FEEF MapSpritePlayerDistance
+0C9EB1 DrawCreditsRow Send the next row of credits text to layer 3.
+0C9567 UploadCreditsBackground
+0C944C UnpackCreditsBackground Run-length: bit 7 set repeats a byte, clear copies.
+00843B WaitForHBlank Wait for the next horizontal blank, then Y more loops.
+008449 UploadOAM
+008650 ReadControllers Held and newly pressed buttons for both pads.
+00871E WriteStripe Walk a stripe image: address, length and direction, then data; negative byte ends it.
+008A4E ClearRAM Zero low RAM except the stack page.
+008ACD UpdateMode7Matrix
+008B2B MultiplyBySineEntry
+008CFF UploadStatusBarBorder
+008DAC UploadStatusBar
+008E1A UpdateStatusBar Count the timer down and refresh the score, coins and stars.
+009012 ScoreToDigits Subtract powers of ten to get decimal digits.
+009260 ResetHDMAWindow
+009263 ClearWindowTable
+0093FD SetScreenLayers Colour math from A, main screen X, sub screen Y.
+009ACB MenuInputCheckPads
+009AD0 MenuInput Move the cursor and blink it; A, B or START confirms.
+009BC9 SaveGame Write the map progress with its checksum.
+009DB5 CheckSaveFile Compare a save file's checksum.
+00A195 LoadProgressBuffer Copy saved level flags into play.
+00A2F3 CopyPlayerPosition Keep $D1-$D4 as the position sprites compare against.
+00A390 UploadAnimatedTiles
+00A436 UploadExtraTiles
+00A488 UploadPaletteChanges Run through a list of queued colour blocks.
+00A5F9 PrimeAnimatedTiles Run all eight animation steps before the level appears.
+00A635 ResumeLevelMusic Restart the music, or the star/P-switch tune if one is still running.
+00A993 UploadLayer3Graphics Unpack the four layer 3 files, $28 to $2B.
+00AA6B UploadGraphicsFile
+00ABC4 SplitPaletteIndex
+00ACED FillPaletteColumn
+00AD25 LoadMapPalette
+00C47E RunPlayer Per-frame entry for the player, including the frozen states.
+00CA61 SetKeyholeWindowCentre
+00D044 SetCapeSpinHitbox
+00D062 PlayerAttack Cape spin or fireball when Y or X is pressed.
+00D273 GoToSublevel Count the room change and set game mode $0F.
+00D7E4 HandleCapeFlight
+00D94F SetGlideSpeed
+00DAA9 PlaySwimSound
+00DC4F PlayerMoveAxis One axis of PlayerMove; X = 0 for horizontal, 2 for vertical.
+00E92B PlayerBlockCollision
+00EAA6 ClearPlayerBlocked
+00EADB PlayerWallRun Running up and down walls ($13E3).
+00EE1D PlayerFloorCheck
+00EFE8 WallRunHitBlock
+00F127 TouchHurtBlock Tiles that hurt the player in this tileset; anything else goes on to HitBlockByTileset.
+00F160 HitBlockByTileset
+00F17F HitBlockContents Look up what a hit block releases and what it becomes.
+00F267 GrabThrowBlock
+00F2C9 TouchItemBlock Tile $38 is the midway tape: erase it and make a small player big. Then the other pick-up tiles.
+00F3B2 LevelFlagBit Byte index Y and bit A for the current level in a one-bit-per-level table.
+00F3E9 EnterVerticalPipe
+00F629 KillPlayer_L
+00F6DB UpdateCamera
+00F7F4 ScrollVertically
+00F8AB ScrollHorizontally
+00FD5A SpawnGlitter
+00FDA5 SpawnWaterSplash
+00FE4A SpawnSkidDust
+00FEA8 ThrowFireball Needs one of the last two extended sprite slots.
+018042 DrawSpriteTiles_L
+01804A NegateA
+01804E SpawnSpriteDust
+018EEF FindFreeExtSpriteSlot
+0190A2 FlipXSpeed
+019211 SpriteBlockCheckAxes
+0192C9 SpriteFloorCeilingCheck
+019425 SetBlockFromSprite
+019441 SpriteReadCollisionPoint
+019624 UpdateBobOmbFuse
+0197D5 HalveXSpeed
+01999E HitWallThrown Thrown sprite hits a wall: sound, reverse, and strike the block.
+0199DC BreakThrowBlock
+019ACB PuffSprite Status 4: vanish in a puff of smoke.
+019E95 DrawWings
+01A0B1 CarrySpriteWithPlayer
+01A169 FaceCarriedSprite
+01A3DF ClipSpriteVertically
+01A6D9 LandOnOtherSprite
+01A7F7 PlayerNearSprite Quick distance test before the full hitbox check.
+01A80F PlayerHitboxContact
+01AB6F KickSoundAndEffect
+01AB72 ShowEffectAtSprite
+01AC80 EraseSprite Free the slot and allow a respawn unless marked otherwise.
+01AD07 RandomStep
+01AD42 FacePlayerY_Bank1 Y = 0 if the player is below, 1 if above; distance in $0E.
+01B12A KickStunnedSprite
+01B844 SpriteXOnScreen
+01B852 SolidPlatform
+01BA7F FlipYSpeed
+01C580 StartStarPower
+01C4AC PowerupTouched
+01C9BF SpriteYOnScreen
+01CB20 RotatePlatformSetup Look up sine and cosine for the platform's angle.
+01CB53 RotatePoint
+01DA90 MovePlayerXByA Add signed A to the player's position.
+01EA21 SpawnYoshi
+01F0D3 YoshiEatsBerry
+01F295 YoshiSpitsFire
+028008 DropReserveItem
+02849F SpriteOffscreen_Bank2
+0286ED SpawnBlockQuake Marks the spot so that enemies standing on the block are hit.
+028752 BreakOrBounceBlock Shatter a turn block for 50 points, or start the bounce animation.
+028A44 SpawnSmokeAtBlock
+0291B8 RestoreBouncedBlock
+029404 HitSpriteFromBelow
+029540 CapeHitsBlocks
+029696 GetCapeHitbox
+02A0AC FireballHitsSprites
+02A519 GetExtSpriteHitbox
+02A56E ExtSpriteBlockCollision
+02A611 ExtSpriteReadBlock
+02B526 BounceBlockMoveY
+02B5BC MinorSpriteMoveX
+02B5C8 MinorSpriteMoveY
+02C579 StopSprite
+02C556 ChuckFacePlayer
+02D017 DespawnOffscreen_Bank2Far6
+02D01F DespawnOffscreen_Bank2Far2
+02D0C9 SpriteOffscreen_Bank2b
+02D2FB AimAtPlayer Split speed A into X and Y parts pointing at the player.
+02D800 WaitForDivider Six NOPs.
+02DF2C SpawnClusterSprite
+02EB3D AnimateFourTicks
+02FF98 ClusterMoveX
+02FFA3 ClusterMoveY
+03938B ChangeBlockAtSprite
+03ADCC SpritePlayerHitboxTest
+03B829 FacePlayerY_Bank3
+03B8FB SpriteOffscreen_Bank3
+03DFAE Mode7ScrollFromSprite Scroll layer 1 so the Mode 7 picture sits at the sprite.
+048509 FindMapPosition
+049037 SaveMapProgress Copy the level flags to the save buffer.
+04FED7 MapSpriteTouchesPlayer
+04FEAB MapSpriteMoveAxis
+04FE4E MapSpriteApplyHeight
+04FE5B MapSpriteFrameCounter
+05801E BuildLevel Clear layer 2, read the header and place every object.
+05809E LoadWholeLevel
+05877E UpdateScrollColumns Work out which column or row to draw next.
+05881A BuildScrolledTiles Dispatch on level mode.
+05B329 PlayCoinSound
+05BC00 RunLayerScroll
+05BFD2 ResetLayerScroll
+07F7A0 LoadSpriteAttributes Copy the six attribute bytes for the sprite's ID.
+07FC3B SpawnFourSparks Four extended sprites ($10) thrown outwards.
+0CA764 TickPlayerTimers
+0CA7B4 DrawPlayer_Bank0C
+0DA82A ObjStepDownVertical Next row in a vertical level.
+0C9FCB SceneScrollAxis
+0084C8 UploadStripe_L
+00A594 LoadMapPalette_L
+019D5F DrawSprite16x32_L
+01EA19 SpawnYoshi_L

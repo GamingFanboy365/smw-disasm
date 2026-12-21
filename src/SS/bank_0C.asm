@@ -102,7 +102,7 @@ loc_0C9409:
   rep #$20
 .a16
 .i16
-  jsr Sub_0C944C
+  jsr UnpackCreditsBackground
   jsr Sub_0C94C0
   inc $1928
   lda $1928
@@ -115,14 +115,15 @@ loc_0C9409:
 .i8
   stz $67
   stz $1928
-  jsl f:Sub_0C9567
+  jsl f:UploadCreditsBackground
   jsr Sub_0CA051
   lda #$09
   sta MusicPort
   rtl
 
 
-Sub_0C944C:
+; Run-length: bit 7 set repeats a byte, clear copies.
+UnpackCreditsBackground:
 .a16
 .i16
   rep #$30
@@ -286,7 +287,7 @@ Data_0C9559:
 Data_0C9560:
   .byte $01,$18,$00,$44,$7F,$00,$04
 
-Sub_0C9567:
+UploadCreditsBackground:
 .a8
 .i8
   sep #$30
@@ -338,11 +339,8 @@ loc_0C95A8:
   rtl
 
 
-Data_0C95C7:
-  .byte $07
-
-Data_0C95C8:
-  .incbin "baserom.sfc",$615C8,1872
+Text_Credits:
+  .incbin "baserom.sfc",$615C7,1873  ; text
 
 Data_0C9D18:
   .byte $C1,$00,$26,$00,$DD,$00,$FB,$00,$26,$00,$26,$00,$26,$00,$19,$01
@@ -375,7 +373,8 @@ Data_0C9D18:
 Data_0C9EAC:
   .byte $40,$3E,$FC,$00,$FF
 
-Sub_0C9EB1:
+; Send the next row of credits text to layer 3.
+DrawCreditsRow:
 .a16
 .i8
   rep #$30
@@ -416,12 +415,12 @@ loc_0C9ECB:
 .a8
 .i16
   inc $67
-  lda Data_0C95C7,y
+  lda Text_Credits,y
   cmp #$FF
   beq loc_0C9F43
-  lda Data_0C95C7,y
+  lda Text_Credits,y
   sta $02
-  lda Data_0C95C8,y
+  lda Text_Credits+1,y
   sta $00
   stz $01
   iny
@@ -444,7 +443,7 @@ loc_0C9ECB:
 loc_0C9F26:
 .a16
 .i16
-  lda Data_0C95C7,y
+  lda Text_Credits,y
   sta f:$7F837D,x
   inx
   inx
@@ -489,7 +488,7 @@ Sub_0C9F6A:
   sta $1446,x
   lda Layer2X,x
   sta $00,x
-  jsr Sub_0C9FCB
+  jsr SceneScrollAxis
   lda $00,x
   sta Layer2X,x
   lda $24
@@ -501,7 +500,7 @@ Sub_0C9F6A:
   lda $24
   sta $00,x
   sta $04
-  jsr Sub_0C9FCB
+  jsr SceneScrollAxis
   lda $00,x
   cmp $04
   beq loc_0C9FAC
@@ -510,7 +509,7 @@ Sub_0C9F6A:
   and #$0007
   cmp #$0001
   bne loc_0C9FAC
-  jsr Sub_0C9EB1
+  jsr DrawCreditsRow
 loc_0C9FAC:
   ldx #$0C
 loc_0C9FAE:
@@ -532,7 +531,7 @@ loc_0C9FC6:
 .i8
   brl loc_0C9FEA
 
-Sub_0C9FCB:
+SceneScrollAxis:
 .a16
 .i8
   lda $144E,x
@@ -578,9 +577,9 @@ loc_0C9FEA:
   sta SpriteYLow
   stz SpriteYHigh
   lda #$A0
-  sta $15EA
+  sta SpriteOAMIndex
   jsr Sub_0CA778
-  ldx $1602
+  ldx SpriteFrame
   lda #$51
   sta $00
   stz $01
@@ -835,8 +834,8 @@ loc_0CA1F6:
   stz $18E2
   lda #$0F
   sta $13E0
-  jsr Sub_0CA764
-  jsr Sub_0CA7B4
+  jsr TickPlayerTimers
+  jsr DrawPlayer_Bank0C
   lda $1442
   bne loc_0CA22D
   lda SpriteXLow
@@ -869,7 +868,7 @@ loc_0CA22D:
 loc_0CA24F:
   lda #$F8
   sta $0B14,x
-  jsr Sub_0CA74F
+  jsr EndingMoveX
   lda $0B50,x
   sta PlayerX
   lda $0B6E,x
@@ -891,7 +890,7 @@ loc_0CA24F:
   lda #$01
   sta SpriteYHigh
   lda #$30
-  sta $15EA
+  sta SpriteOAMIndex
   jsr Sub_0CA778
   stz $01
   lda $0B50
@@ -948,7 +947,7 @@ loc_0CA2E4:
 loc_0CA2EF:
   lda #$F8
   sta $0B14,x
-  jsr Sub_0CA74F
+  jsr EndingMoveX
 loc_0CA2F7:
   dex
   cpx #$06
@@ -981,7 +980,7 @@ Sub_0CA315:
   clc
   adc #$01
   sta $0B05,x
-  jsr Sub_0CA721
+  jsr EndingMoveY
   lda $0B41,x
   cmp #$9F
   bcc loc_0CA334
@@ -1345,8 +1344,8 @@ loc_0CA5F2:
   tay
   lda Data_0CA5DA,y
   sta $0B14,x
-  jsr Sub_0CA721
-  jsr Sub_0CA74F
+  jsr EndingMoveY
+  jsr EndingMoveX
   dex
   cpx #$02
   bne loc_0CA5E5
@@ -1404,7 +1403,7 @@ loc_0CA65B:
   sec
   sbc #$04
   sta $0B14,x
-  jsr Sub_0CA74F
+  jsr EndingMoveX
   lda $0B50,x
   cmp #$F8
   bcc loc_0CA67A
@@ -1450,8 +1449,8 @@ loc_0CA6B0:
   stz $18E2
   lda #$26
   sta $13E0
-  jsr Sub_0CA764
-  jsr Sub_0CA7B4
+  jsr TickPlayerTimers
+  jsr DrawPlayer_Bank0C
   ldy $1458
   lda Data_0CA311,y
   asl a
@@ -1496,7 +1495,8 @@ loc_0CA720:
   rts
 
 
-Sub_0CA721:
+; The same routine for the objects in this part of bank 0C.
+EndingMoveY:
   lda $0B05,x
   asl a
   asl a
@@ -1527,13 +1527,13 @@ loc_0CA740:
   rts
 
 
-Sub_0CA74F:
+EndingMoveX:
   phx
   txa
   clc
   adc #$0F
   tax
-  jsr Sub_0CA721
+  jsr EndingMoveY
   plx
   rts
 
@@ -1543,10 +1543,10 @@ Sub_0CA75A:
   lda #$00
   pha
   plb
-  jsl f:Sub_00CEB1
+  jsl f:AnimateCape
   plb
 
-Sub_0CA764:
+TickPlayerTimers:
   stz $13F9
   lda $1496
   beq loc_0CA76F
@@ -1561,35 +1561,35 @@ loc_0CA777:
 
 Sub_0CA778:
   ldx #$00
-  stx $15E9
+  stx CurrentSprite
   lda #$35
   sta SpriteID
-  lda $1602
+  lda SpriteFrame
   pha
-  jsl f:Sub_07F7D2
+  jsl f:InitSpriteTables
   pla
-  sta $1602
+  sta SpriteFrame
   lda #$02
   sta SpriteState
   lda #$01
-  sta $157C
+  sta SpriteFacing
   lda $1456
   clc
   adc #$38
   sta $1456
   bcc loc_0CA7AF
-  lda $1602
+  lda SpriteFrame
   inc a
-  sta $1602
+  sta SpriteFrame
   cmp #$03
   bcc loc_0CA7AF
-  stz $1602
+  stz SpriteFrame
 loc_0CA7AF:
   lda #$01
   sta $18E2
 
-Sub_0CA7B4:
-  jsl f:Sub_00E2BD
+DrawPlayer_Bank0C:
+  jsl f:DrawPlayer
   rts
 
 
@@ -1704,7 +1704,7 @@ loc_0CA8A5:
   clc
   adc $0AF6,x
   sta $0B05,x
-  jsr Sub_0CA721
+  jsr EndingMoveY
   lda $0B41,x
   cmp $0E
   bcc loc_0CA8CB
@@ -2213,10 +2213,10 @@ Sub_0CADF6:
   adc $1DE9
   clc
   adc #$D8
-  sta $12
+  sta StripeImage
   phy
   phx
-  jsl f:Sub_0084C8
+  jsl f:UploadStripe_L
   lda $1EEB
   bpl loc_0CAE48
   lda $1DE9
@@ -2525,7 +2525,7 @@ loc_0CC977:
   adc $00
   clc
   adc #$21
-  sta $12
+  sta StripeImage
 loc_0CC9A1:
   rts
 
@@ -2739,7 +2739,7 @@ loc_0CCB01:
   ldx #$01
   lda #$F0
   sta $0B14,x
-  jsr Sub_0CD38F
+  jsr SceneMoveX
 loc_0CCB17:
   ldx #$30
   lda #$AB
@@ -2785,7 +2785,7 @@ loc_0CCB54:
 loc_0CCB60:
   tya
   sta $0B14,x
-  jsr Sub_0CD38F
+  jsr SceneMoveX
   dec $143F
   bpl loc_0CCB79
   lda #$01
@@ -3075,7 +3075,7 @@ loc_0CCD55:
   sta $0B5F,x
   lda #$F0
   sta $0B05,x
-  jsr Sub_0CD361
+  jsr SceneMoveY
   jsr Sub_0CD2AA
   sep #$20
   lda $0B5F,x
@@ -3115,12 +3115,12 @@ loc_0CCDA9:
   inc $1442
   bra loc_0CCDC2
 loc_0CCDB5:
-  jsr Sub_0CD361
+  jsr SceneMoveY
 loc_0CCDB8:
   ldx #$00
   lda #$04
   sta $0B14,x
-  jsr Sub_0CD38F
+  jsr SceneMoveX
 loc_0CCDC2:
   brl loc_0CCE4E
 loc_0CCDC5:
@@ -3143,7 +3143,7 @@ loc_0CCDDD:
   sta $0B5F,x
   lda $1447
   sta $0B05,x
-  jsr Sub_0CD361
+  jsr SceneMoveY
   lda $0B41,x
   beq loc_0CCDFB
   cmp #$20
@@ -3183,7 +3183,7 @@ loc_0CCE38:
   cmp #$78
   bcs loc_0CCE42
 loc_0CCE3F:
-  jsr Sub_0CD361
+  jsr SceneMoveY
 loc_0CCE42:
   lda #$77
   sec
@@ -3304,8 +3304,8 @@ loc_0CCF06:
   sta $1440
 loc_0CCF1B:
   ldx #$02
-  jsr Sub_0CD361
-  jsr Sub_0CD38F
+  jsr SceneMoveY
+  jsr SceneMoveX
   lda $0B43
   cmp #$5C
   bcc loc_0CCF31
@@ -3575,7 +3575,7 @@ loc_0CD0F9:
   sta $0B5F,x
   lda #$08
   sta $0B05,x
-  jsr Sub_0CD361
+  jsr SceneMoveY
   lda $0B41,x
   beq loc_0CD127
   cmp #$09
@@ -3626,8 +3626,8 @@ loc_0CD15A:
   sta $0B05,x
   lda #$E8
   sta $0B14,x
-  jsr Sub_0CD361
-  jsr Sub_0CD38F
+  jsr SceneMoveY
+  jsr SceneMoveX
   lda $0B41,x
   sta Layer1Y
   lda $0B5F,x
@@ -3856,7 +3856,8 @@ Sub_0CD341:
   jsr Sub_0CD39A
   brl Sub_0CCC1E
 
-Sub_0CD361:
+; The same routine again.
+SceneMoveY:
   lda $0B05,x
   asl a
   asl a
@@ -3887,13 +3888,13 @@ loc_0CD380:
   rts
 
 
-Sub_0CD38F:
+SceneMoveX:
   phx
   txa
   clc
   adc #$0F
   tax
-  jsr Sub_0CD361
+  jsr SceneMoveY
   plx
   rts
 
@@ -3970,8 +3971,8 @@ loc_0CD42B:
   adc $0B7D,x
   sta $0B05,x
 loc_0CD432:
-  jsr Sub_0CD361
-  jsr Sub_0CD38F
+  jsr SceneMoveY
+  jsr SceneMoveX
   lda $0B41,x
   cmp #$80
   bcc loc_0CD442
@@ -4097,7 +4098,7 @@ loc_0CD529:
   ldx #$02
   lda #$FD
   sta $0B05,x
-  jsr Sub_0CD361
+  jsr SceneMoveY
   lda $0B41,x
   eor #$FF
   inc a
@@ -4153,8 +4154,8 @@ loc_0CD58B:
   sta $0B14,x
   lda #$01
   sta $0B05,x
-  jsr Sub_0CD361
-  jsr Sub_0CD38F
+  jsr SceneMoveY
+  jsr SceneMoveX
   lda $0B50,x
   cmp #$0D
   bcc loc_0CD5AC
@@ -4515,7 +4516,7 @@ loc_0CD83F:
   bne loc_0CD87F
   lda #$10
   sta $1498
-  stz $148F
+  stz HeldItem
 loc_0CD864:
   lda #$05
   cmp PlayerX

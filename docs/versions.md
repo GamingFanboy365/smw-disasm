@@ -42,7 +42,42 @@ but not all, and its sound program is byte-identical to Japan's.
   This changes size and speed, not behaviour, and shifts many addresses.
 - The sound program is 24 bytes longer in J and B. All three music banks are identical in every version.
 
+**Credits** (`0C95C7`). The people are the same except that DAYV BROOKS is added at the end of the special thanks
+in every version but Japan's. Several titles were reworded:
+
+| Japan | USA, Europe, SS, B |
+|---|---|
+| TOTAL DIRECTOR | MAIN DIRECTOR |
+| COURSE DIRECTOR | AREA DIRECTOR |
+| PLAYER AND SYSTEM PROGRAMER | MARIO AND SYSTEM PROGRAMMER |
+| OBJECT / MAP PROGRAMER | OBJECT / MAP PROGRAMMER |
+| BACK GROUND PROGRAMER | BACKGROUND PROGRAMMER |
+| COURSE EDITOR | AREA DATA INPUT |
+| C.G.DESIGNER | CHARACTER GRAPHIC DESIGNER |
+
+**Cast names** (`0DF300`). Both use Latin letters. The names on each page, in the order they are stored:
+
+| Page | Japan | USA |
+|---|---|---|
+| 0 | FISHING JUGEM, PARA BOM, PARA KURI, JUGEM, TOGEZO, HANACHAN, BOMHEI | FISHIN'LAKITU, PARA-BOMB, PARA-GOOMBA, LAKITU, SPINY, WIGGLER, BOB-OMB |
+| 1 | APPARE, MANTOGAME, BUL, P-PAKKUN, PONKEY | AMAZING FLYIN' HAMMER BROTHER, SUPER KOOPA, CHARGIN' CHUCK, JUMPING PIRHANA PLANT, VOLCANO LOTUS |
+| 2 | K.K., CHOROPOO, SANBO, KILLER | SUMO BROTHER, MONTY MOLE, POKEY, BULLET BILL |
+| 3 | DORABON, INDY, MAGNUM KILLER | REX, MEGA MOLE, BANZAI BILL |
+| 4 | RAITA, CHIBI RAITA, NOKO NOKO | DINO-RHINO, DINO-TORCH, KOOPAS |
+| 5 | TOGEMET, BASA BASA, MET, UNBABA | SPIKE TOP, SWOOPERS, BUZZY BEETLE, BLARGG |
+| 6 | BUKU BUKU, UNIRA, FUGUMANNEN, TORPEDO, GOOSKA | BLURPS, URCHIN, PORCU-PUFFER, TORPEDO TED, RIP VAN FISH |
+| 7 | SPOOK, TELESA, ATOMIC TELESA, TELESAULS | FISHIN'BOO, THE BIG "BOO", EERIES |
+| 8 | KESERAN, HONE MET, KARON, DOSUN, COTON, PASARAN | LIL SPARKY, BONY BEETLE, DRY BONES, THWOMP, THWIMP, HOTHEAD |
+| 9 | GARI GARI, GURU GURU, FISH BONE | GRINDER, BALL'N'CHAIN, FISHBONE |
+| 10 | BUIBUI | REZNOR |
+| 11 | MEKA KOOPA | MECHAKOOPAS |
+| 12 | MORTON, ROY, LEMMY, WENDY, IGGY, LARRY, LUDWIG, KOOPA | The same first names, each with a surname; KOOPA becomes BOWSER |
+
+"PIRHANA" is spelled that way in all versions but Japan's. The USA text has no plain BOO on page 7, though the Japanese
+page lists TELESA separately from ATOMIC TELESA.
+
 ## USA → prototype (B)
+
 
 A US build with the developer controls left on. Five spots differ from retail code:
 
@@ -60,11 +95,19 @@ branch around the choice of exit (`00A272`).
 Levels 11A, 11C, 023 and 0F7 already match the USA version; 009, 013, 0ED and 125 are still as in Japan (125 has
 the new berries but the old lettering). Title and ending graphics (08, 0D, 28-2B) match neither.
 
+**Text.** Credits, map level names and most messages are the same. The changes:
+
+- Three messages name buttons by colour: "Green Button" for Y, "Blue or Green Button" for X or Y, "Red Button" for A.
+- The shell message has no "POINT OF ADVICE" heading.
+- The Switch Palace messages end "be saved also." rather than "also be saved."
+- The cast page has no "THE BIG BOO".
+- One full stop is missing after "controller", and a few lines are spaced differently.
+
 Its padding is not blank: see [unused.md](unused.md#leftovers-from-another-game).
 
 ## USA → Europe (E0)
 
-No level, graphics or sound changes. The work is a conversion to 50 Hz:
+No level, graphics, sound or text changes. (E1's text is the same too.) The work is a conversion to 50 Hz:
 
 - Player acceleration values are scaled by about 1.25 (for example `$0100` → `$0140`, `$0400` → `$0500`), and
   slower-than-one-pixel movement now goes through the hardware multiplier (`00DC51`).
@@ -89,7 +132,7 @@ No level, graphics or sound changes. The work is a conversion to 50 Hz:
 - Castle scenes can be hurried along with a button (`0CC951`).
 - Two-player games lose the control for trading lives on the map (`048366`).
 - Yoshi's Island 4's second room (level 1BE) loses a message box, and the Switch Palace text no longer says that
-  progress is saved.
+  progress is saved. That is the only text change.
 
 ## Digital re-releases (JC, UC)
 

@@ -51,7 +51,7 @@ loc_008034:
   jsr UploadSoundEngine
   stz GameMode
   stz $0109
-  jsr Sub_008A4E
+  jsr ClearRAM
   jsr UploadSamples
   jsr Sub_009250
   lda #$03
@@ -286,31 +286,31 @@ loc_0081CE:
   jmp loc_00827A
 loc_0081E7:
   inc $10
-  jsr Sub_00A471
+  jsr UploadPaletteChanges
   lda $0D9B
   lsr a
   bne loc_008222
   bcs loc_0081F7
-  jsr Sub_008DAC
+  jsr UploadStatusBar
 loc_0081F7:
   lda $13C6
   cmp #$08
   bne loc_008209
   lda $1FFE
   beq loc_00821A
-  jsl f:Sub_0C9567
+  jsl f:UploadCreditsBackground
   bra loc_00821A
 loc_008209:
-  jsl f:Sub_0087AD
+  jsl f:UploadLevelTiles
   lda $143A
   beq loc_008217
   jsr Sub_00A7AB
   bra loc_00823D
 loc_008217:
-  jsr Sub_00A379
+  jsr UploadAnimatedTiles
 loc_00821A:
-  jsr Sub_00A41F
-  jsr Sub_00A2E9
+  jsr UploadExtraTiles
+  jsr UploadPlayerGraphics
   bra loc_00823D
 loc_008222:
   lda MapProcess
@@ -325,12 +325,12 @@ loc_008222:
   bra loc_008243
 loc_008237:
   jsr Sub_00A4CC
-  jsr Sub_00A2E9
+  jsr UploadPlayerGraphics
 loc_00823D:
-  jsr Sub_0085D2
-  jsr Sub_008449
+  jsr UploadStripe
+  jsr UploadOAM
 loc_008243:
-  jsr Sub_008650
+  jsr ReadControllers
 loc_008246:
   lda Layer1X
   sta BG1HOFS
@@ -404,8 +404,8 @@ loc_0082C4:
   jsr Sub_00A7AB
   bra loc_0082E8
 loc_0082D4:
-  jsr Sub_00A41F
-  jsr Sub_00A2E9
+  jsr UploadExtraTiles
+  jsr UploadPlayerGraphics
   bit $0D9B
   bvc loc_0082E8
   jsr Sub_0098A9
@@ -413,12 +413,12 @@ loc_0082D4:
   lsr a
   bcs loc_0082EB
 loc_0082E8:
-  jsr Sub_008DAC
+  jsr UploadStatusBar
 loc_0082EB:
-  jsr Sub_00A471
-  jsr Sub_0085D2
-  jsr Sub_008449
-  jsr Sub_008650
+  jsr UploadPaletteChanges
+  jsr UploadStripe
+  jsr UploadOAM
+  jsr ReadControllers
 loc_0082F7:
   lda #$09
   sta BGMODE
@@ -499,7 +499,7 @@ IRQ:
 loc_00838C:
   sta NMITIMEN
   ldy #$1F
-  jsr Sub_00843B
+  jsr WaitForHBlank
   lda $22
   sta BG3HOFS
   lda $23
@@ -533,7 +533,7 @@ loc_0083BA:
   beq loc_0083D0
   sta NMITIMEN
   ldy #$14
-  jsr Sub_00843B
+  jsr WaitForHBlank
   jsr Sub_008416
   bra loc_0083A8
 loc_0083D0:
@@ -546,7 +546,7 @@ loc_0083D0:
   stz VTIMEH
   lda #$A1
 loc_0083E3:
-  ldy $1493
+  ldy LevelEndTimer
   beq loc_0083F3
   ldy $1495
   cpy #$40
@@ -591,7 +591,8 @@ Sub_008416:
 Sub_008439:
   ldy #$20
 
-Sub_00843B:
+; Wait for the next horizontal blank, then Y more loops.
+WaitForHBlank:
   bit HVBJOY
   bvs Sub_008439
 loc_008440:
@@ -603,7 +604,7 @@ loc_008445:
   rts
 
 
-Sub_008449:
+UploadOAM:
   stz DMAP0
   rep #$20
 .a16
@@ -631,7 +632,8 @@ Data_008475:
   .byte $00,$00,$08,$00,$10,$00,$18,$00,$20,$00,$28,$00,$30,$00,$38,$00
   .byte $40,$00,$48,$00,$50,$00,$58,$00,$60,$00,$68,$00,$70,$00,$78
 
-Sub_008494:
+; Pack one size byte per sprite into the two-bit form the PPU wants.
+PackOAMHighTable:
   ldy #$1E
 loc_008496:
   ldx Data_008475,y
@@ -663,11 +665,11 @@ loc_008496:
   rts
 
 
-Sub_0084C8:
+UploadStripe_L:
   phb
   phk
   plb
-  jsr Sub_0085D2
+  jsr UploadStripe
   plb
   rtl
 
@@ -696,28 +698,29 @@ Data_0084D2:
   .byte $F6,$0D,$42,$F7,$0D,$37,$F8,$0D,$FA,$F8,$0D,$CD,$F9,$0D,$98,$FA
   .byte $0D,$73,$FB,$0D,$58,$FC,$0D,$D5,$FC,$0D,$5C,$FD,$0D,$02,$BD,$0C
 
-Sub_0085D2:
-  ldy $12
+; Stripe image number $12.
+UploadStripe:
+  ldy StripeImage
   lda Data_0084D0,y
   sta $00
   lda Data_0084D1,y
   sta $01
   lda Data_0084D2,y
   sta $02
-  jsr Sub_00871E
-  lda $12
+  jsr WriteStripe
+  lda StripeImage
   bne loc_0085F7
   sta f:$7F837B
   sta f:$7F837C
   dec a
   sta f:$7F837D
 loc_0085F7:
-  stz $12
+  stz StripeImage
   rts
 
 
-Sub_0085FA:
-  jsr Sub_00937D
+ClearLayer3:
+  jsr BlankScreen
   lda #$FC
   sta $00
   stz VMAIN
@@ -750,12 +753,13 @@ loc_00862F:
   sty MDMAEN
   stz $3F
   jsl f:$7F8000
-  jmp Sub_008449
+  jmp UploadOAM
 
 Data_008649:
   .byte $08,$18,$00,$00,$00,$00,$10
 
-Sub_008650:
+; Held and newly pressed buttons for both pads.
+ReadControllers:
   lda JOY1L
   and #$F0
   sta $0DA4
@@ -873,7 +877,8 @@ JumpThroughTable24:
   ldy $05
   jml [$0000]
 
-Sub_00871E:
+; Walk a stripe image: address, length and direction, then data; negative byte ends it.
+WriteStripe:
   rep #$10
 .a8
 .i16
@@ -965,7 +970,8 @@ loc_008795:
   sta MDMAEN
   jmp loc_008726
 
-Sub_0087AD:
+; Send the newly scrolled-in column or row of tiles.
+UploadLevelTiles:
 .a8
 .i8
   sep #$30
@@ -1272,7 +1278,8 @@ Data_008A40:
 Data_008A47:
   .byte $01,$18,$A8,$1D,$00,$2C,$00
 
-Sub_008A4E:
+; Zero low RAM except the stack page.
+ClearRAM:
   rep #$30
 .a16
 .i16
@@ -1300,7 +1307,7 @@ loc_008A61:
   rts
 
 
-Sub_008A79:
+InitPPURegisters:
   stz SETINI
   stz MOSAIC
   lda #$23
@@ -1334,7 +1341,7 @@ Data_008ABC:
   .byte $00,$00,$02,$00,$00,$00,$02,$00,$00,$00,$00,$01,$FF,$FF,$00,$10
   .byte $F0
 
-Sub_008ACD:
+UpdateMode7Matrix:
   lda $39
   sta $00
   rep #$30
@@ -1369,7 +1376,7 @@ Sub_008AE8:
   clc
   adc Data_008ABC,y
   tax
-  jsr Sub_008B2B
+  jsr MultiplyBySineEntry
   cpy #$0004
   bcc loc_008B0A
   eor #$FFFF
@@ -1382,7 +1389,7 @@ loc_008B0A:
   adc #$0002
   and #$01FF
   tax
-  jsr Sub_008B2B
+  jsr MultiplyBySineEntry
   dey
   dey
   cpy #$0004
@@ -1397,7 +1404,7 @@ loc_008B26:
   rts
 
 
-Sub_008B2B:
+MultiplyBySineEntry:
 .a16
 .i16
   sep #$20
@@ -1467,7 +1474,7 @@ Data_008C89:
   .byte $FC,$38,$FC,$38,$FC,$38,$FC,$38,$FC,$38,$FC,$38,$00,$38,$3A,$B8
   .byte $3B,$B8,$3B,$B8,$3A,$F8
 
-Sub_008CFF:
+UploadStatusBarBorder:
 .a8
 .i8
   lda #$80
@@ -1552,7 +1559,7 @@ Data_008D9E:
 Data_008DA5:
   .byte $01,$18,$F7,$8C,$00,$08,$00
 
-Sub_008DAC:
+UploadStatusBar:
   stz VMAIN
   lda #$42
   sta VMADDL
@@ -1607,8 +1614,9 @@ Data_008E07:
   .byte $C3,$B8,$B9,$BA,$BB,$BA,$BF,$BC,$BD,$BE,$BF,$C0,$C3,$C1,$B9,$C2
   .byte $C4,$B7,$C5
 
-Sub_008E1A:
-  lda $1493
+; Count the timer down and refresh the score, coins and stars.
+UpdateStatusBar:
+  lda LevelEndTimer
   ora FreezeSprites
   bne loc_008E6F
   lda $0D9B
@@ -1702,7 +1710,7 @@ loc_008EBF:
   sta $02
   ldx #$14
   ldy #$00
-  jsr Sub_009012
+  jsr ScoreToDigits
   ldx #$00
 loc_008EE0:
   lda $0F29,x
@@ -1724,7 +1732,7 @@ loc_008EEF:
   sta $02
   ldx #$14
   ldy #$00
-  jsr Sub_009012
+  jsr ScoreToDigits
   ldx #$00
 loc_008F0E:
   lda $0F29,x
@@ -1757,7 +1765,7 @@ loc_008F3B:
 loc_008F49:
   lda $0DBE
   inc a
-  jsr Sub_009045
+  jsr DivideBy10
   txy
   bne loc_008F55
   ldx #$FC
@@ -1776,7 +1784,7 @@ loc_008F55:
   sta $0F48,x
 loc_008F73:
   lda Coins
-  jsr Sub_009045
+  jsr DivideBy10
   txy
   bne loc_008F7E
   ldx #$FC
@@ -1854,7 +1862,8 @@ Data_008FFC:
   .byte $A0,$86,$00,$00,$10,$27,$00,$00,$E8,$03,$00,$00,$64,$00,$00,$00
   .byte $0A,$00,$00,$00,$01,$00
 
-Sub_009012:
+; Subtract powers of ten to get decimal digits.
+ScoreToDigits:
   sep #$20
   stz $0F15,x
 loc_009017:
@@ -1887,14 +1896,15 @@ loc_009039:
   iny
   iny
   cpy #$18
-  bne Sub_009012
+  bne ScoreToDigits
   sep #$20
 .a8
 .i8
   rts
 
 
-Sub_009045:
+; A = units, X = tens.
+DivideBy10:
   ldx #$00
 loc_009047:
   cmp #$0A
@@ -2057,7 +2067,7 @@ loc_0091DF:
   sbc #$08
   tay
   bne loc_0091D0
-  jmp Sub_008494
+  jmp PackOAMHighTable
 
 Sub_0091E9:
   lda Data_009139,x
@@ -2096,7 +2106,8 @@ loc_00922E:
   rts
 
 
-Sub_00922F:
+; Whole palette by DMA.
+UploadPalette:
   stz $0703
   stz $0704
   stz CGADD
@@ -2124,10 +2135,10 @@ loc_009252:
   lda #$00
   sta DASB7
 
-Sub_009260:
+ResetHDMAWindow:
   stz $0D9F
 
-Sub_009263:
+ClearWindowTable:
   rep #$10
 .a8
 .i16
@@ -2148,7 +2159,7 @@ loc_00926A:
 Data_009277:
   .byte $41,$26,$7C,$92,$00,$F0,$A0,$04,$F0,$80,$05,$00
 loc_009283:
-  jsr Sub_009263
+  jsr ClearWindowTable
   lda $0D9B
   lsr a
   bcs Sub_0092A0
@@ -2175,7 +2186,7 @@ Sub_0092A0:
 
 
 Sub_0092A8:
-  jsr Sub_009263
+  jsr ClearWindowTable
   rep #$10
 .a8
 .i16
@@ -2293,7 +2304,8 @@ GameModeTable:
   .word .loword(GameMode_28)
   .word .loword(GameMode_29)
 
-Sub_00937D:
+; Stop interrupts and HDMA, force blank.
+BlankScreen:
   stz NMITIMEN
   stz HDMAEN
   lda #$80
@@ -2308,9 +2320,9 @@ Data_00938D:
   .byte $02,$04,$06,$08
 
 GameMode_00:
-  jsr Sub_0085FA
-  jsr Sub_008A79
-  jsr Sub_00A97C
+  jsr ClearLayer3
+  jsr InitPPURegisters
+  jsr UploadLayer3Graphics
   ldy #$0C
   ldx #$03
 loc_00939E:
@@ -2340,10 +2352,10 @@ loc_0093CA:
   lda #$01
   sta $0DAF
   stz $192E
-  jsr Sub_00ABD6
+  jsr LoadLevelPalette
   stz $0701
   stz $0702
-  jsr Sub_00922F
+  jsr UploadPalette
   stz $1B92
   ldx #$10
   ldy #$04
@@ -2351,7 +2363,7 @@ loc_0093EA:
   lda #$01
   sta $0D9B
   lda #$20
-  jsr Sub_0093FD
+  jsr SetScreenLayers
 loc_0093F4:
   inc GameMode
 loc_0093F7:
@@ -2360,7 +2372,8 @@ loc_0093F7:
   rts
 
 
-Sub_0093FD:
+; Colour math from A, main screen X, sub screen Y.
+SetScreenLayers:
   sta CGADSUB
   sta $40
   stx TM
@@ -2381,7 +2394,7 @@ loc_00941A:
 
 
 GameMode_06:
-  jsr Sub_009A74
+  jsr DetectControllers
   jsr Sub_009BCF
   beq loc_00942E
   lda #$EC
@@ -2402,7 +2415,7 @@ Sub_009440:
   sta $1433
 
 Sub_009443:
-  jsr Sub_00CA61
+  jsr SetKeyholeWindowCentre
   lda #$80
   sta $00
   lda #$70
@@ -2418,9 +2431,9 @@ Data_009460:
   .byte $03,$FF,$FF,$C9,$0F,$FF,$CC,$C9
 
 GameMode_19:
-  jsr Sub_0085FA
-  jsr Sub_00A1BD
-  jsr Sub_008A79
+  jsr ClearLayer3
+  jsr ClearGameRAM
+  jsr InitPPURegisters
   ldx $13C6
   lda #$18
   sta Tileset
@@ -2437,11 +2450,11 @@ GameMode_19:
   bne loc_0094B2
   jsr Sub_00955E
   lda #$D2
-  sta $12
-  jsr Sub_0085D2
+  sta StripeImage
+  jsr UploadStripe
   jsr UploadCreditsMusic
   jsl f:Sub_0C93DD
-  jsr Sub_009260
+  jsr ResetHDMAWindow
   inc Tileset
   inc $192B
   bra loc_0094D7
@@ -2449,11 +2462,11 @@ loc_0094B2:
   lda #$15
   sta MusicPort
   lda Data_009460,x
-  sta $12
-  jsr Sub_0085D2
+  sta StripeImage
+  jsr UploadStripe
   lda #$CF
-  sta $12
-  jsr Sub_0085D2
+  sta StripeImage
+  jsr UploadStripe
   rep #$20
 .a16
 .i8
@@ -2464,11 +2477,11 @@ loc_0094B2:
   sep #$20
 .a8
 .i8
-  inc $148F
+  inc HeldItem
 loc_0094D7:
-  jsr Sub_00A9C3
-  jsr Sub_00ABD6
-  jsr Sub_00922F
+  jsr UploadSpriteGraphics
+  jsr LoadLevelPalette
+  jsr UploadPalette
   ldx #$0B
 loc_0094E2:
   stz Layer1X,x
@@ -2476,10 +2489,10 @@ loc_0094E2:
   bpl loc_0094E2
   lda #$20
   sta $64
-  jsr Sub_00A61E
+  jsr ResumeLevelMusic
   stz $76
-  stz $72
-  jsl f:Sub_00CEB1
+  stz PlayerInAir
+  jsl f:AnimateCape
   ldx #$17
   ldy #$00
   jsr Sub_009622
@@ -2524,7 +2537,7 @@ loc_009529:
   sep #$20
 .a8
 .i8
-  jsl f:Sub_00E2BD
+  jsl f:DrawPlayer
   rep #$20
 .a16
 .i8
@@ -2537,11 +2550,11 @@ loc_009529:
 .i8
   lda #$0C
   sta PlayerState
-  jsr Sub_00C47E
-  jmp Sub_008494
+  jsr RunPlayer
+  jmp PackOAMHighTable
 loc_009557:
   jsl f:Sub_0C938D
-  jmp Sub_008494
+  jmp PackOAMHighTable
 
 Sub_00955E:
   ldy #$2F
@@ -2577,9 +2590,9 @@ GameMode_1D:
   sta $192B
   jsr GameMode_12
   dec GameMode
-  jsr Sub_00937D
-  jsr Sub_0085FA
-  jsr Sub_00A97C
+  jsr BlankScreen
+  jsr ClearLayer3
+  jsr UploadLayer3Graphics
   jsl f:Sub_0CA3C9
   jsr Sub_00961E
 
@@ -2587,8 +2600,8 @@ GameMode_1F:
   jsl f:$7F8000
   jsl f:Sub_0C939A
   inc EffectFrame
-  jsl f:Sub_05BB0F
-  jmp Sub_008494
+  jsl f:PickAnimatedTiles
+  jmp PackOAMHighTable
 
 GameMode_21:
   jsl f:Sub_0C93AD
@@ -2596,11 +2609,11 @@ GameMode_21:
 
 
 GameMode_23:
-  jsr Sub_0085FA
-  jsr Sub_00A1BD
-  jsr Sub_008A79
+  jsr ClearLayer3
+  jsr ClearGameRAM
+  jsr InitPPURegisters
   jsl f:Sub_0CAD8C
-  jsl f:Sub_05801E
+  jsl f:BuildLevel
   lda $1DE9
   cmp #$0A
   bne loc_0095E0
@@ -2613,10 +2626,10 @@ loc_0095E0:
   lda #$17
   sta $192B
 loc_0095E9:
-  jsr Sub_00A9C3
-  jsr Sub_00ABD6
-  jsl f:Sub_05809E
-  jsr Sub_00A5E2
+  jsr UploadSpriteGraphics
+  jsr LoadLevelPalette
+  jsl f:LoadWholeLevel
+  jsr PrimeAnimatedTiles
   jsl f:Sub_0CADF6
   lda $1DE9
   cmp #$0C
@@ -2630,9 +2643,9 @@ loc_009603:
   dex
   bpl loc_009603
 loc_009612:
-  jsr Sub_00922F
+  jsr UploadPalette
   jsr Sub_0092B2
-  jsr Sub_0085D2
+  jsr UploadStripe
   jsr GameMode_25
 
 Sub_00961E:
@@ -2650,12 +2663,12 @@ GameMode_25:
   jsr Sub_0092ED
   jsl f:$7F8000
   jsl f:Sub_0C93A5
-  jmp Sub_008494
+  jmp PackOAMHighTable
 
 GameMode_27:
-  jsr Sub_0085FA
-  jsr Sub_00A1BD
-  jsr Sub_008A79
+  jsr ClearLayer3
+  jsr ClearGameRAM
+  jsr InitPPURegisters
   jsr Sub_00955E
   lda #$19
   sta $192B
@@ -2663,8 +2676,8 @@ GameMode_27:
   sta $192F
   lda #$03
   sta $1930
-  jsr Sub_00A9C3
-  jsr Sub_00ABD6
+  jsr UploadSpriteGraphics
+  jsr LoadLevelPalette
   ldx #$0B
 loc_009660:
   lda Data_00B71E,x
@@ -2675,12 +2688,12 @@ loc_009660:
   sta $08E7,x
   dex
   bpl loc_009660
-  jsr Sub_00922F
+  jsr UploadPalette
   lda #$D5
-  sta $12
-  jsr Sub_0085D2
+  sta StripeImage
+  jsr UploadStripe
   jsl f:Sub_0CAADF
-  jsr Sub_008494
+  jsr PackOAMHighTable
   ldx #$14
   ldy #$00
   jmp Sub_009622
@@ -2690,7 +2703,7 @@ GameMode_29:
 
 
 GameMode_10:
-  jsr Sub_0085FA
+  jsr ClearLayer3
   lda $1425
   bne loc_0096A8
   lda $141A
@@ -2707,7 +2720,7 @@ loc_0096AB:
 
 GameMode_03:
   stz NMITIMEN
-  jsr Sub_008A4E
+  jsr ClearRAM
   ldx #$07
   lda #$FF
 loc_0096B8:
@@ -2729,7 +2742,7 @@ Sub_0096CF:
 
 GameMode_11:
   stz NMITIMEN
-  jsr Sub_00F62D
+  jsr ClearPadInput
   lda $141A
   bne loc_0096E9
   lda $141D
@@ -2748,13 +2761,13 @@ loc_0096FA:
   dex
   bpl loc_0096FA
   jsr UploadLevelMusic
-  jsr Sub_00A61E
+  jsr ResumeLevelMusic
   lda #$20
   sta $5E
   jsr Sub_00A77F
   inc $1404
-  jsl f:Sub_00F6DB
-  jsl f:Sub_05801E
+  jsl f:UpdateCamera
+  jsl f:BuildLevel
   lda $0109
   beq loc_009728
   cmp #$E9
@@ -2781,12 +2794,12 @@ loc_009740:
   jmp loc_0093F7
 
 Sub_00974C:
-  jsr Sub_009045
+  jsr DivideBy10
   rtl
 
 
 GameMode_16:
-  jsr Sub_0085FA
+  jsr ClearLayer3
   jsr Sub_00A816
   jmp loc_0093CA
 
@@ -2841,7 +2854,7 @@ loc_0097AE:
   sbc #$08
   tay
   bne loc_00979D
-  jmp Sub_008494
+  jmp PackOAMHighTable
 
 Sub_0097BC:
   lda #$0F
@@ -2852,7 +2865,7 @@ Sub_0097BC:
   sta $38
   sta $39
   stz $1888
-  jsr Sub_0085FA
+  jsr ClearLayer3
   lda #$FF
   sta Tileset
   jsl f:Sub_03D958
@@ -2906,7 +2919,7 @@ loc_00983B:
   lda #$13
 loc_00983D:
   sta $192B
-  jsr Sub_00A9C3
+  jsr UploadSpriteGraphics
   lda #$11
   sta TMW
   stz TS
@@ -2917,15 +2930,15 @@ loc_00983D:
   sta $43
   lda #$20
   sta $44
-  jsr Sub_008CFF
-  jsr Sub_008ACD
+  jsr UploadStatusBarBorder
+  jsr UpdateMode7Matrix
 
 Sub_009860:
-  jsl f:Sub_00E2BD
-  jsr Sub_00A2DC
+  jsl f:DrawPlayer
+  jsr CopyPlayerPosition
   jsr RunPlayerState
   stz PlayerYSpeed
-  jsl f:Sub_01808C
+  jsl f:RunSprites
   jsl f:$7F8000
   rts
 
@@ -2933,7 +2946,7 @@ Sub_009860:
   .byte $01,$00,$FF,$FF,$40,$00,$C0,$01
 
 Sub_00987D:
-  jsr Sub_008ACD
+  jsr UpdateMode7Matrix
   bit $0D9B
   bvc loc_009888
   jmp loc_009A52
@@ -3031,7 +3044,7 @@ Sub_009925:
 .a8
 .i8
   jsr Sub_00ADFE
-  jsl f:Sub_01808C
+  jsl f:RunSprites
   lda $0D9B
   lsr a
   ldx #$C0
@@ -3122,7 +3135,7 @@ loc_009A07:
   sep #$30
 .a8
 .i8
-  jsr Sub_0085D2
+  jsr UploadStripe
   ldx #$B0
   lda #$90
 loc_009A17:
@@ -3163,8 +3176,8 @@ loc_009A52:
   lda $0D9B
   lsr a
   bcs loc_009A6F
-  jsl f:Sub_00F6DB
-  jsl f:Sub_05BC00
+  jsl f:UpdateCamera
+  jsl f:RunLayerScroll
   lda $13FC
   cmp #$04
   beq loc_009A6F
@@ -3177,7 +3190,7 @@ loc_009A6F:
   rts
 
 
-Sub_009A74:
+DetectControllers:
   lda JOYSER0
   lsr a
   lda JOYSER1
@@ -3195,15 +3208,15 @@ loc_009A87:
 
 
 GameMode_04:
-  jsr Sub_009A74
+  jsr DetectControllers
   jsr GameMode_12
   stz TimerHundreds
-  jsr Sub_0085FA
+  jsr ClearLayer3
   lda #$03
-  sta $12
-  jsr Sub_0085D2
+  sta StripeImage
+  jsr UploadStripe
   jsr Sub_00AD8F
-  jsr Sub_00922F
+  jsr UploadPalette
   jsl f:Sub_04F675
   lda #$01
   sta $0D9B
@@ -3222,10 +3235,13 @@ GameMode_04:
 ; 009AC8: no direct reference found
   .byte $01,$FF,$FF
 
-Sub_009ACB:
+MenuInputCheckPads:
   phy
-  jsr Sub_009A74
+  jsr DetectControllers
   ply
+
+; Move the cursor and blink it; A, B or START confirms.
+MenuInput:
   inc $1B91
   jsr Sub_009D3B
   ldx $1B92
@@ -3288,7 +3304,8 @@ Sub_009B25:
   rtl
 
 
-Sub_009B26:
+; Write the map progress with its checksum.
+SaveGame:
   rtl
 
 
@@ -3310,10 +3327,10 @@ Data_009B34:
   .byte $30,$00,$30,$FF
 
 GameMode_07:
-  jsr Sub_009A74
+  jsr DetectControllers
   jsr Sub_009BCF
   bne loc_009BB3
-  jsr Sub_00F62D
+  jsr ClearPadInput
   ldx $1DF4
   dec $1DF5
   bne loc_009B96
@@ -3327,7 +3344,8 @@ loc_009B96:
   cmp #$FF
   bne loc_009BA3
 
-Sub_009B9D:
+; Copy saved level flags into play.
+LoadProgressBuffer:
   ldy #$02
 loc_009B9F:
   sty GameMode
@@ -3462,7 +3480,7 @@ loc_009C7C:
   inc GameMode
 
 Sub_009C87:
-  sty $12
+  sty StripeImage
   ldx #$00
   jmp loc_009D8D
 
@@ -3510,7 +3528,7 @@ GameMode_0A:
   jmp GameMode_09
 loc_009CC1:
   ldy #$04
-  jsr Sub_009ACB
+  jsr MenuInputCheckPads
   stx $0DB2
   jsr Sub_00A1AC
   jsl f:Sub_04DAAD
@@ -3843,7 +3861,7 @@ loc_00A05D:
   sta $01
   lda f:Data_059002,x
   sta $02
-  jsr Sub_00871E
+  jsr WriteStripe
 loc_00A082:
   rts
 
@@ -3883,12 +3901,12 @@ Data_00A0B7:
   .byte $00,$00,$D8,$FF,$80,$00,$28,$01,$D8,$FF,$80,$00,$28,$01
 
 GameMode_0C:
-  jsr Sub_00937D
+  jsr BlankScreen
   lda $1B9C
   beq loc_00A0D1
   jsl f:Sub_04852C
 loc_00A0D1:
-  jsr Sub_00A1BD
+  jsr ClearGameRAM
   lda $0109
   beq loc_00A0EE
   lda #$B0
@@ -3900,9 +3918,9 @@ loc_00A0D1:
   sta GameMode
   jmp loc_0093F7
 loc_00A0EE:
-  jsr Sub_0085FA
+  jsr ClearLayer3
   jsr UploadMapMusic
-  jsr Sub_008A79
+  jsr InitPPURegisters
   stz $0DDA
   ldx CurrentPlayer
   lda $0DBE
@@ -3924,11 +3942,11 @@ loc_00A116:
   ldx #$15
   ldy $13C9
   beq loc_00A132
-  jsr Sub_009B9D
+  jsr LoadProgressBuffer
   jmp loc_0093F4
 loc_00A132:
   ldy #$02
-  jsr Sub_0093FD
+  jsr SetScreenLayers
   stx TMW
   sty TSW
   jsl f:Sub_04DC09
@@ -3948,22 +3966,22 @@ loc_00A132:
   sep #$20
 .a8
 .i8
-  jsr Sub_00A9C3
+  jsr UploadSpriteGraphics
   ldy #$14
   jsl f:UnpackGraphicsFile
-  jsr Sub_00AD0E
-  jsr Sub_00922F
+  jsr LoadMapPalette
+  jsr UploadPalette
   lda #$06
-  sta $12
-  jsr Sub_0085D2
+  sta StripeImage
+  jsr UploadStripe
   jsl f:Sub_05DBF2
-  jsr Sub_0085D2
+  jsr UploadStripe
   jsl f:Sub_048D82
   jsl f:Sub_04D6E9
   lda #$F0
   sta $3F
-  jsr Sub_008494
-  jsr Sub_0085D2
+  jsr PackOAMHighTable
+  jsr UploadStripe
   stz MapProcess
   jsr Sub_009F67
   lda #$02
@@ -4000,7 +4018,7 @@ loc_00A1B1:
   rts
 
 
-Sub_00A1BD:
+ClearGameRAM:
   rep #$10
 .a8
 .i16
@@ -4022,11 +4040,11 @@ loc_00A1CC:
 
 
 GameMode_0E:
-  jsr Sub_009A74
+  jsr DetectControllers
   inc EffectFrame
   jsl f:$7F8000
   jsl f:Sub_048241
-  jmp Sub_008494
+  jmp PackOAMHighTable
 
 Data_00A1E5:
   .byte $FE,$00,$02,$00
@@ -4035,7 +4053,7 @@ Data_00A1E9:
   .byte $FF,$00,$00,$00,$12,$22,$12,$02
 
 GameMode_14:
-  lda $1426
+  lda MessageBox
   beq loc_00A1FB
   jsl f:Sub_05B0EA
   rts
@@ -4047,7 +4065,7 @@ loc_00A1FB:
   beq loc_00A217
   cmp #$40
   bcs loc_00A217
-  jsr Sub_00F62D
+  jsr ClearPadInput
   cmp #$1C
   bcs loc_00A217
   jsr Sub_00CA31
@@ -4055,7 +4073,7 @@ loc_00A1FB:
   sta PlayerState
 loc_00A217:
   ora PlayerState
-  ora $1493
+  ora LevelEndTimer
   beq loc_00A228
   lda #$04
   trb PadHeldA
@@ -4071,7 +4089,7 @@ loc_00A232:
   lda PadPressedA
   and #$10
   beq loc_00A259
-  lda $1493
+  lda LevelEndTimer
   bne loc_00A259
   lda PlayerState
   cmp #$09
@@ -4112,10 +4130,10 @@ loc_00A273:
   jmp loc_00A292
 loc_00A27E:
   jsl f:$7F8000
-  jsl f:Sub_00F6DB
-  jsl f:Sub_05BC00
+  jsl f:UpdateCamera
+  jsl f:RunLayerScroll
   jsl f:Sub_0586F1
-  jsl f:Sub_05BB0F
+  jsl f:PickAnimatedTiles
 loc_00A292:
   lda Layer1Y
   pha
@@ -4138,19 +4156,20 @@ loc_00A292:
   adc $1D
   sta $1D
 loc_00A2BE:
-  jsr Sub_008E1A
-  jsl f:Sub_00E2BD
-  jsr Sub_00A2DC
-  jsr Sub_00C47E
-  jsl f:Sub_01808C
+  jsr UpdateStatusBar
+  jsl f:DrawPlayer
+  jsr CopyPlayerPosition
+  jsr RunPlayer
+  jsl f:RunSprites
   jsl f:Sub_028AB1
   pla
   sta $1D
   pla
   sta Layer1Y
-  jmp Sub_008494
+  jmp PackOAMHighTable
 
-Sub_00A2DC:
+; Keep $D1-$D4 as the position sprites compare against.
+CopyPlayerPosition:
   rep #$20
 .a16
 .i8
@@ -4164,7 +4183,7 @@ Sub_00A2DC:
   rts
 
 
-Sub_00A2E9:
+UploadPlayerGraphics:
   rep #$20
 .a16
 .i8
@@ -4230,7 +4249,7 @@ loc_00A35E:
   rts
 
 
-Sub_00A379:
+UploadAnimatedTiles:
   rep #$20
 .a16
 .i8
@@ -4307,7 +4326,7 @@ loc_00A407:
   rts
 
 
-Sub_00A41F:
+UploadExtraTiles:
   lda $1935
   beq loc_00A467
   stz $1935
@@ -4351,7 +4370,8 @@ Data_00A469:
 Data_00A46A:
   .byte $00,$05,$09,$00,$03,$07,$00
 
-Sub_00A471:
+; Run through a list of queued colour blocks.
+UploadPaletteChanges:
   ldy $0680
   ldx Data_00A46A,y
   stx $02
@@ -4496,38 +4516,38 @@ Data_00A56F:
 Data_00A576:
   .byte $01,$18,$00,$E4,$7E,$00,$08
 
-Sub_00A57D:
+LoadMapPalette_L:
   phb
   phk
   plb
-  jsr Sub_00AD0E
+  jsr LoadMapPalette
   plb
   rtl
 
 
 GameMode_12:
-  jsr Sub_0085FA
-  jsr Sub_00F62D
+  jsr ClearLayer3
+  jsr ClearPadInput
   stz $143A
-  jsr Sub_008A79
-  jsr Sub_008CFF
-  jsl f:Sub_05809E
+  jsr InitPPURegisters
+  jsr UploadStatusBarBorder
+  jsl f:LoadWholeLevel
   lda $0D9B
   bpl loc_00A5A2
   jsr Sub_0097BC
   bra loc_00A5B8
 loc_00A5A2:
-  jsr Sub_00A9C3
-  jsr Sub_00ABD6
+  jsr UploadSpriteGraphics
+  jsr LoadLevelPalette
   jsl f:Sub_05BE8A
   jsr Sub_009FF6
-  jsr Sub_00A5E2
-  jsr Sub_009260
+  jsr PrimeAnimatedTiles
+  jsr ResetHDMAWindow
   jsr Sub_009860
 loc_00A5B8:
-  jsr Sub_00922F
+  jsr UploadPalette
   jsr Sub_009F67
-  jsr Sub_008E1A
+  jsr UpdateStatusBar
   rep #$30
 .a16
 .i16
@@ -4543,15 +4563,16 @@ loc_00A5B8:
 .a8
 .i8
   jsr Sub_00919B
-  jsr Sub_008494
+  jsr PackOAMHighTable
   jmp loc_0093F4
 
-Sub_00A5E2:
+; Run all eight animation steps before the level appears.
+PrimeAnimatedTiles:
   lda #$E7
   trb EffectFrame
 loc_00A5E6:
-  jsl f:Sub_05BB0F
-  jsr Sub_00A379
+  jsl f:PickAnimatedTiles
+  jsr UploadAnimatedTiles
   inc EffectFrame
   lda EffectFrame
   and #$07
@@ -4570,12 +4591,13 @@ Data_00A606:
 Data_00A60E:
   .byte $00,$80,$40,$00,$01,$02,$40,$00,$40,$00,$00,$00,$00,$02,$00,$00
 
-Sub_00A61E:
-  lda $14AD
+; Restart the music, or the star/P-switch tune if one is still running.
+ResumeLevelMusic:
+  lda PSwitchTimer
   ora $14AE
   ora $190C
   bne loc_00A633
-  lda $1490
+  lda StarTimer
   beq loc_00A649
   lda $0DDA
   bpl loc_00A638
@@ -4585,10 +4607,10 @@ loc_00A633:
 loc_00A638:
   ora #$40
   sta $0DDA
-  stz $14AD
+  stz PSwitchTimer
   stz $14AE
   stz $190C
-  stz $1490
+  stz StarTimer
 loc_00A649:
   lda $13F4
   ora $13F5
@@ -4629,7 +4651,7 @@ loc_00A666:
   jsr Sub_00C90A
   bra loc_00A6B5
 loc_00A69F:
-  stz $72
+  stz PlayerInAir
   sty $76
   sty $89
   ldx #$0A
@@ -4657,7 +4679,7 @@ loc_00A6BE:
 loc_00A6C9:
   sty $76
   lda #$24
-  sta $72
+  sta PlayerInAir
   stz FreezeSprites
   lda $1434
   beq loc_00A6ED
@@ -4732,7 +4754,7 @@ loc_00A751:
 loc_00A753:
   sty PlayerYSpeed
   jsr Sub_00A6B0
-  lda $187A
+  lda RidingYoshi
   beq loc_00A77E
   ldx $89
   lda $88
@@ -4945,7 +4967,8 @@ Data_00A914:
   .byte $1C,$1D,$08,$1E,$1C,$1D,$08,$1E,$1C,$1D,$08,$1E,$1C,$1D,$08,$1E
   .byte $14,$17,$19,$2C,$19,$17,$1B,$18
 
-Sub_00A97C:
+; Unpack the four layer 3 files, $28 to $2B.
+UploadLayer3Graphics:
   stz VMADDL
   lda #$40
   sta VMADDH
@@ -4979,7 +5002,7 @@ loc_00A99B:
   lda #$60
   sta VMADDH
   ldy #$00
-  jsr Sub_00AA54
+  jsr UploadGraphicsFile
   rts
 
 
@@ -4989,7 +5012,8 @@ Data_00A9BB:
 Data_00A9BF:
   .byte $18,$10,$08,$00
 
-Sub_00A9C3:
+; Load only the four files that changed.
+UploadSpriteGraphics:
   lda #$80
   sta VMAIN
   ldx #$03
@@ -5014,7 +5038,7 @@ loc_00A9DD:
   lda $0101,x
   cmp $04,x
   beq loc_00A9F4
-  jsr Sub_00AA54
+  jsr UploadGraphicsFile
 loc_00A9F4:
   dec $0F
   bpl loc_00A9DD
@@ -5049,7 +5073,7 @@ loc_00AA1E:
   lda $0105,x
   cmp $04,x
   beq loc_00AA35
-  jsr Sub_00AA54
+  jsr UploadGraphicsFile
 loc_00AA35:
   dec $0F
   bpl loc_00AA1E
@@ -5074,7 +5098,7 @@ loc_00AA4D:
   rts
 
 
-Sub_00AA54:
+UploadGraphicsFile:
   jsl f:UnpackGraphicsFile
   cpy #$01
   bne loc_00AA69
@@ -5215,10 +5239,10 @@ Sub_00AB2B:
 loc_00AB39:
   lda [$00],y
   sta $0F
-  jsr Sub_00ABAD
+  jsr SplitPaletteIndex
   lda $04
   sta VMDATAH
-  jsr Sub_00ABAD
+  jsr SplitPaletteIndex
   lda $04
   sta VMDATAH
   stz $04
@@ -5233,10 +5257,10 @@ loc_00AB39:
   rol $04
   lda $04
   sta VMDATAH
-  jsr Sub_00ABAD
+  jsr SplitPaletteIndex
   lda $04
   sta VMDATAH
-  jsr Sub_00ABAD
+  jsr SplitPaletteIndex
   lda $04
   sta VMDATAH
   stz $04
@@ -5251,10 +5275,10 @@ loc_00AB39:
   rol $04
   lda $04
   sta VMDATAH
-  jsr Sub_00ABAD
+  jsr SplitPaletteIndex
   lda $04
   sta VMDATAH
-  jsr Sub_00ABAD
+  jsr SplitPaletteIndex
   lda $04
   sta VMDATAH
   iny
@@ -5271,7 +5295,7 @@ loc_00ABA4:
   rts
 
 
-Sub_00ABAD:
+SplitPaletteIndex:
 .a8
 .i16
   stz $04
@@ -5290,7 +5314,7 @@ Data_00ABBC:
 Data_00ABC8:
   .byte $00,$00,$38,$00,$70,$00,$A8,$00,$E0,$00,$18,$01,$50,$01
 
-Sub_00ABD6:
+LoadLevelPalette:
 .a8
 .i8
   rep #$30
@@ -5299,11 +5323,11 @@ Sub_00ABD6:
   lda #$7FDD
   sta $04
   ldx #$0002
-  jsr Sub_00ACD6
+  jsr FillPaletteColumn
   lda #$7FFF
   sta $04
   ldx #$0102
-  jsr Sub_00ACD6
+  jsr FillPaletteColumn
   lda #$B180
   sta $00
   lda #$0010
@@ -5312,7 +5336,7 @@ Sub_00ABD6:
   sta $06
   lda #$0001
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   lda #$B260
   sta $00
   lda #$0084
@@ -5321,7 +5345,7 @@ Sub_00ABD6:
   sta $06
   lda #$0009
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   lda $192F
   and #$000F
   asl a
@@ -5344,7 +5368,7 @@ Sub_00ABD6:
   sta $06
   lda #$0001
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   lda #$B328
   sta $00
   lda $192E
@@ -5361,7 +5385,7 @@ Sub_00ABD6:
   sta $06
   lda #$0001
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   lda #$B0C0
   sta $00
   lda $1930
@@ -5378,7 +5402,7 @@ Sub_00ABD6:
   sta $06
   lda #$0001
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   lda #$B684
   sta $00
   lda #$0052
@@ -5387,7 +5411,7 @@ Sub_00ABD6:
   sta $06
   lda #$0002
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   lda #$B684
   sta $00
   lda #$0132
@@ -5396,14 +5420,14 @@ Sub_00ABD6:
   sta $06
   lda #$0002
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   sep #$30
 .a8
 .i8
   rts
 
 
-Sub_00ACD6:
+FillPaletteColumn:
 .a16
 .i16
   ldy #$0007
@@ -5419,7 +5443,7 @@ loc_00ACD9:
   rts
 
 
-Sub_00ACE8:
+CopyPaletteBlock:
   ldx $04
   ldy $06
 loc_00ACEC:
@@ -5436,14 +5460,14 @@ loc_00ACEC:
   adc #$0020
   sta $04
   dec $08
-  bpl Sub_00ACE8
+  bpl CopyPaletteBlock
   rts
 
 
 Data_00AD07:
   .byte $01,$00,$03,$04,$03,$05,$02
 
-Sub_00AD0E:
+LoadMapPalette:
 .a8
 .i8
   rep #$30
@@ -5473,7 +5497,7 @@ loc_00AD1B:
   sta $06
   lda #$0003
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   lda #$B538
   sta $00
   lda #$0052
@@ -5482,7 +5506,7 @@ loc_00AD1B:
   sta $06
   lda #$0005
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   lda #$B58C
   sta $00
   lda #$0102
@@ -5491,7 +5515,7 @@ loc_00AD1B:
   sta $06
   lda #$0007
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   lda #$B5FC
   sta $00
   lda #$0010
@@ -5500,7 +5524,7 @@ loc_00AD1B:
   sta $06
   lda #$0001
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   sep #$30
 .a8
 .i8
@@ -5519,7 +5543,7 @@ Sub_00AD8F:
   sta $06
   lda #$0000
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   lda #$B63C
   sta $00
   lda #$0030
@@ -5528,7 +5552,7 @@ Sub_00AD8F:
   sta $06
   lda #$0000
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   sep #$30
 .a8
 .i8
@@ -5536,7 +5560,7 @@ Sub_00AD8F:
 
 
 Sub_00ADC2:
-  jsr Sub_00ABD6
+  jsr LoadLevelPalette
   rep #$30
 .a16
 .i16
@@ -5550,7 +5574,7 @@ Sub_00ADC2:
   sta $06
   lda #$0001
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   lda #$B66C
   sta $00
   lda #$0000
@@ -5559,7 +5583,7 @@ Sub_00ADC2:
   sta $06
   lda #$0000
   sta $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   sep #$30
 .a8
 .i8
@@ -5571,7 +5595,7 @@ Sub_00ADFE:
   sta $192E
   lda #$07
   sta $192D
-  jsr Sub_00ABD6
+  jsr LoadLevelPalette
   rep #$30
 .a16
 .i16
@@ -5584,7 +5608,7 @@ Sub_00ADFE:
   lda #$0003
   sta $06
   stz $08
-  jsr Sub_00ACE8
+  jsr CopyPaletteBlock
   sep #$30
 .a8
 .i8
@@ -5646,13 +5670,13 @@ Data_00AEE0:
   .byte $80,$00,$40,$00,$20,$00,$10,$00,$08,$00,$04,$00,$02,$00,$01,$00
 
 Sub_00AF00:
-  ldy $1493
+  ldy LevelEndTimer
   lda FrameCounter
   lsr a
   bcc loc_00AF0E
   dey
   beq loc_00AF0E
-  sty $1493
+  sty LevelEndTimer
 loc_00AF0E:
   cpy #$A0
   bcs Sub_00AF1E
@@ -5682,7 +5706,7 @@ loc_00AF3C:
   lda $0905,x
   sta $02
   lda $0703,x
-  jsr Sub_00AFA9
+  jsr FadeColour
   lda $04
   sta $0905,x
   dex
@@ -5699,7 +5723,7 @@ loc_00AF5D:
   lda $091F,x
   sta $02
   lda $071D,x
-  jsr Sub_00AFA9
+  jsr FadeColour
   lda $04
   sta $091F,x
   dex
@@ -5708,7 +5732,7 @@ loc_00AF5D:
   lda $0701
   sta $02
   lda $0903
-  jsr Sub_00AFA9
+  jsr FadeColour
   lda $04
   sta $0701
   sep #$30
@@ -5744,7 +5768,7 @@ Sub_00AF8C:
   rts
 
 
-Sub_00AFA9:
+FadeColour:
   sta $0A
   and #$001F
   asl a
@@ -5771,7 +5795,7 @@ loc_00AFC8:
   and $0E
   beq loc_00AFE2
   lda Data_00AE54,y
-  bit $1493
+  bit LevelEndTimer
   bpl loc_00AFE2
   lda Data_00AE5A,y
 loc_00AFE2:
@@ -5802,7 +5826,7 @@ loc_00AFFB:
   sta $02
   lda $0783,x
   phy
-  jsr Sub_00AFA9
+  jsr FadeColour
   ply
   lda $04
   sta $0907,x
@@ -5855,7 +5879,7 @@ loc_00B056:
   lda $0A25,x
   sta $02
   lda $0823,x
-  jsr Sub_00AFA9
+  jsr FadeColour
   lda $04
   sta $0A25,x
   dex
@@ -6387,21 +6411,22 @@ Data_00BEA9:
 Data_00BEAC:
   .byte $28,$BE,$68,$BE
 
-Sub_00BEB0:
+; Replace the level tile at $98/$9A with block type $9C and queue the redraw.
+ChangeBlock:
   php
   rep #$30
 .a16
 .i16
   phx
-  lda $9C
+  lda BlockToMake
   and #$00FF
   bne loc_00BEBE
 loc_00BEBB:
   jmp loc_00BFB9
 loc_00BEBE:
-  lda $9A
+  lda BlockX
   sta $0C
-  lda $98
+  lda BlockY
   sta $0E
   lda #$0000
   sep #$20
@@ -6485,7 +6510,7 @@ loc_00BF46:
   adc #$10
   sta $04
 loc_00BF57:
-  lda $98
+  lda BlockY
   and #$F0
   clc
   asl a
@@ -6495,7 +6520,7 @@ loc_00BF57:
   and #$03
   ora $04
   sta $06
-  lda $9A
+  lda BlockX
   and #$F0
   lsr a
   lsr a
@@ -6555,7 +6580,7 @@ Sub_00BFBC:
   sep #$30
 .a8
 .i8
-  lda $9C
+  lda BlockToMake
   dec a
   phk
   per Sub_00BFBC+12
@@ -6646,11 +6671,12 @@ Data_00C474:
 Data_00C478:
   .byte $30,$33,$33,$30,$01,$00
 
-Sub_00C47E:
+; Per-frame entry for the player, including the frozen states.
+RunPlayer:
   stz $78
   lda $13CB
   bpl loc_00C48C
-  jsl f:Sub_01C580
+  jsl f:StartStarPower
   stz $13CB
 loc_00C48C:
   ldy $1434
@@ -6742,7 +6768,7 @@ loc_00C52A:
   ldy #$0B
   sty GameMode
 loc_00C533:
-  ldy $14AD
+  ldy PSwitchTimer
   cpy $14AE
   bcs loc_00C53E
   ldy $14AE
@@ -6794,7 +6820,7 @@ loc_00C585:
   lda #$02
   pha
   plb
-  jsl f:Sub_028008
+  jsl f:DropReserveItem
   plb
 loc_00C58F:
   stz $1402
@@ -6826,7 +6852,7 @@ PlayerStateTable:
 PlayerState_0B:
   stz $13DE
   stz $13ED
-  lda $1493
+  lda LevelEndTimer
   beq loc_00C5CE
   jsl f:Sub_0CAB13
   lda GameMode
@@ -6840,7 +6866,7 @@ loc_00C5D1:
   sta $1B88
   lda #$07
   sta $1928
-  jsr Sub_00F62D
+  jsr ClearPadInput
   jmp Sub_00CD24
 ; 00C5E1: no direct reference found
   .byte $10,$30,$31,$32,$33,$34,$0E
@@ -6870,9 +6896,9 @@ Data_00C6DF:
   .byte $01,$00,$10,$A0,$84,$50,$BC,$D8
 
 PlayerState_0C:
-  jsr Sub_00F62D
+  jsr ClearPadInput
   stz $13DE
-  jsr Sub_00DC2D
+  jsr PlayerMove
   lda PlayerYSpeed
   bmi loc_00C73F
   lda PlayerY
@@ -6913,7 +6939,7 @@ loc_00C730:
   stx SoundPort0
   bra loc_00C73D
 loc_00C739:
-  stz $72
+  stz PlayerInAir
   lda #$58
 loc_00C73D:
   sta PlayerY
@@ -7008,14 +7034,14 @@ loc_00C7CE:
 loc_00C7DF:
   lda #$20
   sta $1498
-  inc $148F
+  inc HeldItem
   bra loc_00C7F6
 loc_00C7E9:
   tay
   lda loc_00C5D1+9,y
   sta $13E0
-  stz $148F
-  jsr Sub_00D7E4
+  stz HeldItem
+  jsr HandleCapeFlight
 loc_00C7F6:
   dec $88
 loc_00C7F8:
@@ -7026,10 +7052,10 @@ Data_00C7F9:
   .byte $C0,$FF,$A0,$00
 
 PlayerState_08:
-  jsr Sub_00F62D
+  jsr ClearPadInput
   lda #$0B
-  sta $72
-  jsr Sub_00D7E4
+  sta PlayerInAir
+  jsr HandleCapeFlight
   lda PlayerYSpeed
   bpl loc_00C80F
   cmp #$90
@@ -7051,12 +7077,12 @@ loc_00C81E:
   bvc loc_00C827
   stz PlayerXSpeed
 loc_00C827:
-  jsr Sub_00DC2D
+  jsr PlayerMove
   rep #$20
 .a16
 .i8
   ldy $1B95
-  lda $80
+  lda PlayerScreenY
   cmp Data_00C7F9,y
   sep #$20
 .a8
@@ -7068,7 +7094,7 @@ loc_00C827:
   iny
   iny
   sty $1B95
-  jsr Sub_00D273
+  jsr GoToSublevel
 loc_00C845:
   jmp loc_00CD8F
 ; 00C848: no direct reference found
@@ -7093,7 +7119,7 @@ loc_00C88D:
   ldx $88
   lda PadPressedA
   ora PadPressedB
-  jsr Sub_00F62D
+  jsr ClearPadInput
   bmi loc_00C8FB
   stz $13DE
   dec $89
@@ -7116,7 +7142,7 @@ loc_00C8A8:
 loc_00C8BC:
   asl a
   bpl loc_00C8D1
-  jsr Sub_00F62D
+  jsr ClearPadInput
   ldy #$B0
   ldx Tileset
   bit Data_00A60E,x
@@ -7125,11 +7151,11 @@ loc_00C8BC:
 loc_00C8CE:
   sty $18D9
 loc_00C8D1:
-  jsr Sub_00DC2D
+  jsr PlayerMove
   lda #$24
-  sta $72
+  sta PlayerInAir
   lda #$6F
-  ldy $187A
+  ldy RidingYoshi
   beq loc_00C8E1
   lda #$5F
 loc_00C8E1:
@@ -7143,7 +7169,7 @@ loc_00C8EC:
   bcs loc_00C8F8
   inc a
   sta PlayerY
-  stz $72
+  stz PlayerInAir
   stz $140D
 loc_00C8F8:
   jmp loc_00CD82
@@ -7163,7 +7189,7 @@ Sub_00C90A:
   rts
 
 loc_00C915:
-  jsr Sub_00F62D
+  jsr ClearPadInput
   stz $18C2
   stz $13DE
   stz $13ED
@@ -7173,7 +7199,7 @@ loc_00C915:
   lda $13C6
   ora $13D2
   beq loc_00C96B
-  lda $72
+  lda PlayerInAir
   beq loc_00C935
   jsr Sub_00CCE0
 loc_00C935:
@@ -7191,7 +7217,7 @@ loc_00C948:
   lda FrameCounter
   lsr a
   bcc loc_00C96A
-  dec $1493
+  dec LevelEndTimer
   bne loc_00C96A
   lda $13D2
   bne loc_00C962
@@ -7202,7 +7228,7 @@ loc_00C95B:
 loc_00C962:
   lda #$A0
   sta $1DF5
-  inc $1426
+  inc MessageBox
 loc_00C96A:
   rts
 
@@ -7210,7 +7236,7 @@ loc_00C96B:
   jsr Sub_00AF00
   lda $1B99
   bne loc_00C9AF
-  lda $1493
+  lda LevelEndTimer
   cmp #$28
   bcc loc_00C984
   lda #$01
@@ -7219,7 +7245,7 @@ loc_00C96B:
   lda #$05
   sta PlayerXSpeed
 loc_00C984:
-  lda $72
+  lda PlayerInAir
   beq loc_00C98B
   jsr Sub_00D76B
 loc_00C98B:
@@ -7270,7 +7296,7 @@ loc_00C9DF:
   stx $1425
   ldx #$F0
   stx $0DB0
-  stz $1493
+  stz LevelEndTimer
   stz $0DDA
   ldy #$10
 loc_00C9F8:
@@ -7311,7 +7337,7 @@ loc_00CA30:
 
 Sub_00CA31:
   lda #$26
-  ldy $187A
+  ldy RidingYoshi
   beq loc_00CA3A
   lda #$14
 loc_00CA3A:
@@ -7331,7 +7357,7 @@ Sub_00CA44:
   rts
 
 loc_00CA4A:
-  jsr Sub_00CA61
+  jsr SetKeyholeWindowCentre
   lda #$FC
   jsr Sub_00CA6D
   lda #$33
@@ -7344,7 +7370,7 @@ loc_00CA4A:
   rts
 
 
-Sub_00CA61:
+SetKeyholeWindowCentre:
   rep #$20
 .a16
 .i8
@@ -7361,7 +7387,7 @@ Sub_00CA6D:
   clc
   adc $1433
   sta $1433
-  lda $7E
+  lda PlayerScreenX
   clc
   adc #$08
   sta $00
@@ -7371,7 +7397,7 @@ Sub_00CA6D:
   lda #$10
 loc_00CA83:
   clc
-  adc $80
+  adc PlayerScreenY
   sta $01
 
 Sub_00CA88:
@@ -7589,7 +7615,7 @@ loc_00CCB3:
   sta $13E4
   sta $149F
 loc_00CCBB:
-  lda $1493
+  lda LevelEndTimer
   beq loc_00CCC3
   jmp loc_00C915
 loc_00CCC3:
@@ -7615,7 +7641,7 @@ Sub_00CCE0:
   bcs Sub_00CD24
   bit $0D9B
   bvs loc_00CD1C
-  lda $72
+  lda PlayerInAir
   bne loc_00CD1C
   rep #$20
 .a16
@@ -7627,7 +7653,7 @@ Sub_00CCE0:
   sep #$20
 .a8
 .i8
-  jsr Sub_00DC2D
+  jsr PlayerMove
   rep #$20
 .a16
 .i8
@@ -7643,7 +7669,7 @@ Sub_00CCE0:
 .i8
   bra loc_00CD1F
 loc_00CD1C:
-  jsr Sub_00DC2D
+  jsr PlayerMove
 loc_00CD1F:
   jsr Sub_00F8F2
   bra loc_00CD36
@@ -7651,13 +7677,13 @@ loc_00CD1F:
 Sub_00CD24:
   lda PlayerYSpeed
   bpl loc_00CD30
-  lda $77
+  lda PlayerBlocked
   and #$08
   beq loc_00CD30
   stz PlayerYSpeed
 loc_00CD30:
-  jsr Sub_00DC2D
-  jsr Sub_00E92B
+  jsr PlayerMove
+  jsr PlayerBlockCollision
 loc_00CD36:
   jsr Sub_00F595
 
@@ -7672,8 +7698,8 @@ Sub_00CD39:
 loc_00CD4A:
   lda $74
   bne loc_00CD72
-  lda $148F
-  ora $187A
+  lda HeldItem
+  ora RidingYoshi
   bne loc_00CD79
   lda $8B
   and #$1B
@@ -7682,7 +7708,7 @@ loc_00CD4A:
   lda PadHeldA
   and #$0C
   beq loc_00CD79
-  ldy $72
+  ldy PlayerInAir
   bne loc_00CD72
   and #$08
   bne loc_00CD72
@@ -7700,13 +7726,13 @@ loc_00CD79:
   bra loc_00CD8F
 loc_00CD82:
   jsr Sub_00D5F2
-  jsr Sub_00D062
-  jsr Sub_00D7E4
+  jsr PlayerAttack
+  jsr HandleCapeFlight
 
 Sub_00CD8B:
-  jsl f:Sub_00CEB1
+  jsl f:AnimateCape
 loc_00CD8F:
-  ldy $187A
+  ldy RidingYoshi
   bne loc_00CDAD
   rts
 
@@ -7737,7 +7763,7 @@ loc_00CDBA:
   lda loc_00CDA5+3,y
   dey
   bne loc_00CDC6
-  ldy $73
+  ldy PlayerDucking
   beq loc_00CDC6
   lda #$1D
 loc_00CDC6:
@@ -7749,7 +7775,7 @@ loc_00CDC6:
   bvc loc_00CDDC
   lda #$08
   sta $18DB
-  jsr Sub_00FEA8
+  jsr ThrowFireball
 loc_00CDDC:
   rts
 
@@ -7863,11 +7889,11 @@ Data_00CEA1:
 Data_00CEA9:
   .byte $02,$07,$06,$09,$02,$07,$06,$09
 
-Sub_00CEB1:
+AnimateCape:
   lda $14A2
   bne loc_00CF16
   ldx $13DF
-  lda $72
+  lda PlayerInAir
   beq loc_00CEDE
   ldy #$04
   bit PlayerYSpeed
@@ -7932,12 +7958,12 @@ loc_00CF16:
   lda $140D
   ora $14A6
   beq loc_00CF4E
-  stz $73
+  stz PlayerDucking
   lda EffectFrame
   and #$06
   tax
   tay
-  lda $72
+  lda PlayerInAir
   beq loc_00CF2F
   lda PlayerYSpeed
   bmi loc_00CF2F
@@ -7954,7 +7980,7 @@ loc_00CF3A:
   ldy Powerup
   cpy #$02
   bne loc_00CF48
-  jsr Sub_00D044
+  jsr SetCapeSpinHitbox
 loc_00CF48:
   lda Data_00CE99,x
   jmp loc_00D01A
@@ -7971,16 +7997,16 @@ loc_00CF4E:
   bra loc_00CF85
 loc_00CF62:
   lda #$3C
-  ldy $148F
+  ldy HeldItem
   beq loc_00CF6B
   lda #$1D
 loc_00CF6B:
-  ldy $73
+  ldy PlayerDucking
   bne loc_00CF85
   lda $149C
   beq loc_00CF7E
   lda #$3F
-  ldy $72
+  ldy PlayerInAir
   beq loc_00CF85
   lda #$16
   bra loc_00CF85
@@ -8000,7 +8026,7 @@ loc_00CF88:
   lda #$00
   ldx $18C2
   bne loc_00CFC3
-  lda $72
+  lda PlayerInAir
   beq loc_00CFB7
   ldy $14A0
   bne Sub_00CFBC
@@ -8008,7 +8034,7 @@ loc_00CF88:
   beq loc_00CFAE
   lda loc_00CE70+8,y
 loc_00CFAE:
-  ldy $148F
+  ldy HeldItem
   beq loc_00D01A
   lda #$09
   bra loc_00D01A
@@ -8063,7 +8089,7 @@ loc_00D003:
   sta $13DB
   clc
   adc $13DE
-  ldy $148F
+  ldy HeldItem
   beq loc_00D014
   clc
   adc #$07
@@ -8095,7 +8121,7 @@ Data_00D034:
 Data_00D03C:
   .byte $10,$00,$10,$00,$02,$00,$02,$00
 
-Sub_00D044:
+SetCapeSpinHitbox:
   ldy #$01
   sty $13E8
   asl a
@@ -8117,14 +8143,15 @@ Sub_00D044:
   rts
 
 
-Sub_00D062:
+; Cape spin or fireball when Y or X is pressed.
+PlayerAttack:
   lda Powerup
   cmp #$02
   bne loc_00D081
   bit PadPressedA
   bvc loc_00D0AD
-  lda $73
-  ora $187A
+  lda PlayerDucking
+  ora RidingYoshi
   ora $140D
   bne loc_00D0AD
   lda #$12
@@ -8136,8 +8163,8 @@ Sub_00D062:
 loc_00D081:
   cmp #$03
   bne loc_00D0AD
-  lda $73
-  ora $187A
+  lda PlayerDucking
+  ora RidingYoshi
   bne loc_00D0AD
   bit PadPressedA
   bvs loc_00D0AA
@@ -8155,7 +8182,7 @@ loc_00D081:
 loc_00D0A8:
   sty $76
 loc_00D0AA:
-  jsr Sub_00FEA8
+  jsr ThrowFireball
 loc_00D0AD:
   rts
 
@@ -8207,7 +8234,7 @@ loc_00D108:
   cmp #$26
   bcs loc_00D11C
   stz PlayerXSpeed
-  jsr Sub_00DC2D
+  jsr PlayerMove
   jsr Sub_00D92E
   lda FrameCounter
   lsr a
@@ -8301,12 +8328,12 @@ Data_00D193:
   .byte $00,$63,$1C,$00
 
 PlayerState_05:
-  jsr Sub_00F62D
+  jsr ClearPadInput
   stz $13DE
-  jsl f:Sub_00CEB1
+  jsl f:AnimateCape
   jsl f:Sub_00CFBC
   jsr Sub_00D1F4
-  lda $187A
+  lda RidingYoshi
   beq loc_00D1B2
   lda #$29
   sta $13E0
@@ -8328,7 +8355,7 @@ loc_00D1B2:
   tay
   iny
   lda Data_00D192,y
-  ldx $148F
+  ldx HeldItem
   beq loc_00D1DB
   eor #$1C
   dec $1499
@@ -8368,10 +8395,10 @@ Data_00D201:
   .byte $FF,$01
 
 PlayerState_06:
-  jsr Sub_00F62D
+  jsr ClearPadInput
   stz $13DF
   lda #$0F
-  ldy $187A
+  ldy RidingYoshi
   beq loc_00D22A
   ldx #$00
   ldy $76
@@ -8418,16 +8445,17 @@ loc_00D259:
   sta PlayerXSpeed
   lda Data_00D18F,y
   sta PlayerYSpeed
-  stz $72
-  jmp Sub_00DC2D
+  stz PlayerInAir
+  jmp PlayerMove
 loc_00D268:
-  bcc Sub_00D273
+  bcc GoToSublevel
 loc_00D26A:
   stz $13F9
   stz $1419
   jmp loc_00D158
 
-Sub_00D273:
+; Count the room change and set game mode $0F.
+GoToSublevel:
   inc $141A
   lda #$0F
   sta GameMode
@@ -8437,11 +8465,11 @@ Sub_00D273:
   .byte $A5,$96,$38,$E5,$D3,$18,$65,$88,$85,$88,$60
 
 PlayerState_07:
-  jsr Sub_00F62D
+  jsr ClearPadInput
   lda #$02
   sta $13F9
   lda #$0C
-  sta $72
+  sta PlayerInAir
   jsr Sub_00CD8B
   dec $88
   bne loc_00D29D
@@ -8462,7 +8490,7 @@ loc_00D2B2:
   sta PlayerXSpeed
   lda #$C0
   sta PlayerYSpeed
-  jmp Sub_00DC2D
+  jmp PlayerMove
 
 Data_00D2BD:
   .byte $B0,$B6,$AE,$B4,$AB,$B2,$A9,$B0,$A6,$AE,$A4,$AB,$A1,$A9,$9F,$A6
@@ -8548,36 +8576,36 @@ Data_00D5F0:
   .byte $1C,$0C
 
 Sub_00D5F2:
-  lda $72
+  lda PlayerInAir
   beq loc_00D5F9
   jmp loc_00D682
 loc_00D5F9:
-  stz $73
+  stz PlayerDucking
   lda $13ED
   bne loc_00D60B
   lda PadHeldA
   and #$04
   beq loc_00D60B
-  sta $73
+  sta PlayerDucking
   stz $13E8
 loc_00D60B:
   lda $1471
   cmp #$02
   beq loc_00D61E
-  lda $77
+  lda PlayerBlocked
   and #$08
   bne loc_00D61E
   lda PadPressedA
   ora PadPressedB
   bmi loc_00D630
 loc_00D61E:
-  lda $73
+  lda PlayerDucking
   beq loc_00D682
   lda PlayerXSpeed
   beq loc_00D62D
   lda $86
   bne loc_00D62D
-  jsr Sub_00FE4A
+  jsr SpawnSkidDust
 loc_00D62D:
   jmp loc_00D764
 loc_00D630:
@@ -8592,7 +8620,7 @@ loc_00D637:
   tax
   lda PadPressedB
   bpl loc_00D65E
-  lda $148F
+  lda HeldItem
   bne loc_00D65E
   inc a
   sta $140D
@@ -8601,7 +8629,7 @@ loc_00D637:
   ldy $76
   lda Data_00D5F0,y
   sta $13E2
-  lda $187A
+  lda RidingYoshi
   bne loc_00D682
   inx
   bra loc_00D663
@@ -8622,7 +8650,7 @@ loc_00D663:
 loc_00D67B:
   lda #$0C
 loc_00D67D:
-  sta $72
+  sta PlayerInAir
   stz $13ED
 loc_00D682:
   lda $13ED
@@ -8634,7 +8662,7 @@ loc_00D68D:
   lda $13ED
   beq loc_00D6AE
 loc_00D692:
-  jsr Sub_00FE4A
+  jsr SpawnSkidDust
   lda $13EE
   beq loc_00D6AE
   jsr Sub_00D968
@@ -8674,7 +8702,7 @@ loc_00D6D5:
   ldy $76
   cmp $76
   beq loc_00D6EC
-  ldy $148F
+  ldy HeldItem
   beq loc_00D6EA
   ldy $1499
   bne loc_00D6EC
@@ -8698,7 +8726,7 @@ loc_00D6EC:
   bne loc_00D70E
   lda #$0D
   sta $13DD
-  jsr Sub_00FE4A
+  jsr SpawnSkidDust
 loc_00D70E:
   txa
   clc
@@ -8718,7 +8746,7 @@ loc_00D713:
 loc_00D723:
   cmp #$23
   bmi loc_00D737
-  lda $72
+  lda PlayerInAir
   bne loc_00D732
   lda #$10
   sta $14A0
@@ -8749,7 +8777,7 @@ Sub_00D742:
   lda Data_00D345,x
   ldy $86
   beq loc_00D75F
-  ldy $72
+  ldy PlayerInAir
   bne loc_00D75F
   lda Data_00D43D,x
 loc_00D75F:
@@ -8760,7 +8788,7 @@ loc_00D764:
 .a8
 .i8
   jsr Sub_00D968
-  lda $72
+  lda PlayerInAir
   bne loc_00D7A4
 
 Sub_00D76B:
@@ -8778,8 +8806,8 @@ Sub_00D772:
   iny
   iny
 loc_00D77C:
-  lda $1493
-  ora $72
+  lda LevelEndTimer
+  ora PlayerInAir
   rep #$20
 .a16
 .i8
@@ -8829,13 +8857,13 @@ Data_00D7D4:
 Data_00D7D9:
   .byte $00,$00,$00,$F8,$F8,$F8,$F4,$F0,$C8,$02,$01
 
-Sub_00D7E4:
+HandleCapeFlight:
   ldy $1407
   bne loc_00D824
-  lda $72
+  lda PlayerInAir
   beq loc_00D811
-  lda $148F
-  ora $187A
+  lda HeldItem
+  ora RidingYoshi
   ora $140D
   bne loc_00D811
   lda $13ED
@@ -8853,17 +8881,17 @@ loc_00D7FF:
 loc_00D811:
   jmp loc_00D8CD
 loc_00D814:
-  stz $73
+  stz PlayerDucking
   lda #$0B
-  sta $72
+  sta PlayerInAir
   stz $1409
-  jsr Sub_00D94F
+  jsr SetGlideSpeed
   ldx #$02
   bra loc_00D85B
 loc_00D824:
   cpy #$02
   bcc loc_00D82B
-  jsr Sub_00D94F
+  jsr SetGlideSpeed
 loc_00D82B:
   ldx $1408
   cpx #$04
@@ -8955,10 +8983,10 @@ loc_00D8C6:
   iny
   jmp loc_00D948
 loc_00D8CD:
-  lda $72
+  lda PlayerInAir
   beq loc_00D928
   ldx #$00
-  lda $187A
+  lda RidingYoshi
   beq loc_00D8E7
   lda $141E
   lsr a
@@ -8973,7 +9001,7 @@ loc_00D8E7:
   lda Powerup
   cmp #$02
   bne loc_00D928
-  lda $72
+  lda PlayerInAir
   cmp #$0C
   bne loc_00D8FD
   ldy #$01
@@ -9018,12 +9046,12 @@ loc_00D930:
   bcc loc_00D93C
   lda Data_00D7AF,y
 loc_00D93C:
-  ldx $72
+  ldx PlayerInAir
   beq loc_00D948
   cpx #$0B
   bne loc_00D948
   ldx #$24
-  stx $72
+  stx PlayerInAir
 loc_00D948:
   clc
   adc Data_00D7A5,y
@@ -9032,7 +9060,7 @@ loc_00D94C:
   rts
 
 
-Sub_00D94F:
+SetGlideSpeed:
   stz $140A
   lda PlayerYSpeed
   bpl loc_00D958
@@ -9077,19 +9105,19 @@ Data_00D984:
 
 Sub_00D988:
   stz $13ED
-  stz $73
+  stz PlayerDucking
   stz $1407
   stz $140D
   ldy PlayerYSpeed
-  lda $148F
+  lda HeldItem
   beq loc_00D9EB
-  lda $72
+  lda PlayerInAir
   bne loc_00D9AF
   lda PadPressedA
   ora PadPressedB
   bpl loc_00D9AF
   lda #$0B
-  sta $72
+  sta PlayerInAir
   stz $13ED
   ldy #$F0
   bra loc_00D9B5
@@ -9098,7 +9126,7 @@ loc_00D9AF:
   and #$04
   beq loc_00D9BD
 loc_00D9B5:
-  jsr Sub_00DAA9
+  jsr PlaySwimSound
   tya
   clc
   adc #$08
@@ -9138,11 +9166,11 @@ loc_00D9EB:
   bpl loc_00DA0B
   lda $13FA
   bne loc_00DA0B
-  jsr Sub_00DAA9
-  lda $72
+  jsr PlaySwimSound
+  lda PlayerInAir
   bne loc_00DA06
   lda #$0B
-  sta $72
+  sta PlayerInAir
   stz $13ED
   ldy #$F0
 loc_00DA06:
@@ -9174,13 +9202,13 @@ loc_00DA25:
   lda Data_00D984,x
 loc_00DA2D:
   sta PlayerYSpeed
-  lda $72
+  lda PlayerInAir
   bne loc_00DA40
   lda PadHeldA
   and #$04
   beq loc_00DA40
   stz $13E8
-  inc $73
+  inc PlayerDucking
   bra loc_00DA69
 loc_00DA40:
   lda PadHeldA
@@ -9204,7 +9232,7 @@ loc_00DA48:
   adc #$04
 loc_00DA5D:
   tay
-  lda $72
+  lda PlayerInAir
   beq loc_00DA64
   iny
   iny
@@ -9217,18 +9245,18 @@ loc_00DA69:
   lda $1403
   beq loc_00DA79
   ldx #$1E
-  lda $72
+  lda PlayerInAir
   bne loc_00DA79
   inx
   inx
 loc_00DA79:
   jsr Sub_00D772
 loc_00DA7C:
-  jsr Sub_00D062
-  jsl f:Sub_00CEB1
+  jsr PlayerAttack
+  jsl f:AnimateCape
   lda $14A6
   bne loc_00DA8C
-  lda $72
+  lda PlayerInAir
   bne loc_00DA8D
 loc_00DA8C:
   rts
@@ -9244,7 +9272,7 @@ loc_00DA8D:
   tay
   lda Data_00D980,y
 loc_00DA9F:
-  ldy $148F
+  ldy HeldItem
   beq loc_00DAA5
   inc a
 loc_00DAA5:
@@ -9252,7 +9280,7 @@ loc_00DAA5:
   rts
 
 
-Sub_00DAA9:
+PlaySwimSound:
   lda #$0E
   sta SoundPort0
   lda $1496
@@ -9288,7 +9316,7 @@ Data_00DAF1:
   .byte $36,$01,$38,$01,$3A,$01,$3B,$01,$45,$01,$45,$01,$45,$01,$45,$01
   .byte $45,$01,$45,$01,$08,$F8
 loc_00DB17:
-  stz $72
+  stz PlayerInAir
   stz PlayerYSpeed
   stz $13DF
   stz $140D
@@ -9357,7 +9385,7 @@ loc_00DB7D:
   txa
   inc a
   inc a
-  jsr Sub_00D044
+  jsr SetCapeSpinHitbox
   lda Data_00DADD,x
 loc_00DB92:
   sta $13E0
@@ -9368,7 +9396,7 @@ loc_00DB96:
   bit PadPressedA
   bpl loc_00DBAC
   lda #$0B
-  sta $72
+  sta PlayerInAir
   lda Data_00DABB,y
   sta PlayerYSpeed
   lda #$01
@@ -9453,7 +9481,7 @@ loc_00DC2C:
   rts
 
 
-Sub_00DC2D:
+PlayerMove:
   lda PlayerYSpeed
   sta $8A
   lda $13E3
@@ -9467,15 +9495,16 @@ loc_00DC3E:
   sta PlayerYSpeed
 loc_00DC40:
   ldx #$00
-  jsr Sub_00DC4F
+  jsr PlayerMoveAxis
   ldx #$02
-  jsr Sub_00DC4F
+  jsr PlayerMoveAxis
   lda $8A
   sta PlayerYSpeed
   rts
 
 
-Sub_00DC4F:
+; One axis of PlayerMove; X = 0 for horizontal, 2 for vertical.
+PlayerMoveAxis:
   lda PlayerXSpeed,x
   asl a
   asl a
@@ -9673,7 +9702,7 @@ Data_00E2B6:
 Data_00E2B9:
   .byte $E0,$10,$10,$30
 
-Sub_00E2BD:
+DrawPlayer:
   phb
   phk
   plb
@@ -9684,7 +9713,7 @@ Sub_00E2BD:
 loc_00E2CA:
   ldy $149B
   bne loc_00E308
-  ldy $1490
+  ldy StarTimer
   beq loc_00E314
   lda $78
   cmp #$FF
@@ -9692,7 +9721,7 @@ loc_00E2CA:
   lda EffectFrame
   and #$03
   bne loc_00E2E3
-  dec $1490
+  dec StarTimer
 loc_00E2E3:
   lda FrameCounter
   cpy #$1E
@@ -9704,7 +9733,7 @@ loc_00E2E3:
   and #$7F
   sta $0DDA
   tax
-  lda $14AD
+  lda PSwitchTimer
   ora $14AE
   ora $190C
   beq loc_00E305
@@ -9757,7 +9786,7 @@ loc_00E33E:
 .i8
   lda PlayerX
   sbc Layer1X
-  sta $7E
+  sta PlayerScreenX
   lda $188B
   and #$00FF
   clc
@@ -9779,7 +9808,7 @@ loc_00E360:
   bne loc_00E369
   adc #$0001
 loc_00E369:
-  sta $80
+  sta PlayerScreenY
   sep #$20
 .a8
 .i8
@@ -9848,10 +9877,10 @@ loc_00E3CA:
   eor #$40
 loc_00E3EC:
   sta $030B,y
-  jsr Sub_00E45D
-  jsr Sub_00E45D
-  jsr Sub_00E45D
-  jsr Sub_00E45D
+  jsr DrawPlayerTile
+  jsr DrawPlayerTile
+  jsr DrawPlayerTile
+  jsr DrawPlayerTile
   lda Powerup
   cmp #$02
   bne loc_00E458
@@ -9889,21 +9918,21 @@ loc_00E435:
   lda Data_00E1D4,x
   tsb $78
   bmi loc_00E448
-  jsr Sub_00E45D
+  jsr DrawPlayerTile
 loc_00E448:
   ldx $13F9
   ldy Data_00E2B6,x
-  jsr Sub_00E45D
+  jsr DrawPlayerTile
   lda $0E
   sta $06
-  jsr Sub_00E45D
+  jsr DrawPlayerTile
 loc_00E458:
   jsr Sub_00F636
   plb
   rtl
 
 
-Sub_00E45D:
+DrawPlayerTile:
   lsr $78
   bcs loc_00E49F
   ldx $06
@@ -9914,7 +9943,7 @@ Sub_00E45D:
   rep #$20
 .a16
 .i8
-  lda $80
+  lda PlayerScreenY
   clc
   adc Data_00DE32,x
   pha
@@ -9930,7 +9959,7 @@ Sub_00E45D:
   rep #$20
 .a16
 .i8
-  lda $7E
+  lda PlayerScreenX
   clc
   adc Data_00DD4E,x
   pha
@@ -10078,17 +10107,17 @@ Data_00E913:
 Data_00E91F:
   .byte $00,$00,$00,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00
 
-Sub_00E92B:
-  jsr Sub_00EAA6
+PlayerBlockCollision:
+  jsr ClearPlayerBlocked
   lda $185C
   beq loc_00E938
-  jsr Sub_00EE1D
+  jsr PlayerFloorCheck
   bra loc_00E98C
 loc_00E938:
   lda $13EF
   sta $8D
   stz $13EF
-  lda $72
+  lda PlayerInAir
   sta $8F
   lda $5B
   bpl loc_00E978
@@ -10110,7 +10139,7 @@ loc_00E938:
   sep #$20
 .a8
 .i8
-  jsr Sub_00EADB
+  jsr PlayerWallRun
   rep #$20
 .a16
 .i8
@@ -10134,14 +10163,14 @@ loc_00E978:
   bmi loc_00E98C
   stz $1933
   asl $8D
-  jsr Sub_00EADB
+  jsr PlayerWallRun
 loc_00E98C:
   lda $1B96
   beq loc_00E9A1
   rep #$20
 .a16
 .i8
-  lda $7E
+  lda PlayerScreenX
   cmp #$00FA
   sep #$20
 .a8
@@ -10151,10 +10180,10 @@ loc_00E98C:
   rts
 
 loc_00E9A1:
-  lda $7E
+  lda PlayerScreenX
   cmp #$F0
   bcs loc_00EA08
-  lda $77
+  lda PlayerBlocked
   and #$03
   bne loc_00E9FB
   rep #$20
@@ -10181,7 +10210,7 @@ loc_00E9C8:
   lda $1411
   bne loc_00E9F6
   lda #$80
-  tsb $77
+  tsb PlayerBlocked
   rep #$20
 .a16
 .i8
@@ -10204,19 +10233,19 @@ loc_00E9C8:
   sta $13DA
 loc_00E9F6:
   lda Data_00E90A,y
-  tsb $77
+  tsb PlayerBlocked
 loc_00E9FB:
-  lda $77
+  lda PlayerBlocked
   and #$1C
   cmp #$1C
   bne loc_00EA0D
   lda $1471
   bne loc_00EA0D
 loc_00EA08:
-  jsr Sub_00F629
+  jsr KillPlayer_L
   bra loc_00EA32
 loc_00EA0D:
-  lda $77
+  lda PlayerBlocked
   and #$03
   beq loc_00EA34
   and #$02
@@ -10231,7 +10260,7 @@ loc_00EA0D:
   sep #$20
 .a8
 .i8
-  lda $77
+  lda PlayerBlocked
   bmi loc_00EA34
   lda #$03
   sta $13E5
@@ -10259,7 +10288,7 @@ loc_00EA42:
   bmi loc_00EA65
   lsr $8A
   bcc loc_00EAA5
-  jsr Sub_00FDA5
+  jsr SpawnWaterSplash
   stz PlayerYSpeed
 loc_00EA5E:
   lda #$01
@@ -10283,19 +10312,19 @@ loc_00EA75:
   bne loc_00EA62
   lda PadHeldB
   bpl loc_00EA92
-  lda $148F
+  lda HeldItem
   bne loc_00EA92
   inc a
   sta $140D
   lda #$04
   sta SoundPort3
 loc_00EA92:
-  lda $77
+  lda PlayerBlocked
   and #$08
   bne loc_00EA62
-  jsr Sub_00FDA5
+  jsr SpawnWaterSplash
   lda #$0B
-  sta $72
+  sta PlayerInAir
   lda #$AA
   sta PlayerYSpeed
 loc_00EAA3:
@@ -10304,9 +10333,9 @@ loc_00EAA5:
   rts
 
 
-Sub_00EAA6:
+ClearPlayerBlocked:
   stz $13E5
-  stz $77
+  stz PlayerBlocked
   stz $13E1
   stz $13EE
   stz $8A
@@ -10328,7 +10357,8 @@ Data_00EAC1:
   .byte $71,$72,$76,$77,$7B,$7C,$81,$86,$8A,$8B,$8F,$90,$94,$95,$99,$9A
   .byte $9E,$9F,$A3,$A4,$A8,$A9,$AD,$AE,$B2,$B3
 
-Sub_00EADB:
+; Running up and down walls ($13E3).
+PlayerWallRun:
   lda PlayerY
   and #$0F
   sta $90
@@ -10343,10 +10373,10 @@ loc_00EAE9:
   sbc Data_00EAB9,y
   eor Data_00EAB9,y
   bmi loc_00EB48
-  lda $72
-  ora $148F
-  ora $73
-  ora $187A
+  lda PlayerInAir
+  ora HeldItem
+  ora PlayerDucking
+  ora RidingYoshi
   bne loc_00EB48
   lda $13E3
   cmp #$06
@@ -10371,16 +10401,16 @@ loc_00EB22:
   beq loc_00EB29
   ldx #$66
 loc_00EB29:
-  jsr Sub_00EFE8
+  jsr WallRunHitBlock
   lda Powerup
   bne loc_00EB34
   inx
   inx
   bra loc_00EB37
 loc_00EB34:
-  jsr Sub_00EFE8
+  jsr WallRunHitBlock
 loc_00EB37:
-  jsr Sub_00F44D
+  jsr ReadNextCollisionPoint
   bne loc_00EB19
   lda #$02
   trb $13E3
@@ -10416,7 +10446,7 @@ loc_00EB64:
 .a8
 .i8
   lda #$24
-  sta $72
+  sta PlayerInAir
   lda #$E0
   sta PlayerYSpeed
 loc_00EB73:
@@ -10428,11 +10458,11 @@ loc_00EB77:
   ldx #$00
   lda Powerup
   beq loc_00EB83
-  lda $73
+  lda PlayerDucking
   bne loc_00EB83
   ldx #$18
 loc_00EB83:
-  lda $187A
+  lda RidingYoshi
   beq loc_00EB8D
   txa
   clc
@@ -10459,7 +10489,7 @@ loc_00EBA5:
   adc Data_00E8A4,x
   and #$0F
   sta $91
-  jsr Sub_00F44D
+  jsr ReadNextCollisionPoint
   beq loc_00EBDD
   cpy #$11
   bcc loc_00EC24
@@ -10496,7 +10526,7 @@ loc_00EBE8:
   beq loc_00EC01
   cpy #$1F
   beq loc_00EBFD
-  lda $14AD
+  lda PSwitchTimer
   beq loc_00EC21
   cpy #$28
   beq loc_00EC01
@@ -10516,15 +10546,15 @@ loc_00EC06:
   beq loc_00EC24
   lda #$0F
   sta SoundPort3
-  jsr Sub_00D273
+  jsr GoToSublevel
   lda #$0D
   sta PlayerState
-  jsr Sub_00F62D
+  jsr ClearPadInput
   bra loc_00EC24
 loc_00EC21:
   jsr Sub_00F28C
 loc_00EC24:
-  jsr Sub_00F44D
+  jsr ReadNextCollisionPoint
   beq loc_00EC35
   cpy #$11
   bcc loc_00EC3A
@@ -10535,12 +10565,12 @@ loc_00EC24:
   bra loc_00EC4E
 loc_00EC35:
   lda #$10
-  jsr Sub_00F2C9
+  jsr TouchItemBlock
 loc_00EC3A:
-  jsr Sub_00F44D
+  jsr ReadNextCollisionPoint
   bne loc_00EC46
   lda #$08
-  jsr Sub_00F2C9
+  jsr TouchItemBlock
   bra loc_00EC8A
 loc_00EC46:
   cpy #$11
@@ -10553,7 +10583,7 @@ loc_00EC4E:
   beq loc_00EC5F
   jsr Sub_00F3C4
   phx
-  jsr Sub_00F267
+  jsr GrabThrowBlock
   ldy $1693
   plx
 loc_00EC5F:
@@ -10572,13 +10602,13 @@ loc_00EC6F:
   beq loc_00EC8A
 loc_00EC7B:
   lda Data_00E90A,y
-  tsb $77
+  tsb PlayerBlocked
   and #$03
   tay
   lda $1693
-  jsl f:Sub_00F127
+  jsl f:TouchHurtBlock
 loc_00EC8A:
-  jsr Sub_00F44D
+  jsr ReadNextCollisionPoint
   bne loc_00ECB1
   lda #$02
   jsr Sub_00F2C2
@@ -10595,7 +10625,7 @@ loc_00ECA6:
   sec
   sbc #$04
   ldy #$00
-  jsl f:Sub_00F17F
+  jsl f:HitBlockContents
   bra loc_00ED0D
 loc_00ECB1:
   cpy #$11
@@ -10607,10 +10637,10 @@ loc_00ECB1:
   rep #$20
 .a16
 .i8
-  lda $98
+  lda BlockY
   clc
   adc #$0010
-  sta $98
+  sta BlockY
   jsr Sub_00F461
 .a8
 .i8
@@ -10653,10 +10683,10 @@ loc_00ECF8:
   bra loc_00ED4A
 loc_00ECFA:
   lda #$02
-  jsr Sub_00F3E9
+  jsr EnterVerticalPipe
   tya
   ldy #$00
-  jsl f:Sub_00F127
+  jsl f:TouchHurtBlock
   lda $1693
   cmp #$1E
   beq loc_00ED3B
@@ -10668,16 +10698,16 @@ loc_00ED0F:
   bpl loc_00ED4A
   cmp #$F9
   bcs loc_00ED28
-  ldy $72
+  ldy PlayerInAir
   bne loc_00ED28
-  lda $77
+  lda PlayerBlocked
   and #$FC
   ora #$09
-  sta $77
+  sta PlayerBlocked
   stz PlayerXSpeed
   bra loc_00ED3B
 loc_00ED28:
-  ldy $72
+  ldy PlayerInAir
   beq loc_00ED37
   eor #$FF
   clc
@@ -10687,7 +10717,7 @@ loc_00ED28:
   inc $97
 loc_00ED37:
   lda #$08
-  tsb $77
+  tsb PlayerBlocked
 loc_00ED3B:
   lda PlayerYSpeed
   bpl loc_00ED4A
@@ -10697,29 +10727,29 @@ loc_00ED3B:
   inc a
   sta SoundPort0
 loc_00ED4A:
-  jsr Sub_00F44D
+  jsr ReadNextCollisionPoint
   bne loc_00ED52
   jmp loc_00EDDB
 loc_00ED52:
   cpy #$6E
   bcs loc_00ED5E
   lda #$03
-  jsr Sub_00F3E9
+  jsr EnterVerticalPipe
   jmp loc_00EDF7
 loc_00ED5E:
   cpy #$D8
   bcc loc_00ED86
   cpy #$FB
   bcc loc_00ED69
-  jmp Sub_00F629
+  jmp KillPlayer_L
 loc_00ED69:
   rep #$20
 .a16
 .i8
-  lda $98
+  lda BlockY
   sec
   sbc #$0010
-  sta $98
+  sta BlockY
   jsr Sub_00F461
 .a8
 .i8
@@ -10791,19 +10821,19 @@ loc_00EDD5:
 loc_00EDDB:
   cpy #$05
   bne loc_00EDE4
-  jsr Sub_00F629
+  jsr KillPlayer_L
   bra loc_00EDE9
 loc_00EDE4:
   lda #$04
   jsr Sub_00F2C2
 loc_00EDE9:
-  jsr Sub_00F44D
+  jsr ReadNextCollisionPoint
   bne loc_00EDF3
   jsr Sub_00F309
-  bra Sub_00EE1D
+  bra PlayerFloorCheck
 loc_00EDF3:
   cpy #$6E
-  bcs Sub_00EE1D
+  bcs PlayerFloorCheck
 loc_00EDF7:
   lda PlayerYSpeed
   bmi loc_00EE39
@@ -10817,7 +10847,7 @@ loc_00EE06:
   cpy #$59
   bcc loc_00EE11
   cpy #$5C
-  bcc Sub_00EE1D
+  bcc PlayerFloorCheck
 loc_00EE11:
   lda $90
   and #$0F
@@ -10826,7 +10856,7 @@ loc_00EE11:
   sta $91
   bcc loc_00EE3A
 
-Sub_00EE1D:
+PlayerFloorCheck:
   lda $1471
   beq loc_00EE2D
   lda PlayerYSpeed
@@ -10835,13 +10865,13 @@ Sub_00EE1D:
   ldy #$20
   jmp Sub_00EEE1
 loc_00EE2D:
-  lda $77
+  lda PlayerBlocked
   and #$04
-  ora $72
+  ora PlayerInAir
   bne loc_00EE39
 loc_00EE35:
   lda #$24
-  sta $72
+  sta PlayerInAir
 loc_00EE39:
   rts
 
@@ -10863,7 +10893,7 @@ loc_00EE48:
   jsr Sub_00EFCD
   bra loc_00EE83
 loc_00EE57:
-  jsr Sub_00F267
+  jsr GrabThrowBlock
   ldy #$03
   lda $1693
   cmp #$1E
@@ -10875,8 +10905,8 @@ loc_00EE57:
   ldx $140D
   beq loc_00EE83
   lda #$21
-  jsl f:Sub_00F17F
-  bra Sub_00EE1D
+  jsl f:HitBlockContents
+  bra PlayerFloorCheck
 loc_00EE78:
   cmp #$32
   bne loc_00EE7F
@@ -10903,10 +10933,10 @@ loc_00EE8F:
   rep #$20
 .a16
 .i8
-  lda $9A
+  lda BlockX
   sec
   sbc #$0010
-  sta $9A
+  sta BlockX
   sep #$20
 loc_00EEAA:
 .a8
@@ -10929,7 +10959,7 @@ loc_00EEAA:
   lda #$FF
   sta $0DDA
   lda #$08
-  sta $1493
+  sta LevelEndTimer
 loc_00EED1:
   inc $13EF
   lda PlayerY
@@ -10952,7 +10982,7 @@ loc_00EEEF:
   lda PadHeldA
   and #$04
   beq loc_00EF05
-  lda $148F
+  lda HeldItem
   ora $13ED
   bne loc_00EF05
   ldx #$1C
@@ -11019,15 +11049,15 @@ loc_00EF60:
   inc $13EF
 loc_00EF68:
   stz $18B5
-  stz $72
+  stz PlayerInAir
   stz $74
   stz $1406
   stz $140D
   lda #$04
-  tsb $77
+  tsb PlayerBlocked
   ldy $1407
   bne loc_00EF99
-  lda $187A
+  lda RidingYoshi
   beq loc_00EF95
   lda $8F
   beq loc_00EF95
@@ -11097,8 +11127,8 @@ loc_00EFE7:
   rts
 
 
-Sub_00EFE8:
-  jsr Sub_00F44D
+WallRunHitBlock:
+  jsr ReadNextCollisionPoint
   bne loc_00EFF0
   jmp Sub_00F309
 loc_00EFF0:
@@ -11108,7 +11138,7 @@ loc_00EFF0:
   bcs loc_00F004
   tya
   ldy #$00
-  jsl f:Sub_00F160
+  jsl f:HitBlockByTileset
   pla
   pla
   jmp Sub_00EB42
@@ -11133,7 +11163,7 @@ Sub_00F005:
 loc_00F01B:
   cmp #$08
   bcs loc_00F04C
-  lda $187A
+  lda RidingYoshi
   beq loc_00F035
   lda #$08
   sta SoundPort3
@@ -11149,8 +11179,8 @@ loc_00F035:
   sbc Data_00EAB9,x
   eor Data_00EAB9,x
   bmi loc_00F04C
-  lda $148F
-  ora $73
+  lda HeldItem
+  ora PlayerDucking
   bne loc_00F04C
   inx
   inx
@@ -11205,11 +11235,12 @@ Data_00F100:
 
 Sub_00F120:
   xba
-  lda $187A
+  lda RidingYoshi
   bne loc_00F15F
   xba
 
-Sub_00F127:
+; Tiles that hurt the player in this tileset; anything else goes on to HitBlockByTileset.
+TouchHurtBlock:
   cmp #$2F
   beq loc_00F154
   cmp #$59
@@ -11228,9 +11259,9 @@ loc_00F140:
   bcc loc_00F14C
 loc_00F144:
   cmp #$66
-  bcc Sub_00F160
+  bcc HitBlockByTileset
   cmp #$6A
-  bcs Sub_00F160
+  bcs HitBlockByTileset
 loc_00F14C:
   xba
   lda Tileset
@@ -11248,11 +11279,11 @@ loc_00F154:
 loc_00F15F:
   xba
 
-Sub_00F160:
+HitBlockByTileset:
   sec
   sbc #$11
   cmp #$1D
-  bcc Sub_00F17F
+  bcc HitBlockContents
   xba
   phx
   ldx Tileset
@@ -11269,7 +11300,8 @@ loc_00F176:
   bcs loc_00F1F8
   adc #$22
 
-Sub_00F17F:
+; Look up what a hit block releases and what it becomes.
+HitBlockContents:
   phx
   pha
   tyx
@@ -11292,7 +11324,7 @@ Sub_00F17F:
   bra loc_00F1CE
 loc_00F1AE:
   lsr a
-  lda $9A
+  lda BlockX
   ror a
   lsr a
   lsr a
@@ -11309,7 +11341,7 @@ loc_00F1BA:
   lda #$01
   bra loc_00F1D0
 loc_00F1C9:
-  ldy $1490
+  ldy StarTimer
   bne loc_00F1D0
 loc_00F1CE:
   lda #$06
@@ -11322,8 +11354,8 @@ loc_00F1D0:
 loc_00F1DA:
   tay
   lda #$0F
-  trb $9A
-  trb $98
+  trb BlockX
+  trb BlockY
   cpy #$06
   bne loc_00F1EC
   ldy Tileset
@@ -11334,7 +11366,7 @@ loc_00F1EC:
   lda #$02
   pha
   plb
-  jsl f:Sub_028752
+  jsl f:BreakOrBounceBlock
   plb
 loc_00F1F6:
   plx
@@ -11345,13 +11377,13 @@ loc_00F1F8:
 loc_00F1F9:
   lda $99
   lsr a
-  lda $98
+  lda BlockY
   and #$C0
   rol a
   rol a
   rol a
   tay
-  lda $9A
+  lda BlockX
   lsr a
   lsr a
   lsr a
@@ -11388,7 +11420,7 @@ loc_00F236:
   lda #$02
   pha
   plb
-  jsl f:Sub_028752
+  jsl f:BreakOrBounceBlock
   plb
   ply
   ldx #$07
@@ -11398,23 +11430,23 @@ loc_00F24E:
   bcs loc_00F261
   pha
   lda #$0D
-  sta $9C
+  sta BlockToMake
   lda f:Data_00F0F8,x
-  sta $9A
-  jsl f:Sub_00BEB0
+  sta BlockX
+  jsl f:ChangeBlock
   pla
 loc_00F261:
   dex
   bpl loc_00F24E
   jmp loc_00F1F6
 
-Sub_00F267:
+GrabThrowBlock:
   cpy #$2E
   bne loc_00F28B
   bit PadPressedA
   bvc loc_00F28B
-  lda $148F
-  ora $187A
+  lda HeldItem
+  ora RidingYoshi
   bne loc_00F28B
   lda #$02
   pha
@@ -11422,8 +11454,8 @@ Sub_00F267:
   jsl f:Sub_02862F
   bmi loc_00F289
   lda #$02
-  sta $9C
-  jsl f:Sub_00BEB0
+  sta BlockToMake
+  jsl f:ChangeBlock
 loc_00F289:
   phk
   plb
@@ -11453,7 +11485,7 @@ loc_00F2A8:
   bne loc_00F2BF
   phx
   jsl f:Sub_03C2D9
-  jsr Sub_00F3B2
+  jsr LevelFlagBit
   ora $1F3C,y
   sta $1F3C,y
   plx
@@ -11465,18 +11497,19 @@ loc_00F2C0:
 
 Sub_00F2C2:
   cpy #$06
-  bcs Sub_00F2C9
+  bcs TouchItemBlock
   tsb $8A
   rts
 
 
-Sub_00F2C9:
+; Tile $38 is the midway tape: erase it and make a small player big. Then the other pick-up tiles.
+TouchItemBlock:
   cpy #$38
   bne loc_00F2EE
   lda #$02
-  sta $9C
-  jsl f:Sub_00BEB0
-  jsr Sub_00FD5A
+  sta BlockToMake
+  jsl f:ChangeBlock
+  jsr SpawnGlitter
   lda $13CD
   beq loc_00F2E0
   jsr Sub_00CA2B
@@ -11521,23 +11554,23 @@ loc_00F311:
   jsl f:Sub_00F38A
   inc $13C5
   phx
-  jsr Sub_00F3B2
+  jsr LevelFlagBit
   ora $1FEE,y
   sta $1FEE,y
   plx
   bra loc_00F36B
 loc_00F32B:
   bne loc_00F332
-  lda $14AD
+  lda PSwitchTimer
   beq loc_00F376
 loc_00F332:
   cpy #$2D
   beq loc_00F33F
   bcc loc_00F367
-  lda $98
+  lda BlockY
   sec
   sbc #$10
-  sta $98
+  sta BlockY
 loc_00F33F:
   jsl f:Sub_00F377
   inc $1422
@@ -11545,7 +11578,7 @@ loc_00F33F:
   cmp #$05
   bcc loc_00F358
   phx
-  jsr Sub_00F3B2
+  jsr LevelFlagBit
   ora $1F2F,y
   sta $1F2F,y
   plx
@@ -11557,13 +11590,13 @@ loc_00F358:
   ldy #$18
   bra loc_00F36D
 loc_00F367:
-  jsl f:Sub_05B328
+  jsl f:CollectCoin
 loc_00F36B:
   ldy #$01
 loc_00F36D:
-  sty $9C
-  jsl f:Sub_00BEB0
-  jsr Sub_00FD5A
+  sty BlockToMake
+  jsl f:ChangeBlock
+  jsr SpawnGlitter
 loc_00F376:
   rts
 
@@ -11584,9 +11617,9 @@ Sub_00F388:
 
 Sub_00F38A:
   pha
-  jsl f:Sub_02AD34
+  jsl f:FindFreeScoreSlot
   pla
-  sta $16E1,y
+  sta ScoreSpriteID,y
   lda PlayerX
   sta $16ED,y
   lda $95
@@ -11602,7 +11635,8 @@ Sub_00F38A:
   rtl
 
 
-Sub_00F3B2:
+; Byte index Y and bit A for the current level in a one-bit-per-level table.
+LevelFlagBit:
   lda LevelIndex
   lsr a
   lsr a
@@ -11643,7 +11677,7 @@ Data_00F3E3:
 Data_00F3E5:
   .byte $02,$01,$08,$04
 
-Sub_00F3E9:
+EnterVerticalPipe:
   xba
   tya
   sec
@@ -11659,7 +11693,7 @@ Sub_00F3E9:
   xba
   tax
   lda #$20
-  ldy $187A
+  ldy RidingYoshi
   beq loc_00F408
   lda #$30
 loc_00F408:
@@ -11677,7 +11711,7 @@ loc_00F40A:
   lsr a
   tax
   bne loc_00F430
-  lda $148F
+  lda HeldItem
   beq loc_00F430
   lda $76
   eor #$01
@@ -11688,7 +11722,7 @@ loc_00F430:
   inx
   stx $1419
   sty PlayerState
-  jsr Sub_00F62D
+  jsr ClearPadInput
   lda #$04
   sta SoundPort0
 loc_00F43E:
@@ -11708,7 +11742,8 @@ Sub_00F443:
   rts
 
 
-Sub_00F44D:
+; Step to the next of the points around the player and look up the tile there.
+ReadNextCollisionPoint:
   inx
   inx
   rep #$20
@@ -11717,11 +11752,11 @@ Sub_00F44D:
   lda PlayerX
   clc
   adc Data_00E830,x
-  sta $9A
+  sta BlockX
   lda PlayerY
   clc
   adc Data_00E89C,x
-  sta $98
+  sta BlockY
 
 Sub_00F461:
   jsr Sub_00F465
@@ -11746,7 +11781,7 @@ loc_00F472:
   rep #$20
 .a16
 .i8
-  lda $98
+  lda BlockY
   cmp #$01B0
   sep #$20
 .a8
@@ -11757,7 +11792,7 @@ loc_00F472:
   ldx $9B
   cpx LevelScreens
   bcs loc_00F4A0
-  lda $9A
+  lda BlockX
   lsr a
   lsr a
   lsr a
@@ -11783,10 +11818,10 @@ loc_00F4A6:
   ldx $99
   cpx LevelScreens
   bcs loc_00F4E7
-  lda $98
+  lda BlockY
   and #$F0
   sta $00
-  lda $9A
+  lda BlockX
   lsr a
   lsr a
   lsr a
@@ -11806,7 +11841,7 @@ loc_00F4CD:
   inc $02
   plx
   lda [$00]
-  jsl f:Sub_00F545
+  jsl f:BlockAfterPSwitch
   ldy $1693
   cmp #$00
   rts
@@ -11821,7 +11856,7 @@ loc_00F4EC:
   rep #$20
 .a16
 .i8
-  lda $98
+  lda BlockY
   cmp #$01B0
   sep #$20
 .a8
@@ -11832,7 +11867,7 @@ loc_00F4EC:
   ldx $9B
   cpx #$10
   bcs loc_00F4E7
-  lda $9A
+  lda BlockX
   lsr a
   lsr a
   lsr a
@@ -11851,10 +11886,10 @@ loc_00F51B:
   ldx $99
   cpx #$0E
   bcs loc_00F4E7
-  lda $98
+  lda BlockY
   and #$F0
   sta $00
-  lda $9A
+  lda BlockX
   lsr a
   lsr a
   lsr a
@@ -11867,13 +11902,14 @@ loc_00F51B:
   adc f:Data_00BACA,x
   jmp loc_00F4CD
 
-Sub_00F545:
+; Swap coins and used blocks while a P-switch runs.
+BlockAfterPSwitch:
   tay
   bne loc_00F577
   ldy $1693
   cpy #$29
   bne loc_00F55A
-  ldy $14AD
+  ldy PSwitchTimer
   beq loc_00F594
   lda #$24
   sta $1693
@@ -11891,7 +11927,7 @@ loc_00F55A:
   sta $1423
   bra loc_00F571
 loc_00F56C:
-  ldy $14AD
+  ldy PSwitchTimer
   beq loc_00F594
 loc_00F571:
   lda #$32
@@ -11902,7 +11938,7 @@ loc_00F577:
   ldy $1693
   cpy #$32
   bne loc_00F584
-  ldy $14AD
+  ldy PSwitchTimer
   bne loc_00F58D
   rtl
 
@@ -11950,8 +11986,8 @@ HurtPlayer:
   lda PlayerState
   bne loc_00F628
   lda $1497
-  ora $1490
-  ora $1493
+  ora StarTimer
+  ora LevelEndTimer
   bne loc_00F628
   stz $18E3
   lda $13E3
@@ -11978,7 +12014,7 @@ loc_00F5D5:
 loc_00F5F3:
   ldy #$04
   sty SoundPort0
-  jsl f:Sub_028008
+  jsl f:DropReserveItem
   lda #$01
   sta PlayerState
   stz Powerup
@@ -12008,10 +12044,10 @@ loc_00F628:
   rtl
 
 
-Sub_00F629:
+KillPlayer_L:
   jsl f:KillPlayer
 
-Sub_00F62D:
+ClearPadInput:
   stz PadHeldA
   stz PadPressedA
   stz PadHeldB
@@ -12102,7 +12138,7 @@ Data_00F6CB:
 Data_00F6CF:
   .byte $D0,$00,$00,$00,$20,$00,$D0,$00,$01,$00,$FF,$FF
 
-Sub_00F6DB:
+UpdateCamera:
   phb
   phk
   plb
@@ -12130,7 +12166,7 @@ Sub_00F6DB:
   jmp loc_00F75C
 loc_00F70D:
   lda #$00C0
-  jsr Sub_00F7F4
+  jsr ScrollVertically
   ldy $1411
   beq loc_00F75A
   ldy #$02
@@ -12150,7 +12186,7 @@ loc_00F728:
   sta $02
   eor Data_00F6A3,y
   bpl loc_00F75A
-  jsr Sub_00F8AB
+  jsr ScrollHorizontally
   lda $02
   clc
   adc Layer1X
@@ -12175,7 +12211,7 @@ loc_00F75C:
   dec a
   xba
   and #$FF00
-  jsr Sub_00F7F4
+  jsr ScrollVertically
   ldy $1411
   beq loc_00F79D
   ldy #$00
@@ -12192,7 +12228,7 @@ loc_00F77B:
   sta $02
   eor Data_00F6A3,y
   bpl loc_00F79D
-  jsr Sub_00F8AB
+  jsr ScrollHorizontally
   lda $02
   clc
   adc Layer1X
@@ -12260,7 +12296,7 @@ loc_00F7EA:
   rtl
 
 
-Sub_00F7F4:
+ScrollVertically:
 .a16
 .i8
   ldx $1412
@@ -12313,7 +12349,7 @@ loc_00F845:
 .a16
 .i8
   bne loc_00F869
-  ldx $187A
+  ldx RidingYoshi
   beq loc_00F856
   ldx $141E
   cpx #$02
@@ -12321,7 +12357,7 @@ loc_00F845:
 loc_00F856:
   ldx $75
   beq loc_00F85E
-  ldx $72
+  ldx PlayerInAir
   bne loc_00F869
 loc_00F85E:
   ldx $1412
@@ -12338,7 +12374,7 @@ loc_00F869:
 loc_00F875:
   ldx $1404
   bne loc_00F881
-  ldx $72
+  ldx PlayerInAir
   bne loc_00F8AA
   inc $1404
 loc_00F881:
@@ -12368,7 +12404,7 @@ loc_00F8AA:
   rts
 
 
-Sub_00F8AB:
+ScrollHorizontally:
   ldy $13FD
   bne loc_00F8DE
   sep #$20
@@ -12409,10 +12445,10 @@ Data_00F8E8:
 Sub_00F8F2:
 .a8
 .i8
-  jsr Sub_00EAA6
+  jsr ClearPlayerBlocked
   bit $0D9B
   bvc loc_00F94E
-  jsr Sub_00E92B
+  jsr PlayerBlockCollision
   lda $13FC
   asl a
   tax
@@ -12476,10 +12512,10 @@ loc_00F94E:
 loc_00F957:
   jsr Sub_00F9A8
   bcs loc_00F962
-  jsr Sub_00EE1D
+  jsr PlayerFloorCheck
   jmp loc_00F997
 loc_00F962:
-  lda $72
+  lda PlayerInAir
   beq loc_00F983
   rep #$20
 .a16
@@ -12512,13 +12548,13 @@ loc_00F997:
   rep #$20
 .a16
 .i8
-  lda $80
+  lda PlayerScreenY
   cmp #$00AE
   sep #$20
 .a8
 .i8
   bmi loc_00F9A5
-  jsr Sub_00F629
+  jsr KillPlayer_L
 loc_00F9A5:
   jmp loc_00E98C
 
@@ -12543,7 +12579,7 @@ Sub_00F9BC:
   lda #$01
   pha
   plb
-  jsl f:Sub_01CC9D
+  jsl f:TiltingPlatformContact
   plb
   rts
 
@@ -12631,12 +12667,12 @@ Sub_00FA45:
   sta a:SpriteID,y
   lda #$08
   sta SpriteStatus,y
-  lda $9A
+  lda BlockX
   and #$F0
   sta a:SpriteXLow,y
   lda $9B
   sta SpriteXHigh,y
-  lda $98
+  lda BlockY
   and #$F0
   clc
   adc #$10
@@ -12646,10 +12682,10 @@ Sub_00FA45:
   sta SpriteYHigh,y
   phx
   tyx
-  jsl f:Sub_07F7D2
+  jsl f:InitSpriteTables
   plx
   lda #$5F
-  sta $1540,y
+  sta SpriteTimerA,y
   rts
 
 
@@ -12674,15 +12710,15 @@ loc_00FAA3:
   lda a:SpriteID,y
   cmp #$7B
   beq loc_00FAB2
-  lda $15A0,y
-  ora $186C,y
+  lda SpriteOffscreenX,y
+  ora SpriteOffscreenY,y
   bne loc_00FAC5
 loc_00FAB2:
   lda $1686,y
   and #$20
   bne loc_00FAC5
   lda #$10
-  sta $1540,y
+  sta SpriteTimerA,y
   lda #$06
   sta SpriteStatus,y
   bra loc_00FAD1
@@ -12713,11 +12749,11 @@ Data_00FAFB:
 
 Sub_00FB00:
   ldx Powerup
-  lda $1490
+  lda StarTimer
   beq loc_00FB09
   ldx #$04
 loc_00FB09:
-  lda $187A
+  lda RidingYoshi
   beq loc_00FB10
   ldx #$05
 loc_00FB10:
@@ -12770,7 +12806,7 @@ loc_00FB55:
   inc $13CB
 loc_00FB5F:
   tyx
-  jsl f:Sub_07F7D2
+  jsl f:InitSpriteTables
   lda $0F
   sta $1594,y
   lda #$0C
@@ -12785,7 +12821,7 @@ loc_00FB5F:
   sta SoundPort0
   ldx #$03
 loc_00FB84:
-  lda $17C0,x
+  lda SmokeSpriteID,x
   beq loc_00FB8D
   dex
   bpl loc_00FB84
@@ -12793,7 +12829,7 @@ loc_00FB84:
 
 loc_00FB8D:
   lda #$01
-  sta $17C0,x
+  sta SmokeSpriteID,x
   lda a:SpriteYLow,y
   sta $17C4,x
   lda a:SpriteXLow,y
@@ -12827,7 +12863,7 @@ loc_00FBBC:
   tya
   adc SpriteXHigh,x
   sta SpriteXHigh,x
-  lda $1540,x
+  lda SpriteTimerA,x
   beq loc_00FBF0
   cmp #$01
   bne loc_00FBD5
@@ -12836,12 +12872,12 @@ loc_00FBBC:
 loc_00FBD5:
   phx
   lda #$04
-  sta $15F6,x
-  jsl f:Sub_0190B2
-  lda $1540,x
+  sta SpriteAttributes,x
+  jsl f:DrawSprite16x16_L
+  lda SpriteTimerA,x
   lsr a
   lsr a
-  ldy $15EA,x
+  ldy SpriteOAMIndex,x
   tax
   lda Data_00FBA4,x
   sta $0302,y
@@ -12850,19 +12886,19 @@ loc_00FBD5:
 
 loc_00FBF0:
   inc $1570,x
-  jsl f:Sub_01801A
+  jsl f:SpriteMoveY_L
   inc SpriteYSpeed,x
   inc SpriteYSpeed,x
   lda SpriteYSpeed,x
   cmp #$20
   bmi loc_00FC1E
-  jsl f:Sub_05B328
+  jsl f:CollectCoin
   lda $18DD
   cmp #$0D
   bcc loc_00FC0E
   lda #$0D
 loc_00FC0E:
-  jsl f:Sub_02ACE5
+  jsl f:GiveScore
   lda $18DD
   clc
   adc #$02
@@ -12886,11 +12922,11 @@ loc_00FC25:
   lda #$01
   sta HasYoshi
   stz $141E
-  lda $15F6,y
+  lda SpriteAttributes,y
   and #$F1
   ora #$0A
-  sta $15F6,y
-  lda $187A
+  sta SpriteAttributes,y
+  lda RidingYoshi
   bne loc_00FC72
   lda Layer1X
   sec
@@ -12906,7 +12942,7 @@ loc_00FC25:
   lda #$03
   sta a:SpriteState,y
   lda #$00
-  sta $157C,y
+  sta SpriteFacing,y
   lda #$10
   sta a:SpriteXSpeed,y
 loc_00FC72:
@@ -12951,21 +12987,21 @@ loc_00FC98:
   sbc #$00
   sta $97
   sta SpriteYHigh,x
-  jsl f:Sub_07F7D2
+  jsl f:InitSpriteTables
   lda #$04
   sta $1FE2,x
   lda $13C7
-  sta $15F6,x
+  sta SpriteAttributes,x
   lda $1B95
   beq loc_00FCD5
   lda #$06
-  sta $15F6,x
+  sta SpriteAttributes,x
 loc_00FCD5:
-  inc $187A
+  inc RidingYoshi
   inc SpriteState,x
   lda $76
   eor #$01
-  sta $157C,x
+  sta SpriteFacing,x
   dec $160E,x
   inx
   stx $18DF
@@ -13030,7 +13066,7 @@ loc_00FD26:
   lda Powerup
   beq loc_00FD47
   lda #$04
-  ldy $73
+  ldy PlayerDucking
   beq loc_00FD49
 loc_00FD47:
   lda #$0C
@@ -13045,13 +13081,13 @@ loc_00FD49:
   rts
 
 
-Sub_00FD5A:
+SpawnGlitter:
   lda $7F
   ora $81
   bne loc_00FD6A
   ldy #$03
 loc_00FD62:
-  lda $17C0,y
+  lda SmokeSpriteID,y
   beq loc_00FD6B
   dey
   bpl loc_00FD62
@@ -13060,21 +13096,21 @@ loc_00FD6A:
 
 loc_00FD6B:
   lda #$05
-  sta $17C0,y
-  lda $9A
+  sta SmokeSpriteID,y
+  lda BlockX
   and #$F0
   sta $17C8,y
-  lda $98
+  lda BlockY
   and #$F0
   sta $17C4,y
   lda $1933
   beq loc_00FD97
-  lda $9A
+  lda BlockX
   sec
   sbc $26
   and #$F0
   sta $17C8,y
-  lda $98
+  lda BlockY
   sec
   sbc $28
   and #$F0
@@ -13091,8 +13127,8 @@ Data_00FD9D:
 Data_00FDA1:
   .byte $00,$FF,$00,$00
 
-Sub_00FDA5:
-  lda $72
+SpawnWaterSplash:
+  lda PlayerInAir
   beq loc_00FDB3
   ldy #$0B
 loc_00FDAB:
@@ -13109,7 +13145,7 @@ loc_00FDB4:
   beq loc_00FDBC
   inx
 loc_00FDBC:
-  lda $187A
+  lda RidingYoshi
   beq loc_00FDC3
   inx
   inx
@@ -13139,7 +13175,7 @@ loc_00FDC3:
   lda PlayerYSpeed
   bmi loc_00FE0D
   stz PlayerYSpeed
-  ldy $72
+  ldy PlayerInAir
   beq loc_00FDFE
   stz PlayerXSpeed
 loc_00FDFE:
@@ -13187,10 +13223,10 @@ loc_00FE16:
   sta $176F,y
   jmp loc_00FE0A
 
-Sub_00FE4A:
+SpawnSkidDust:
   lda FrameCounter
   and #$03
-  ora $72
+  ora PlayerInAir
   ora $7F
   ora $81
   ora FreezeSprites
@@ -13206,7 +13242,7 @@ Sub_00FE4A:
 loc_00FE67:
   ldy #$03
 loc_00FE69:
-  lda $17C0,y
+  lda SmokeSpriteID,y
   beq loc_00FE72
   dey
   bne loc_00FE69
@@ -13215,14 +13251,14 @@ loc_00FE71:
 
 loc_00FE72:
   lda #$03
-  sta $17C0,y
+  sta SmokeSpriteID,y
   lda PlayerX
   adc #$04
   sta $17C8,y
   lda PlayerY
   adc #$1A
   phx
-  ldx $187A
+  ldx RidingYoshi
   beq loc_00FE8A
   adc #$10
 loc_00FE8A:
@@ -13245,7 +13281,8 @@ Data_00FE9C:
 Data_00FEA2:
   .byte $08,$08,$0C,$0C,$14,$14
 
-Sub_00FEA8:
+; Needs one of the last two extended sprite slots.
+ThrowFireball:
   ldx #$09
 loc_00FEAA:
   lda ExtendedSpriteID,x
@@ -13267,7 +13304,7 @@ loc_00FEB5:
   ldy $76
   lda Data_00FE94,y
   sta $1747,x
-  lda $187A
+  lda RidingYoshi
   beq loc_00FEDF
   iny
   iny

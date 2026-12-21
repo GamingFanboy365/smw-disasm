@@ -467,7 +467,7 @@ loc_04839A:
 loc_0483BD:
   ldy #$18
 loc_0483BF:
-  sty $12
+  sty StripeImage
   bra loc_04840D
 loc_0483C3:
   ldx $1BA0
@@ -567,7 +567,7 @@ Data_0484D3:
   .byte $68,$01,$F8,$00,$88,$01,$08,$01,$D8,$01,$38,$00,$38,$01,$88,$01
   .byte $78,$00,$D8,$01,$D8,$01
 
-Sub_048509:
+FindMapPosition:
   ldy CurrentPlayer
   lda $1F11,y
   sta $01
@@ -683,11 +683,11 @@ Sub_0485A7:
   lda #$00
   pha
   plb
-  jsl f:Sub_00CE51
+  jsl f:AnimateCape
   plb
   lda #$03
   sta $13F9
-  jsl f:Sub_00E25D
+  jsl f:DrawPlayer
   lda #$06
   sta $0D84
   lda $1496
@@ -1362,7 +1362,7 @@ Sub_048E23:
   lsr a
   lsr a
   tax
-  jsr Sub_049844
+  jsr MapTileIndex
   stz $00
   ldx $04
   lda f:$7ED000,x
@@ -1371,7 +1371,7 @@ Sub_048E23:
   tax
   lda Data_04A040,x
   sta $00
-  jsr Sub_049BFB
+  jsr DrawMapLevelName
   ldx $04
   bmi loc_048E6C
   cpx #$0800
@@ -1465,7 +1465,7 @@ loc_048EE1:
   lsr a
   lsr a
   tax
-  jsr Sub_049844
+  jsr MapTileIndex
   rep #$10
 .a16
 .i16
@@ -1574,7 +1574,7 @@ loc_048F64:
 
 loc_048FB7:
   inc $13CA
-  jsr Sub_049005
+  jsr SaveMapProgress
   lda #$02
   sta $0DB1
   lda #$04
@@ -1608,7 +1608,7 @@ loc_048FD1:
   lsr a
   lsr a
   tax
-  jsr Sub_049844
+  jsr MapTileIndex
   rep #$10
 .a16
 .i16
@@ -1623,7 +1623,8 @@ loc_048FD1:
   rts
 
 
-Sub_049005:
+; Copy the level flags to the save buffer.
+SaveMapProgress:
 .a16
 .i16
   phx
@@ -1724,7 +1725,7 @@ loc_04911A:
   cmp #$5F
   bne loc_04913C
 loc_049124:
-  jsr Sub_048509
+  jsr FindMapPosition
   bne loc_049157
   stz $1DF7
   stz $1DF8
@@ -1740,7 +1741,7 @@ loc_04913C:
   cmp #$5B
   bne loc_049158
 loc_049147:
-  jsr Sub_048509
+  jsr FindMapPosition
   bne loc_049157
 loc_04914C:
   inc $1B9C
@@ -1776,7 +1777,7 @@ loc_049170:
   lda MapYoshiColour,x
   sta HasYoshi
   sta $13C7
-  sta $187A
+  sta RidingYoshi
   lda $0DBC,x
   sta $0DC2
   lda #$02
@@ -1809,7 +1810,7 @@ loc_0491A8:
   lsr a
   lsr a
   tax
-  jsr Sub_049844
+  jsr MapTileIndex
   sep #$20
 .a8
 .i8
@@ -1831,7 +1832,7 @@ loc_0491E9:
   bne loc_0491FA
   lda #$0005
   sta MapProcess
-  jsr Sub_049005
+  jsr SaveMapProgress
   brl loc_0493D0
 loc_0491FA:
   dey
@@ -1930,7 +1931,7 @@ loc_04928A:
   lsr a
   lsr a
   tax
-  jsr Sub_049844
+  jsr MapTileIndex
   ldx $04
   bmi loc_0492C0
   cmp #$0800
@@ -2249,7 +2250,7 @@ loc_0494E1:
   lsr a
   lsr a
   tax
-  jsr Sub_049844
+  jsr MapTileIndex
   stz $00
   ldx $04
   lda f:$7ED000,x
@@ -2258,9 +2259,9 @@ loc_0494E1:
   tax
   lda Data_04A040,x
   sta $00
-  jsr Sub_049BFB
+  jsr DrawMapLevelName
   inc MapProcess
-  jsr Sub_049005
+  jsr SaveMapProgress
   jmp Sub_0497F0
 loc_04951B:
   lda $13C1
@@ -2300,7 +2301,7 @@ loc_049559:
   lsr a
   lsr a
   tax
-  jsr Sub_049844
+  jsr MapTileIndex
   lda $1B78
   beq loc_04958D
   sty $06
@@ -2690,7 +2691,8 @@ loc_049841:
   rts
 
 
-Sub_049844:
+; Tilemap offset for a map position.
+MapTileIndex:
 .a16
 .i8
   lda $00
@@ -2758,7 +2760,7 @@ loc_04989D:
   cmp #$78
   bne loc_0498B9
   stz MapProcess
-  jsl f:Sub_009B5E
+  jsl f:SaveGame
 loc_0498B9:
   rts
 
@@ -2795,7 +2797,7 @@ Sub_0498C2:
   lsr a
   lsr a
   tax
-  jsr Sub_049844
+  jsr MapTileIndex
   rep #$10
 .a16
 .i16
@@ -2990,7 +2992,8 @@ Data_049BE1:
 Data_049BF7:
   .byte $19,$01,$1A,$01
 
-Sub_049BFB:
+; Up to three pieces of text, padded to 19 characters. See docs/formats.md.
+DrawMapLevelName:
 .a16
 .i16
   lda f:$7F837B
@@ -3184,7 +3187,7 @@ MapProcess_07:
   lda MapYoshiColour,x
   sta HasYoshi
   sta $13C7
-  sta $187A
+  sta RidingYoshi
   lda $0DBC,x
   sta $0DC2
   jsl f:Sub_05DBF2
@@ -4210,10 +4213,10 @@ Sub_04D6E9:
   lda #$0200
   sta Layer1Y
 loc_04D714:
-  jsl f:Sub_05881A
+  jsl f:BuildScrolledTiles
 .a8
 .i8
-  jsl f:Sub_008742
+  jsl f:UploadLevelTiles
   rep #$30
 .a16
 .i16
@@ -4629,7 +4632,7 @@ loc_04DB9F:
   tax
   lda f:Data_04DC04,x
   sta Tileset
-  jsl f:Sub_00A532
+  jsl f:LoadMapPalette_L
   lda #$FE
   sta $0703
   lda #$01
@@ -6588,7 +6591,7 @@ loc_04F420:
   cmp #$07
   bne loc_04F43D
   ldy #$1E
-  sty $12
+  sty StripeImage
 loc_04F43D:
   dec a
   and #$03
@@ -6943,7 +6946,7 @@ loc_04F768:
   bne loc_04F7A3
   lda #$05
   sta $0DE5,x
-  jsr Sub_04FE53
+  jsr MapSpriteFrameCounter
   and #$07
   tay
   lda Data_04F6C8,y
@@ -7132,10 +7135,10 @@ Data_04F8C2:
   .byte $10,$F0
 
 MapSprite_01:
-  jsr Sub_04FE88
+  jsr MapSpriteMove
   clc
   jsr Sub_04FDF8
-  jsr Sub_04FE5A
+  jsr MapSpriteScreenPos
   rep #$20
 .a16
 .i8
@@ -7144,7 +7147,7 @@ MapSprite_01:
   sep #$20
 .a8
 .i8
-  jsr Sub_04FE53
+  jsr MapSpriteFrameCounter
   ldx #$06
   and #$10
   beq loc_04F8E0
@@ -7174,7 +7177,7 @@ loc_04F8EE:
   dex
   bpl loc_04F8E0
   ldx $0DDE
-  jsr Sub_04FE5A
+  jsr MapSpriteScreenPos
   lda #$32
   xba
   lda #$26
@@ -7196,7 +7199,7 @@ loc_04F920:
   eor #$01
   sta $0E05,x
 loc_04F93D:
-  jsr Sub_04FEE7
+  jsr MapSpritePlayerDistance
 .a16
 .i8
   ldy $0DF5,x
@@ -7224,7 +7227,7 @@ loc_04F965:
   bcc loc_04F977
   eor $0E05,x
   sta $0E05,x
-  jsr Sub_04FE53
+  jsr MapSpriteFrameCounter
   and #$06
   sta $0DF5,x
 loc_04F977:
@@ -7271,7 +7274,7 @@ Data_04F9AC:
 MapSprite_02:
   clc
   jsr Sub_04FDF8
-  jsr Sub_04FEE7
+  jsr MapSpritePlayerDistance
 .a16
 .i8
   sep #$20
@@ -7294,8 +7297,8 @@ loc_04F9CF:
   sta $0E45,x
   lda $1F1A,y
   sta $0E75,x
-  jsr Sub_04FE88
-  jsr Sub_04FE5A
+  jsr MapSpriteMove
+  jsr MapSpriteScreenPos
   lda #$36
   ldy $0E95,x
   bmi loc_04F9ED
@@ -7307,7 +7310,7 @@ loc_04F9ED:
   jsr Sub_04FB72
   pla
   xba
-  jsr Sub_04FE53
+  jsr MapSpriteFrameCounter
   lsr a
   lsr a
   lsr a
@@ -7367,7 +7370,7 @@ MapSprite_03:
   sta $0E45,x
   lda Data_04FA2F,y
   sta $0E75,x
-  jsr Sub_04FE53
+  jsr MapSpriteFrameCounter
   lsr a
   ror a
   lsr a
@@ -7392,13 +7395,13 @@ loc_04FA7B:
   bne loc_04FA88
   jsr Sub_04FA75
 loc_04FA88:
-  jsr Sub_04FE88
+  jsr MapSpriteMove
   lda $0E55,x
   ora $0E25,x
   bne loc_04FA96
   stz $0DF5,x
 loc_04FA96:
-  jsr Sub_04FE5A
+  jsr MapSpriteScreenPos
   lda $0DF5,x
   ldy #$08
   bit $0EB5,x
@@ -7415,7 +7418,7 @@ loc_04FAA7:
 loc_04FAB1:
   tya
   jsr Sub_04FAFE
-  jsr Sub_04FE46
+  jsr MapSpriteApplyHeight
   sec
   sbc #$08
   sta $02
@@ -7453,9 +7456,9 @@ Sub_04FAE5:
   jmp Sub_04FB02
 
 MapSprite_04:
-  jsr Sub_04FECF
-  jsr Sub_04FE5A
-  jsr Sub_04FE53
+  jsr MapSpriteTouchesPlayer
+  jsr MapSpriteScreenPos
+  jsr MapSpriteFrameCounter
   ldy #$2A
   and #$08
   beq loc_04FAFA
@@ -7506,8 +7509,8 @@ MapSprite_05:
   sta $0E95,x
   lda #$FF
   sta $0EA5,x
-  jsr Sub_04FE88
-  jsr Sub_04FE5A
+  jsr MapSpriteMove
+  jsr MapSpriteScreenPos
   rep #$20
 .a16
 .i8
@@ -7604,11 +7607,11 @@ MapSprite_06:
   sta $0E95,x
   stz $0E25,x
 loc_04FBD0:
-  jsr Sub_04FE5A
+  jsr MapSpriteScreenPos
   lda $0E25,x
   bne loc_04FBF8
   inc $0E05,x
-  jsr Sub_04FEA3
+  jsr MapSpriteMoveAxis
   ldy $0DF5,x
   lda $0E35,x
   and #$0F
@@ -7630,7 +7633,7 @@ loc_04FC04:
   xba
   lda #$6A
   jsr Sub_04FAFE
-  jsr Sub_04FECF
+  jsr MapSpriteTouchesPlayer
   bcs loc_04FC15
   ora #$80
   sta $0EF7
@@ -7695,7 +7698,7 @@ loc_04FC85:
   phy
   phx
   ldx $0DDE
-  jsr Sub_04FE5A
+  jsr MapSpriteScreenPos
   plx
   lda $07
   clc
@@ -7745,7 +7748,7 @@ loc_04FCCC:
 
 
 MapSprite_08:
-  jsr Sub_04FE5A
+  jsr MapSpriteScreenPos
   lda #$04
   sta $04
   lda #$6F
@@ -7781,9 +7784,9 @@ Data_04FD1A:
   .byte $01,$FF
 
 MapSprite_09:
-  jsr Sub_04FE88
-  jsr Sub_04FE5A
-  jsr Sub_04FE5A
+  jsr MapSpriteMove
+  jsr MapSpriteScreenPos
+  jsr MapSpriteScreenPos
   lda #$00
   ldy $0E95,x
   bmi loc_04FD2E
@@ -7824,9 +7827,9 @@ loc_04FD67:
 
 
 MapSprite_0A:
-  jsr Sub_04FE88
-  jsr Sub_04FE5A
-  jsr Sub_04FE5A
+  jsr MapSpriteMove
+  jsr MapSpriteScreenPos
+  jsr MapSpriteScreenPos
   ldy CurrentPlayer
   lda $1F11,y
   beq loc_04FD9D
@@ -7896,8 +7899,8 @@ Data_04FDE8:
 
 Sub_04FDF8:
   ror $04
-  jsr Sub_04FE5A
-  jsr Sub_04FE46
+  jsr MapSpriteScreenPos
+  jsr MapSpriteApplyHeight
   lda $0E55,x
   lsr a
   lsr a
@@ -7942,7 +7945,7 @@ Sub_04FE3D:
   lda $05
   jmp Sub_04FB02
 
-Sub_04FE46:
+MapSpriteApplyHeight:
   lda $02
   clc
   adc $0E55,x
@@ -7953,14 +7956,14 @@ loc_04FE52:
   rts
 
 
-Sub_04FE53:
+MapSpriteFrameCounter:
   lda FrameCounter
   clc
   adc Data_04F82B,x
   rts
 
 
-Sub_04FE5A:
+MapSpriteScreenPos:
   txa
   clc
   adc #$10
@@ -7993,12 +7996,12 @@ Sub_04FE75:
   rts
 
 
-Sub_04FE88:
+MapSpriteMove:
   txa
   clc
   adc #$20
   tax
-  jsr Sub_04FEA3
+  jsr MapSpriteMoveAxis
   lda $0E35,x
   bpl loc_04FE98
   stz $0E35,x
@@ -8007,10 +8010,10 @@ loc_04FE98:
   sec
   sbc #$10
   tax
-  jsr Sub_04FEA3
+  jsr MapSpriteMoveAxis
   ldx $0DDE
 
-Sub_04FEA3:
+MapSpriteMoveAxis:
   lda $0E95,x
   asl a
   asl a
@@ -8039,8 +8042,8 @@ loc_04FEC1:
   rts
 
 
-Sub_04FECF:
-  jsr Sub_04FEE7
+MapSpriteTouchesPlayer:
+  jsr MapSpritePlayerDistance
 .a16
 .i8
   lda $06
@@ -8059,7 +8062,7 @@ loc_04FEE6:
   rts
 
 
-Sub_04FEE7:
+MapSpritePlayerDistance:
   lda $0E65,x
   xba
   lda $0E35,x
@@ -8102,7 +8105,7 @@ loc_04FF23:
 loc_04FF26:
 .a8
 .i8
-  jsr Sub_04FEE7
+  jsr MapSpritePlayerDistance
 .a16
 .i8
   lsr $06

@@ -76,6 +76,10 @@ def find(r):
         for d in sorted(range(-64, 65), key=abs):
             o = pc(int(a, 16)) + d
             if zlib.crc32(r[o:o+n]) == int(crc, 16): add(o, o + n, 'orphan' if st == 'orphan' else fmt.replace('layer', 'level'), f'{st.capitalize()}{fmt.capitalize()}_{a}'); break
+    # text
+    import text
+    # (the message table sits elsewhere in the Japanese version, whose text format differs)
+    for s, e, lab in text.regions(r, r[pc(0x05a5a7):pc(0x05a5a7)+4] != b'\x8d\x00\x8d\x00'): add(s, e, 'text', lab)
     # sound: pointer set-ups for SPC700 uploads (lda #n / sta $00, #n / $01, #n / $02)
     st = rb'\xa9(.)(?:\x85%s|\x8d%s\x00)'
     pat = b''.join(st % ((re.escape(bytes([k])),) * 2) for k in range(3))

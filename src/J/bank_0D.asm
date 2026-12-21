@@ -462,11 +462,11 @@ loc_0DA5B0:
 
 loc_0DA5B1:
   ldy $57
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   ldx $00
   cpx #$13
   bmi loc_0DA5BF
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
 loc_0DA5BF:
   lda f:Data_0DA548,x
   sta $0C
@@ -538,7 +538,7 @@ loc_0DA626:
   beq loc_0DA648
   cpx #$07
   beq loc_0DA64C
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$32
   sta $0C
 loc_0DA648:
@@ -564,12 +564,12 @@ ExtObject_42:
   sec
   sbc #$42
   tax
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DA652,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   lda f:Data_0DA654,x
   sta [$6B],y
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   rts
 
 
@@ -584,11 +584,11 @@ ExtObject_44:
   tax
   lda f:Data_0DA671,x
   sta [$6B],y
-  jsr Sub_0DAA07
-  jsr Sub_0DA97C
+  jsr ObjHighByte1
+  jsr ObjStepDown
   lda #$EB
   sta [$6B],y
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   rts
 
 
@@ -601,17 +601,17 @@ ExtObject_46:
   bne loc_0DA6AF
   ldy $57
   dey
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$35
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda #$38
   sta [$6B],y
 loc_0DA6AF:
   rts
 
 
-Sub_0DA6B0:
+ObjSavePointer:
   lda $6B
   sta $04
   lda $6C
@@ -619,7 +619,8 @@ Sub_0DA6B0:
   rts
 
 
-Sub_0DA6B9:
+; Return to the row start saved by ObjSavePointer.
+ObjRestorePointer:
   lda $04
   sta $6B
   sta $6E
@@ -643,11 +644,11 @@ ExtObject_47:
   sec
   sbc #$47
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DA6CC,x
   sta [$6B],y
-  jsr Sub_0DA97C
-  jsr Sub_0DAA0C
+  jsr ObjStepDown
+  jsr ObjHighByte0
   lda f:Data_0DA6CE,x
   sta [$6B],y
   rts
@@ -665,19 +666,19 @@ ExtObject_82:
   lda #$04
   sta $01
   ldx #$00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DA729:
   lda $00
   sta $02
 loc_0DA72D:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DA6ED,x
   jsr Sub_0DA78C
   inx
   dec $02
   bpl loc_0DA72D
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $01
   bpl loc_0DA729
   rts
@@ -694,19 +695,19 @@ ExtObject_83:
   lda #$03
   sta $01
   ldx #$00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DA76E:
   lda $00
   sta $02
 loc_0DA772:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DA747,x
   jsr Sub_0DA78C
   inx
   dec $02
   bpl loc_0DA772
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $01
   bpl loc_0DA76E
   rts
@@ -716,7 +717,7 @@ Sub_0DA78C:
   sta $0F
   cmp #$25
   bne loc_0DA795
-  jmp Sub_0DA95C
+  jmp ObjStepRight
 loc_0DA795:
   cmp #$49
   bcc loc_0DA7AB
@@ -732,7 +733,7 @@ loc_0DA7A9:
   inc $0F
 loc_0DA7AB:
   lda $0F
-  jmp Sub_0DA95A
+  jmp ObjStoreTile
 
 Data_0DA7B0:
   .byte $10,$11,$11,$12,$13,$0B,$0B,$15,$13,$0B,$0B,$15,$16,$17,$17,$18
@@ -740,18 +741,18 @@ Data_0DA7B0:
 ExtObject_4A:
   ldy $57
   ldx #$00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DA7C7:
   lda #$03
   sta $02
 loc_0DA7CB:
   lda f:Data_0DA7B0,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $02
   bpl loc_0DA7CB
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   cpx #$10
   bne loc_0DA7C7
   rts
@@ -763,17 +764,17 @@ Data_0DA7E2:
 ExtObject_86:
   ldy $57
   ldx #$00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DA7ED:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DA7E2,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   txa
   and #$01
   bne loc_0DA7ED
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   cpx #$04
   bne loc_0DA7ED
   rts
@@ -791,17 +792,18 @@ ExtObject_91:
   sec
   sbc #$91
   tax
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DA808,x
   sta [$6B],y
-  jsr Sub_0DA829
-  jsr Sub_0DAA07
+  jsr ObjStepDownVertical
+  jsr ObjHighByte1
   lda f:Data_0DA80A,x
   sta [$6B],y
   rts
 
 
-Sub_0DA829:
+; Next row in a vertical level.
+ObjStepDownVertical:
   lda $57
   clc
   adc #$10
@@ -835,17 +837,17 @@ ExtObject_93:
   sec
   sbc #$93
   tax
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DA83D,x
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda f:Data_0DA83F,x
   sta [$6B],y
-  jsr Sub_0DA829
-  jsr Sub_0DAA07
+  jsr ObjStepDownVertical
+  jsr ObjHighByte1
   lda f:Data_0DA841,x
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda f:Data_0DA843,x
   sta [$6B],y
   rts
@@ -866,15 +868,15 @@ ExtObject_95:
   sec
   sbc #$95
   tax
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DA876,x
   sta [$6B],y
-  jsr Sub_0DA829
-  jsr Sub_0DAA07
+  jsr ObjStepDownVertical
+  jsr ObjHighByte1
   lda f:Data_0DA878,x
   sta [$6B],y
-  jsr Sub_0DA829
-  jsr Sub_0DAA07
+  jsr ObjStepDownVertical
+  jsr ObjHighByte1
   lda f:Data_0DA87A,x
   sta [$6B],y
   rts
@@ -903,7 +905,7 @@ loc_0DA8C2:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DA8D7:
   cpx #$04
   bne loc_0DA92D
@@ -950,24 +952,24 @@ loc_0DA911:
   tax
   lda $0F
   beq loc_0DA92D
-  jsr Sub_0DA95C
+  jsr ObjStepRight
   jmp loc_0DA942
 loc_0DA92D:
   lda f:Data_0DA8B3,x
   sta $0C
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   cpx #$07
   bmi loc_0DA93D
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
 loc_0DA93D:
   lda $0C
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DA942:
   dec $02
   lda $02
   bpl loc_0DA8D7
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   lda $00
   sta $02
   dec $01
@@ -977,10 +979,12 @@ loc_0DA959:
   rts
 
 
-Sub_0DA95A:
+; Write low tile byte A at Y, then step right.
+ObjStoreTile:
   sta [$6B],y
 
-Sub_0DA95C:
+; Next column; crossing the screen edge moves on by one screen ($1B0 bytes).
+ObjStepRight:
   iny
   tya
   and #$0F
@@ -1002,7 +1006,8 @@ loc_0DA97B:
   rts
 
 
-Sub_0DA97C:
+; Next row, 16 tiles on.
+ObjStepDown:
   lda $57
   clc
   adc #$10
@@ -1010,7 +1015,8 @@ Sub_0DA97C:
   tay
   bcc loc_0DA990
 
-Sub_0DA986:
+; Row step crossed a 256-byte page: bump the high bytes of all tile pointers.
+ObjCarryToPage:
   lda $6C
   adc #$00
   sta $6C
@@ -1020,13 +1026,13 @@ loc_0DA990:
   rts
 
 
-Sub_0DA991:
+ObjStepDownLeft:
   lda $57
   clc
   adc #$0F
   tay
   bcc loc_0DA99C
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DA99C:
   tya
   and #$0F
@@ -1037,9 +1043,9 @@ loc_0DA99C:
   adc #$10
   tay
   bcc loc_0DA9AD
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DA9AD:
-  jsr Sub_0DA9D5
+  jsr ObjPrevScreen
 loc_0DA9B0:
   sty $57
   rts
@@ -1051,7 +1057,7 @@ Sub_0DA9B3:
   adc #$11
   tay
   bcc loc_0DA9BE
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DA9BE:
   tya
   and #$0F
@@ -1062,15 +1068,15 @@ loc_0DA9BE:
   sbc #$10
   tay
   bcs loc_0DA9CF
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DA9CF:
-  jsr Sub_0DA9EE
+  jsr ObjNextScreen
 loc_0DA9D2:
   sty $57
   rts
 
 
-Sub_0DA9D5:
+ObjPrevScreen:
   lda $6B
   sec
   sbc #$B0
@@ -1086,7 +1092,7 @@ Sub_0DA9D5:
   rts
 
 
-Sub_0DA9EE:
+ObjNextScreen:
   lda $6B
   clc
   adc #$B0
@@ -1102,13 +1108,15 @@ Sub_0DA9EE:
   rts
 
 
-Sub_0DAA07:
+; Mark the tile at Y as being on the second Map16 page.
+ObjHighByte1:
   lda #$01
   sta [$6E],y
   rts
 
 
-Sub_0DAA0C:
+; Mark the tile at Y as being on the first Map16 page.
+ObjHighByte0:
   lda #$00
   sta [$6E],y
   rts
@@ -1136,36 +1144,36 @@ loc_0DAA25:
   lda $59
   and #$0F
   tax
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   cpx #$03
   bpl loc_0DAA51
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DAA11,x
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda f:Data_0DAA16,x
   sta [$6B],y
   jmp loc_0DAA76
 loc_0DAA51:
   cpx #$05
   bne loc_0DAA67
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$68
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$69
   sta [$6B],y
   jmp loc_0DAA76
 loc_0DAA67:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$35
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$36
   sta [$6B],y
 loc_0DAA76:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   cpx #$05
   beq loc_0DAA84
   cpx #$02
@@ -1177,10 +1185,10 @@ loc_0DAA84:
 loc_0DAA8B:
   dec $00
   bne loc_0DAA67
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DAA1B,x
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda f:Data_0DAA20,x
   sta [$6B],y
 loc_0DAAA2:
@@ -1204,18 +1212,18 @@ loc_0DAAB3:
   lsr a
   lsr a
   tax
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DAAC8:
   cpx #$04
   bpl loc_0DAAD9
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DAAA3,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   jmp loc_0DAAE3
 loc_0DAAD9:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DAAAB,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DAAE3:
   cpx #$04
   bpl loc_0DAAEE
@@ -1225,14 +1233,14 @@ loc_0DAAE3:
 loc_0DAAEE:
   dec $01
   bne loc_0DAAC8
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DAAA3,x
   sta [$6B],y
 loc_0DAAFB:
   lda $00
   sta $01
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   inx
   txa
   and #$01
@@ -1247,23 +1255,23 @@ loc_0DAB0C:
   lsr a
   lsr a
   tax
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$41
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dex
   bmi loc_0DAB3C
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$42
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dex
   bmi loc_0DAB3C
 loc_0DAB2F:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$43
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dex
   bpl loc_0DAB2F
 loc_0DAB3C:
@@ -1297,7 +1305,7 @@ loc_0DAB6D:
   lda #$01
   sta $02
   sta $00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $59
   lsr a
   lsr a
@@ -1307,33 +1315,33 @@ loc_0DAB6D:
   inc $00
 loc_0DAB82:
   ldx $02
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$96
   jsr Sub_0DABFC
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$9B
   jsr Sub_0DABFC
   dex
   dex
   bmi loc_0DABB7
 loc_0DAB98:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$DE
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$E6
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   jmp loc_0DABB4
 loc_0DABAC:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DABB4:
   dex
   bpl loc_0DABAC
 loc_0DABB7:
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   inc $02
   inc $02
   dec $00
@@ -1346,7 +1354,7 @@ loc_0DABC7:
   adc #$0E
   tay
   bcc loc_0DABD2
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DABD2:
   tya
   and #$0F
@@ -1357,9 +1365,9 @@ loc_0DABD2:
   adc #$10
   tay
   bcc loc_0DABE3
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DABE3:
-  jsr Sub_0DA9D5
+  jsr ObjPrevScreen
 loc_0DABE6:
   sty $57
   jmp loc_0DAB82
@@ -1367,7 +1375,7 @@ loc_0DABEB:
   ldx $02
   dex
   dex
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   jmp loc_0DAB98
 loc_0DABF5:
   rts
@@ -1400,7 +1408,7 @@ loc_0DAC19:
   pla
   tax
   lda $0C
-  jmp Sub_0DA95A
+  jmp ObjStoreTile
 loc_0DAC20:
   ldy $57
   lda $59
@@ -1412,28 +1420,28 @@ loc_0DAC20:
   inc $00
   lda #$00
   sta $02
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DAC33:
   ldx $02
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$AA
   jsr Sub_0DABFC
 loc_0DAC3D:
   dex
   bmi loc_0DAC56
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$E2
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   jmp loc_0DAC53
 loc_0DAC4B:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DAC53:
   dex
   bpl loc_0DAC4B
 loc_0DAC56:
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   inc $02
   dec $00
   beq loc_0DAC88
@@ -1445,7 +1453,7 @@ loc_0DAC64:
   adc #$0F
   tay
   bcc loc_0DAC6F
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DAC6F:
   tya
   and #$0F
@@ -1456,15 +1464,15 @@ loc_0DAC6F:
   adc #$10
   tay
   bcc loc_0DAC80
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DAC80:
-  jsr Sub_0DA9D5
+  jsr ObjPrevScreen
 loc_0DAC83:
   sty $57
   jmp loc_0DAC33
 loc_0DAC88:
   ldx $02
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   jmp loc_0DAC3D
 loc_0DAC90:
   rts
@@ -1474,7 +1482,7 @@ loc_0DAC91:
   lda #$03
   sta $02
   sta $00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $59
   lsr a
   lsr a
@@ -1484,16 +1492,16 @@ loc_0DAC91:
   inc $00
 loc_0DACA6:
   ldx $02
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$6E
   jsr Sub_0DABFC
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$73
   jsr Sub_0DABFC
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$78
   jsr Sub_0DABFC
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$7D
   jsr Sub_0DABFC
   dex
@@ -1502,31 +1510,31 @@ loc_0DACA6:
   dex
   bmi loc_0DACFF
 loc_0DACCE:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$D8
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$DA
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$E6
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$E6
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   dex
   dex
   jmp loc_0DACFC
 loc_0DACF4:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DACFC:
   dex
   bpl loc_0DACF4
 loc_0DACFF:
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $02
   clc
   adc #$04
@@ -1541,7 +1549,7 @@ loc_0DAD12:
   adc #$0C
   tay
   bcc loc_0DAD1D
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DAD1D:
   tya
   and #$0F
@@ -1552,9 +1560,9 @@ loc_0DAD1D:
   adc #$10
   tay
   bcc loc_0DAD2E
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DAD2E:
-  jsr Sub_0DA9D5
+  jsr ObjPrevScreen
 loc_0DAD31:
   sty $57
   jmp loc_0DACA6
@@ -1564,7 +1572,7 @@ loc_0DAD36:
   dex
   dex
   dex
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   jmp loc_0DACCE
 loc_0DAD42:
   rts
@@ -1574,7 +1582,7 @@ loc_0DAD43:
   ldx #$01
   stx $02
   stx $00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $59
   lsr a
   lsr a
@@ -1584,32 +1592,32 @@ loc_0DAD43:
   inc $00
   jmp loc_0DAD7E
 loc_0DAD5B:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
 loc_0DAD64:
   cpx #$03
   bne loc_0DAD5B
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$E6
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$E0
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   dex
   lda $00
   beq loc_0DAD9E
 loc_0DAD7E:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$A0
   jsr Sub_0DABFC
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$A5
   jsr Sub_0DABFC
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   inc $02
   inc $02
   ldx $02
@@ -1625,7 +1633,7 @@ loc_0DADA2:
   ldx #$00
   stx $02
   stx $00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $59
   lsr a
   lsr a
@@ -1635,24 +1643,24 @@ loc_0DADA2:
   inc $00
   jmp loc_0DADCF
 loc_0DADBA:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
 loc_0DADC3:
   cpx #$01
   bne loc_0DADBA
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$E4
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DADCF:
   lda $00
   beq loc_0DADE9
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$AF
   jsr Sub_0DABFC
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   inc $02
   ldx $02
   dec $00
@@ -1664,7 +1672,7 @@ loc_0DADEA:
   ldy $57
   ldx #$03
   stx $02
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $59
   lsr a
   lsr a
@@ -1674,25 +1682,25 @@ loc_0DADEA:
   inc $00
   jmp loc_0DAE35
 loc_0DAE00:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
 loc_0DAE09:
   cpx #$07
   bne loc_0DAE00
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$E6
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$E6
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$DB
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$DC
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   dex
   dex
@@ -1700,20 +1708,20 @@ loc_0DAE09:
   lda $00
   beq loc_0DAE68
 loc_0DAE35:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$82
   jsr Sub_0DABFC
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$87
   jsr Sub_0DABFC
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$8C
   jsr Sub_0DABFC
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$91
   jsr Sub_0DABFC
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   lda $02
   clc
   adc #$04
@@ -1740,41 +1748,41 @@ loc_0DAE6C:
   lda #$00
   sta $01
   ldx $02
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   jmp loc_0DAE9D
 loc_0DAE87:
   ldx $02
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$C6
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$C7
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   dex
   bmi loc_0DAEBC
 loc_0DAE9D:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$EE
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$F0
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   jmp loc_0DAEB9
 loc_0DAEB1:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$65
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DAEB9:
   dex
   bpl loc_0DAEB1
 loc_0DAEBC:
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $01
   bne loc_0DAECB
   inc $01
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   jmp loc_0DAEF1
 loc_0DAECB:
   lda $02
@@ -1786,7 +1794,7 @@ loc_0DAECB:
   adc #$12
   tay
   bcc loc_0DAEDD
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DAEDD:
   tya
   and #$0F
@@ -1797,9 +1805,9 @@ loc_0DAEDD:
   sbc #$10
   tay
   bcs loc_0DAEEE
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DAEEE:
-  jsr Sub_0DA9EE
+  jsr ObjNextScreen
 loc_0DAEF1:
   sty $57
   dec $00
@@ -1821,43 +1829,43 @@ loc_0DAEFB:
   inc $02
   lda #$00
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldx $02
   jmp loc_0DAF1F
 loc_0DAF16:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$65
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
 loc_0DAF1F:
   cpx #$04
   bpl loc_0DAF16
   cpx #$02
   bmi loc_0DAF3B
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$F0
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$EF
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   lda $01
   beq loc_0DAF4B
 loc_0DAF3B:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$C8
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$C9
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DAF4B:
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $02
   sec
   sbc #$02
   sta $02
   tax
   inc $01
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bpl loc_0DAF1F
   rts
@@ -1875,34 +1883,34 @@ loc_0DAF60:
   lda #$00
   sta $01
   ldx $02
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   jmp loc_0DAF87
 loc_0DAF7A:
   ldx $02
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$C4
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bmi loc_0DAF9D
 loc_0DAF87:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$EC
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   jmp loc_0DAF9A
 loc_0DAF92:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$65
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DAF9A:
   dex
   bpl loc_0DAF92
 loc_0DAF9D:
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $01
   bne loc_0DAFAE
   inc $01
   ldx $02
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   jmp loc_0DAFD4
 loc_0DAFAE:
   lda $02
@@ -1914,7 +1922,7 @@ loc_0DAFAE:
   adc #$11
   tay
   bcc loc_0DAFC0
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DAFC0:
   tya
   and #$0F
@@ -1927,7 +1935,7 @@ loc_0DAFC0:
   bcs loc_0DAFD1
   jsr Sub_0DAFDE
 loc_0DAFD1:
-  jsr Sub_0DA9EE
+  jsr ObjNextScreen
 loc_0DAFD4:
   sty $57
   dec $00
@@ -1956,35 +1964,35 @@ loc_0DAFE9:
   sta $02
   lda #$00
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldx $02
   jmp loc_0DB00A
 loc_0DB001:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$65
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
 loc_0DB00A:
   cpx #$02
   bpl loc_0DB001
   cpx #$01
   bmi loc_0DB01E
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$ED
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   lda $01
   beq loc_0DB026
 loc_0DB01E:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$C5
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DB026:
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   ldx $02
   dex
   stx $02
   inc $01
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bpl loc_0DB00A
   rts
@@ -2012,18 +2020,18 @@ loc_0DB074:
   lda $59
   and #$0F
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   cpx #$03
   bmi loc_0DB08D
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
 loc_0DB08D:
   lda f:Data_0DB038,x
   jsr Sub_0DB113
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bmi loc_0DB0E1
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   cpx #$09
   bpl loc_0DB0AC
   cpx #$07
@@ -2031,16 +2039,16 @@ loc_0DB08D:
   cpx #$03
   bmi loc_0DB0AF
 loc_0DB0AC:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
 loc_0DB0AF:
   lda f:Data_0DB047,x
   jsr Sub_0DB197
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bmi loc_0DB0E1
 loc_0DB0BF:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   cpx #$09
   bpl loc_0DB0CE
   cpx #$07
@@ -2048,18 +2056,18 @@ loc_0DB0BF:
   cpx #$03
   bmi loc_0DB0D1
 loc_0DB0CE:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
 loc_0DB0D1:
   lda f:Data_0DB056,x
   jsr Sub_0DB197
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bpl loc_0DB0BF
 loc_0DB0E1:
   cpx #$0B
   bmi loc_0DB0EE
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DB065,x
   sta [$6B],y
 loc_0DB0EE:
@@ -2110,7 +2118,7 @@ loc_0DB14C:
   lda $0C
   jmp loc_0DB158
 loc_0DB151:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DB101,x
 loc_0DB158:
   ldx $0B
@@ -2148,7 +2156,7 @@ loc_0DB1AF:
   lda $0C
   jmp loc_0DB1C4
 loc_0DB1BD:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DB179,x
 loc_0DB1C4:
   ldx $0B
@@ -2174,26 +2182,26 @@ loc_0DB1D3:
   lsr a
   sta $02
 loc_0DB1E2:
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldy $57
 loc_0DB1E7:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$00
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   cpx #$FF
   bne loc_0DB1E7
   jmp loc_0DB204
 loc_0DB1F7:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   cpx #$FF
   bne loc_0DB1F7
 loc_0DB204:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx $00
   dec $02
   bpl loc_0DB1F7
@@ -2229,7 +2237,7 @@ loc_0DB223:
   lsr a
   sta $00
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldx #$00
 loc_0DB23A:
   lda f:Data_0DB211,x
@@ -2239,7 +2247,7 @@ loc_0DB23A:
   lda f:Data_0DB21A,x
   sta $03
 loc_0DB24A:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda $03
   sta [$6B],y
   tya
@@ -2262,7 +2270,7 @@ loc_0DB264:
   lda f:Data_0DB21D,x
   sta $03
 loc_0DB274:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda $03
   sta [$6B],y
   tya
@@ -2285,17 +2293,17 @@ loc_0DB28E:
   lda f:Data_0DB220,x
   sta $03
 loc_0DB29E:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda $03
   sta [$6B],y
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $57
   clc
   adc #$01
   tay
   and #$0F
   bne loc_0DB2BA
-  jsr Sub_0DA9EE
+  jsr ObjNextScreen
   lda $57
   and #$F0
   tay
@@ -2358,11 +2366,11 @@ loc_0DB313:
   and f:Data_0DA8A5,x
   bne loc_0DB334
   ldy $57
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$2D
   sta [$6B],y
-  jsr Sub_0DA97C
-  jsr Sub_0DAA0C
+  jsr ObjStepDown
+  jsr ObjHighByte0
   lda #$2E
   sta [$6B],y
 loc_0DB334:
@@ -2380,7 +2388,7 @@ loc_0DB335:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DB349:
   tya
   pha
@@ -2423,21 +2431,21 @@ loc_0DB37F:
   tax
   pla
   tay
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$2C
   sta $0C
   lda $0F
   beq loc_0DB3A2
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
   jmp loc_0DB3A7
 loc_0DB3A2:
   lda $0C
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DB3A7:
   dex
   bpl loc_0DB349
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx $00
   dec $01
   bmi loc_0DB3B9
@@ -2460,9 +2468,9 @@ loc_0DB3BC:
   lsr a
   tax
 loc_0DB3CB:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DB3BA,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $00
   bpl loc_0DB3CB
   rts
@@ -2489,23 +2497,23 @@ loc_0DB3E2:
   sec
   sbc #$17
   tax
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DB3FC:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB3DA,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $02
   bpl loc_0DB3FC
   jmp loc_0DB41B
 loc_0DB40D:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB3DE,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $02
   bpl loc_0DB40D
 loc_0DB41B:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   lda $00
   sta $02
   dec $01
@@ -2521,20 +2529,20 @@ loc_0DB42C:
   and #$0F
   sta $00
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldx #$00
 loc_0DB43B:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   cpx #$00
   beq loc_0DB445
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
 loc_0DB445:
   lda f:Data_0DB42A,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $01
   bpl loc_0DB43B
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   lda $00
   sta $01
   inx
@@ -2554,24 +2562,24 @@ loc_0DB460:
   and #$0F
   sta $01
   tax
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $00
   beq loc_0DB48F
 loc_0DB478:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$0B
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DB478
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx $01
   dec $00
   bne loc_0DB478
 loc_0DB48F:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$0E
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DB48F
   rts
@@ -2594,7 +2602,7 @@ loc_0DB49D:
   jsr Sub_0DB4D8
   jmp loc_0DB4BF
 loc_0DB4B6:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB49B,x
   sta [$6B],y
 loc_0DB4BF:
@@ -2603,7 +2611,7 @@ loc_0DB4BF:
   adc #$10
   tay
   bcc loc_0DB4C9
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DB4C9:
   dec $00
   bne loc_0DB4B6
@@ -2630,7 +2638,7 @@ loc_0DB4E7:
 loc_0DB4EF:
   sta $0C
 loc_0DB4F1:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda $0C
   sta [$6B],y
   rts
@@ -2655,7 +2663,7 @@ loc_0DB50C:
 loc_0DB514:
   sta $0C
 loc_0DB516:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda $0C
   sta [$6B],y
   rts
@@ -2669,18 +2677,18 @@ loc_0DB51E:
   lsr a
   lsr a
   tax
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$53
   jmp loc_0DB536
 loc_0DB531:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$54
 loc_0DB536:
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dex
   bne loc_0DB531
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$55
   sta [$6B],y
   rts
@@ -2690,17 +2698,17 @@ loc_0DB546:
   lda $59
   and #$0F
   tax
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$56
   jmp loc_0DB55A
 loc_0DB555:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$57
 loc_0DB55A:
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bne loc_0DB555
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$58
   sta [$6B],y
   rts
@@ -2715,7 +2723,7 @@ ExtObject_68:
   sec
   sbc #$68
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB568,x
   sta [$6B],y
   rts
@@ -2738,13 +2746,13 @@ loc_0DB58C:
   ldy $57
   lda $1F27,x
   bne loc_0DB59D
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB588,x
   sta [$6B],y
   rts
 
 loc_0DB59D:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DB586,x
   sta [$6B],y
   rts
@@ -2769,17 +2777,17 @@ loc_0DB5B6:
   lsr a
   lsr a
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB5A7,x
   jmp loc_0DB5D6
 loc_0DB5CF:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB5AC,x
 loc_0DB5D6:
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $00
   bne loc_0DB5CF
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB5B1,x
   sta [$6B],y
   rts
@@ -2801,31 +2809,31 @@ loc_0DB603:
   lda #$03
   sta $03
   ldx #$00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldy $57
   lda $00
   sta $02
   lda #$02
   sta $01
 loc_0DB61C:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DB5E7,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $01
   bpl loc_0DB61C
   dec $02
   beq loc_0DB651
 loc_0DB62F:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DB5E7,x
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda f:Data_0DB5E8,x
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda f:Data_0DB5E9,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $02
   bne loc_0DB62F
 loc_0DB651:
@@ -2833,9 +2841,9 @@ loc_0DB651:
   clc
   adc #$03
   tax
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DB5E7,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   jmp loc_0DB6B1
 loc_0DB663:
   ldy $57
@@ -2844,24 +2852,24 @@ loc_0DB663:
   lda #$02
   sta $01
 loc_0DB66D:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB5E7,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $01
   bpl loc_0DB66D
   dec $02
   beq loc_0DB6A2
 loc_0DB680:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB5E7,x
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda f:Data_0DB5E8,x
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda f:Data_0DB5E9,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $02
   bne loc_0DB680
 loc_0DB6A2:
@@ -2869,13 +2877,13 @@ loc_0DB6A2:
   clc
   adc #$03
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB5E7,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DB6B1:
   inx
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $03
   bmi loc_0DB6BF
   jmp loc_0DB663
@@ -2897,9 +2905,9 @@ loc_0DB6C2:
   lsr a
   tax
 loc_0DB6D1:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB6C0,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $00
   bpl loc_0DB6D1
   rts
@@ -2914,7 +2922,7 @@ ExtObject_88:
   sec
   sbc #$88
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB6E0,x
   sta [$6B],y
   rts
@@ -2936,15 +2944,15 @@ loc_0DB704:
   lda $59
   and #$0F
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB6F4,x
   jmp loc_0DB724
 loc_0DB71D:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB6FC,x
 loc_0DB724:
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bpl loc_0DB71D
   rts
@@ -2963,19 +2971,19 @@ loc_0DB73E:
   lda #$01
   sta $01
   ldx #$00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DB751:
   lda $01
   sta $02
 loc_0DB755:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DB72E,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $02
   bpl loc_0DB755
-  jsr Sub_0DA6B9
-  jsr Sub_0DA991
+  jsr ObjRestorePointer
+  jsr ObjStepDownLeft
   inc $01
   inc $01
   dec $00
@@ -2987,14 +2995,14 @@ loc_0DB778:
   lda $01
   sta $02
 loc_0DB77C:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DB72E,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $02
   bpl loc_0DB77C
-  jsr Sub_0DA6B9
-  jsr Sub_0DA991
+  jsr ObjRestorePointer
+  jsr ObjStepDownLeft
   cpx #$10
   bne loc_0DB79A
   txa
@@ -3005,8 +3013,8 @@ loc_0DB79A:
   dec $00
   bpl loc_0DB778
 loc_0DB79E:
-  jsr Sub_0DA95C
-  jsr Sub_0DAA07
+  jsr ObjStepRight
+  jsr ObjHighByte1
   lda #$EB
   sta [$6B],y
   rts
@@ -3025,66 +3033,66 @@ loc_0DB7A9:
   sta $03
   ldx #$01
   stx $01
-  jsr Sub_0DA6B0
-  jsr Sub_0DAA07
+  jsr ObjSavePointer
+  jsr ObjHighByte1
   lda #$AA
   jsr Sub_0DABFC
-  lda f:Sub_0DAA0C
+  lda f:ObjHighByte0
   lda #$A1
   jsr Sub_0DB84E
   jmp loc_0DB7FD
 loc_0DB7D6:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$AA
   jsr Sub_0DABFC
   dex
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$E2
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   jmp loc_0DB7F2
 loc_0DB7EA:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DB7F2:
   dex
   bne loc_0DB7EA
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$A6
   jsr Sub_0DB84E
 loc_0DB7FD:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA991
+  jsr ObjRestorePointer
+  jsr ObjStepDownLeft
   inc $01
   inc $01
   ldx $01
   dec $02
   bpl loc_0DB7D6
-  jsr Sub_0DA95C
+  jsr ObjStepRight
   sty $57
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   dex
   stx $01
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$F7
   jsr Sub_0DABFC
   jmp loc_0DB836
 loc_0DB823:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$A3
   jsr Sub_0DB84E
   jmp loc_0DB836
 loc_0DB82E:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DB836:
   dex
   bne loc_0DB82E
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$A6
   jsr Sub_0DB84E
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   jsr Sub_0DA9B3
   ldx $01
   dec $03
@@ -3104,7 +3112,7 @@ loc_0DB85C:
   inc $0F
 loc_0DB85E:
   lda $0F
-  jmp Sub_0DA95A
+  jmp ObjStoreTile
 loc_0DB863:
   ldy $57
   lda $59
@@ -3119,36 +3127,36 @@ loc_0DB863:
   sta $03
   ldx #$01
   stx $01
-  jsr Sub_0DA6B0
-  lda f:Sub_0DAA0C
+  jsr ObjSavePointer
+  lda f:ObjHighByte0
   lda #$AF
   jsr Sub_0DB84E
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$AF
   jsr Sub_0DABFC
   jmp loc_0DB8B8
 loc_0DB890:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$A9
   jsr Sub_0DB84E
   jmp loc_0DB8A3
 loc_0DB89B:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DB8A3:
   dex
   cpx #$01
   bne loc_0DB89B
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$E4
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$AF
   jsr Sub_0DABFC
 loc_0DB8B8:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA991
+  jsr ObjRestorePointer
+  jsr ObjStepDownLeft
   inc $01
   inc $01
   ldx $01
@@ -3156,39 +3164,39 @@ loc_0DB8B8:
   bpl loc_0DB890
   dex
   stx $01
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$A9
   jsr Sub_0DB84E
   jmp loc_0DB8DE
 loc_0DB8D6:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DB8DE:
   dex
   bne loc_0DB8D6
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$F9
   jsr Sub_0DB84E
   jmp loc_0DB90A
 loc_0DB8EC:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$A9
   jsr Sub_0DB84E
   jmp loc_0DB8FF
 loc_0DB8F7:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DB8FF:
   dex
   bne loc_0DB8F7
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$AC
   jsr Sub_0DB84E
 loc_0DB90A:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA991
+  jsr ObjRestorePointer
+  jsr ObjStepDownLeft
   ldx $01
   dec $03
   bpl loc_0DB8EC
@@ -3220,23 +3228,23 @@ loc_0DB921:
 loc_0DB931:
   lda $00
   sta $02
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DB938:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB91B,x
   sta $0F
   lda $1F29,x
   beq loc_0DB94F
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DB91D,x
   sta $0F
 loc_0DB94F:
   lda $0F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $02
   bpl loc_0DB938
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $01
   bpl loc_0DB931
   rts
@@ -3259,16 +3267,16 @@ loc_0DB967:
   lsr a
   sta $00
 loc_0DB976:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB963,x
   jsr Sub_0DB998
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bmi loc_0DB997
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DB965,x
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bpl loc_0DB976
 loc_0DB997:
@@ -3292,7 +3300,7 @@ loc_0DB9AF:
   lda [$6B],y
   cmp #$0E
   bne loc_0DB9BC
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$0D
   sta $0F
 loc_0DB9BC:
@@ -3309,21 +3317,21 @@ loc_0DB9C1:
   lsr a
   sta $00
 loc_0DB9CB:
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldx #$B9
   jsr Sub_0DB9F7
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $00
   bmi loc_0DB9F6
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$BB
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda #$BC
   sta [$6B],y
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $00
   bpl loc_0DB9CB
 loc_0DB9F6:
@@ -3334,11 +3342,11 @@ Sub_0DB9F7:
   lda [$6B],y
   cmp #$0E
   bne loc_0DBA02
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   ldx #$0B
 loc_0DBA02:
   txa
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   txa
   sta [$6B],y
@@ -3356,23 +3364,23 @@ loc_0DBA0B:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DBA1F:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$0E
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DBA1F
   jmp loc_0DBA38
 loc_0DBA2D:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$B8
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DBA2D
 loc_0DBA38:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx $00
   dec $01
   bpl loc_0DBA2D
@@ -3395,19 +3403,19 @@ loc_0DBA4D:
   lsr a
   lsr a
   sta $00
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DBA45,x
   sta [$6B],y
   jmp loc_0DBA75
 loc_0DBA68:
   cpx #$02
   bpl loc_0DBA6F
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
 loc_0DBA6F:
   lda f:Data_0DBA49,x
   sta [$6B],y
 loc_0DBA75:
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bpl loc_0DBA68
   rts
@@ -3432,24 +3440,24 @@ loc_0DBAE1:
   sta $01
   lda #$0F
   sta $00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DBAF3:
   lda $00
   sta $02
 loc_0DBAF7:
   lda f:Data_0DBA7D,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $02
   bpl loc_0DBAF7
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $0E
   clc
   adc #$10
   sta $0E
   tay
   bcc loc_0DBB13
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DBB13:
   dec $01
   bpl loc_0DBAF3
@@ -3474,24 +3482,24 @@ loc_0DBB2D:
   lsr a
   lsr a
   tax
-  jsr Sub_0DA6B0
-  jsr Sub_0DAA07
+  jsr ObjSavePointer
+  jsr ObjHighByte1
   lda #$61
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$62
   sta [$6B],y
   jmp loc_0DBB5A
 loc_0DBB4B:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$63
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$64
   sta [$6B],y
 loc_0DBB5A:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dex
   bpl loc_0DBB4B
   rts
@@ -3628,7 +3636,7 @@ ExtObject_4B:
   sec
   sbc #$4B
   tax
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DC257,x
   sta [$6B],y
   rts
@@ -3651,21 +3659,21 @@ loc_0DC2ED:
   lda #$08
   sta $00
 loc_0DC2F1:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DC26B,x
   cmp #$25
   beq loc_0DC2FE
   sta [$6B],y
 loc_0DC2FE:
-  jsr Sub_0DA95C
+  jsr ObjStepRight
   inx
   dec $00
   bne loc_0DC2F1
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DC26B,x
   sta [$6B],y
   inx
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   cpx #$7E
   bne loc_0DC2ED
   rts
@@ -3683,13 +3691,13 @@ loc_0DC326:
   lda $00
   sta $01
 loc_0DC32A:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DC318,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $01
   bpl loc_0DC32A
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   cpx #$06
   bne loc_0DC326
   rts
@@ -3716,7 +3724,7 @@ loc_0DC358:
   lda $59
   and #$03
   tax
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $59
   lsr a
   lsr a
@@ -3727,25 +3735,25 @@ loc_0DC358:
 loc_0DC370:
   lda $02
   sta $03
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DC350,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DC37E:
   dec $03
   bmi loc_0DC39B
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DC354,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   jmp loc_0DC397
 loc_0DC38F:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DC397:
   dec $03
   bpl loc_0DC38F
 loc_0DC39B:
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   inc $02
   dec $00
   beq loc_0DC3CD
@@ -3757,7 +3765,7 @@ loc_0DC3A9:
   adc #$0F
   tay
   bcc loc_0DC3B4
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DC3B4:
   tya
   and #$0F
@@ -3768,16 +3776,16 @@ loc_0DC3B4:
   adc #$10
   tay
   bcc loc_0DC3C5
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DC3C5:
-  jsr Sub_0DA9D5
+  jsr ObjPrevScreen
 loc_0DC3C8:
   sty $57
   jmp loc_0DC370
 loc_0DC3CD:
   lda $02
   sta $03
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   jmp loc_0DC37E
 loc_0DC3D7:
   rts
@@ -3789,7 +3797,7 @@ loc_0DC3D8:
   lda $59
   and #$03
   tax
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $59
   lsr a
   lsr a
@@ -3799,25 +3807,25 @@ loc_0DC3D8:
   inc $00
   jmp loc_0DC40D
 loc_0DC3F3:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $03
 loc_0DC3FD:
   lda $03
   cmp #$01
   bne loc_0DC3F3
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DC354,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DC40D:
   lda $00
   beq loc_0DC42B
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DC350,x
-  jsr Sub_0DA95A
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjStoreTile
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   inc $02
   lda $02
   sta $03
@@ -3841,9 +3849,9 @@ loc_0DC42E:
   lsr a
   tax
 loc_0DC43D:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DC42C,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $00
   bpl loc_0DC43D
   rts
@@ -3863,10 +3871,10 @@ loc_0DC44F:
   and #$0F
   tax
 loc_0DC45E:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DC44C,x
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bpl loc_0DC45E
   rts
@@ -3891,27 +3899,27 @@ loc_0DC478:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldx #$00
 loc_0DC48D:
   lda $00
   sta $02
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DC46F,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   jmp loc_0DC4A8
 loc_0DC49E:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DC472,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DC4A8:
   dec $02
   bne loc_0DC49E
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DC475,x
   sta [$6B],y
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx #$01
   dec $01
   bmi loc_0DC4C8
@@ -3929,17 +3937,17 @@ loc_0DC4C9:
   sta $00
   ldx $00
 loc_0DC4D3:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$09
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DC4D3
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   ldx $00
 loc_0DC4E3:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$86
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DC4E3
   rts
@@ -3955,61 +3963,61 @@ loc_0DC4EF:
   lsr a
   lsr a
   sta $00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   cpx #$00
   beq loc_0DC51E
-  jsr Sub_0DA95C
-  jsr Sub_0DAA0C
+  jsr ObjStepRight
+  jsr ObjHighByte0
   lda #$87
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda #$88
-  jsr Sub_0DA95A
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjStoreTile
+  jsr ObjRestorePointer
+  jsr ObjStepDown
 loc_0DC51E:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$89
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$66
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$67
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda #$8A
-  jsr Sub_0DA95A
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjStoreTile
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $00
   bmi loc_0DC572
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$8B
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$68
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$69
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda #$8C
-  jsr Sub_0DA95A
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjStoreTile
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $00
   bpl loc_0DC51E
 loc_0DC572:
   cpx #$00
   bne loc_0DC589
-  jsr Sub_0DA95C
-  jsr Sub_0DAA0C
+  jsr ObjStepRight
+  jsr ObjHighByte0
   lda #$8D
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda #$8E
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DC589:
   rts
 
@@ -4024,32 +4032,32 @@ loc_0DC58A:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DC59D:
   ldx $00
 loc_0DC59F:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$94
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda #$95
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DC59F
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx $00
 loc_0DC5BA:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$96
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda #$97
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DC5BA
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $01
   bpl loc_0DC59D
   rts
@@ -4062,30 +4070,30 @@ loc_0DC5D8:
   lsr a
   lsr a
   sta $00
-  jsr Sub_0DA6B0
-  jsr Sub_0DAA07
+  jsr ObjSavePointer
+  jsr ObjHighByte1
   lda #$33
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$34
   sta [$6B],y
   jmp loc_0DC606
 loc_0DC5F7:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$9D
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda #$9E
   sta [$6B],y
 loc_0DC606:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $00
   bne loc_0DC5F7
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$33
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$34
   sta [$6B],y
   rts
@@ -4224,17 +4232,17 @@ ExtObject_4D:
   asl a
   asl a
   tax
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DCE74:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DCE57,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   txa
   and #$01
   bne loc_0DCE74
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   txa
   and #$03
   bne loc_0DCE74
@@ -4250,7 +4258,7 @@ ExtObject_51:
   sec
   sbc #$51
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DCE90,x
   sta [$6B],y
   rts
@@ -4262,10 +4270,10 @@ ExtObject_70:
   sec
   sbc #$51
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$84
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda #$85
   sta [$6B],y
   rts
@@ -4279,10 +4287,10 @@ ExtObject_55:
   lda $59
   ldx #$00
 loc_0DCEC6:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DCEBE,x
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   inx
   cpx #$02
   bne loc_0DCEC6
@@ -4297,9 +4305,9 @@ ExtObject_56:
   lda $59
   ldx #$00
 loc_0DCEE0:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DCED8,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   cpx #$02
   bne loc_0DCEE0
@@ -4320,9 +4328,9 @@ loc_0DCEF2:
   lsr a
   tax
 loc_0DCF01:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DCEF0,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $00
   bpl loc_0DCF01
   rts
@@ -4342,9 +4350,9 @@ loc_0DCF12:
   lsr a
   tax
 loc_0DCF21:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DCF10,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $00
   bpl loc_0DCF21
   rts
@@ -4364,10 +4372,10 @@ loc_0DCF33:
   lsr a
   sta $00
 loc_0DCF42:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DCF30,x
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bpl loc_0DCF42
   rts
@@ -4393,21 +4401,21 @@ loc_0DCF6E:
   lsr a
   lsr a
   tax
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DCF7A:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$8C
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda #$8D
   sta [$6B],y
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $57
   clc
   adc #$0E
   tay
   bcc loc_0DCF97
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DCF97:
   tya
   and #$0F
@@ -4418,9 +4426,9 @@ loc_0DCF97:
   adc #$10
   tay
   bcc loc_0DCFA8
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DCFA8:
-  jsr Sub_0DA9D5
+  jsr ObjPrevScreen
 loc_0DCFAB:
   sty $57
   dex
@@ -4442,7 +4450,7 @@ loc_0DCFB9:
   lsr a
   tax
 loc_0DCFC4:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda $00
   sta [$6B],y
   lda $57
@@ -4450,7 +4458,7 @@ loc_0DCFC4:
   adc #$0F
   tay
   bcc loc_0DCFD6
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DCFD6:
   tya
   and #$0F
@@ -4461,9 +4469,9 @@ loc_0DCFD6:
   adc #$10
   tay
   bcc loc_0DCFE7
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DCFE7:
-  jsr Sub_0DA9D5
+  jsr ObjPrevScreen
 loc_0DCFEA:
   sty $57
   dex
@@ -4478,21 +4486,21 @@ loc_0DCFF0:
   lsr a
   lsr a
   tax
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DCFFC:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$8E
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda #$8F
   sta [$6B],y
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $57
   clc
   adc #$10
   tay
   bcc loc_0DD019
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DD019:
   tya
   clc
@@ -4506,7 +4514,7 @@ loc_0DD019:
   sbc #$10
   and #$F1
   tay
-  jsr Sub_0DA9EE
+  jsr ObjNextScreen
 loc_0DD02E:
   sty $57
   dex
@@ -4528,7 +4536,7 @@ loc_0DD03C:
   lsr a
   tax
 loc_0DD047:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda $00
   sta [$6B],y
   lda $57
@@ -4536,7 +4544,7 @@ loc_0DD047:
   adc #$10
   tay
   bcc loc_0DD059
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DD059:
   tya
   clc
@@ -4548,7 +4556,7 @@ loc_0DD059:
   tya
   and #$F0
   tay
-  jsr Sub_0DA9EE
+  jsr ObjNextScreen
 loc_0DD06A:
   sty $57
   dex
@@ -4572,7 +4580,7 @@ loc_0DD080:
   and #$0F
   tax
 loc_0DD087:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$88
   sta [$6B],y
   tya
@@ -4580,9 +4588,9 @@ loc_0DD087:
   adc #$10
   tay
   bcc loc_0DD098
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DD098:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$8A
   sta [$6B],y
   tya
@@ -4590,7 +4598,7 @@ loc_0DD098:
   adc #$0F
   tay
   bcc loc_0DD0A9
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DD0A9:
   tya
   and #$0F
@@ -4601,9 +4609,9 @@ loc_0DD0A9:
   adc #$10
   tay
   bcc loc_0DD0BA
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DD0BA:
-  jsr Sub_0DA9D5
+  jsr ObjPrevScreen
 loc_0DD0BD:
   sty $57
   dex
@@ -4616,7 +4624,7 @@ loc_0DD0C3:
   and #$0F
   tax
 loc_0DD0CA:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$89
   sta [$6B],y
   tya
@@ -4624,9 +4632,9 @@ loc_0DD0CA:
   adc #$10
   tay
   bcc loc_0DD0DB
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DD0DB:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$8B
   sta [$6B],y
   tya
@@ -4634,7 +4642,7 @@ loc_0DD0DB:
   adc #$10
   tay
   bcc loc_0DD0EC
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DD0EC:
   tya
   clc
@@ -4646,7 +4654,7 @@ loc_0DD0EC:
   tya
   and #$F0
   tay
-  jsr Sub_0DA9EE
+  jsr ObjNextScreen
 loc_0DD0FD:
   sty $57
   dex
@@ -4658,7 +4666,7 @@ loc_0DD103:
   lda $59
   and #$0F
   sta $00
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   ldx #$07
   lda [$6B],y
   cmp #$73
@@ -4668,16 +4676,16 @@ loc_0DD103:
   ldx #$0A
 loc_0DD11C:
   txa
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   jmp loc_0DD12B
 loc_0DD123:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$08
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DD12B:
   dec $00
   bne loc_0DD123
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   ldx #$09
   lda [$6B],y
   cmp #$73
@@ -4687,7 +4695,7 @@ loc_0DD12B:
   ldx #$0B
 loc_0DD140:
   txa
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   rts
 
 loc_0DD145:
@@ -4701,25 +4709,25 @@ loc_0DD145:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DD158:
   ldx $00
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$73
   jmp loc_0DD167
 loc_0DD162:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$74
 loc_0DD167:
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bne loc_0DD162
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$75
-  jsr Sub_0DA95A
-  jsr Sub_0DA6B9
+  jsr ObjStoreTile
+  jsr ObjRestorePointer
   ldx $00
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $01
   bpl loc_0DD158
   rts
@@ -4729,19 +4737,19 @@ loc_0DD182:
   lda $59
   and #$0F
   tax
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$59
   jmp loc_0DD196
 loc_0DD191:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$5A
 loc_0DD196:
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bne loc_0DD191
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$5B
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   rts
 
 loc_0DD1A5:
@@ -4752,18 +4760,18 @@ loc_0DD1A5:
   lsr a
   lsr a
   tax
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$5C
   jmp loc_0DD1BB
 loc_0DD1B6:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$5D
 loc_0DD1BB:
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dex
   bne loc_0DD1B6
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$5E
   sta [$6B],y
   rts
@@ -4788,41 +4796,41 @@ loc_0DD1D9:
   lsr a
   lsr a
   sta $00
-  jsr Sub_0DA6B0
-  jsr Sub_0DAA0C
+  jsr ObjSavePointer
+  jsr ObjHighByte0
   lda f:Data_0DD1CB,x
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda f:Data_0DD1CF,x
   sta [$6B],y
   dec $00
   bpl loc_0DD205
   jmp loc_0DD24B
 loc_0DD205:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
-  jsr Sub_0DAA07
+  jsr ObjRestorePointer
+  jsr ObjStepDown
+  jsr ObjHighByte1
   lda #$5F
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$60
   sta [$6B],y
   dec $00
   bmi loc_0DD24B
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx #$00
 loc_0DD226:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DD1D3,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DD1D3,x
   sta [$6B],y
   inx
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   cpx #$06
   bne loc_0DD247
   ldx #$00
@@ -4841,20 +4849,20 @@ loc_0DD24E:
   and #$0F
   sta $00
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldx #$00
 loc_0DD25D:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   cpx #$00
   beq loc_0DD267
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
 loc_0DD267:
   lda f:Data_0DD24C,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $01
   bpl loc_0DD25D
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   lda $00
   sta $01
   inx
@@ -4967,7 +4975,7 @@ JumpTable_0DD99A:
 
 ExtObject_60:
   ldy $57
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$FE
   sta [$6B],y
   rts
@@ -4982,7 +4990,7 @@ ExtObject_75:
   sec
   sbc #$75
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DDA61,x
   sta [$6B],y
   rts
@@ -5000,11 +5008,11 @@ ExtObject_7C:
   sec
   sbc #$7C
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DDA7A,x
   sta [$6B],y
-  jsr Sub_0DA97C
-  jsr Sub_0DAA0C
+  jsr ObjStepDown
+  jsr ObjHighByte0
   lda f:Data_0DDA7D,x
   sta [$6B],y
   rts
@@ -5016,17 +5024,17 @@ Data_0DDA9E:
 ExtObject_7F:
   ldy $57
   ldx #$00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DDAA9:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DDA9E,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   txa
   and #$01
   bne loc_0DDAA9
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   cpx #$04
   bne loc_0DDAA9
   rts
@@ -5048,15 +5056,15 @@ loc_0DDAC8:
   lsr a
   lsr a
   sta $00
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DDAC4,x
   jmp loc_0DDAE8
 loc_0DDAE1:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DDAC6,x
 loc_0DDAE8:
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bpl loc_0DDAE1
   rts
@@ -5076,7 +5084,7 @@ loc_0DDB06:
   lda #$01
   sta $02
   sta $00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $59
   lsr a
   lsr a
@@ -5086,33 +5094,33 @@ loc_0DDB06:
   inc $00
 loc_0DDB1B:
   ldx $02
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$D2
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$D3
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   dex
   bmi loc_0DDB50
 loc_0DDB31:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$FB
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$FF
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   jmp loc_0DDB4D
 loc_0DDB45:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$FF
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DDB4D:
   dex
   bpl loc_0DDB45
 loc_0DDB50:
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   inc $02
   inc $02
   dec $00
@@ -5125,7 +5133,7 @@ loc_0DDB60:
   adc #$0E
   tay
   bcc loc_0DDB6B
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DDB6B:
   tya
   and #$0F
@@ -5136,9 +5144,9 @@ loc_0DDB6B:
   adc #$10
   tay
   bcc loc_0DDB7C
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DDB7C:
-  jsr Sub_0DA9D5
+  jsr ObjPrevScreen
 loc_0DDB7F:
   sty $57
   jmp loc_0DDB1B
@@ -5146,7 +5154,7 @@ loc_0DDB84:
   ldx $02
   dex
   dex
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   jmp loc_0DDB31
 loc_0DDB8E:
   rts
@@ -5156,7 +5164,7 @@ loc_0DDB8F:
   lda #$00
   sta $02
   sta $00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $59
   lsr a
   lsr a
@@ -5166,25 +5174,25 @@ loc_0DDB8F:
   inc $00
 loc_0DDBA4:
   ldx $02
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$D6
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DDBAE:
   dex
   bmi loc_0DDBC7
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$FD
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   jmp loc_0DDBC4
 loc_0DDBBC:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$FF
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DDBC4:
   dex
   bpl loc_0DDBBC
 loc_0DDBC7:
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   inc $02
   dec $00
   beq loc_0DDBF9
@@ -5196,7 +5204,7 @@ loc_0DDBD5:
   adc #$0F
   tay
   bcc loc_0DDBE0
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DDBE0:
   tya
   and #$0F
@@ -5207,15 +5215,15 @@ loc_0DDBE0:
   adc #$10
   tay
   bcc loc_0DDBF1
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DDBF1:
-  jsr Sub_0DA9D5
+  jsr ObjPrevScreen
 loc_0DDBF4:
   sty $57
   jmp loc_0DDBA4
 loc_0DDBF9:
   ldx $02
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   jmp loc_0DDBAE
 loc_0DDC01:
   rts
@@ -5225,7 +5233,7 @@ loc_0DDC02:
   ldx #$01
   stx $02
   stx $00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $59
   lsr a
   lsr a
@@ -5235,32 +5243,32 @@ loc_0DDC02:
   inc $00
   jmp loc_0DDC3D
 loc_0DDC1A:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$FF
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
 loc_0DDC23:
   cpx #$03
   bne loc_0DDC1A
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$FF
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$FC
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   dex
   lda $00
   beq loc_0DDC5D
 loc_0DDC3D:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$D4
-  jsr Sub_0DA95A
-  jsr Sub_0DAA07
+  jsr ObjStoreTile
+  jsr ObjHighByte1
   lda #$D5
-  jsr Sub_0DA95A
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjStoreTile
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   inc $02
   inc $02
   ldx $02
@@ -5276,7 +5284,7 @@ loc_0DDC61:
   ldx #$00
   stx $02
   stx $00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $59
   lsr a
   lsr a
@@ -5286,24 +5294,24 @@ loc_0DDC61:
   inc $00
   jmp loc_0DDC8E
 loc_0DDC79:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$FF
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
 loc_0DDC82:
   cpx #$01
   bne loc_0DDC79
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$FE
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DDC8E:
   lda $00
   beq loc_0DDCA8
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$D7
-  jsr Sub_0DA95A
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjStoreTile
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   inc $02
   ldx $02
   dec $00
@@ -5322,28 +5330,28 @@ loc_0DDCA9:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   txa
   ldx $00
   sec
   sbc #$39
   bne loc_0DDCD2
 loc_0DDCC4:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$59
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DDCC4
   jmp loc_0DDCDD
 loc_0DDCD2:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$FF
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DDCD2
 loc_0DDCDD:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx $00
   dec $01
   bpl loc_0DDCD2
@@ -5360,27 +5368,27 @@ loc_0DDCEA:
   lda $59
   and #$0F
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $00
   beq loc_0DDD18
 loc_0DDD01:
   ldx $01
 loc_0DDD03:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$65
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DDD03
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $00
   bne loc_0DDD01
 loc_0DDD18:
   ldx $01
 loc_0DDD1A:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$4E
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DDD1A
   rts
@@ -5405,16 +5413,16 @@ loc_0DDD2E:
   lda $00
   beq loc_0DDD51
 loc_0DDD41:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DDD26,x
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bne loc_0DDD41
 loc_0DDD51:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DDD2A,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   rts
 
 loc_0DDD5C:
@@ -5428,17 +5436,17 @@ loc_0DDD5C:
   lda $59
   and #$0F
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DDD6F:
   ldx $01
 loc_0DDD71:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$65
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DDD71
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $00
   bpl loc_0DDD6F
   rts
@@ -5465,9 +5473,9 @@ loc_0DDD99:
   adc #$02
   sta $01
 loc_0DDDA7:
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldx $01
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$CA
   sta [$6B],y
   tya
@@ -5480,7 +5488,7 @@ loc_0DDDA7:
   sta $6C
   sta $6F
 loc_0DDDC2:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$CB
   sta [$6B],y
   tya
@@ -5493,7 +5501,7 @@ loc_0DDDC2:
   sta $6C
   sta $6F
 loc_0DDDD8:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$F1
   sta [$6B],y
   tya
@@ -5510,7 +5518,7 @@ loc_0DDDEE:
   dex
   jmp loc_0DDE09
 loc_0DDDF3:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
   sta [$6B],y
   tya
@@ -5525,13 +5533,13 @@ loc_0DDDF3:
 loc_0DDE09:
   dex
   bpl loc_0DDDF3
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $57
   clc
   adc #$1F
   tay
   bcc loc_0DDE1A
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DDE1A:
   tya
   and #$0F
@@ -5542,9 +5550,9 @@ loc_0DDE1A:
   adc #$10
   tay
   bcc loc_0DDE2B
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DDE2B:
-  jsr Sub_0DA9D5
+  jsr ObjPrevScreen
 loc_0DDE2E:
   sty $57
   dec $01
@@ -5565,9 +5573,9 @@ loc_0DDE3C:
   adc #$02
   sta $01
 loc_0DDE4A:
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldx $01
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$CC
   sta [$6B],y
   tya
@@ -5580,7 +5588,7 @@ loc_0DDE4A:
   sta $6C
   sta $6F
 loc_0DDE65:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$CD
   sta [$6B],y
   tya
@@ -5593,7 +5601,7 @@ loc_0DDE65:
   sta $6C
   sta $6F
 loc_0DDE7B:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$F2
   sta [$6B],y
   tya
@@ -5610,7 +5618,7 @@ loc_0DDE91:
   dex
   jmp loc_0DDEAC
 loc_0DDE96:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$3F
   sta [$6B],y
   tya
@@ -5625,13 +5633,13 @@ loc_0DDE96:
 loc_0DDEAC:
   dex
   bpl loc_0DDE96
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $57
   clc
   adc #$20
   tay
   bcc loc_0DDEBD
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DDEBD:
   tya
   clc
@@ -5639,7 +5647,7 @@ loc_0DDEBD:
   tay
   and #$0F
   bne loc_0DDECE
-  jsr Sub_0DA9EE
+  jsr ObjNextScreen
   dey
   tya
   and #$F0
@@ -5681,7 +5689,7 @@ loc_0DDF3A:
   lda $59
   and #$0F
   sta $59
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldy #$50
   sty $57
   lda #$0F
@@ -5691,19 +5699,19 @@ loc_0DDF3A:
 loc_0DDF4F:
   ldx $00
 loc_0DDF51:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$61
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DDF51
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $57
   clc
   adc #$40
   sta $57
   tay
   bcc loc_0DDF6C
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DDF6C:
   dec $01
   bpl loc_0DDF4F
@@ -5730,25 +5738,25 @@ loc_0DDF80:
   sta $02
   ldx #$00
 loc_0DDF9D:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DDEDC,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $02
   bpl loc_0DDF9D
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
 loc_0DDFB2:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DDEDC,x
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda f:Data_0DDEDD,x
-  jsr Sub_0DA95A
-  jsr Sub_0DAA0C
+  jsr ObjStoreTile
+  jsr ObjHighByte0
   lda f:Data_0DDEDE,x
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $01
   bpl loc_0DDFB2
   inx
@@ -5757,20 +5765,20 @@ loc_0DDFB2:
   lda #$03
   sta $02
 loc_0DDFDD:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DDEDC,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $02
   bpl loc_0DDFDD
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda #$02
   sta $02
-  jsr Sub_0DA97C
+  jsr ObjStepDown
 loc_0DDFF6:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DDEDC,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $02
   bpl loc_0DDFF6
@@ -5843,54 +5851,54 @@ ExtObject_71:
   tax
   lda f:Data_0DE0AA,x
   tax
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda #$02
   sta $01
   lda #$03
   sta $02
 loc_0DE0C6:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DE05E,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $02
   bpl loc_0DE0C6
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
 loc_0DE0DB:
   lda #$02
   sta $02
 loc_0DE0DF:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DE05E,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $02
   bpl loc_0DE0DF
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $01
   bpl loc_0DE0DB
   lda #$02
   sta $02
 loc_0DE0FC:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DE05E,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $02
   bpl loc_0DE0FC
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$5F
   sta [$6B],y
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda #$02
   sta $02
-  jsr Sub_0DA97C
+  jsr ObjStepDown
 loc_0DE11C:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DE05E,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $02
   bpl loc_0DE11C
@@ -5916,27 +5924,27 @@ loc_0DE135:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldx #$00
 loc_0DE14A:
   lda $00
   sta $02
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DE12C,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   jmp loc_0DE165
 loc_0DE15B:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DE12F,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
 loc_0DE165:
   dec $02
   bne loc_0DE15B
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DE132,x
   sta [$6B],y
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx #$01
   dec $01
   bmi loc_0DE185
@@ -6033,7 +6041,7 @@ ExtObject_57:
   sec
   sbc #$57
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DE957,x
   sta [$6B],y
   rts
@@ -6044,7 +6052,7 @@ ExtObject_5F:
   sta $00
   ldy #$00
 loc_0DE977:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$77
   sta [$6B],y
   iny
@@ -6078,16 +6086,16 @@ ExtObject_61:
   lda #$02
   sta $00
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DE9C3:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DE98F,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $00
   bpl loc_0DE9C3
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   lda #$02
   sta $00
   dec $01
@@ -6110,16 +6118,16 @@ loc_0DE9F5:
   lda #$01
   sta $00
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DEA00:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DE9E1,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $00
   bpl loc_0DEA00
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   lda #$01
   sta $00
   dec $01
@@ -6144,16 +6152,16 @@ ExtObject_66:
   lda #$03
   sta $00
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DEA53:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DEA1E,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $00
   bpl loc_0DEA53
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   lda #$03
   sta $00
   dec $01
@@ -6175,13 +6183,13 @@ loc_0DEAC3:
   lda #$05
   sta $00
 loc_0DEAC7:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DEA71,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $00
   bpl loc_0DEAC7
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   cpx #$4E
   bne loc_0DEAC3
   rts
@@ -6205,17 +6213,17 @@ loc_0DEB6E:
   lda #$09
   sta $00
 loc_0DEB72:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DEADE,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $00
   bne loc_0DEB72
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DEADE,x
   sta [$6B],y
   inx
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   cpx #$8C
   bne loc_0DEB6E
   rts
@@ -6240,17 +6248,17 @@ loc_0DEC37:
   lda #$0F
   sta $00
 loc_0DEC3B:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DEB93,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $00
   bne loc_0DEC3B
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DEB93,x
   sta [$6B],y
   inx
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   cpx #$A0
   bne loc_0DEC37
   rts
@@ -6258,7 +6266,7 @@ loc_0DEC3B:
 
 ExtObject_97:
   ldy $57
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$10
   sta [$6B],y
   rts
@@ -6271,10 +6279,10 @@ ExtObject_81:
   ldy $57
   ldx #$00
 loc_0DEC6C:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DEC66,x
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   inx
   cpx #$02
   bne loc_0DEC6C
@@ -6303,13 +6311,13 @@ loc_0DECA5:
   lda $00
   sta $02
 loc_0DECA9:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DEC7E,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   inx
   dec $02
   bpl loc_0DECA9
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $01
   bpl loc_0DECA5
 loc_0DECBF:
@@ -6339,20 +6347,20 @@ loc_0DECCD:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DECE2:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   cpx #$01
   bne loc_0DECEC
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
 loc_0DECEC:
   lda f:Data_0DECC5,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $02
   lda $02
   bpl loc_0DECE2
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   lda $00
   sta $02
   dec $01
@@ -6379,17 +6387,17 @@ loc_0DED11:
   lsr a
   lsr a
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DED08,x
   jmp loc_0DED31
 loc_0DED2A:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DED0B,x
 loc_0DED31:
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $00
   bne loc_0DED2A
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DED0E,x
   sta [$6B],y
   rts
@@ -6401,17 +6409,17 @@ loc_0DED42:
   tax
 
 Sub_0DED49:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$0A
   jmp loc_0DED56
 loc_0DED51:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$0B
 loc_0DED56:
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bne loc_0DED51
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$0C
   sta [$6B],y
   rts
@@ -6433,15 +6441,15 @@ loc_0DED6A:
   lda $59
   and #$0F
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DED64,x
   jmp loc_0DED8A
 loc_0DED83:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DED67,x
 loc_0DED8A:
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bpl loc_0DED83
   rts
@@ -6461,10 +6469,10 @@ loc_0DED98:
   lsr a
   sta $00
 loc_0DEDA7:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DED94,x
   sta [$6B],y
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $00
   bpl loc_0DEDA7
   rts
@@ -6474,17 +6482,17 @@ loc_0DEDB8:
   lda $59
   and #$0F
   tax
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$07
   jmp loc_0DEDCC
 loc_0DEDC7:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$08
 loc_0DEDCC:
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bne loc_0DEDC7
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$09
   sta [$6B],y
   rts
@@ -6500,25 +6508,25 @@ loc_0DEDDA:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldx $00
   lda $01
   beq loc_0DEE0A
 loc_0DEDF3:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$53
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DEDF3
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx $00
   dec $01
   bne loc_0DEDF3
 loc_0DEE0A:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$54
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DEE0A
   rts
@@ -6534,24 +6542,24 @@ loc_0DEE16:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldx $00
 loc_0DEE2B:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$5D
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DEE2B
   jmp loc_0DEE44
 loc_0DEE39:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$53
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DEE39
 loc_0DEE44:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx $00
   dec $01
   bpl loc_0DEE39
@@ -6568,22 +6576,22 @@ loc_0DEE51:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DEE64:
   ldx $00
   beq loc_0DEE73
 loc_0DEE68:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$53
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bne loc_0DEE68
 loc_0DEE73:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$55
-  jsr Sub_0DA95A
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjStoreTile
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx $00
   dec $01
   bpl loc_0DEE64
@@ -6600,22 +6608,22 @@ loc_0DEE88:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DEE9B:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$5C
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   ldx $00
   beq loc_0DEEB2
 loc_0DEEA7:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$53
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DEEA7
 loc_0DEEB2:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx $00
   dec $01
   bpl loc_0DEE9B
@@ -6637,9 +6645,9 @@ loc_0DEEBF:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   jsr Sub_0DED49
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $57
   clc
   adc #$01
@@ -6649,7 +6657,7 @@ loc_0DEEBF:
   lda $57
   and #$F0
   tay
-  jsr Sub_0DA9EE
+  jsr ObjNextScreen
 loc_0DEEF0:
   tya
   clc
@@ -6657,15 +6665,15 @@ loc_0DEEF0:
   sta $57
   tay
   bcc loc_0DEEFC
-  jsr Sub_0DA986
+  jsr ObjCarryToPage
 loc_0DEEFC:
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   ldx $01
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$78
   jmp loc_0DEF0E
 loc_0DEF09:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$79
 loc_0DEF0E:
   sta [$6B],y
@@ -6682,7 +6690,7 @@ loc_0DEF0E:
 loc_0DEF20:
   dex
   bne loc_0DEF09
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $57
   clc
   adc #$04
@@ -6694,7 +6702,7 @@ loc_0DEF20:
   sec
   sbc #$10
   tay
-  jsr Sub_0DA9EE
+  jsr ObjNextScreen
 loc_0DEF3A:
   sty $57
   dec $00
@@ -6708,17 +6716,17 @@ loc_0DEF44:
   lda $59
   and #$0F
   tax
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$A0
   jmp loc_0DEF58
 loc_0DEF53:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$A1
 loc_0DEF58:
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bne loc_0DEF53
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$A2
   sta [$6B],y
   rts
@@ -6735,23 +6743,23 @@ loc_0DEF66:
   lsr a
   sta $01
   ldx $00
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
 loc_0DEF7B:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$0E
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DEF7B
 loc_0DEF86:
   dec $01
   bmi loc_0DEFA0
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   ldx $00
 loc_0DEF92:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$A3
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DEF92
   jmp loc_0DEF86
@@ -6778,61 +6786,61 @@ loc_0DEFA7:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   lda $00
   sta $02
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$61
 loc_0DEFC3:
   bne loc_0DEFCA
 loc_0DEFC5:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$0D
 loc_0DEFCA:
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $02
   bne loc_0DEFC5
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$62
   sta [$6B],y
   ldx #$01
   jmp loc_0DEFFD
 loc_0DEFDD:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DEFA1,x
   bne loc_0DEFED
 loc_0DEFE6:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda f:Data_0DEFA3,x
 loc_0DEFED:
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $02
   bne loc_0DEFE6
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DEFA5,x
   sta [$6B],y
 loc_0DEFFD:
-  jsr Sub_0DA6B9
+  jsr ObjRestorePointer
   lda $00
   sta $02
   txa
   eor #$01
   tax
-  jsr Sub_0DA97C
+  jsr ObjStepDown
   dec $01
   bne loc_0DEFDD
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$6B
 loc_0DF014:
   bne loc_0DF01B
 loc_0DF016:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$6C
 loc_0DF01B:
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $00
   bne loc_0DF016
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$6D
   sta [$6B],y
   rts
@@ -6848,26 +6856,26 @@ loc_0DF02A:
   lsr a
   lsr a
   sta $01
-  jsr Sub_0DA6B0
+  jsr ObjSavePointer
   ldx $00
 loc_0DF03F:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda #$0F
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DF03F
   jmp loc_0DF05A
 loc_0DF04D:
   ldx $00
 loc_0DF04F:
-  jsr Sub_0DAA0C
+  jsr ObjHighByte0
   lda #$EA
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dex
   bpl loc_0DF04F
 loc_0DF05A:
-  jsr Sub_0DA6B9
-  jsr Sub_0DA97C
+  jsr ObjRestorePointer
+  jsr ObjStepDown
   dec $01
   bpl loc_0DF04D
   rts
@@ -6890,16 +6898,17 @@ loc_0DF06B:
   lsr a
   tax
 loc_0DF07A:
-  jsr Sub_0DAA07
+  jsr ObjHighByte1
   lda f:Data_0DF06A,x
-  jsr Sub_0DA95A
+  jsr ObjStoreTile
   dec $00
   bpl loc_0DF07A
   rts
 
 
   .res 631,$FF  ; free space
-; 0DF300: no direct reference found
-  .incbin "baserom.sfc",$6F300,2538
 
-  .res 790,$FF  ; free space
+Text_Cast:
+  .incbin "baserom.sfc",$6F300,2539  ; text
+
+  .res 789,$FF  ; free space

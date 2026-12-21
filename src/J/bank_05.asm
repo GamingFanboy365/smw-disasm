@@ -8,7 +8,8 @@ Data_058000:
   .byte $70,$8B,$00,$BC,$00,$C8,$00,$D4,$00,$E3,$00,$E3,$00,$C8,$70,$8B
   .byte $00,$C8,$00,$D4,$00,$D4,$00,$D4,$70,$8B,$00,$E3,$00,$D4
 
-Sub_05801E:
+; Clear layer 2, read the header and place every object.
+BuildLevel:
 .a8
 .i8
   php
@@ -80,7 +81,7 @@ loc_05809C:
   rtl
 
 
-Sub_05809E:
+LoadWholeLevel:
   php
   sep #$20
   stz $1928
@@ -90,7 +91,7 @@ Sub_05809E:
   lda #$FFFF
   sta $4D
   sta $4F
-  jsr Sub_05877E
+  jsr UpdateScrollColumns
   lda $45
   sta $47
   lda $49
@@ -103,7 +104,7 @@ loc_0580BD:
 .a8
 .i8
   jsl f:Sub_058955
-  jsl f:Sub_008742
+  jsl f:UploadLevelTiles
   rep #$30
 .a16
 .i16
@@ -898,7 +899,7 @@ Sub_0586F1:
   rep #$30
 .a16
 .i16
-  jsr Sub_05877E
+  jsr UpdateScrollColumns
   sep #$20
 .a8
 .i16
@@ -936,7 +937,7 @@ loc_058724:
   tax
   lda #$FFFF
   sta $4D,x
-  jsl f:Sub_05881A
+  jsl f:BuildScrolledTiles
 .a8
 .i8
   jmp loc_058774
@@ -991,7 +992,8 @@ loc_058774:
 Data_058776:
   .byte $B0,$8A,$E0,$84,$F0,$8A,$30,$8B
 
-Sub_05877E:
+; Work out which column or row to draw next.
+UpdateScrollColumns:
 .a16
 .i16
   php
@@ -1113,7 +1115,8 @@ loc_058818:
   rts
 
 
-Sub_05881A:
+; Dispatch on level mode.
+BuildScrolledTiles:
   sep #$30
 .a8
 .i8
@@ -2438,7 +2441,7 @@ Sub_05ACB5:
   bne loc_05AD2F
   txa
   beq loc_05ACDB
-  stz $1426
+  stz MessageBox
   stz $1B88
   stz $41
   stz $42
@@ -2500,7 +2503,7 @@ loc_05AD2F:
   beq loc_05AD41
   jsr Sub_05AED2
   lda #$09
-  sta $12
+  sta StripeImage
 loc_05AD3E:
   jmp loc_05AE07
 loc_05AD41:
@@ -2512,7 +2515,7 @@ loc_05AD43:
   iny
   and #$7F
 loc_05AD4D:
-  cpy $1426
+  cpy MessageBox
   bne loc_05AD57
   cmp LevelIndex
   beq loc_05AD5A
@@ -2520,7 +2523,7 @@ loc_05AD57:
   dex
   bne loc_05AD43
 loc_05AD5A:
-  ldy $1426
+  ldy MessageBox
   cpy #$03
   bne loc_05AD63
   ldx #$18
@@ -2534,7 +2537,7 @@ loc_05AD63:
 loc_05AD6F:
   cpx #$16
   bne loc_05AD79
-  lda $187A
+  lda RidingYoshi
   beq loc_05AD79
   inx
 loc_05AD79:
@@ -2724,7 +2727,7 @@ loc_05AED6:
   rts
 
 
-Sub_05AEE0:
+PlayCoinSound:
   pha
   lda #$01
   sta SoundPort3
@@ -2745,7 +2748,7 @@ loc_05AEFC:
   sta $0DC0
   bra loc_05AF11
 
-Sub_05AF01:
+CollectCoin:
   inc $13CC
   lda #$01
   sta SoundPort3
@@ -2892,7 +2895,7 @@ Data_05B509:
   .byte $00,$95,$00,$97,$00,$99,$00,$9B,$80,$AC,$80,$AC,$80,$AC,$80,$AC
   .byte $00,$93,$00,$93,$00,$93,$00,$93,$80,$93,$80,$93,$80,$93,$80,$93
 
-Sub_05B609:
+PickAnimatedTiles:
   phb
   phk
   plb
@@ -2931,7 +2934,7 @@ loc_05B637:
   dex
   bne loc_05B651
   ldx Data_05B44D,y
-  ldy $14AD,x
+  ldy PSwitchTimer,x
   beq loc_05B658
   clc
   adc #$26
@@ -2970,7 +2973,7 @@ loc_05B658:
 
   .res 1162,$FF  ; free space
 
-Sub_05BB00:
+RunLayerScroll:
   phb
   phk
   plb
@@ -3473,7 +3476,7 @@ loc_05BE6A:
 .a16
 .i8
   lda #$0200
-  jsr Sub_05BED2
+  jsr ResetLayerScroll
 .a8
 .i8
   lda $1440
@@ -3523,7 +3526,7 @@ loc_05BEBA:
   stz $1440
   lda #$0005
 
-Sub_05BED2:
+ResetLayerScroll:
   stz $1444
 loc_05BED5:
   stz $1442
@@ -3547,7 +3550,7 @@ loc_05BEF6:
 .a16
 .i8
   lda #$0B00
-  bra Sub_05BED2
+  bra ResetLayerScroll
 
 Data_05BEFD:
   .byte $00,$00,$02,$00
@@ -3567,7 +3570,7 @@ loc_05BF05:
   lda Data_05BEFD,y
   sta $1440
   lda #$000C
-  bra Sub_05BED2
+  bra ResetLayerScroll
 loc_05BF1A:
 .a8
 .i8
@@ -3575,7 +3578,7 @@ loc_05BF1A:
 .a16
 .i8
   lda #$0D00
-  jsr Sub_05BED2
+  jsr ResetLayerScroll
 loc_05BF22:
 .a8
 .i8
@@ -3800,7 +3803,7 @@ loc_05C083:
   adc Data_05CA5F,y
   sta $1446,x
 loc_05C08D:
-  jsr Sub_05C3F9
+  jsr ScrollLayerBySpeed
   plx
   dex
   dex
@@ -4041,7 +4044,7 @@ loc_05C21D:
   adc #$0002
   tax
 loc_05C228:
-  jsr Sub_05C3F9
+  jsr ScrollLayerBySpeed
 loc_05C22B:
   sep #$20
 .a8
@@ -4167,7 +4170,7 @@ loc_05C2F3:
   sta $1446,x
 loc_05C2FD:
   ldx $1456
-  jsr Sub_05C3F9
+  jsr ScrollLayerBySpeed
   sep #$20
 .a8
 .i8
@@ -4322,7 +4325,7 @@ loc_05C3EC:
   rts
 
 
-Sub_05C3F9:
+ScrollLayerBySpeed:
 .a16
 .i8
   lda $144E,x
@@ -4554,7 +4557,7 @@ loc_05C58F:
   sty $1441
 loc_05C596:
   ldx #$06
-  jsr Sub_05C3F9
+  jsr ScrollLayerBySpeed
   jmp loc_05C22B
 loc_05C59E:
 .a8
@@ -4599,7 +4602,7 @@ loc_05C5DB:
 loc_05C5EC:
   ldx #$06
 loc_05C5EE:
-  jsr Sub_05C3F9
+  jsr ScrollLayerBySpeed
   dex
   dex
   bpl loc_05C5EE
@@ -4683,7 +4686,7 @@ loc_05C670:
   sta $144C
 loc_05C67F:
   ldx #$06
-  jsr Sub_05C3F9
+  jsr ScrollLayerBySpeed
 loc_05C684:
   jmp loc_05C22B
 loc_05C687:
@@ -4715,7 +4718,7 @@ loc_05C6A4:
   bne loc_05C6B6
   stz $1446,x
 loc_05C6B6:
-  jsr Sub_05C3F9
+  jsr ScrollLayerBySpeed
   jmp loc_05C22B
 loc_05C6BC:
 .a8
@@ -4735,7 +4738,7 @@ loc_05C6C1:
 loc_05C6D0:
   sta $144A
   ldx #$04
-  jsr Sub_05C3F9
+  jsr ScrollLayerBySpeed
   lda $17BD
   and #$00FF
   cmp #$0080
@@ -4822,7 +4825,7 @@ loc_05C74C:
 loc_05C775:
   sta $144C
   ldx #$06
-  jsr Sub_05C3F9
+  jsr ScrollLayerBySpeed
 loc_05C77D:
   sep #$20
 .a8
