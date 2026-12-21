@@ -307,3 +307,410 @@
 00A594 LoadMapPalette_L
 019D5F DrawSprite16x32_L
 01EA19 SpawnYoshi_L
+0080F7 UploadToSPCNoIRQ
+0086C7 ClearOAM
+009079 DrawReserveItem
+009250 SetupWindowHDMA
+0092B2 SetupLayerScrollHDMA
+0092ED FillScrollHDMATable
+00974C DivideBy10_L
+0097BC LoadMode7BossRoom
+009C13 CloseSaveMenu
+009D29 QueueStripe
+009D30 SetBackdropColour
+009E82 DrawMenuCursor
+009F06 InitNewSaveData
+009F5B StepMosaicFade
+009FB8 SetupLayer3ForTileset
+00A045 ClearLayer3Tiles
+00A41C UploadFlashingColour
+00A4E3 UploadMapAnimatedTiles
+00AE47 UploadBackdropColour
+00BFBC ChangeBlockByType
+00CA44 ShrinkKeyholeWindow
+00CA6D CentreWindowOnPlayer
+00CA88 DrawCircleWindow
+00D5F2 PlayerGroundControl
+00D92E PlayerGravity
+00D968 UpdateRunMeter
+00D988 PlayerSwimControl
+00EB42 PlayerJumpOffWallRun
+00EEE1 PlayerLandOnFloor
+00F309 TouchCollectibleTile
+00F461 ReadBlockAtPoint
+00F595 KeepPlayerOnScreen
+00F636 SetPlayerGraphicsPointers
+00F8F2 KeepPlayerInBossArena
+00FA19 GetSlopeHeight
+00FA80 GoalTurnsSpritesToItems
+00FB00 PickGoalItem
+00FC7A SpawnYoshiAtLevelStart
+00FCEC ClearAllSprites
+018063 SpawnDustAtSprite
+0180D2 TickSpriteTimers
+018127 RunSpriteStatus
+0185C3 RunSpriteMain
+018931 ShellessKoopaPlayerContact
+018B43 WalkingEnemyMain
+018BC3 DrawWalkingEnemy
+01928E SpriteWallCheck
+019330 SpriteHitsLava
+019435 SetBlockedBit
+01944D SpriteReadBlock
+019523 SpriteReadMap16
+019806 DrawShell
+0199E1 ShatterAtSprite
+019B13 DrawPuff
+019DD9 DrawSprite16x32UpsideDown
+01A187 StunnedSpriteByID
+01AA0B StunSprite
+01AA42 GrabOrBounce
+01AB31 PushPlayerAway
+01AC21 DespawnOffscreen_Far6
+01AC27 DespawnOffscreen_Far4
+01AF54 ThwompDraw
+01B152 SpawnRandomSparkle
+01BC1D MagicHitbox
+01BCF0 MagicDraw
+01BD98 MagicSpawnTrail
+01BE82 MagikoopaFade
+01BF1D MagikoopaCastSpell
+01BF6A MagicAimAtPlayer
+01C12D GoalTapeDraw
+01C4F0 SpawnGlitterAtSprite
+01C61A PowerupDraw
+01CA9C ChainPlatformHitbox
+01CCF0 ChainPlatformTurn Add the angular speed to the angle.
+01CDA7 WallBossGetDrawInfo
+01CFD0 WallBossDefeated
+01D059 WallBossSpitFire
+01D2A8 WallBossPlayerContact
+01D3B1 WallBossFireballContact
+01D40B WallBossHitbox
+01D74D LineGuidedMain
+01DBA2 LineGrinderDraw
+01E5C4 DryBonesPlayerContact
+01E700 DrawSquished
+01EDCC PlacePlayerOnYoshi
+01EE61 YoshiDraw
+01F3FE YoshiDrawTongue
+01F74C YoshiEggHatch_L
+01F7C8 YoshiEggShards
+028086 BobOmbExplosion_L
+02808A BobOmbExplosion
+028139 ExplosionHitsSprites
+028150 ExplosionHitsSprite
+028528 SpawnLavaSplash
+02858F SpawnSparkleOnPlayer
+0285BA SpawnSparkle
+0285DF PodobooSpawnTrail
+02862F SpawnHeldThrowBlock
+02887D SpawnBlockContents
+028A66 SpawnCoinFromBlock
+028AB1 RunEffects Per-frame update of every small object type: bounce blocks, coins, smoke, scores, shooters, generators.
+028B67 RunMinorSprites
+028B94 RunMinorSprite
+028BB0 DoNothing_L
+028BB8 DoNothing
+028BC0 SpawnMusicNote
+02902D RunBounceBlocks
+02904D RunBounceBlock
+0291BA BounceBlockSetTile
+0291F8 BounceBlockDraw
+029265 BounceBlockHitsCoin
+029356 SpawnCoinAboveBlock
+029398 RunBlockQuake
+0293AE QuakeHitsSprites
+0294C1 GroundShakeHitsSprites
+0294F5 CapeAttack
+029631 CapeHitsExtSprites
+029663 GetQuakeHitbox
+0296C0 RunSmokeSprite
+0299D2 RunSpinningCoins
+0299F1 RunSpinningCoin
+029ADA SpinningCoinGlitter
+029B0A RunExtSprites
+029B16 RunExtSprite
+029BE4 StompShakeAndSmoke
+029BF5 SpawnStompSmoke
+02A4DE TurnExtSpriteToSmoke
+02A547 GetFireballHitbox
+02A751 InitLevelSprites
+02A7FC LoadSpritesOnScroll
+02ABF2 ClearSpritesForLevel
+02AC5C LoadInitialSprites
+02ACE1 GiveScoreAtSpriteY
+02ACEF SpawnScoreSprite
+02ADA4 RunScoreSprites
+02ADC9 RunScoreSprite
+02AF33 SpawnRotatingPlatforms
+02AF9D SpawnEerieGroup
+02AFFE RunGenerator
+02B115 GeneratorSpawnBulletBill
+02B387 RunShooters
+02B3AB RunShooter
+02B4DE SpawnShooterSmoke
+02B58E SpinningCoinMoveY
+02B636 Pokey_L
+02B672 PokeyMain Sprite $70.
+02B7AC PokeyHitByThrownSprite
+02B7ED PokeyRemoveSegment
+02B81C PokeyRemoveSegment_L
+02B82E PokeySpawnLooseSegment
+02B882 TorpedoTed_L
+02B88A TorpedoTedMain Sprite $44.
+02B8F7 TorpedoTedDraw
+02B952 TorpedoTedSmoke
+02B9BD TurnSpritesToCoins
+02B9D9 TurnSpriteToCoin
+02BB23 YoshiDrawWing
+02BB94 DolphinMain Sprites $41-$43.
+02BC14 DolphinDraw
+02BCDB WallFollowerMain Sprites $2E, $3A-$3C, $A5 and $A6.
+02BE4E WallFollowerDraw
+02BF5C UrchinDraw
+02BFCD RipVanFishMain Sprite $3D.
+02C0D9 SpawnSleepLetter
+02C126 RipVanFishFaceMovement
+02C19A ChuckThrowRock
+02C1F5 Chuck_L
+02C22C ChuckMain Sprites $46 and $91-$98.
+02C466 ChuckThrowBaseball
+02C5BC ChuckSplit
+02C79D ChuckPlayerContact
+02C81A ChuckDraw
+02C88C ChuckDrawHead
+02CA27 ChuckDrawBody
+02CA9D ChuckDrawArms
+02CBA1 ChuckDrawShovel
+02CCB9 WingedCageDraw
+02CD2D FlatSwitch_L
+02CD59 FlatSwitchMain Sprite $60.
+02CDCB WallSpringboardMain Sprites $6B and $6C.
+02CEE0 WallSpringboardDraw
+02CF52 WallSpringboardPlayerContact
+02D01B DespawnOffscreen_Bank2Far4
+02D1F3 RemoveBerryTile
+02D214 SteerFloatingSprite
+02D49C Layer3SmashPlayerContact
+02D587 BanzaiBillMain Sprite $9F.
+02D5E4 BanzaiBillDraw
+02D617 BallAndChain_L
+02D62A BallAndChainMain Sprites $9E and $A3.
+02D813 BallAndChainDrawBall
+02D848 RotatingPlatformDraw
+02D8AD Bubble_L
+02D8BB BubbleMain Sprite $9D.
+02D9D6 BubbleDraw
+02DA52 HammerBro_L
+02DA5A HammerBroMain Sprite $9B.
+02DAFD HammerBroDraw
+02DB4C HammerBroPlatform_L
+02DB5C HammerBroPlatformMain Sprite $9C.
+02DC3F HammerBroPlatformDraw
+02DCAF SumoBro_L
+02DCB7 SumoBroMain Sprite $9A.
+02DD8F SumoBroThrowLightning
+02DE3E SumoBroDraw
+02DEA8 SumoLightning_L
+02DEB0 SumoLightningMain Sprite $2B.
+02DF8B VolcanoLotus_L
+02DF93 VolcanoLotusMain Sprite $99.
+02E00B VolcanoLotusDraw
+02E079 VolcanoLotusSpit
+02E0C5 JumpingPiranha_L
+02E0CD JumpingPiranhaMain Sprites $4F and $50.
+02E1C0 JumpingPiranhaSpit
+02E215 DirectionalCoins_L
+02E21D DirectionalCoinsMain Sprite $45.
+02E303 GasBubble_L
+02E311 GasBubbleMain Sprite $90.
+02E3AA GasBubbleDraw
+02E417 ExplodingBlock_L
+02E41F ExplodingBlockMain Sprite $4C.
+02E463 ExplodingBlockBurst
+02E495 ScalePlatforms_L
+02E4A5 ScalePlatformsMain Sprite $8F.
+02E524 ScalePlatformChangeBlock
+02E57E ScalePlatformDraw
+02E5B4 MovingHole_L
+02E5BC MovingHoleMain Sprite $52.
+02E5F7 MovingHoleSpriteContact
+02E637 MovingHoleDraw
+02E672 Lakitu_L
+02E67A LakituMain Sprite $1E.
+02E71F JumpingFish_L
+02E727 JumpingFishMain Sprite $47.
+02E7B5 ChuckRock_L
+02E7BD ChuckRockMain Sprite $48.
+02E82D GrowingPipe_L
+02E845 GrowingPipeMain Sprite $49.
+02E8BA GrowingPipeSetTiles
+02E902 GrowingPipeDraw
+02E935 PipeLakitu_L
+02E93D PipeLakituMain Sprite $4B.
+02E9EC PipeLakituDraw
+02EA4E BabyYoshiCheckSprites
+02EA8A BabyYoshiTryEat
+02EAD2 WarpHole_L
+02EADA WarpHoleMain Sprite $8E.
+02EAF2 SpawnFeather
+02EB27 SuperKoopa_L
+02EB31 SuperKoopaMain Sprites $71-$73.
+02ECDE SuperKoopaDraw
+02ED82 SkullRaftInit_L
+02ED8A SkullRaftInit Sprite $61.
+02EDD0 SkullRaft_L
+02EDD8 SkullRaftMain Sprite $61.
+02EEA9 CoinCloud_L
+02EEB5 CoinCloudMain Sprite $6A.
+02EF67 CoinCloudSpawn1Up
+02F011 WigglerGetHistoryPointer
+02F029 Wiggler_L
+02F035 WigglerMain Sprite $86.
+02F0DB WigglerShiftHistory
+02F2D7 WigglerDropFlower
+02F30F YoshiHouseBird_L
+02F317 YoshiHouseBirdMain Sprite $8A.
+02F3EA YoshiHouseBirdDraw
+02F42C YoshiHouseSmoke_L
+02F434 YoshiHouseSmokeMain Sprite $8B.
+02F47C YoshiHouseSmokeDraw
+02F4CD SideExit_L
+02F4D5 SideExitMain Sprite $8C.
+02F4EB YoshiHouseFireplaceDraw
+02F53E YoshiHouseSmokeTimer
+02F548 YoshiHouseSpawnSmoke
+02F594 GhostHouseExit_L
+02F5D0 GhostHouseExitDraw Sprite $8D.
+02F808 RunClusterSprites_L
+02F810 RunClusterSprites
+02F821 RunClusterSprite
+02F9F5 ClusterSpriteHurtsPlayer
+02FF6C ClusterSpriteGive1Up
+038012 FootballMain Sprite $1B.
+038087 BigBooBossMain Sprite $C5.
+0381E4 BigBooBossHitByThrownSprite
+038239 BigBooBossFadePalette
+038398 BooDraw_L
+0383A0 BooDraw
+038454 FallingPlatformMain Sprite $C4.
+038492 FallingPlatformDraw
+0384CA BlurpMain Sprite $C2.
+03852F PorcuPufferMain Sprite $C3.
+0385A3 PorcuPufferDraw
+0385F6 FlyingTurnBlocksMain Sprite $C1.
+0386A8 FlyingTurnBlocksDraw
+0386FF LavaPlatformMain Sprite $C0.
+03873A LavaPlatformDraw
+038770 MegaMoleMain Sprite $BF.
+03883F MegaMoleDraw
+0388A3 SwooperMain Sprite $BE.
+038958 SlidingKoopaMain Sprite $BD.
+0389FF SlidingKoopaSmoke
+038A3C BowserStatueMain Sprite $BC.
+038ACB BowserStatueSpitFire
+038B3D BowserStatueDraw
+038C2F CarrotLiftMain Sprites $B7 and $B8.
+038CE4 CarrotLiftGetPlayerHitbox
+038D24 CarrotLiftDraw
+038D6F InfoBoxMain Sprite $B9.
+038DBB TimedLiftMain Sprite $BA.
+038E12 TimedLiftDraw
+038E79 MovingCastleBlockMain Sprite $BB.
+038EB4 MovingCastleBlockDraw
+038EEC StatueFireMain Sprite $B3.
+038F1B StatueFireDraw
+038F75 ReflectingFireballMain Sprite $B6.
+038F7A BooStreamMain Sprite $B0.
+038FF2 ReflectingFireballDraw
+039020 BooStreamSpawnTrail
+039065 FishinBooMain Sprite $AE.
+0390F3 FishinBooFlameContact
+039180 FishinBooDraw
+039214 FallingSpikeMain Sprite $B2.
+039284 CreatingBlockMain Sprite $B1.
+039423 WoodenSpikeMain Sprites $AC and $AD.
+039475 WoodenSpikeMove
+039488 WoodenSpikePlayerContact
+0394CF WoodenSpikeDraw
+039517 RexMain Sprite $AB.
+039628 RexStompScore
+03967E RexDraw
+0396F6 FishboneMain Sprite $AA.
+03978C FishboneDraw
+0397F9 AimAtPlayer_Bank3
+039890 ReznorMain Sprite $A9.
+039AF8 ReznorSpitFire
+039B75 ReznorDraw
+039BEB ReznorDrawPlatform
+039C47 DinoMain Sprites $6E and $6F.
+039DB6 DinoFlameContact
+039DEF DinoAnimateWalk
+039E49 DinoDraw
+039F38 BlarggMain Sprite $A8.
+03A045 BlarggLavaSplash
+03A062 BlarggDraw
+03A118 RunBank3Sprite Pick the routine for a bank $03 sprite by comparing its ID one value at a time.
+03A279 BowserMain Sprite $A0.
+03A4ED BowserFacePlayer
+03A5AD BowserAttack
+03A61D BowserDropBowlingBall
+03A661 BowserHurt
+03A8D6 BowserSpawnMushroom
+03AC63 BowserSpawnPeach
+03AC97 PeachMain Sprite $7C.
+03B019 BowserThrowMechakoopas
+03B020 SpawnMechakoopa
+03B078 BowserPlayerContact
+03B0DC BowserCheckMechakoopas
+03B0F3 BowserHitByMechakoopa
+03B163 BowlingBallMain Sprite $A1.
+03B221 BowlingBallDraw
+03B2A9 MechakoopaMain Sprite $A2.
+03B307 MechakoopaDraw_L
+03B355 MechakoopaDraw
+03B3F7 MechakoopaDrawKey
+03B7F8 BounceSpriteOffFloor
+03C023 BabyYoshiEats_L
+03C02F BabyYoshiEats
+03C1F5 LightSwitchMain Sprite $C8.
+03C263 ChainsawDraw_L
+03C26B ChainsawDraw
+03C2D9 SpawnHidden1Up
+03C30F InvisibleMushroomMain Sprite $C7.
+03C34C NinjiMain Sprite $51.
+03C390 DryBonesDraw_L
+03C3DA DryBonesDraw
+03C44E DryBonesThrowBone
+03C4A5 SpotlightDrawMarker
+03C4DC SpotlightMain Sprite $C6.
+03C816 FireworkMain Sprite $7A.
+03CBB3 ChuckKickFootball
+03CC09 PipeBoss_L
+03CC14 PipeBossMain
+03CCE2 PipeBossSpawnDecoys
+03CCE8 PipeBossSpawnDecoy
+03CEA7 PipeBossPlayerContact
+03D484 PipeBossDraw
+03D70C ReznorBreakBridge
+04862E DrawMapPlayer
+049831 CentreMapOnPlayer
+04DA49 ApplyMapEvent
+04DAAD LoadMapTilemaps
+04DD40 UnpackMapTiles
+04F853 RunMapSprite
+058126 UnpackLayer2Background
+05B2EB DrawSwitchMessageBlocks
+05B31B HideSwitchMessageBlocks
+05BCD6 InitLayerScroll
+05CBFF CourseClearScreen_L
+05CC07 CourseClearScreen
+05CE4C CalculateTimeBonus
+05DBF2 DrawMapLivesCount
+05DC3A SplitDecimalDigits
+0586F1 UpdateLevelScroll
+07F1CA GoalTapeDrawStars
+07F200 GoalTapeDrawStarFrame
+0C939A RunEndingScene
+0CAEAD RunEnemyCast

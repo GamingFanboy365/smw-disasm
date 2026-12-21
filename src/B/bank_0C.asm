@@ -20,7 +20,7 @@ Sub_0C938D:
   rtl
 
 
-Sub_0C939A:
+RunEndingScene:
   phb
   phk
   plb
@@ -34,7 +34,7 @@ Sub_0C93A5:
   phb
   phk
   plb
-  jsr Sub_0CAEAD
+  jsr RunEnemyCast
   plb
   rtl
 
@@ -2294,7 +2294,7 @@ loc_0CAEA3:
   rtl
 
 
-Sub_0CAEAD:
+RunEnemyCast:
   sep #$20
   lda $1DE9
   cmp #$0C

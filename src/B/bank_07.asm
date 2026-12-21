@@ -1088,7 +1088,7 @@ Data_07F1AA:
   .byte $01,$02,$03,$04,$05,$06,$07,$08,$09,$10,$11,$12,$13,$14,$15,$16
   .byte $17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$40,$50
 
-Sub_07F1CA:
+GoalTapeDrawStars:
 .a8
 .i8
   lda SpriteTimerA,x
@@ -1109,7 +1109,7 @@ Sub_07F1CA:
   lda f:Data_07F1A0,x
   tax
   ldy #$20
-  jsr Sub_07F200
+  jsr GoalTapeDrawStarFrame
 loc_07F1ED:
   pla
   and #$0F
@@ -1119,11 +1119,11 @@ loc_07F1ED:
   lda #$20
   sta $02
   ldy #$54
-  jsr Sub_07F200
+  jsr GoalTapeDrawStarFrame
   rtl
 
 
-Sub_07F200:
+GoalTapeDrawStarFrame:
   lda f:Data_07F0C8,x
   bmi loc_07F24A
   clc
@@ -1166,7 +1166,7 @@ loc_07F22A:
   iny
   iny
   inx
-  bra Sub_07F200
+  bra GoalTapeDrawStarFrame
 loc_07F24A:
   ldx CurrentSprite
   rts

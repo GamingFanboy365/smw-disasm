@@ -53,7 +53,7 @@ loc_058052:
   rep #$20
 .a16
 .i16
-  jsr Sub_058126
+  jsr UnpackLayer2Background
 loc_058074:
   sep #$20
 .a8
@@ -75,7 +75,7 @@ loc_058079:
   lda GameMode
   cmp #$22
   bpl loc_05809C
-  jsl f:Sub_02A751
+  jsl f:InitLevelSprites
 loc_05809C:
   plp
   rtl
@@ -163,7 +163,7 @@ loc_0580EC:
   rtl
 
 
-Sub_058126:
+UnpackLayer2Background:
 .a16
 .i16
   php
@@ -894,7 +894,7 @@ Sub_0586EA:
   rts
 
 
-Sub_0586F1:
+UpdateLevelScroll:
   php
   rep #$30
 .a16
@@ -2429,7 +2429,7 @@ loc_05B188:
   bne loc_05B197
   txa
   beq loc_05B19A
-  jsr Sub_05B312
+  jsr HideSwitchMessageBlocks
   lda #$09
   sta StripeImage
 loc_05B197:
@@ -2461,7 +2461,7 @@ loc_05B1BC:
   inx
   stx $13D2
   dex
-  jsr Sub_05B2E2
+  jsr DrawSwitchMessageBlocks
 loc_05B1C8:
   cpx #$16
   bne loc_05B1D2
@@ -2594,7 +2594,7 @@ Data_05B292:
 Data_05B2D2:
   .byte $50,$4F,$58,$4F,$50,$57,$58,$57,$92,$4F,$9A,$4F,$92,$57,$9A,$57
 
-Sub_05B2E2:
+DrawSwitchMessageBlocks:
   phx
   txa
   asl a
@@ -2632,7 +2632,7 @@ loc_05B2EF:
   rts
 
 
-Sub_05B312:
+HideSwitchMessageBlocks:
   ldy #$1C
   lda #$F0
 loc_05B316:
@@ -3037,7 +3037,7 @@ JumpTable_05BCB8:
   .word .loword(loc_05C7BC)
   .word .loword(loc_05C81C)
 
-Sub_05BCD6:
+InitLayerScroll:
   phb
   phk
   plb
@@ -6234,7 +6234,7 @@ Data_05DBC9:
   .byte $3C,$BA,$3C,$BA,$BC,$BC,$3C,$BD,$3C,$BE,$3C,$BF,$3C,$C0,$3C,$B7
   .byte $BC,$C1,$3C,$B9,$3C,$C2,$3C,$C2,$BC
 
-Sub_05DBF2:
+DrawMapLivesCount:
   phb
   phk
   plb
@@ -6251,7 +6251,7 @@ loc_05DBF7:
 loc_05DC0A:
   lda $0DB4,x
   inc a
-  jsr Sub_05DC3A
+  jsr SplitDecimalDigits
   cpx #$00
   beq loc_05DC23
   clc
@@ -6273,7 +6273,7 @@ loc_05DC23:
   rtl
 
 
-Sub_05DC3A:
+SplitDecimalDigits:
   ldx #$00
 loc_05DC3C:
   cmp #$0A

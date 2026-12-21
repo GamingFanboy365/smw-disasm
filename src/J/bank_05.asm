@@ -53,7 +53,7 @@ loc_058052:
   rep #$20
 .a16
 .i16
-  jsr Sub_058126
+  jsr UnpackLayer2Background
 loc_058074:
   sep #$20
 .a8
@@ -75,7 +75,7 @@ loc_058079:
   lda GameMode
   cmp #$22
   bpl loc_05809C
-  jsl f:Sub_02A76B
+  jsl f:InitLevelSprites
 loc_05809C:
   plp
   rtl
@@ -163,7 +163,7 @@ loc_0580EC:
   rtl
 
 
-Sub_058126:
+UnpackLayer2Background:
 .a16
 .i16
   php
@@ -894,7 +894,7 @@ Sub_0586EA:
   rts
 
 
-Sub_0586F1:
+UpdateLevelScroll:
   php
   rep #$30
 .a16
@@ -2501,7 +2501,7 @@ loc_05AD2F:
   bne loc_05AD3E
   txa
   beq loc_05AD41
-  jsr Sub_05AED2
+  jsr HideSwitchMessageBlocks
   lda #$09
   sta StripeImage
 loc_05AD3E:
@@ -2533,7 +2533,7 @@ loc_05AD63:
   inx
   stx $13D2
   dex
-  jsr Sub_05AEA2
+  jsr DrawSwitchMessageBlocks
 loc_05AD6F:
   cpx #$16
   bne loc_05AD79
@@ -2676,7 +2676,7 @@ Data_05AE52:
 Data_05AE92:
   .byte $38,$4B,$40,$4B,$38,$53,$40,$53,$60,$4B,$68,$4B,$60,$53,$68,$53
 
-Sub_05AEA2:
+DrawSwitchMessageBlocks:
   phx
   txa
   asl a
@@ -2714,7 +2714,7 @@ loc_05AEAF:
   rts
 
 
-Sub_05AED2:
+HideSwitchMessageBlocks:
   ldy #$1C
   lda #$F0
 loc_05AED6:
@@ -3100,7 +3100,7 @@ JumpTable_05BBB8:
   .word .loword(loc_05C6BC)
   .word .loword(loc_05C71C)
 
-Sub_05BBD6:
+InitLayerScroll:
   phb
   phk
   plb
@@ -5079,16 +5079,16 @@ Data_05CAF5:
 Data_05CAF6:
   .byte $72,$60,$42,$20,$10,$40,$22,$20,$10
 
-Sub_05CAFF:
+CourseClearScreen_L:
   phb
   phk
   plb
-  jsr Sub_05CB07
+  jsr CourseClearScreen
   plb
   rtl
 
 
-Sub_05CB07:
+CourseClearScreen:
   lda MapProcess
   jsl f:JumpThroughTable16
 
@@ -5191,7 +5191,7 @@ loc_05CBF9:
   sep #$10
 .a8
 .i8
-  jsr Sub_05CD4E
+  jsr CalculateTimeBonus
   rep #$20
 .a16
 .i8
@@ -5347,7 +5347,7 @@ Data_05CD3C:
 Data_05CD44:
   .byte $00,$0A,$14,$1E,$28,$32,$3C,$46,$50,$5A
 
-Sub_05CD4E:
+CalculateTimeBonus:
 .a8
 .i8
   rep #$20
@@ -6298,7 +6298,7 @@ Data_05DBC9:
   .byte $3C,$BA,$3C,$BA,$BC,$BC,$3C,$BD,$3C,$BE,$3C,$BF,$3C,$C0,$3C,$B7
   .byte $BC,$C1,$3C,$B9,$3C,$C2,$3C,$C2,$BC
 
-Sub_05DBF2:
+DrawMapLivesCount:
   phb
   phk
   plb
@@ -6315,7 +6315,7 @@ loc_05DBF7:
 loc_05DC0A:
   lda $0DB4,x
   inc a
-  jsr Sub_05DC3A
+  jsr SplitDecimalDigits
   cpx #$00
   beq loc_05DC23
   clc
@@ -6337,7 +6337,7 @@ loc_05DC23:
   rtl
 
 
-Sub_05DC3A:
+SplitDecimalDigits:
   ldx #$00
 loc_05DC3C:
   cmp #$0A

@@ -506,7 +506,7 @@ loc_0483FB:
 loc_0483FE:
   jsr Sub_04F708
 loc_048401:
-  jsr Sub_04861F
+  jsr DrawMapPlayer
 loc_048404:
   plb
   rtl
@@ -653,7 +653,7 @@ MapProcessTable:
   .faraddr MapProcess_0C
 
 Sub_048595:
-  jsr Sub_04861F
+  jsr DrawMapPlayer
 
 Sub_048598:
   rep #$20
@@ -734,7 +734,7 @@ loc_048616:
   rts
 
 
-Sub_04861F:
+DrawMapPlayer:
   rep #$30
 .a16
 .i16
@@ -1445,7 +1445,7 @@ loc_048ED2:
   rep #$30
 .a16
 .i16
-  jsr Sub_049810
+  jsr CentreMapOnPlayer
 .a8
 .i8
   sep #$30
@@ -1537,7 +1537,7 @@ loc_048F6B:
   rep #$30
 .a16
 .i16
-  jmp Sub_049810
+  jmp CentreMapOnPlayer
 ; 048F70: no direct reference found
   .byte $58,$59,$5D,$63,$77,$79,$7E,$80
 
@@ -1903,7 +1903,7 @@ loc_049266:
   rep #$30
 .a16
 .i16
-  jmp Sub_049810
+  jmp CentreMapOnPlayer
 loc_04926B:
 .a8
 .i8
@@ -2108,7 +2108,7 @@ loc_0493B9:
   inc MapProcess
   stz $1444
 loc_0493F0:
-  jmp Sub_049810
+  jmp CentreMapOnPlayer
 
 Data_0493F3:
   .byte $0D,$08
@@ -2284,7 +2284,7 @@ loc_049501:
   jsr DrawMapLevelName
   inc MapProcess
   jsr SaveMapProgress
-  jmp Sub_049810
+  jmp CentreMapOnPlayer
 loc_04953B:
   lda $13C1
   sta $1B7E
@@ -2627,7 +2627,7 @@ loc_0497D3:
   sty $0DD3
   lda MapProcess
   cmp #$0A
-  beq Sub_049810
+  beq CentreMapOnPlayer
   jmp MapProcess_04
 loc_0497E0:
 .a16
@@ -2658,7 +2658,7 @@ loc_049802:
   dey
   bpl loc_0497ED
 
-Sub_049810:
+CentreMapOnPlayer:
   sep #$20
 .a8
 .i16
@@ -3138,7 +3138,7 @@ loc_049D8E:
   rep #$30
 .a16
 .i16
-  jmp Sub_049810
+  jmp CentreMapOnPlayer
 loc_049D9B:
 .a8
 .i8
@@ -3152,7 +3152,7 @@ loc_049DAB:
   rep #$30
 .a16
 .i16
-  jmp Sub_049810
+  jmp CentreMapOnPlayer
 
 MapProcess_07:
 .a8
@@ -3173,7 +3173,7 @@ MapProcess_07:
   sta RidingYoshi
   lda $0DBC,x
   sta $0DC2
-  jsl f:Sub_05DBF2
+  jsl f:DrawMapLivesCount
   rep #$20
 .a16
 .i8
@@ -4389,7 +4389,7 @@ loc_04D849:
   bne loc_04D832
   stz $0F
 loc_04D851:
-  jsr Sub_04DA49
+  jsr ApplyMapEvent
 .a8
 .i8
   inc $0F
@@ -4439,7 +4439,7 @@ Data_04DA33:
   .byte $66,$67,$68,$69,$6A,$6B,$6C,$6D,$58,$43,$44,$45,$25,$5E,$5F,$77
   .byte $79,$63,$7C,$7E,$80,$23
 
-Sub_04DA49:
+ApplyMapEvent:
 .a8
 .i16
   rep #$30
@@ -4504,7 +4504,7 @@ loc_04DAAC:
   rts
 
 
-Sub_04DAAD:
+LoadMapTilemaps:
   php
   jsr Sub_04DC6A
   plp
@@ -4766,7 +4766,7 @@ loc_04DC42:
 
 Sub_04DC6A:
   sep #$30
-  jsr Sub_04DD40
+  jsr UnpackMapTiles
   rep #$20
 .a16
 .i8
@@ -4897,7 +4897,7 @@ loc_04DCE8:
   rts
 
 
-Sub_04DD40:
+UnpackMapTiles:
   rep #$10
 .a8
 .i16
@@ -6779,7 +6779,7 @@ loc_04F513:
   ldx CurrentPlayer
   lda $0DB4,x
   sta $0DBE
-  jsl f:Sub_009B27
+  jsl f:CloseSaveMenu
   rts
 
 loc_04F52B:
@@ -6834,7 +6834,7 @@ loc_04F56C:
   lda #$02
   sta $0447
   sta $0448
-  jsl f:Sub_05DBF2
+  jsl f:DrawMapLivesCount
   ldy #$50
   tya
   clc
@@ -6899,7 +6899,7 @@ loc_04F600:
 Sub_04F60E:
   inc a
   phx
-  jsl f:Sub_00974C
+  jsl f:DivideBy10_L
   txy
   bne loc_04F619
   ldx #$FC
@@ -6967,7 +6967,7 @@ loc_04F6B1:
 loc_04F6BE:
   pha
   stx $0DDE
-  jsr Sub_04F853
+  jsr RunMapSprite
   pla
   dec a
   bne loc_04F6BE
@@ -7139,14 +7139,14 @@ loc_04F80D:
   cpx #$05
   bcc loc_04F819
   stx $0DDE
-  jsr Sub_04F853
+  jsr RunMapSprite
   bra loc_04F825
 loc_04F819:
   phx
   lda $0DE0,x
   tax
   stx $0DDE
-  jsr Sub_04F853
+  jsr RunMapSprite
   plx
 loc_04F825:
   dex
@@ -7164,7 +7164,7 @@ Data_04F833:
 Data_04F843:
   .byte $F4,$F4,$F4,$F4,$F4,$9C,$3C,$48,$C8,$CC,$A0,$A4,$D8,$DC,$E0,$E4
 
-Sub_04F853:
+RunMapSprite:
   jsr Sub_04F87C
   bne MapSprite_00
   lda $0DE5,x

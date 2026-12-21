@@ -53,7 +53,7 @@ loc_008034:
   stz $0109
   jsr ClearRAM
   jsr UploadSamples
-  jsr Sub_0091E5
+  jsr SetupWindowHDMA
   lda #$03
   sta OBSEL
   inc $10
@@ -158,7 +158,7 @@ UploadSoundEngine:
   lda #$0E
   sta $02
 
-Sub_0080F4:
+UploadToSPCNoIRQ:
   sei
   jsr UploadToSPC
   cli
@@ -184,7 +184,7 @@ UploadMapMusic:
 loc_008114:
   lda #$FF
   sta APUIO1
-  jsr Sub_0080F4
+  jsr UploadToSPCNoIRQ
   ldx #$03
 loc_00811E:
   stz APUIO0,x
@@ -324,7 +324,7 @@ loc_008213:
   jsr Sub_00A4C7
   bra loc_008234
 loc_008228:
-  jsr Sub_00A481
+  jsr UploadMapAnimatedTiles
   jsr UploadPlayerGraphics
 loc_00822E:
   jsr UploadStripe
@@ -795,7 +795,7 @@ loc_00863D:
   rts
 
 
-Sub_00865C:
+ClearOAM:
   rep #$30
 .a16
 .i16
@@ -1808,7 +1808,7 @@ loc_008F44:
   inx
   cpx #$02
   bne loc_008F44
-  jsr Sub_00900E
+  jsr DrawReserveItem
   lda CurrentPlayer
   beq loc_008F6D
   ldx #$04
@@ -1937,7 +1937,7 @@ loc_009002:
   rts
 
 
-Sub_00900E:
+DrawReserveItem:
   ldy #$E0
   bit $0D9B
   bvc loc_009023
@@ -2111,7 +2111,7 @@ loc_0091CF:
 Data_0091DE:
   .byte $00,$22,$03,$07,$00,$00,$02
 
-Sub_0091E5:
+SetupWindowHDMA:
   ldx #$04
 loc_0091E7:
   lda Data_00920C,x
@@ -2179,7 +2179,7 @@ Sub_00923D:
   ldx #$0198
   bra loc_009226
 
-Sub_009247:
+SetupLayerScrollHDMA:
 .a8
 .i8
   lda #$58
@@ -2206,7 +2206,7 @@ loc_00925D:
   lda #$E0
   sta $0D9F
 
-Sub_009282:
+FillScrollHDMATable:
   rep #$30
 .a16
 .i16
@@ -2406,7 +2406,7 @@ Sub_0093D8:
   sta $00
   lda #$70
   sta $01
-  jmp Sub_00CA28
+  jmp DrawCircleWindow
 ; 0093E6: no direct reference found
   .byte $02,$00,$04,$01,$00,$06,$04
 
@@ -2584,7 +2584,7 @@ GameMode_1D:
 
 GameMode_1F:
   jsl f:$7F8000
-  jsl f:Sub_0C939A
+  jsl f:RunEndingScene
   inc EffectFrame
   jsl f:PickAnimatedTiles
   jmp PackOAMHighTable
@@ -2630,7 +2630,7 @@ loc_009598:
   bpl loc_009598
 loc_0095A7:
   jsr UploadPalette
-  jsr Sub_009247
+  jsr SetupLayerScrollHDMA
   jsr UploadStripe
   jsr GameMode_25
 
@@ -2646,7 +2646,7 @@ Sub_0095B7:
 
 GameMode_25:
   stz $0D84
-  jsr Sub_009282
+  jsr FillScrollHDMATable
   jsl f:$7F8000
   jsl f:Sub_0C93A5
   jmp PackOAMHighTable
@@ -2779,7 +2779,7 @@ loc_0096D5:
   inc GameMode
   jmp loc_00938C
 
-Sub_0096E1:
+DivideBy10_L:
   jsr DivideBy10
   rtl
 
@@ -2842,11 +2842,11 @@ loc_009743:
   bne loc_009732
   jmp PackOAMHighTable
 
-Sub_009751:
+LoadMode7BossRoom:
   lda #$0F
   sta $0DAE
   stz $0DB0
-  jsr Sub_009EF9
+  jsr StepMosaicFade
   lda #$20
   sta $38
   sta $39
@@ -3167,7 +3167,7 @@ loc_0099E7:
   lda $13FC
   cmp #$04
   beq loc_009A04
-  jsr Sub_00865C
+  jsr ClearOAM
   jsl f:Sub_02827D
   rts
 
@@ -3229,7 +3229,7 @@ MenuInputCheckPads:
 ; Move the cursor and blink it; A, B or START confirms.
 MenuInput:
   inc $1B91
-  jsr Sub_009E20
+  jsr DrawMenuCursor
   ldx $1B92
   lda PadPressedA
   and #$90
@@ -3283,7 +3283,7 @@ GameMode_09:
 .i8
   lda #$39C9
   ldy #$60
-  jsr Sub_009CCA
+  jsr SetBackdropColour
 .a8
 .i8
   lda PadPressedA
@@ -3355,7 +3355,7 @@ JumpTable_009B22:
   .word .loword(loc_009B2F)
 loc_009B26:
   ldy #$0C
-  jsr Sub_009CC3
+  jsr QueueStripe
   inc $13C9
   rts
 
@@ -3387,7 +3387,7 @@ Sub_009B45:
   sta SoundPort0
   jsl f:SaveGame
 loc_009B59:
-  jsl f:Sub_009BA8
+  jsl f:CloseSaveMenu
   rts
 
 
@@ -3446,11 +3446,11 @@ loc_009BA4:
   rtl
 
 
-Sub_009BA8:
+CloseSaveMenu:
   inc $1B87
   inc $1B88
   ldy #$1B
-  jsr Sub_009CC3
+  jsr QueueStripe
   rtl
 
 ; 009BB4: no direct reference found
@@ -3477,7 +3477,7 @@ GameMode_07:
   inx
   stx $1DF4
 loc_009C17:
-  lda Sub_009BA8+10,x
+  lda CloseSaveMenu+10,x
   cmp #$FF
   bne loc_009C24
 
@@ -3490,7 +3490,7 @@ loc_009C20:
 loc_009C24:
   and #$DF
   sta PadHeldA
-  cmp Sub_009BA8+10,x
+  cmp CloseSaveMenu+10,x
   bne loc_009C2F
   and #$9F
 loc_009C2F:
@@ -3505,7 +3505,7 @@ loc_009C34:
 loc_009C42:
   lda #$E9
   sta $0109
-  jsr Sub_009EA4
+  jsr InitNewSaveData
   ldy #$0E
   jsr Sub_009CE2
   lda #$FF
@@ -3535,7 +3535,7 @@ GameMode_08:
 .i8
   lda #$7393
   ldy #$20
-  jsr Sub_009CCA
+  jsr SetBackdropColour
 .a8
 .i8
   ldy #$02
@@ -3582,12 +3582,12 @@ loc_009CBC:
   ldy #$12
   inc GameMode
 
-Sub_009CC3:
+QueueStripe:
   sty StripeImage
   ldx #$00
   jmp loc_009E72
 
-Sub_009CCA:
+SetBackdropColour:
 .a16
 .i8
   sta $0701
@@ -3739,7 +3739,7 @@ loc_009DA6:
   jsr MenuInputCheckPads
   stx $0DB2
   jsr LoadProgressBuffer
-  jsl f:Sub_04DAAD
+  jsl f:LoadMapTilemaps
 loc_009DB5:
   lda #$80
   sta MusicPort
@@ -3788,7 +3788,7 @@ Data_009E12:
 Data_009E1C:
   .byte $01,$02,$04,$08
 
-Sub_009E20:
+DrawMenuCursor:
   ldx $1B92
   lda Data_009E1C,x
   tax
@@ -3853,7 +3853,7 @@ Data_009E8E:
   .byte $01,$01,$02,$00,$02,$00,$68,$00,$78,$00,$68,$00,$78,$00,$06,$00
   .byte $07,$00,$06,$00,$07,$00
 
-Sub_009EA4:
+InitNewSaveData:
   ldx #$8D
 loc_009EA6:
   stz $1F48,x
@@ -3910,7 +3910,7 @@ loc_009EEA:
   cmp Data_009ED1,y
   bne loc_009F04
 
-Sub_009EF9:
+StepMosaicFade:
   inc GameMode
   lda $0DAF
   eor #$01
@@ -3943,7 +3943,7 @@ Data_009F26:
   .byte $02,$81,$01,$02,$81,$01,$02,$C0,$01,$02,$C0,$01,$02,$81,$01,$02
   .byte $80,$01,$02,$80,$01,$02,$80,$01,$02,$81,$01,$02,$81,$01,$02,$80
 
-Sub_009F56:
+SetupLayer3ForTileset:
   lda Tileset
   asl a
   clc
@@ -3960,7 +3960,7 @@ Sub_009F56:
   sta $1403
   lsr a
   php
-  jsr Sub_009FE3
+  jsr ClearLayer3Tiles
   lda #$70
   plp
   beq loc_009F7E
@@ -4029,7 +4029,7 @@ loc_009FE2:
   rts
 
 
-Sub_009FE3:
+ClearLayer3Tiles:
   rep #$30
 .a16
 .i16
@@ -4114,7 +4114,7 @@ loc_00A07B:
   jsr Sub_009C1E
   jmp loc_009389
 loc_00A09F:
-  jsl f:Sub_04DAAD
+  jsl f:LoadMapTilemaps
   rep #$20
 .a16
 .i8
@@ -4159,7 +4159,7 @@ loc_00A0B9:
   lda #$06
   sta StripeImage
   jsr UploadStripe
-  jsl f:Sub_05DBF2
+  jsl f:DrawMapLivesCount
   jsr UploadStripe
   jsl f:Sub_048D91
   jsl f:Sub_04D6E9
@@ -4345,7 +4345,7 @@ loc_00A233:
   jsl f:$7F8000
   jsl f:UpdateCamera
   jsl f:RunLayerScroll
-  jsl f:Sub_0586F1
+  jsl f:UpdateLevelScroll
   jsl f:PickAnimatedTiles
 loc_00A247:
   lda Layer1Y
@@ -4374,7 +4374,7 @@ loc_00A273:
   jsr CopyPlayerPosition
   jsr RunPlayer
   jsl f:RunSprites
-  jsl f:Sub_028AB3
+  jsl f:RunEffects
   pla
   sta $1D
   pla
@@ -4523,7 +4523,7 @@ loc_00A3B6:
 .i8
   lda #$64
 
-Sub_00A3BA:
+UploadFlashingColour:
   stz $00
 loc_00A3BC:
   sta CGADD
@@ -4629,7 +4629,7 @@ loc_00A46D:
   sep #$10
 .a8
 .i8
-  jsr Sub_00ADE5
+  jsr UploadBackdropColour
   lda $0680
   bne loc_00A47D
   stz $0681
@@ -4640,7 +4640,7 @@ loc_00A480:
   rts
 
 
-Sub_00A481:
+UploadMapAnimatedTiles:
   rep #$10
 .a8
 .i16
@@ -4664,7 +4664,7 @@ Sub_00A481:
   cmp #$0A
   beq loc_00A480
   lda #$6D
-  jsr Sub_00A3BA
+  jsr UploadFlashingColour
   lda #$10
   sta $00
   lda #$7D
@@ -4747,13 +4747,13 @@ GameMode_12:
   jsl f:LoadWholeLevel
   lda $0D9B
   bpl loc_00A557
-  jsr Sub_009751
+  jsr LoadMode7BossRoom
   bra loc_00A56D
 loc_00A557:
   jsr UploadSpriteGraphics
   jsr LoadLevelPalette
   jsl f:Sub_05BD8A
-  jsr Sub_009F56
+  jsr SetupLayer3ForTileset
   jsr PrimeAnimatedTiles
   jsr ResetHDMAWindow
   jsr Sub_0097F5
@@ -5834,7 +5834,7 @@ Data_00ADDF:
 Data_00ADE2:
   .byte $20,$40,$80
 
-Sub_00ADE5:
+UploadBackdropColour:
   ldx #$02
 loc_00ADE7:
   rep #$20
@@ -5897,7 +5897,7 @@ loc_00AEC3:
   trb $40
   lda #$09
   sta $3E
-  jsl f:Sub_05CAFF
+  jsl f:CourseClearScreen_L
 
 Sub_00AED3:
   lda FrameCounter
@@ -6779,7 +6779,7 @@ loc_00BF3B:
 loc_00BF52:
   stx $08
   sty $0A
-  jsr Sub_00BF5C
+  jsr ChangeBlockByType
 loc_00BF59:
   plx
   plp
@@ -6788,7 +6788,7 @@ loc_00BF59:
   rtl
 
 
-Sub_00BF5C:
+ChangeBlockByType:
 .a16
 .i16
   sep #$30
@@ -6797,7 +6797,7 @@ Sub_00BF5C:
   lda BlockToMake
   dec a
   phk
-  per Sub_00BF5C+12
+  per ChangeBlockByType+12
   jml f:JumpThroughTable16
 ; 00BF69: no direct reference found
   .byte $14,$C0,$17,$C0,$17,$C0,$17,$C0,$17,$C0,$17,$C0,$17,$C0,$17,$C0
@@ -6907,7 +6907,7 @@ loc_00C42C:
   txa
   lsr a
   bcc loc_00C498
-  jsr Sub_00FC89
+  jsr ClearAllSprites
   lda #$02
   ldy #$0B
   jsr Sub_00C99E
@@ -6949,7 +6949,7 @@ loc_00C45C:
   clc
   adc #$10
   sta $01
-  jsr Sub_00CA28
+  jsr DrawCircleWindow
 loc_00C498:
   lda $13FB
   beq loc_00C4A0
@@ -7424,7 +7424,7 @@ loc_00C8D5:
   cmp #$40
   bcc loc_00C90A
 loc_00C8E4:
-  jsl f:Sub_05CAFF
+  jsl f:CourseClearScreen_L
 loc_00C8E8:
   ldy #$01
   sty FreezeSprites
@@ -7489,7 +7489,7 @@ loc_00C961:
   rts
 
 loc_00C962:
-  jsr Sub_00C9E4
+  jsr ShrinkKeyholeWindow
   lda #$01
   sta PadHeldA
   jsr Sub_00CCC4
@@ -7565,7 +7565,7 @@ Sub_00C9DE:
   rts
 
 
-Sub_00C9E4:
+ShrinkKeyholeWindow:
   lda $1433
   bne loc_00C9EA
   rts
@@ -7573,7 +7573,7 @@ Sub_00C9E4:
 loc_00C9EA:
   jsr SetKeyholeWindowCentre
   lda #$FC
-  jsr Sub_00CA0D
+  jsr CentreWindowOnPlayer
   lda #$33
   sta $41
   sta $43
@@ -7597,7 +7597,7 @@ SetKeyholeWindowCentre:
   rts
 
 
-Sub_00CA0D:
+CentreWindowOnPlayer:
   clc
   adc $1433
   sta $1433
@@ -7614,7 +7614,7 @@ loc_00CA23:
   adc PlayerScreenY
   sta $01
 
-Sub_00CA28:
+DrawCircleWindow:
   rep #$30
 .a16
 .i16
@@ -7885,7 +7885,7 @@ Sub_00CC80:
 loc_00CCBC:
   jsr PlayerMove
 loc_00CCBF:
-  jsr Sub_00F892
+  jsr KeepPlayerInBossArena
   bra loc_00CCD6
 
 Sub_00CCC4:
@@ -7899,7 +7899,7 @@ loc_00CCD0:
   jsr PlayerMove
   jsr PlayerBlockCollision
 loc_00CCD6:
-  jsr Sub_00F535
+  jsr KeepPlayerOnScreen
 
 Sub_00CCD9:
   stz $13DD
@@ -7936,10 +7936,10 @@ loc_00CD12:
 loc_00CD19:
   lda $75
   beq loc_00CD22
-  jsr Sub_00D928
+  jsr PlayerSwimControl
   bra loc_00CD2F
 loc_00CD22:
-  jsr Sub_00D592
+  jsr PlayerGroundControl
   jsr PlayerAttack
   jsr HandleCapeFlight
 
@@ -8449,7 +8449,7 @@ loc_00D0A8:
   bcs loc_00D0BC
   stz PlayerXSpeed
   jsr PlayerMove
-  jsr Sub_00D8CE
+  jsr PlayerGravity
   lda FrameCounter
   lsr a
   lsr a
@@ -8789,7 +8789,7 @@ Data_00D58E:
 Data_00D590:
   .byte $1C,$0C
 
-Sub_00D592:
+PlayerGroundControl:
   lda PlayerInAir
   beq loc_00D599
   jmp loc_00D622
@@ -8879,7 +8879,7 @@ loc_00D632:
   jsr SpawnSkidDust
   lda $13EE
   beq loc_00D64E
-  jsr Sub_00D908
+  jsr UpdateRunMeter
   lda $13E1
   lsr a
   lsr a
@@ -9001,7 +9001,7 @@ loc_00D6FF:
 loc_00D704:
 .a8
 .i8
-  jsr Sub_00D908
+  jsr UpdateRunMeter
   lda PlayerInAir
   bne loc_00D744
 
@@ -9251,7 +9251,7 @@ loc_00D8C8:
   lda PadHeldA
   bmi loc_00D8D0
 
-Sub_00D8CE:
+PlayerGravity:
   ldy #$00
 loc_00D8D0:
   lda PlayerYSpeed
@@ -9292,7 +9292,7 @@ loc_00D907:
   rts
 
 
-Sub_00D908:
+UpdateRunMeter:
   ldy #$00
 
 Sub_00D90A:
@@ -9317,7 +9317,7 @@ Data_00D920:
 Data_00D924:
   .byte $E8,$F8,$D0,$D0
 
-Sub_00D928:
+PlayerSwimControl:
   stz $13ED
   stz PlayerDucking
   stz $1407
@@ -10141,7 +10141,7 @@ loc_00E3E8:
   sta $06
   jsr DrawPlayerTile
 loc_00E3F8:
-  jsr Sub_00F5D6
+  jsr SetPlayerGraphicsPointers
   plb
   rtl
 
@@ -10631,7 +10631,7 @@ loc_00EAD7:
   rts
 
 
-Sub_00EAE2:
+PlayerJumpOffWallRun:
   lda $13E3
   and #$01
   tay
@@ -10855,7 +10855,7 @@ loc_00EC51:
   clc
   adc #$0010
   sta BlockY
-  jsr Sub_00F401
+  jsr ReadBlockAtPoint
 .a8
 .i8
   beq loc_00EC98
@@ -10964,7 +10964,7 @@ loc_00ED09:
   sec
   sbc #$0010
   sta BlockY
-  jsr Sub_00F401
+  jsr ReadBlockAtPoint
 .a8
 .i8
   beq loc_00ED89
@@ -11043,7 +11043,7 @@ loc_00ED84:
 loc_00ED89:
   jsr ReadNextCollisionPoint
   bne loc_00ED93
-  jsr Sub_00F2A9
+  jsr TouchCollectibleTile
   bra PlayerFloorCheck
 loc_00ED93:
   cpy #$6E
@@ -11077,7 +11077,7 @@ PlayerFloorCheck:
   bmi loc_00EDCD
   stz $8E
   ldy #$20
-  jmp Sub_00EE81
+  jmp PlayerLandOnFloor
 loc_00EDCD:
   lda PlayerBlocked
   and #$04
@@ -11184,7 +11184,7 @@ loc_00EE71:
   sbc $90
   sta $97
 
-Sub_00EE81:
+PlayerLandOnFloor:
   lda Data_00E4DD,y
   bne loc_00EE8F
   ldx $13ED
@@ -11300,7 +11300,7 @@ loc_00EF4D:
 loc_00EF4E:
   lda $8F
   beq loc_00EF5B
-  jsl f:Sub_0294CA
+  jsl f:GroundShakeHitsSprites
   lda #$09
   sta SoundPort3
 loc_00EF5B:
@@ -11344,7 +11344,7 @@ loc_00EF87:
 WallRunHitBlock:
   jsr ReadNextCollisionPoint
   bne loc_00EF90
-  jmp Sub_00F2A9
+  jmp TouchCollectibleTile
 loc_00EF90:
   cpy #$11
   bcc loc_00EFA4
@@ -11355,7 +11355,7 @@ loc_00EF90:
   jsl f:HitBlockByTileset
   pla
   pla
-  jmp Sub_00EAE2
+  jmp PlayerJumpOffWallRun
 loc_00EFA4:
   rts
 
@@ -11665,7 +11665,7 @@ GrabThrowBlock:
   lda #$02
   pha
   plb
-  jsl f:Sub_02862F
+  jsl f:SpawnHeldThrowBlock
   bmi loc_00F229
   lda #$02
   sta BlockToMake
@@ -11698,7 +11698,7 @@ loc_00F248:
   cmp #$04
   bne loc_00F25F
   phx
-  jsl f:Sub_03C2D9
+  jsl f:SpawnHidden1Up
   jsr LevelFlagBit
   ora $1F3C,y
   sta $1F3C,y
@@ -11741,9 +11741,9 @@ loc_00F28E:
   cpy #$06
   beq loc_00F29C
   cpy #$07
-  bcc Sub_00F2A9
+  bcc TouchCollectibleTile
   cpy #$1D
-  bcs Sub_00F2A9
+  bcs TouchCollectibleTile
   ora #$80
 loc_00F29C:
   cmp #$01
@@ -11756,7 +11756,7 @@ loc_00F2A2:
   rts
 
 
-Sub_00F2A9:
+TouchCollectibleTile:
   cpy #$2F
   bcs loc_00F2B1
   cpy #$2A
@@ -11972,7 +11972,7 @@ ReadNextCollisionPoint:
   adc Data_00E83C,x
   sta BlockY
 
-Sub_00F401:
+ReadBlockAtPoint:
   jsr Sub_00F405
 .a8
 .i8
@@ -12170,7 +12170,7 @@ loc_00F534:
   rtl
 
 
-Sub_00F535:
+KeepPlayerOnScreen:
   rep #$20
 .a16
 .i8
@@ -12209,7 +12209,7 @@ HurtPlayer:
   phb
   phk
   plb
-  jsr Sub_00EAE2
+  jsr PlayerJumpOffWallRun
   plb
 loc_00F575:
   lda Powerup
@@ -12269,7 +12269,7 @@ ClearPadInput:
   rts
 
 
-Sub_00F5D6:
+SetPlayerGraphicsPointers:
   rep #$20
 .a16
 .i8
@@ -12656,7 +12656,7 @@ Data_00F87F:
 Data_00F888:
   .byte $2A,$00,$2A,$00,$12,$00,$00,$00,$ED,$FF
 
-Sub_00F892:
+KeepPlayerInBossArena:
 .a8
 .i8
   jsr ClearPlayerBlocked
@@ -12757,7 +12757,7 @@ loc_00F923:
   ldy Data_00F87F,x
   lda #$80
   sta $8E
-  jsr Sub_00EE81
+  jsr PlayerLandOnFloor
 loc_00F937:
   rep #$20
 .a16
@@ -12842,7 +12842,7 @@ loc_00F9B2:
   rtl
 
 
-Sub_00F9B9:
+GetSlopeHeight:
   ldy #$D2
   sty $05
   ldy #$E5
@@ -12902,7 +12902,7 @@ Sub_00F9E5:
   rts
 
 
-Sub_00FA20:
+GoalTurnsSpritesToItems:
   stz $13F3
   stz $1891
   stz $18C0
@@ -12915,7 +12915,7 @@ loc_00FA2E:
   cmp #$0B
   bne loc_00FA40
   phx
-  jsr Sub_00FA9D
+  jsr PickGoalItem
   plx
   bra loc_00FA6E
 loc_00FA40:
@@ -12959,7 +12959,7 @@ Data_00FA7C:
 Data_00FA98:
   .byte $FF,$74,$75,$76,$77
 
-Sub_00FA9D:
+PickGoalItem:
   ldx Powerup
   lda StarTimer
   beq loc_00FAA6
@@ -13167,7 +13167,7 @@ loc_00FC10:
   rtl
 
 
-Sub_00FC17:
+SpawnYoshiAtLevelStart:
   lda #$02
   sta SoundPort1
   ldx #$00
@@ -13221,7 +13221,7 @@ loc_00FC72:
   rtl
 
 
-Sub_00FC89:
+ClearAllSprites:
   ldx #$0B
 loc_00FC8B:
   stz SpriteStatus,x
