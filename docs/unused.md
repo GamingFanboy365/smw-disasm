@@ -66,13 +66,42 @@ Plains. This is the same in all six base versions:
 
 From `tools/usage.py`, which counts every live level, the entrance scenes and the Chocolate Island 2 rooms.
 
-**Sprites.** These are neither placed nor created with a constant ID in code. IDs created through a table or
-variable were not ruled out, so this is a candidate list:
-`0D 12 14 1A 2D 36 45 56 58 5C 5E 69 6A 71 79 7C 7D 7E 7F 85 88 96 A1 B5 CB CE DF E4 E7 EB EC ED EE F0 F1`
+**Sprites.** A number counts as unused when no live level places it, in any version, and no code creates it. To settle
+the second part, every instruction that writes a sprite number was read, including those that take it from a table, and
+all 235 live levels were played twice with random input in the USA version while recording every sprite that appeared.
+The pictures and behaviour below come from placing each one in a level in an emulator.
 
-- `$36` has no working handler: its table entry points at `01E41F`, inside a data table.
-- `$1A` and `$5E` appear only in the unreferenced rooms above.
-- `$96` shares its handler with the Chargin' Chucks `$91`-`$98`; `$56` and `$58` share one with `$55` and `$57`.
+| ID | What it is | Placed in a level, it |
+|---|---|---|
+| `$12` | Empty: its routine returns at once | does nothing |
+| `$1A` | Upright Piranha Plant; shares its main routine with the upside-down `$2A` | works, with the wrong graphics in the sets tried. Also in the unreferenced rooms above |
+| `$36` | No working routine: its table entry points into the middle of a data table at `01E41F` | was not run |
+| `$56`, `$58` | Rock platforms, moving sideways and up and down; same routine as `$55` and `$57` | works |
+| `$5C` | Floating platform; same routine as `$5B` and `$5D` | appears, then drops out of view; the level tried has no water |
+| `$5E` | Wide grassy platform that starts moving right when the player lands on it | works, graphics set not found. Also in the unreferenced rooms |
+| `$69` | Empty: its routine returns at once | does nothing |
+| `$7F` | Winged golden mushroom that flies away; gives the points or lives used for item chains | works |
+| `$85` | Its whole routine (`01AD59`) sets two of its own variables and returns; it draws nothing | shows nothing. What it was for is unknown |
+| `$88` | Large winged cage drawn on layer 3, which can carry the player along | scrambles the background in the level tried |
+| `$96` | One more Chargin' Chuck; same routine as `$91`-`$98` | walks up to and attacks the player |
+| `$B5` | Fireball that shares its routine with the Podoboo `$33` | drops out of view; the level tried has no lava |
+| `$CB` | Generator of Eeries (`$38`) | works |
+| `$CE` | Generator of parachuting Goombas and Bob-ombs mixed; `$CC` and `$CD` are used | works |
+| `$DF` | Shell made from sprite `$09`, the bouncing green winged Koopa | works, as a green shell |
+| `$E4` | Group of twenty bats waiting along the ceiling, dropping one by one (cluster sprite `$08`) | works |
+| `$E7`, `$EB`, `$EC`, `$ED`, `$F1` | Scroll commands with working set-up code. `$E7` shares its set-up with `$E8` | not tried |
+| `$EE`, `$F0` | Scroll commands with little or no code: `$EE` is empty, `$F0` only has a second-layer half | not tried |
+
+**Not unused after all.** These are never placed, but the game creates them:
+
+| ID | Created by |
+|---|---|
+| `$0D`, `$14`, `$2D`, `$7D`, `$7E` | Seen while playing the live levels |
+| `$45` | Directional coins, from block `$114` in levels 10B and 136 |
+| `$6A` | Coin game cloud, from an egg Yoshi lays (`$18DA`) |
+| `$71` | Super Koopa, from generator `$D3` in level 00D |
+| `$79` | Growing vine, from block `$11A` in every third column |
+| `$7C`, `$A1` | Princess Peach and the bowling ball, in the last battle |
 
 **Level modes:** `03-07 0D 0F 12-1F`, although several of these have complete loaders.
 **Tilesets:** `0A 0E`. **Sprite graphics set:** `0F`.
