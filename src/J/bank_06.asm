@@ -422,26 +422,26 @@ Level024_Layer1:
 Level0CF_Layer1:
   .incbin "baserom.sfc",$36985,118  ; level
 
-OrphanLayer_06E9FB:
-  .incbin "baserom.sfc",$369FB,181  ; orphan
+DynamicLayer_06E9FB:
+  .incbin "baserom.sfc",$369FB,181  ; level
 
-OrphanLayer_06EAB0:
-  .incbin "baserom.sfc",$36AB0,91  ; orphan
+DynamicLayer_06EAB0:
+  .incbin "baserom.sfc",$36AB0,91  ; level
 
 Level0CE_Layer1:
   .incbin "baserom.sfc",$36B0B,103  ; level
 
-OrphanLayer_06EB72:
-  .incbin "baserom.sfc",$36B72,76  ; orphan
+DynamicLayer_06EB72:
+  .incbin "baserom.sfc",$36B72,76  ; level
 
-OrphanLayer_06EBBE:
-  .incbin "baserom.sfc",$36BBE,102  ; orphan
+DynamicLayer_06EBBE:
+  .incbin "baserom.sfc",$36BBE,102  ; level
 
 Level0CD_Layer1:
   .incbin "baserom.sfc",$36C24,90  ; level
 
-OrphanLayer_06EC7E:
-  .incbin "baserom.sfc",$36C7E,75  ; orphan
+DynamicLayer_06EC7E:
+  .incbin "baserom.sfc",$36C7E,75  ; level
 
 Level023_Layer1:
   .incbin "baserom.sfc",$36CC9,280  ; level

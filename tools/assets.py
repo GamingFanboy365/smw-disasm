@@ -13,7 +13,9 @@ def lz_len(r, o):
     return o + 1 - s, out
 
 def lz(r, o):
-    b = bytearray()
+    """Unpack. Japan and Europe Rev 1 store back-reference offsets low byte first;
+    their unpacker has one extra XBA (EB) before TAX/PHY/TXY."""
+    b = bytearray(); little = b'\xeb\xaa\x5a\x9b' in r[0x3800:0x3a00]
     while r[o] != 0xff:
         c = r[o]; o += 1
         if c & 0xe0 == 0xe0: n = ((c & 3) << 8 | r[o]) + 1; k = c >> 2 & 7; o += 1
@@ -23,7 +25,7 @@ def lz(r, o):
         elif k == 2: b += (r[o:o+2] * n)[:n]; o += 2
         elif k == 3: b += bytes((r[o] + i) & 255 for i in range(n)); o += 1
         else:
-            p = r[o] << 8 | r[o+1]; o += 2
+            p = r[o+1] << 8 | r[o] if little else r[o] << 8 | r[o+1]; o += 2
             for i in range(n): b.append(b[p+i])
     return bytes(b)
 
@@ -70,10 +72,10 @@ def find(r):
     # level data nothing points to (found by parsing the gaps in the USA version)
     for ln in open(os.path.join(ROOT, 'config', 'orphans.txt')):
         if ln[0] == '#': continue
-        a, n, crc, fmt = ln.split(); n = int(n)
+        a, n, crc, fmt, st = ln.split(); n = int(n)
         for d in sorted(range(-64, 65), key=abs):
             o = pc(int(a, 16)) + d
-            if zlib.crc32(r[o:o+n]) == int(crc, 16): add(o, o + n, 'orphan', f'Orphan{fmt.capitalize()}_{a}'); break
+            if zlib.crc32(r[o:o+n]) == int(crc, 16): add(o, o + n, 'orphan' if st == 'orphan' else fmt.replace('layer', 'level'), f'{st.capitalize()}{fmt.capitalize()}_{a}'); break
     # sound: pointer set-ups for SPC700 uploads (lda #n / sta $00, #n / $01, #n / $02)
     st = rb'\xa9(.)(?:\x85%s|\x8d%s\x00)'
     pat = b''.join(st % ((re.escape(bytes([k])),) * 2) for k in range(3))

@@ -4,20 +4,20 @@
 .include "common.inc"
 .segment "BANK07"
 
-OrphanLayer_078000:
-  .incbin "baserom.sfc",$38000,24  ; orphan
+EntranceLayer_078000:
+  .incbin "baserom.sfc",$38000,24  ; level
 
-OrphanLayer_078018:
-  .incbin "baserom.sfc",$38018,6  ; orphan
+EntranceLayer_078018:
+  .incbin "baserom.sfc",$38018,6  ; level
 
-OrphanLayer_07801E:
-  .incbin "baserom.sfc",$3801E,15  ; orphan
+EntranceLayer_07801E:
+  .incbin "baserom.sfc",$3801E,15  ; level
 
 Level104_Layer1:
   .incbin "baserom.sfc",$3802D,33  ; level
 
-OrphanLayer_07804E:
-  .incbin "baserom.sfc",$3804E,18  ; orphan
+EntranceLayer_07804E:
+  .incbin "baserom.sfc",$3804E,18  ; level
 
 OrphanLayer_078060:
   .incbin "baserom.sfc",$38060,33  ; orphan
@@ -25,14 +25,14 @@ OrphanLayer_078060:
 OrphanLayer_078081:
   .incbin "baserom.sfc",$38081,15  ; orphan
 
-OrphanLayer_078090:
-  .incbin "baserom.sfc",$38090,15  ; orphan
+EntranceLayer_078090:
+  .incbin "baserom.sfc",$38090,15  ; level
 
-OrphanLayer_07809F:
-  .incbin "baserom.sfc",$3809F,18  ; orphan
+EntranceLayer_07809F:
+  .incbin "baserom.sfc",$3809F,18  ; level
 
-OrphanLayer_0780B1:
-  .incbin "baserom.sfc",$380B1,18  ; orphan
+EntranceLayer_0780B1:
+  .incbin "baserom.sfc",$380B1,18  ; level
 
 Level108_Layer1:
   .incbin "baserom.sfc",$380C3,42  ; level
@@ -613,26 +613,26 @@ Level024_Sprites:
 Level0CF_Sprites:
   .incbin "baserom.sfc",$3D7E5,5  ; sprites
 
-OrphanSprites_07D7EA:
-  .incbin "baserom.sfc",$3D7EA,59  ; orphan
+DynamicSprites_07D7EA:
+  .incbin "baserom.sfc",$3D7EA,59  ; sprites
 
-OrphanSprites_07D825:
-  .incbin "baserom.sfc",$3D825,38  ; orphan
+DynamicSprites_07D825:
+  .incbin "baserom.sfc",$3D825,38  ; sprites
 
 Level0CE_Sprites:
   .incbin "baserom.sfc",$3D84B,35  ; sprites
 
-OrphanSprites_07D86E:
-  .incbin "baserom.sfc",$3D86E,26  ; orphan
+DynamicSprites_07D86E:
+  .incbin "baserom.sfc",$3D86E,26  ; sprites
 
-OrphanSprites_07D888:
-  .incbin "baserom.sfc",$3D888,17  ; orphan
+DynamicSprites_07D888:
+  .incbin "baserom.sfc",$3D888,17  ; sprites
 
 Level0CD_Sprites:
   .incbin "baserom.sfc",$3D899,8  ; sprites
 
-OrphanSprites_07D8A1:
-  .incbin "baserom.sfc",$3D8A1,29  ; orphan
+DynamicSprites_07D8A1:
+  .incbin "baserom.sfc",$3D8A1,29  ; sprites
 
 Level023_Sprites:
   .incbin "baserom.sfc",$3D8BE,152  ; sprites

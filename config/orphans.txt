@@ -1,38 +1,41 @@
-# Level-format data that no pointer table entry references.
-# USA address, length, CRC-32, format. Other versions are matched by CRC near the same address.
-068063 90 CA9949FE layer
-0680BD 123 FA54537C layer
-068138 282 EA50E953 layer
-068264 135 50AEF657 layer
-0682EB 177 463296BC layer
-06839C 15 9C54116C layer
-0683AB 342 DB4F0D7B layer
-068501 60 177C6522 layer
-06853D 36 96A584C6 layer
-068675 18 03319BED layer
-06E9FB 181 10448B2F layer
-06EAB0 91 56E988EC layer
-06EB72 76 3FB3DB70 layer
-06EBBE 102 433A6A0C layer
-06EC7E 75 94944959 layer
-078000 24 172A6CC4 layer
-078018 6 0A28FB28 layer
-07801E 15 FBB605AC layer
-07804E 18 212A5A7D layer
-078060 33 A895A2AE layer
-078081 15 DB3E5080 layer
-078090 15 36D27D74 layer
-07809F 18 3886D566 layer
-0780B1 18 F31D80E6 layer
-07C300 14 5E5C20C9 sprites
-07C30E 50 B9DDA7B9 sprites
-07C375 38 8811EDD1 sprites
-07C39B 14 6CFEDA5E sprites
-07C3A9 50 FFA6A6C1 sprites
-07C3FD 5 D2E838A3 sprites
-07C402 5 D32A5294 sprites
-07D7EA 59 91E3BE0F sprites
-07D825 38 8C59DAFA sprites
-07D86E 26 615E3BD7 sprites
-07D888 17 91FD956D sprites
-07D8A1 29 F3EE965B sprites
+# Level-format data that the main level pointer tables do not reference.
+# USA address, length, CRC-32, format, status. Other versions are matched by CRC near the same address.
+#   entrance = castle/ghost house/no-Yoshi entrance scenes, loaded through the table at 05D766
+#   dynamic  = Chocolate Island 2 rooms, chosen by coins/time/Dragon Coins through 05DB08 and 05DB1A
+#   orphan   = no pointer to it was found in any form
+068063 90 CA9949FE layer orphan
+0680BD 123 FA54537C layer orphan
+068138 282 EA50E953 layer orphan
+068264 135 50AEF657 layer orphan
+0682EB 177 463296BC layer orphan
+06839C 15 9C54116C layer orphan
+0683AB 342 DB4F0D7B layer orphan
+068501 60 177C6522 layer orphan
+06853D 36 96A584C6 layer orphan
+068675 18 03319BED layer orphan
+06E9FB 181 10448B2F layer dynamic
+06EAB0 91 56E988EC layer dynamic
+06EB72 76 3FB3DB70 layer dynamic
+06EBBE 102 433A6A0C layer dynamic
+06EC7E 75 94944959 layer dynamic
+078000 24 172A6CC4 layer entrance
+078018 6 0A28FB28 layer entrance
+07801E 15 FBB605AC layer entrance
+07804E 18 212A5A7D layer entrance
+078060 33 A895A2AE layer orphan
+078081 15 DB3E5080 layer orphan
+078090 15 36D27D74 layer entrance
+07809F 18 3886D566 layer entrance
+0780B1 18 F31D80E6 layer entrance
+07C300 14 5E5C20C9 sprites orphan
+07C30E 50 B9DDA7B9 sprites orphan
+07C375 38 8811EDD1 sprites orphan
+07C39B 14 6CFEDA5E sprites orphan
+07C3A9 50 FFA6A6C1 sprites orphan
+07C3FD 5 D2E838A3 sprites orphan
+07C402 5 D32A5294 sprites orphan
+07D7EA 59 91E3BE0F sprites dynamic
+07D825 38 8C59DAFA sprites dynamic
+07D86E 26 615E3BD7 sprites dynamic
+07D888 17 91FD956D sprites dynamic
+07D8A1 29 F3EE965B sprites dynamic

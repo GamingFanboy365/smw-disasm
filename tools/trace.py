@@ -14,7 +14,7 @@ SIG16 = bytes.fromhex('84037a8400c23029ff000aa868')   # word table helper
 SIG24 = bytes.fromhex('84057a8402c23029ff0085030a6503')  # long table helper
 BR = {'bpl','bmi','bvc','bvs','bcc','bcs','bne','beq'}
 # Jump tables whose end cannot be inferred, keyed by the bytes just before the table.
-SIZES = {bytes.fromhex(k): n for k, n in (('9d641560b5c222', 2), ('60e230ade81d22', 8), ('21f8ca10f26022', 9))}
+SIZES = {bytes.fromhex(k): n for k, n in (('9d641560b5c222', 4), ('60e230ade81d22', 8), ('21f8ca10f26022', 9))}
 
 class Trace:
     def __init__(s, rom, extra=(), stop=()):
