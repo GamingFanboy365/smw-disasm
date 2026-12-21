@@ -435,7 +435,7 @@ ExtObject_01:
   rts
 
 
-Data_0DA548:
+ExtObject10_Tiles:
   .byte $1F,$22,$24,$42,$43,$27,$29,$25,$6E,$6F,$70,$71,$72,$45,$46,$47
   .byte $48,$36,$37,$11,$12,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C,$29,$1D
   .byte $1F,$20,$21,$22,$23,$25,$26,$27,$28,$2A,$DE,$E0,$E2,$E4,$EC,$ED
@@ -481,7 +481,7 @@ loc_0DA5B1:
   bmi loc_0DA5BF
   jsr ObjHighByte1
 loc_0DA5BF:
-  lda f:Data_0DA548,x
+  lda f:ExtObject10_Tiles,x
   sta $0C
   cpx #$01
   beq loc_0DA5F0
@@ -667,7 +667,7 @@ ExtObject_47:
   rts
 
 
-Data_0DA6ED:
+ExtObject82_Tiles:
   .byte $25,$25,$25,$4B,$4D,$4E,$25,$25,$25,$25,$25,$54,$49,$49,$5F,$63
   .byte $25,$25,$25,$25,$57,$49,$49,$52,$4A,$5D,$25,$25,$5A,$49,$49,$50
   .byte $51,$4A,$60,$25,$5A,$49,$49,$49,$53,$4A,$4A,$4A,$63
@@ -685,8 +685,8 @@ loc_0DA729:
   sta $02
 loc_0DA72D:
   jsr ObjHighByte0
-  lda f:Data_0DA6ED,x
-  jsr Sub_0DA78C
+  lda f:ExtObject82_Tiles,x
+  jsr ObjStoreOverScenery
   inx
   dec $02
   bpl loc_0DA72D
@@ -697,7 +697,7 @@ loc_0DA72D:
   rts
 
 
-Data_0DA747:
+ExtObject83_Tiles:
   .byte $25,$25,$4B,$4C,$25,$25,$25,$54,$49,$5F,$63,$25,$25,$57,$49,$52
   .byte $4A,$5D,$5A,$49,$49,$49,$4F,$60
 
@@ -714,8 +714,8 @@ loc_0DA76E:
   sta $02
 loc_0DA772:
   jsr ObjHighByte0
-  lda f:Data_0DA747,x
-  jsr Sub_0DA78C
+  lda f:ExtObject83_Tiles,x
+  jsr ObjStoreOverScenery
   inx
   dec $02
   bpl loc_0DA772
@@ -726,7 +726,8 @@ loc_0DA772:
   rts
 
 
-Sub_0DA78C:
+; Leave the block if the new tile is blank ($25); use the overlapping form of tiles $49-$53.
+ObjStoreOverScenery:
   sta $0F
   cmp #$25
   bne loc_0DA795
@@ -748,7 +749,7 @@ loc_0DA7AB:
   lda $0F
   jmp ObjStoreTile
 
-Data_0DA7B0:
+ExtObject4A_Tiles:
   .byte $10,$11,$11,$12,$13,$0B,$0B,$15,$13,$0B,$0B,$15,$16,$17,$17,$18
 
 ExtObject_4A:
@@ -759,7 +760,7 @@ loc_0DA7C7:
   lda #$03
   sta $02
 loc_0DA7CB:
-  lda f:Data_0DA7B0,x
+  lda f:ExtObject4A_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -2087,11 +2088,12 @@ loc_0DB0EE:
   rts
 
 
-Data_0DB0EF:
+; Tile already there; the same entry of the next table replaces it.
+EdgeTilesFrom1:
   .byte $7D,$7E,$82,$83,$9B,$9C,$A0,$A1,$AA,$AB,$AF,$B0,$D8,$DC,$DE,$E0
   .byte $E2,$E4
 
-Data_0DB101:
+EdgeTilesTo1:
   .byte $B8,$B9,$BA,$BB,$BC,$BD,$BE,$BF,$C0,$C1,$C2,$C3,$D9,$DD,$DF,$E1
   .byte $E3,$E5
 
@@ -2110,7 +2112,7 @@ loc_0DB11F:
   ldx #$11
   lda [$6B],y
 loc_0DB12B:
-  cmp f:Data_0DB0EF,x
+  cmp f:EdgeTilesFrom1,x
   beq loc_0DB151
   dex
   bpl loc_0DB12B
@@ -2132,18 +2134,18 @@ loc_0DB14C:
   jmp loc_0DB158
 loc_0DB151:
   jsr ObjHighByte1
-  lda f:Data_0DB101,x
+  lda f:EdgeTilesTo1,x
 loc_0DB158:
   ldx $0B
 loc_0DB15A:
   rts
 
 
-Data_0DB15B:
+EdgeTilesFrom2:
   .byte $6E,$6F,$73,$74,$78,$79,$7D,$7E,$82,$83,$87,$88,$8C,$8D,$91,$92
   .byte $96,$97,$9B,$9C,$A0,$A1,$A5,$A6,$AA,$AB,$AF,$B0,$E2,$E4
 
-Data_0DB179:
+EdgeTilesTo2:
   .byte $70,$70,$75,$75,$7A,$7A,$7F,$7F,$84,$84,$89,$89,$8E,$8E,$93,$93
   .byte $98,$98,$9D,$9D,$A2,$A2,$A7,$A7,$AC,$AC,$B1,$B1,$E9,$EA
 
@@ -2162,7 +2164,7 @@ loc_0DB1A3:
   ldx #$1D
   lda [$6B],y
 loc_0DB1AF:
-  cmp f:Data_0DB15B,x
+  cmp f:EdgeTilesFrom2,x
   beq loc_0DB1BD
   dex
   bpl loc_0DB1AF
@@ -2170,7 +2172,7 @@ loc_0DB1AF:
   jmp loc_0DB1C4
 loc_0DB1BD:
   jsr ObjHighByte1
-  lda f:Data_0DB179,x
+  lda f:EdgeTilesTo2,x
 loc_0DB1C4:
   ldx $0B
 loc_0DB1C6:
@@ -2612,7 +2614,7 @@ loc_0DB49D:
   and #$0F
   tax
   lda f:Data_0DB49B,x
-  jsr Sub_0DB4D8
+  jsr ObjStoreOverGround
   jmp loc_0DB4BF
 loc_0DB4B6:
   jsr ObjHighByte0
@@ -2637,7 +2639,8 @@ Data_0DB4D4:
 Data_0DB4D6:
   .byte $1A,$19
 
-Sub_0DB4D8:
+; Pick a joined tile where the block already holds $08 or $0E.
+ObjStoreOverGround:
   sta $0C
   lda [$6B],y
   cmp #$08
@@ -2806,7 +2809,7 @@ loc_0DB5D6:
   rts
 
 
-Data_0DB5E7:
+ExtObject87_Tiles:
   .byte $07
 
 Data_0DB5E8:
@@ -2830,7 +2833,7 @@ loc_0DB603:
   sta $01
 loc_0DB61C:
   jsr ObjHighByte1
-  lda f:Data_0DB5E7,x
+  lda f:ExtObject87_Tiles,x
   jsr ObjStoreTile
   inx
   dec $01
@@ -2839,7 +2842,7 @@ loc_0DB61C:
   beq loc_0DB651
 loc_0DB62F:
   jsr ObjHighByte1
-  lda f:Data_0DB5E7,x
+  lda f:ExtObject87_Tiles,x
   jsr ObjStoreTile
   jsr ObjHighByte1
   lda f:Data_0DB5E8,x
@@ -2855,7 +2858,7 @@ loc_0DB651:
   adc #$03
   tax
   jsr ObjHighByte1
-  lda f:Data_0DB5E7,x
+  lda f:ExtObject87_Tiles,x
   jsr ObjStoreTile
   jmp loc_0DB6B1
 loc_0DB663:
@@ -2866,7 +2869,7 @@ loc_0DB663:
   sta $01
 loc_0DB66D:
   jsr ObjHighByte0
-  lda f:Data_0DB5E7,x
+  lda f:ExtObject87_Tiles,x
   jsr ObjStoreTile
   inx
   dec $01
@@ -2875,7 +2878,7 @@ loc_0DB66D:
   beq loc_0DB6A2
 loc_0DB680:
   jsr ObjHighByte0
-  lda f:Data_0DB5E7,x
+  lda f:ExtObject87_Tiles,x
   jsr ObjStoreTile
   jsr ObjHighByte0
   lda f:Data_0DB5E8,x
@@ -2891,7 +2894,7 @@ loc_0DB6A2:
   adc #$03
   tax
   jsr ObjHighByte0
-  lda f:Data_0DB5E7,x
+  lda f:ExtObject87_Tiles,x
   jsr ObjStoreTile
 loc_0DB6B1:
   inx
@@ -2971,7 +2974,7 @@ loc_0DB724:
   rts
 
 
-Data_0DB72E:
+ExtObject88_Tiles:
   .byte $C4,$C5,$C7,$EC,$ED,$C6,$C7,$EE,$59,$5A,$EF,$C7,$EE,$59,$5B,$5C
 loc_0DB73E:
   ldy $57
@@ -2990,7 +2993,7 @@ loc_0DB751:
   sta $02
 loc_0DB755:
   jsr ObjHighByte1
-  lda f:Data_0DB72E,x
+  lda f:ExtObject88_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -3009,7 +3012,7 @@ loc_0DB778:
   sta $02
 loc_0DB77C:
   jsr ObjHighByte1
-  lda f:Data_0DB72E,x
+  lda f:ExtObject88_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -3052,7 +3055,7 @@ loc_0DB7A9:
   jsr ObjStoreTileMerging
   lda f:ObjHighByte0
   lda #$A1
-  jsr Sub_0DB84E
+  jsr ObjStoreByBackdrop
   jmp loc_0DB7FD
 loc_0DB7D6:
   jsr ObjHighByte1
@@ -3072,7 +3075,7 @@ loc_0DB7F2:
   bne loc_0DB7EA
   jsr ObjHighByte0
   lda #$A6
-  jsr Sub_0DB84E
+  jsr ObjStoreByBackdrop
 loc_0DB7FD:
   jsr ObjRestorePointer
   jsr ObjStepDownLeft
@@ -3093,7 +3096,7 @@ loc_0DB7FD:
 loc_0DB823:
   jsr ObjHighByte0
   lda #$A3
-  jsr Sub_0DB84E
+  jsr ObjStoreByBackdrop
   jmp loc_0DB836
 loc_0DB82E:
   jsr ObjHighByte0
@@ -3104,7 +3107,7 @@ loc_0DB836:
   bne loc_0DB82E
   jsr ObjHighByte0
   lda #$A6
-  jsr Sub_0DB84E
+  jsr ObjStoreByBackdrop
   jsr ObjRestorePointer
   jsr ObjStepDownRight
   ldx $01
@@ -3113,7 +3116,8 @@ loc_0DB836:
   rts
 
 
-Sub_0DB84E:
+; Tile A over nothing, A+1 over $3F, A+2 over anything else.
+ObjStoreByBackdrop:
   sta $0F
   lda [$6B],y
   cmp #$25
@@ -3143,7 +3147,7 @@ loc_0DB863:
   jsr ObjSavePointer
   lda f:ObjHighByte0
   lda #$AF
-  jsr Sub_0DB84E
+  jsr ObjStoreByBackdrop
   jsr ObjHighByte1
   lda #$AF
   jsr ObjStoreTileMerging
@@ -3151,7 +3155,7 @@ loc_0DB863:
 loc_0DB890:
   jsr ObjHighByte0
   lda #$A9
-  jsr Sub_0DB84E
+  jsr ObjStoreByBackdrop
   jmp loc_0DB8A3
 loc_0DB89B:
   jsr ObjHighByte0
@@ -3179,7 +3183,7 @@ loc_0DB8B8:
   stx $01
   jsr ObjHighByte0
   lda #$A9
-  jsr Sub_0DB84E
+  jsr ObjStoreByBackdrop
   jmp loc_0DB8DE
 loc_0DB8D6:
   jsr ObjHighByte0
@@ -3190,12 +3194,12 @@ loc_0DB8DE:
   bne loc_0DB8D6
   jsr ObjHighByte1
   lda #$F9
-  jsr Sub_0DB84E
+  jsr ObjStoreByBackdrop
   jmp loc_0DB90A
 loc_0DB8EC:
   jsr ObjHighByte0
   lda #$A9
-  jsr Sub_0DB84E
+  jsr ObjStoreByBackdrop
   jmp loc_0DB8FF
 loc_0DB8F7:
   jsr ObjHighByte0
@@ -3206,7 +3210,7 @@ loc_0DB8FF:
   bne loc_0DB8F7
   jsr ObjHighByte0
   lda #$AC
-  jsr Sub_0DB84E
+  jsr ObjStoreByBackdrop
 loc_0DB90A:
   jsr ObjRestorePointer
   jsr ObjStepDownLeft
@@ -3282,7 +3286,7 @@ loc_0DB967:
 loc_0DB976:
   jsr ObjHighByte0
   lda f:Data_0DB963,x
-  jsr Sub_0DB998
+  jsr ObjStoreJoinedColumn
   jsr ObjStepDown
   dec $00
   bmi loc_0DB997
@@ -3296,7 +3300,7 @@ loc_0DB997:
   rts
 
 
-Sub_0DB998:
+ObjStoreJoinedColumn:
   sta $0F
   cpx #$01
   bne loc_0DB9AF
@@ -3332,7 +3336,7 @@ loc_0DB9C1:
 loc_0DB9CB:
   jsr ObjSavePointer
   ldx #$B9
-  jsr Sub_0DB9F7
+  jsr ObjStorePairOverGround
   jsr ObjRestorePointer
   jsr ObjStepDown
   dec $00
@@ -3351,7 +3355,7 @@ loc_0DB9F6:
   rts
 
 
-Sub_0DB9F7:
+ObjStorePairOverGround:
   lda [$6B],y
   cmp #$0E
   bne loc_0DBA02
@@ -3613,7 +3617,7 @@ ExtObject_4B:
   rts
 
 
-Data_0DC26B:
+ExtObject84_Tiles:
   .byte $73,$74,$75,$73,$74,$74,$7B,$79,$7A,$79,$7A,$7B,$79,$7A,$7B,$73
   .byte $74,$75,$73,$74,$74,$74,$75,$73,$77,$77,$78,$76,$77,$77,$7A,$7B
   .byte $79,$7A,$7A,$7B,$79,$7A,$7B,$73,$74,$74,$75,$73,$74,$73,$75,$73
@@ -3631,7 +3635,7 @@ loc_0DC2ED:
   sta $00
 loc_0DC2F1:
   jsr ObjHighByte0
-  lda f:Data_0DC26B,x
+  lda f:ExtObject84_Tiles,x
   cmp #$25
   beq loc_0DC2FE
   sta [$6B],y
@@ -3641,7 +3645,7 @@ loc_0DC2FE:
   dec $00
   bne loc_0DC2F1
   jsr ObjHighByte0
-  lda f:Data_0DC26B,x
+  lda f:ExtObject84_Tiles,x
   sta [$6B],y
   inx
   jsr ObjStepDown
@@ -4147,7 +4151,7 @@ JumpTable_0DCD9A:
   .faraddr loc_0DD182
   .faraddr loc_0DD1A5
 
-Data_0DCE57:
+ExtObject4D_Tiles:
   .byte $7A,$7B,$7C,$25,$7E,$7F,$25,$7D,$82,$25,$80,$81,$25,$83,$84,$85
 
 ExtObject_4D:
@@ -4161,7 +4165,7 @@ ExtObject_4D:
   jsr ObjSavePointer
 loc_0DCE74:
   jsr ObjHighByte0
-  lda f:Data_0DCE57,x
+  lda f:ExtObject4D_Tiles,x
   jsr ObjStoreTile
   inx
   txa
@@ -5734,7 +5738,7 @@ loc_0DE05D:
   rts
 
 
-Data_0DE05E:
+ExtObject71_Tiles:
   .byte $5C,$5D,$5E,$60,$73,$74,$75,$73,$74,$75,$73,$74,$75,$73,$74,$75
   .byte $76,$76,$76,$5C,$5D,$5E,$60,$77,$78,$79,$7A,$7B,$7C,$77,$78,$79
   .byte $7A,$7B,$7C,$76,$76,$76,$5C,$5D,$5E,$60,$73,$7D,$75,$73,$7E,$75
@@ -5759,7 +5763,7 @@ ExtObject_71:
   sta $02
 loc_0DE0C6:
   jsr ObjHighByte1
-  lda f:Data_0DE05E,x
+  lda f:ExtObject71_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -5771,7 +5775,7 @@ loc_0DE0DB:
   sta $02
 loc_0DE0DF:
   jsr ObjHighByte0
-  lda f:Data_0DE05E,x
+  lda f:ExtObject71_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -5784,7 +5788,7 @@ loc_0DE0DF:
   sta $02
 loc_0DE0FC:
   jsr ObjHighByte0
-  lda f:Data_0DE05E,x
+  lda f:ExtObject71_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -5798,7 +5802,7 @@ loc_0DE0FC:
   jsr ObjStepDown
 loc_0DE11C:
   jsr ObjHighByte0
-  lda f:Data_0DE05E,x
+  lda f:ExtObject71_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -5969,7 +5973,7 @@ loc_0DE977:
   rts
 
 
-Data_0DE98F:
+ExtObject61_Tiles:
   .byte $97,$98,$99,$9A,$9B,$9C,$9D,$9E,$9F,$86,$87,$25,$25,$86,$87,$25
   .byte $25,$86,$25,$84,$85,$84,$85,$25,$85,$25,$25
 
@@ -5991,7 +5995,7 @@ ExtObject_61:
   jsr ObjSavePointer
 loc_0DE9C3:
   jsr ObjHighByte0
-  lda f:Data_0DE98F,x
+  lda f:ExtObject61_Tiles,x
   jsr ObjStoreTile
   inx
   dec $00
@@ -6037,7 +6041,7 @@ loc_0DEA00:
   rts
 
 
-Data_0DEA1E:
+ExtObject66_Tiles:
   .byte $25,$25,$7A,$7B,$25,$7C,$7D,$25,$7C,$7D,$25,$25,$7D,$25,$25,$25
   .byte $7E,$7F,$25,$25,$25,$80,$81,$25,$25,$25,$80,$81,$25,$25,$25,$80
 
@@ -6057,7 +6061,7 @@ ExtObject_66:
   jsr ObjSavePointer
 loc_0DEA53:
   jsr ObjHighByte0
-  lda f:Data_0DEA1E,x
+  lda f:ExtObject66_Tiles,x
   jsr ObjStoreTile
   inx
   dec $00
@@ -6071,7 +6075,7 @@ loc_0DEA53:
   rts
 
 
-Data_0DEA71:
+ExtObject49_Tiles:
   .byte $A5,$A5,$A4,$A5,$A5,$A4,$A7,$A8,$A4,$A7,$A8,$A4,$AC,$AD,$A4,$AC
   .byte $AD,$A4,$AE,$AF,$A4,$AE,$AF,$A4,$B0,$B1,$A4,$B0,$B1,$A4,$A7,$A8
   .byte $A4,$A7,$A8,$A4,$A5,$A5,$A5,$A5,$A5,$A4,$B4,$B4,$B4,$B4,$B4,$A4
@@ -6086,7 +6090,7 @@ loc_0DEAC3:
   sta $00
 loc_0DEAC7:
   jsr ObjHighByte0
-  lda f:Data_0DEA71,x
+  lda f:ExtObject49_Tiles,x
   jsr ObjStoreTile
   inx
   dec $00
@@ -6097,7 +6101,7 @@ loc_0DEAC7:
   rts
 
 
-Data_0DEADE:
+ExtObject80_Tiles:
   .byte $A4,$A6,$A9,$A9,$A9,$A9,$A9,$A9,$A9,$A9,$A4,$A5,$A5,$A5,$A5,$A5
   .byte $A5,$A5,$A5,$A5,$A4,$C0,$A8,$A8,$A8,$A8,$AB,$AB,$A8,$A8,$A4,$A6
   .byte $AC,$AD,$C0,$AC,$AD,$A6,$AC,$AD,$A4,$A6,$AE,$AF,$A6,$AE,$AF,$BF
@@ -6116,13 +6120,13 @@ loc_0DEB6E:
   sta $00
 loc_0DEB72:
   jsr ObjHighByte0
-  lda f:Data_0DEADE,x
+  lda f:ExtObject80_Tiles,x
   jsr ObjStoreTile
   inx
   dec $00
   bne loc_0DEB72
   jsr ObjHighByte0
-  lda f:Data_0DEADE,x
+  lda f:ExtObject80_Tiles,x
   sta [$6B],y
   inx
   jsr ObjStepDown
@@ -6131,7 +6135,7 @@ loc_0DEB72:
   rts
 
 
-Data_0DEB93:
+ExtObject85_Tiles:
   .byte $25,$25,$25,$25,$25,$25,$25,$25,$25,$25,$25,$CB,$CC,$25,$25,$25
   .byte $25,$CD,$CE,$CF,$CF,$CF,$CF,$CF,$CF,$CF,$CF,$CF,$CF,$D0,$D1,$25
   .byte $25,$D2,$EB,$D3,$D3,$D3,$EB,$D3,$D3,$D3,$D3,$EB,$D3,$D3,$D4,$25
@@ -6151,13 +6155,13 @@ loc_0DEC37:
   sta $00
 loc_0DEC3B:
   jsr ObjHighByte0
-  lda f:Data_0DEB93,x
+  lda f:ExtObject85_Tiles,x
   jsr ObjStoreTile
   inx
   dec $00
   bne loc_0DEC3B
   jsr ObjHighByte0
-  lda f:Data_0DEB93,x
+  lda f:ExtObject85_Tiles,x
   sta [$6B],y
   inx
   jsr ObjStepDown
@@ -6191,7 +6195,7 @@ loc_0DEC6C:
   rts
 
 
-Data_0DEC7E:
+ExtObject8A_Tiles:
   .byte $EC,$ED,$EE,$EF,$F0,$F1,$F2,$F3,$F4,$F5,$F6,$F7,$F8,$F9,$FA,$FB
 
 ExtObject_8A:
@@ -6214,7 +6218,7 @@ loc_0DECA5:
   sta $02
 loc_0DECA9:
   jsr ObjHighByte0
-  lda f:Data_0DEC7E,x
+  lda f:ExtObject8A_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -6310,7 +6314,8 @@ loc_0DED42:
   and #$0F
   tax
 
-Sub_0DED49:
+; Left end, repeated middle, right end.
+ObjDrawThreePartRow:
   jsr ObjHighByte1
   lda #$0A
   jmp loc_0DED56
@@ -6548,7 +6553,7 @@ loc_0DEEBF:
   lsr a
   sta $01
   jsr ObjSavePointer
-  jsr Sub_0DED49
+  jsr ObjDrawThreePartRow
   jsr ObjRestorePointer
   lda $57
   clc

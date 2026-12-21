@@ -103,8 +103,174 @@
 0CADC2 26 CastLayer2Y Background height for each enemy cast screen.
 0CAF11 1681 CastSprites Enemies of the cast screens: X, Y, tile, attributes. $FF ends a screen.|Bit 5 of the attributes makes a sprite scroll with the background.
 0CB5A2 26 CastSpriteOffsets Start of each screen in the list above.
-0CD1A7 41 SceneTiles_0CD1A7 Stripe image drawn during a castle scene.
-0CD1F0 13 SceneTiles_0CD1F0 Stripe image drawn during a castle scene.
+0CD1A7 41 SceneRuinsTiles Stripe image of the ruins.
+0CD1F0 13 SceneWipeTiles Stripe image that erases a column of the castle.
 0CD386 16 SceneDebrisYSpeed
 0CD396 16 SceneDebrisXSpeed
 0CD7ED 6 ScenePlayerWalkFrames
+# --- bank 00: screen set-up and colours
+008475 31 OAMHighTableOffsets Offset of each group of 16 sprite tiles in the unpacked size table.
+008B57 258 SineTable Quarter wave, 129 words, 256 = 1.
+008C81 126 StatusBarBorderTiles Layer 3 tiles of the fixed parts of the status bar (four transfers).
+008E06 20 LargeDigitTiles Top and bottom tile of each large digit.
+00A8C3 104 SpriteGraphicsSets Four graphics files for each sprite set.
+00A92B 104 LevelGraphicsSets Four graphics files for each tileset.
+00AE77 128 FadeMasks Frames on which a colour part of each brightness takes a fade step.
+00AEF7 32 FadeStepBits One bit for each of the 16 fade steps.
+00B2C8 80 PlayerPalettes Four sets of 10 colours, reached through PlayerPalettePointers.
+00B3C0 12 EndingEnemyColours1 Six colours set for cast screen $0C.
+00B3CC 12 EndingEnemyColours2 Six more colours for the same screen.
+00B3D8 336 MapPalettes Six sets of 4 x 7 colours, one per map palette number.
+00B528 84 MapLayerPalettes 6 x 7 colours for the map, placed from colour $29.
+00B57C 112 MapSpritePalettes 8 x 7 colours for the map, placed from colour $81. The last seven also colour the lightning in the last battle.
+00B5EC 32 MapLayer3Palettes 2 x 8 colours for the map. Four of them, from $B5F4 on, are also used in boss rooms.
+00B62C 16 TitlePalette2 Eight colours for the title screen.
+00B63C 16 TitlePalette1 Eight colours for the title screen.
+00B65C 16 TiltArenaPalette Eight colours for the tilting platform room.
+00B66C 8 Layer3TideColours Four colours set with some layer 3 images.
+00B674 42 LayerObjectPalettes 3 x 7 colours loaded in every level, in two places.
+00B732 336 MapPalettesAlternate Same layout as MapPalettes; used when bit 7 of $1EEA is set.
+00B992 50 GraphicsFilePtrLow Address of each packed graphics file.
+00B9C4 50 GraphicsFilePtrHigh
+00B9F6 50 GraphicsFilePtrBank
+# --- bank 00: finding blocks in memory
+00BA60 16 Layer1ScreenLow Address of each screen's block data, horizontal levels.
+00BA70 16 Layer2ScreenLow
+00BA9C 16 Layer1ScreenHigh
+00BAAC 16 Layer2ScreenHigh
+00BDA8 64 LevelModePtrs1 A pointer for each of the 32 level modes, to a list of screen addresses.
+00BE28 64 LevelModePtrs2 The second pointer for each level mode.
+# --- bank 00: player movement
+00C5E8 247 CastleSceneInput Player input for the castle scenes: pairs of buttons and frames, ended by $FF.
+00D2CD 60 PlayerSlowdown Speed change per frame when slowing down, by slope and direction.
+00D309 60 PlayerSlowdown2 The version read on the ground when bit 7 of $85 is set.
+00D345 248 PlayerAcceleration Speed change per frame, by slope, direction and running.
+00D43D 248 PlayerAccelerationSlippery The version read on the ground when $86 is set.
+00D535 148 PlayerTopSpeed Speed aimed for, by slope, direction and running.
+00D5C9 34 PlayerRestSpeed Speed at which the player settles, by slope.
+00DC7C 112 PlayerWalkFrameTime Frames each walking step is shown, by speed.
+# --- bank 00: drawing the player
+00DCEC 70 PlayerPoseLayout Tile layout of each pose.
+00DD32 28 PlayerLayoutStart Where each layout starts in the offset tables, by layout and facing.
+00DD4E 228 PlayerTileXOffsets
+00DE32 228 PlayerTileYOffsets
+00DF16 4 PlayerPowerupPoseStart Added to the pose number, by power-up.
+00DF1A 192 PlayerPoseTileList Which tile list each pose uses.
+00DFDA 50 PlayerTileLists Sprite tiles; bit 7 set = draw nothing.
+00E00C 192 PlayerUpperGraphics Graphics copied for the first half of each pose.
+00E0CC 192 PlayerLowerGraphics Graphics copied for the second half of each pose.
+00E18E 70 PlayerPoseCape Cape record used by each pose.
+00E1D4 70 CapeRecords Hidden tiles, graphics and layout of the cape, read from $E1D4 to $E1D8 plus the record offset.
+00E21A 32 CapeLayoutStart Where the cape layouts start in the offset tables, by layout and facing.
+00E23A 44 CapeFrameGraphics Cape graphics while it flaps.
+00E266 44 CapeFrameLayout Cape layout while it flaps.
+00E292 16 PlayerBlinkMasks Frames on which the player is hidden after a hit.
+00E2A2 16 PlayerPalettePointers One word per power-up and player, into PlayerPalettes.
+# --- bank 00: slopes
+00E4B9 33 SlopeSpeedRow Row of the speed tables for each slope shape.
+00E4DA 33 SlopeMaxFallSpeed Falling speed kept on landing.
+00E4FB 33 SlopeSlideFallSpeed Downward speed when moving fast on a slope.
+00E51C 33 SlopeSnapDistance How far into the slope the player must be to land on it.
+00E53D 33 SlopeDirection Way each shape pushes sliding things; 0 = none.
+00E55E 106 SlopeShapes1 Slope shape of each block from $16E on.
+00E5C8 106 SlopeShapes2 The same for the other tilesets.
+00E632 510 SlopeHeights Height at each of 16 columns, per shape.
+00E830 108 PlayerCollisionPointsX Points tested around the player, words.
+00E89C 108 PlayerCollisionPointsY
+00EAC1 26 SubmergedSlopeBlocks
+# --- bank 00: blocks hit from below or by the cape
+00F05C 36 HitBlockBounceType Goes to $04, the kind of bounce block.
+00F080 36 HitBlockItem Goes to $05, what comes out; bit 7 set = picked by another rule.
+00F0A4 36 HitBlockSides Sides from which the block reacts.
+00F0C8 36 HitBlockReplacement Goes to $07, the block left behind.
+00F0EC 4 HitSideBits Bit for each side in HitBlockSides.
+00F100 32 HitBlockItemByColumn Item for blocks whose contents depend on their column.
+# --- banks 01 to 03 and 07: sprites
+0188F0 20 WalkingEnemyTraits Behaviour bits of sprites $00-$13.
+0190BA 61 SpriteCollisionPointsX Points tested around a sprite.
+0190F7 61 SpriteCollisionPointsY
+019C7F 84 SpriteTileStart First entry in the tile table for sprites $00-$53.
+01DCD1 32 LineGuideLength Frames to cross each line guide block.
+01DCF1 32 LineGuideFlip How the starting point is worked out for each line guide block.
+0288A3 34 BlockContentsSprite Sprite that comes out of each block. The second half is read when $18E2 is set.
+02A773 19 SpriteSlotFirst First slot tried, by sprite memory setting.
+02A786 19 SpriteSlotFirstSpecial1 The same for the sprite in SpecialSprite1.
+02A799 19 SpriteSlotFirstSpecial2 The same for the sprite in SpecialSprite2.
+02A7AC 19 SpriteSlotEnd Slot at which the search stops.
+02A7BF 19 SpriteSlotEndSpecial1
+02A7D2 18 SpecialSprite1 Sprite ID with its own slots, by sprite memory setting.
+02A7E4 18 SpecialSprite2
+02AD78 17 ScorePopupPointsLow Points in tens for each score popup.
+02AD89 17 ScorePopupPointsHigh
+02CE90 40 WallSpringboardX
+02CEB8 40 WallSpringboardY
+02F463 25 YoshiHouseSmokeX Sideways sway of the smoke.
+0393A4 75 CreatingBlockPathLate Path read when the map position byte at $1F11 is 1 or more.
+03A265 20 BowserEntranceAngle Goes to $1429 by zoom.
+03A52D 64 BowserThrowFrames Frame of the clown car while it throws.
+03A56D 20 BowserThrowAngle Rotation while it throws; $FF = level.
+03A64D 20 BowserHurtAngle Rotation after a hit.
+03A8BE 24 PeachRiseOffset Height of Peach out of the clown car.
+03B56C 60 HitboxX Left edge of each contact box, from the sprite's position.
+03B5A8 60 HitboxWidth
+03B5E4 60 HitboxY
+03B620 60 HitboxHeight
+03B902 128 MagikoopaFadePalettes Eight steps of eight colours.
+03B982 128 BigBooBossFadePalettes Eight steps of eight colours.
+03C626 84 FireworkSparksX1 Final spark positions of the first three fireworks.
+03C67A 84 FireworkSparksX2
+03CC5A 48 PipeBossSpots Pipe used by the boss and the decoys, by random number.
+03D9DE 608 Mode7BossTiles Background tiles of the rotating bosses, one block per frame.
+07F0B4 20 SpriteOAMRow Row of the sprite tile slot table, by sprite memory setting.
+# --- bank 04: the map
+048D74 22 MapSkippedLevels Levels skipped by the check in InitMapState.
+049EA7 162 MapPathStep Player step for each path tile, two signed bytes.
+049F49 162 MapPathReverse Whether the step is reversed, by direction of travel.
+049FEB 81 MapPathDirections Direction bits of each path tile.
+04A03C 24 MapPathExceptions Tiles that use the next table for their step.
+04A054 48 MapPathExceptionSteps
+04E8E4 44 EventRedrawIndex Event each redraw step belongs to.
+04E910 44 EventRedrawKind Bit 0: 0 = one block, 1 = a group of tiles.
+04E93C 88 EventRedrawDest Where the block or tiles go.
+04E994 88 EventRedrawSource Block number, or where the tiles are.
+04F6D8 16 LightningX Positions from the screen edge.
+04F6E8 16 LightningY
+# --- bank 05: text and scrolling
+05A580 16 MessageLineAddresses VRAM address of each message box line.
+05B35B 8 LevelFlagBits
+05B6FE 372 FileSelectText Stripe images of the file menus.
+05C880 36 Layer2RangeStart Layer 1 positions between which layer 2 moves.
+05C8A4 36 Layer2RangeEnd
+05C8C8 54 Layer2RangeTargets
+05C8FE 54 Layer2RangeSpeeds
+05C934 27 Layer2RangeWait Frames before the next move.
+05CC16 75 CourseClearText Stripe image.
+05CD3F 35 BonusStarsText Stripe image.
+05CD62 20 LargeDigitTiles2 Same digits as LargeDigitTiles.
+05CDE9 20 PowersOfTen Long words, for printing the time bonus.
+05CEA3 31 TimeBonusText Stripe image.
+05D766 18 SpecialLevelLayer1 Level data pointers for the special screens that SetupLevelEntrance sets up itself.
+05D778 18 SpecialLevelLayer2
+05DBC9 9 MapLivesText Stripe image.
+# --- bank 0C: the ending
+0CADDC 26 CastNameAddresses VRAM address of the name on each cast screen.
+# --- bank 0D: tiles of fixed-shape objects
+0DA548 51 ExtObject10_Tiles
+0DA6EE 45 ExtObject82_Tiles
+0DA748 24 ExtObject83_Tiles
+0DA7B1 16 ExtObject4A_Tiles
+0DB0F0 18 EdgeTilesFrom1 Tile already there; the same entry of the next table replaces it.
+0DB102 18 EdgeTilesTo1
+0DB15C 30 EdgeTilesFrom2
+0DB17A 30 EdgeTilesTo2
+0DB5E8 28 ExtObject87_Tiles
+0DB72F 16 ExtObject88_Tiles
+0DC26B 126 ExtObject84_Tiles
+0DCE57 16 ExtObject4D_Tiles
+0DE05E 76 ExtObject71_Tiles
+0DE98F 27 ExtObject61_Tiles
+0DEA1E 32 ExtObject66_Tiles
+0DEA71 78 ExtObject49_Tiles
+0DEADE 140 ExtObject80_Tiles
+0DEB93 160 ExtObject85_Tiles
+0DEC7E 16 ExtObject8A_Tiles

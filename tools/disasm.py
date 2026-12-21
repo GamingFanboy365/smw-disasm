@@ -23,12 +23,12 @@ def names():
         p = ln.split(None, 2); out[int(p[0], 16)] = (p[1], p[2] if len(p) > 2 else '')
     return out
 
-def plain():
-    for ln in cfg('data.txt'):
+def plain(files):
+    for ln in (x for f in files if os.path.exists(os.path.join(CFG, f)) for x in cfg(f)):
         p = ln.split(None, 3); yield int(p[0], 16), int(p[1]), p[2], p[3] if len(p) > 3 else ''
 
 class Source:
-    def __init__(s, v, ref=None):
+    def __init__(s, v, ref=None, inferred=True):
         s.v = v; s.rom = load(v); s.t = Trace(s.rom); s.assets = assets.find(s.rom)
         s.alt = load(TREES[v]) if TREES[v] and have(TREES[v]) else None
         s.eq = equates(); s.lab = {}; s.note = {}; s.missing = []
@@ -63,11 +63,15 @@ class Source:
             b = a if mp is None else mp.get(a, a if a >= 0x05e000 and a < 0x060000 else None)
             if b is not None: s.lab[b] = n; s.note[b] = c
         s.plain = []
-        for a, n, nm, c in plain():
+        for a, n, nm, c in plain(('data.txt', 'inferred.txt') if inferred else ('data.txt',)):
             b = a if mp is None else mp.get(a, a if 0x05e000 <= a < 0x060000 else None)
             if b is None and ref:       # reached through a constant or not matched: same bytes, found once
                 k = ref.rom[pc(a):pc(a)+n]; i = s.rom.find(k)
                 if i >= 0 and s.rom.find(k, i + 1) < 0: b = snes(i)
+                near = next((q for q in (x for d in range(1, 1024) for x in (a - d, a + d)) if q in mp), None)
+                if b is None and near:      # same bytes at the same distance from the nearest matched address
+                    q = mp[near] + a - near
+                    if q & 0x8000 and s.rom[pc(q):pc(q)+n] == k: b = q
             if b is None: s.missing.append(nm)
             else: s.plain.append((b, n, nm, c))
         s.layout()

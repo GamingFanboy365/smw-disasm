@@ -151,6 +151,11 @@ No level, graphics, sound or text changes. (E1's text is the same too.) The work
 
 - Player acceleration values are scaled by about 1.25 (for example `$0100` → `$0140`, `$0400` → `$0500`), and
   slower-than-one-pixel movement now goes through the hardware multiplier (`00DC51`).
+- The player's table speeds are 25% higher per frame: 20, 36 and 48 become 25, 45 and 60 (`PlayerTopSpeed`). Speeding up
+  and slowing down are raised too. Thrown items go from 46 and 52 to 55 and 62.
+- Jump take-off speeds are not changed (`PlayerGroundControl_PlayerYSpeed`). Gravity is instead: 3, 4, 5 and 6 become
+  3.45, 4.6, 5.75 and 6.9, so its table needs a fraction byte (before `00D76D`).
+- Walking steps are shown for longer at most speeds (`PlayerWalkFrameTime`; E1 adjusts them again).
 - One unit of the level timer lasts 34 frames instead of 40 (`008D8A`, `008E2D`).
 - Dozens of durations are shortened, among them bosses, the goal walk, and generators.
 - Two pieces of sprite code that skipped every other frame use a finer pattern (`01CA79`, `02FDE0`).
@@ -171,6 +176,7 @@ No level, graphics, sound or text changes. (E1's text is the same too.) The work
 - The intro message moves on by itself after a delay (`05B110` in SS).
 - Start+Select no longer leaves a beaten level; the routine is gone (`00A25B`).
 - Castle scenes can be hurried along with a button (`0CC951`).
+- The coloured blocks in the Switch Palace message sit 8 pixels lower (`DrawSwitchMessageBlocks_X`; the table holds X and Y).
 - Two-player games lose the control for trading lives on the map (`048366`).
 - Yoshi's Island 4's second room (level 1BE) loses a message box, and the Switch Palace text no longer says that
   progress is saved. That is the only text change.

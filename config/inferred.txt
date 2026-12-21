@@ -1,0 +1,758 @@
+# Written by tools/infer.py: what a table holds, from the code that reads it. Do not edit; put corrections in data.txt.
+008649 7 ClearLayer3_DMAP1 To: DMAP1.
+008A16 7 UploadLevelTiles_DMAP1 To: DMAP1.
+008A1D 7 UploadLevelTiles_DMAP12 To: DMAP1.
+008A24 7 UploadLevelTiles_DMAP13 To: DMAP1.
+008A2B 7 UploadLevelTiles_DMAP14 To: DMAP1.
+008A32 7 UploadLevelTiles_DMAP15 To: DMAP1.
+008A39 7 UploadLevelTiles_DMAP16 To: DMAP1.
+008A40 7 UploadLevelTiles_DMAP17 To: DMAP1.
+008A47 7 UploadLevelTiles_DMAP18 To: DMAP1.
+008D90 7 UploadStatusBarBorder_DMAP1 To: DMAP1.
+008D97 7 UploadStatusBarBorder_DMAP12 To: DMAP1.
+008D9E 7 UploadStatusBarBorder_DMAP13 To: DMAP1.
+008DA5 7 UploadStatusBarBorder_DMAP14 To: DMAP1.
+008DE7 7 UploadStatusBar_DMAP1 To: DMAP1.
+008DEE 7 UploadStatusBar_DMAP12 To: DMAP1.
+008DF9 5 DrawReserveItem_Tile To: sprite buffer, tile.
+008DFE 3 DrawReserveItem_Attributes To: sprite buffer, attributes.
+0090D1 52 DrawLevelIntroLetter_Tile To: sprite buffer, tile.
+009105 52 DrawLevelIntroLetter_Tile2 To: sprite buffer, tile.
+009139 49 DrawLevelIntroLetter_Attributes To: sprite buffer, attributes.
+00916A 49 DrawLevelIntroLetter_Attributes2 To: sprite buffer, attributes.
+009249 7 UploadPalette_DMAP2 To: DMAP2.
+009277 12 SetupWindowHDMA_DMAP7 To: DMAP7.
+009313 5 SetupLayerScrollHDMA_DMAP5 To: DMAP5.
+009318 5 SetupLayerScrollHDMA_DMAP6 To: DMAP6.
+00931D 5 SetupLayerScrollHDMA_DMAP7 To: DMAP7.
+009389 4 GameMode_00_X To: sprite buffer, X.
+00938D 4 GameMode_00_Tile To: sprite buffer, tile.
+009460 8 GameMode_19_StripeImage To: StripeImage.
+009891 24 UploadMode7BossTiles_VMADDL To: VMADDL.
+00A06B 14 GameMode_0C_Layer1X To: Layer1X.
+00A079 14 GameMode_0C_Layer1Y To: Layer1Y.
+00A521 4 UploadMapTilemapPart_VMADDH To: VMADDH.
+00A525 4 UploadMapTilemapPart_A1TH1 To: A1TH1.
+00A586 7 UploadMapTilemapPart_DMAP1 To: DMAP1.
+00A58D 7 UploadMapTilemapPart_DMAP12 To: DMAP1.
+00A611 12 ResumeLevelMusic_PlayerY To: PlayerY.
+00A9D2 4 UploadSpriteGraphics_VMADDH To: VMADDH.
+00A9D6 4 UploadSpriteGraphics_VMADDH2 To: VMADDH.
+00AE44 3 UploadBackdropColour_COLDATA To: COLDATA.
+00B60C 32 UploadFlashingColour_CGDATACGDATA To: CGDATA; CGDATA.
+00BEA8 4 ChangeBlock_Layer1PtrLayer1Ptr To: Layer1Ptr; Layer1Ptr. Also read by LoadObjects.
+00CC5C 12 DebugMoveAxis_PlayerX To: PlayerX.
+00D18D 2 PlayerState_05_PlayerXSpeed To: PlayerXSpeed.
+00D18F 3 PlayerState_05_PlayerYSpeed To: PlayerYSpeed.
+00D201 2 PlayerState_06_PlayerX To: PlayerX.
+00D2BD 16 PlayerGroundControl_PlayerYSpeed To: PlayerYSpeed.
+00D7A5 10 HandleCapeFlight_PlayerYSpeed To: PlayerYSpeed.
+00D7AF 10 HandleCapeFlight_PlayerYSpeed2 To: PlayerYSpeed.
+00D984 4 PlayerSwimControl_PlayerYSpeed To: PlayerYSpeed.
+00DABB 2 PlayerControl_PlayerYSpeed To: PlayerYSpeed.
+00DADF 18 PlayerControl_PlayerXSpeed To: PlayerXSpeed.
+00E18C 2 DrawPlayer_Attributes To: sprite buffer, attributes.
+00E2B9 4 DrawPlayer_Attributes2 To: sprite buffer, attributes.
+00E913 12 MovePlayerByConveyor_PlayerX To: PlayerX.
+00E91F 12 MovePlayerByConveyor_PlayerY To: PlayerY.
+00EABB 2 PlayerWallRun_PlayerXSpeed To: PlayerXSpeed.
+00EABD 4 PlayerWallRun_PlayerX To: PlayerX.
+00F0F8 8 HitBlockContents_BlockX To: BlockX.
+00F3E5 4 EnterHorizontalPipe_FreezeSprites To: FreezeSprites.
+00F6AD 6 ScrollVertically_Layer1Y To: Layer1Y.
+00F8E8 10 NMI_PlayerY To: PlayerY. Also read by KeepPlayerInBossArena, SetupMode7BossRoom.
+00FBA4 8 GoalItemMain_Tile To: sprite buffer, tile.
+018335 4 SpriteInit_2C_SpriteAttributes To: SpriteAttributes.
+01834C 2 SpriteInit_B0_SpriteXSpeed To: SpriteXSpeed.
+0183A0 4 SpriteInit_4C_SpriteState To: SpriteState.
+0183B3 2 SpriteInit_8F_SpriteState To: SpriteState.
+0183EF 3 SetWallFollowerSpeed_SpriteXSpeedSpriteYSpeed To: SpriteXSpeed; SpriteYSpeed.
+018466 2 SpriteInit_3E_SpriteAttributes To: SpriteAttributes.
+0188EC 4 SpriteMain_00_SpriteXSpeed To: SpriteXSpeed. Also read by SpriteMain_08, UpdateBobOmbFuse.
+018CBA 2 SpriteMain_0B_SpriteYSpeed To: SpriteYSpeed.
+018DC7 16 DrawGoombaWings_X To: sprite buffer, X.
+018DD7 8 DrawGoombaWings_Y To: sprite buffer, Y.
+018DDF 2 DrawGoombaWings_Attributes To: sprite buffer, attributes.
+018DE1 4 DrawGoombaWings_Tile To: sprite buffer, tile.
+018DE5 4 DrawGoombaWings_Size To: sprite buffer, size bit and ninth bit of X.
+018E6E 4 SpriteMain_1A_SpriteYSpeed To: SpriteYSpeed.
+018E72 4 SpriteMain_1A_SpriteTimerA To: SpriteTimerA.
+018FC7 8 SpriteMain_1C_SpriteAttributes To: SpriteAttributes.
+018FCF 8 SpriteMain_1C_SpriteFrame To: SpriteFrame.
+018FD7 8 SpriteMain_1C_SpriteXSpeed To: SpriteXSpeed.
+018FDF 8 SpriteMain_1C_SpriteYSpeed To: SpriteYSpeed.
+01902E 2 SpriteMoveWithGravity_SpriteYSpeed To: SpriteYSpeed.
+019030 2 SpriteMoveWithGravity_SpriteYSpeed2 To: SpriteYSpeed.
+019134 4 SetBlockedBit_SpriteBlocked To: SpriteBlocked.
+019285 3 SpriteBlockCollision_SpriteXHigh To: SpriteXHigh.
+0192C5 2 SpriteFloorCeilingCheck_SpriteXLow To: SpriteXLow.
+0192C7 2 SpriteFloorCeilingCheck_SpriteXHigh To: SpriteXHigh.
+01961C 8 UpdateBobOmbFuse_SpriteID To: SpriteID.
+0197AD 2 UpdateBobOmbFuse_SpriteXSpeed To: SpriteXSpeed.
+0197AF 38 HalveXSpeed_SpriteYSpeed To: SpriteYSpeed.
+019A26 4 SpriteStatus_0A_Attributes To: sprite buffer, attributes.
+019A4E 4 SpriteStatus_04_Tile To: sprite buffer, tile.
+019B83 252 DrawSpriteTilesAtOffset_TileTile To: sprite buffer, tile; sprite buffer, tile. Also read by DrawSprite16x16WithFlip, DrawSprite16x32, DrawSprite16x32UpsideDown.
+019CD3 4 DrawSpriteTilesAtOffset_X To: sprite buffer, X.
+019CD7 4 DrawSpriteTilesAtOffset_Y To: sprite buffer, Y.
+019CDB 24 DrawSpriteTilesAtOffset_Attributes To: sprite buffer, attributes.
+019E10 4 DrawWingTile_X To: sprite buffer, X.
+019E18 4 DrawWingTile_Y To: sprite buffer, Y.
+019E1C 4 DrawWingTile_Tile To: sprite buffer, tile.
+019E20 4 DrawWingTile_Attributes To: sprite buffer, attributes.
+019E24 4 DrawWingTile_Size To: sprite buffer, size bit and ninth bit of X.
+019F5B 6 CarrySpriteWithPlayer_SpriteXLow To: SpriteXLow.
+019F61 6 CarrySpriteWithPlayer_SpriteXHigh To: SpriteXHigh.
+019F67 2 CarriedSpriteMain_SpriteXLow To: SpriteXLow.
+019F69 2 CarriedSpriteMain_SpriteXHigh To: SpriteXHigh.
+019F6B 6 CarriedSpriteMain_SpriteXSpeed To: SpriteXSpeed. Also read by GrabOrBounce.
+019F99 2 CarriedSpriteMain_SpriteXSpeed2 To: SpriteXSpeed.
+01A35A 7 StunnedSpriteByID_SpriteFrame To: SpriteFrame.
+01A363 2 GetSpriteDrawInfo_SpriteOffscreenY To: SpriteOffscreenY.
+01A6D7 2 SpriteMain_00_SpriteXSpeed2 To: SpriteXSpeed.
+01A778 2 KoopaEntersShell_SpriteXLow To: SpriteXLow.
+01A77A 2 KoopaEntersShell_SpriteXHigh To: SpriteXHigh.
+01A7C9 19 PlayerHitboxContact_SpriteID To: SpriteID. Also read by HitSpriteFromBelow, YoshiMouthState.
+01A839 2 KillSpriteInChain_SpriteXSpeed To: SpriteXSpeed.
+01AB2D 4 PushPlayerAway_PlayerX To: PlayerX.
+01AF40 5 ThwompDraw_X To: sprite buffer, X.
+01AF45 5 ThwompDraw_Y To: sprite buffer, Y.
+01AF4F 5 ThwompDraw_Attributes To: sprite buffer, attributes.
+01B012 2 SpriteInit_17_SpriteXSpeed To: SpriteXSpeed.
+01B01D 2 SpriteMain_15_SpriteXSpeed To: SpriteXSpeed.
+01B01F 4 SpriteMain_15_SpriteYSpeed To: SpriteYSpeed.
+01B023 2 KickStunnedSprite_SpriteXSpeed To: SpriteXSpeed.
+01B025 4 SpriteMain_15_SpriteYSpeed2 To: SpriteYSpeed.
+01B029 8 SpriteMain_15_SpriteXSpeed2 To: SpriteXSpeed.
+01B1B1 3 SpriteMain_18_SpriteYSpeed To: SpriteYSpeed.
+01B212 4 SpriteInit_A4_SpriteXSpeed To: SpriteXSpeed.
+01B268 2 SpriteMain_55_SpriteYSpeed To: SpriteYSpeed.
+01B383 18 DrawPlatformByID_Tile To: sprite buffer, tile.
+01B4F9 6 SolidSpriteTop_PlayerX To: PlayerX.
+01B4FF 6 SolidSpriteTop_PlayerX2 To: PlayerX.
+01B65A 4 SpriteMain_A4_X To: sprite buffer, X.
+01B65E 4 SpriteMain_A4_Y To: sprite buffer, Y.
+01B662 4 SpriteMain_A4_Attributes To: sprite buffer, attributes.
+01B6A3 2 TurnBlockBridgeExtend_SpriteTimerA To: SpriteTimerA. Also read by HorizontalBridgeExtend.
+01B93C 2 SpriteInit_24_SpriteXSpeed To: SpriteXSpeed.
+01B969 10 SpriteMain_22_SpriteFrame To: SpriteFrame.
+01B973 10 SpriteMain_22_SpriteAttributes To: SpriteAttributes.
+01BA97 16 SpriteMain_54_X To: sprite buffer, X.
+01BAB7 21 SpriteMain_54_Tile To: sprite buffer, tile.
+01BC34 4 SpriteMain_20_SpriteAttributes To: SpriteAttributes.
+01BE69 3 SpriteMain_1F_SpriteFrame To: SpriteFrame.
+01BE6C 2 SpriteMain_1F_X To: sprite buffer, X.
+01C0A5 2 SpriteMain_7B_SpriteYSpeed To: SpriteYSpeed.
+01C1EE 2 SpriteMain_7D_SpriteYSpeed To: SpriteYSpeed.
+01C313 4 StunnedSpriteByID_SpriteID To: SpriteID. Also read by SpriteMain_81, YoshiMouthState.
+01C345 4 SpriteMain_21_Attributes To: sprite buffer, attributes.
+01C609 13 PowerupDraw_Tile To: sprite buffer, tile.
+01C616 4 PowerupDraw_Attributes To: sprite buffer, attributes.
+01C6E6 2 SpriteMain_77_SpriteXSpeed To: SpriteXSpeed.
+01C6EA 3 SpriteMain_77_SpriteYSpeed To: SpriteYSpeed.
+01C9B7 4 SpriteMain_5F_X To: sprite buffer, X.
+01C9BB 4 SpriteMain_5F_Tile To: sprite buffer, tile.
+01CEB0 4 SpriteMain_29_SpriteFrame To: SpriteFrame.
+01D057 2 WallBossSpitFire_SpriteXLow To: SpriteXLow.
+01D0BE 2 WallBossSpitFire_SpriteXSpeed To: SpriteXSpeed.
+01D12E 16 SpriteMain_29_SpriteYSpeed To: SpriteYSpeed.
+01D439 9 SpriteMain_34_SpriteOAMIndex To: SpriteOAMIndex.
+01D442 4 SpriteMain_34_X To: sprite buffer, X.
+01D446 4 SpriteMain_34_Tile To: sprite buffer, tile.
+01D44A 4 SpriteMain_34_Attributes To: sprite buffer, attributes.
+01D4E7 2 SpriteMain_3F_SpriteXSpeed To: SpriteXSpeed. Also read by SpriteMain_29.
+01D4EB 16 SpriteMain_3F_SpriteXSpeed2 To: SpriteXSpeed.
+01D55E 16 SpriteMain_3F_SpriteFrame To: SpriteFrame.
+01D56E 16 SpriteMain_3F_SpriteFacing To: SpriteFacing.
+01D57E 16 SpriteMain_3F_SpriteXLow To: SpriteXLow.
+01D58E 16 SpriteMain_3F_SpriteXHigh To: SpriteXHigh.
+01D59E 16 SpriteMain_3F_SpriteYLow To: SpriteYLow.
+01D5AE 2 SpriteMain_3F_SpriteID To: SpriteID.
+01DB5A 2 SpriteMain_B4_SpriteXSpeed To: SpriteXSpeed.
+01DB96 4 GrinderDraw_X To: sprite buffer, X.
+01DB9A 4 GrinderDraw_Y To: sprite buffer, Y.
+01DB9E 4 GrinderDraw_Attributes To: sprite buffer, attributes.
+01DC09 2 LineFuzzyDraw_Attributes To: sprite buffer, attributes.
+01DC3B 4 LineGrinderDraw_X To: sprite buffer, X.
+01DC3F 4 LineGrinderDraw_Y To: sprite buffer, Y.
+01DC43 4 LineGrinderDraw_Attributes To: sprite buffer, attributes.
+01DC47 4 LineRopeDraw_Tile To: sprite buffer, tile.
+01DD11 64 LineGuidedFindLine_SpriteYSpeed To: SpriteYSpeed.
+01DD51 63 LineGuidedFindLine_SpriteXSpeed To: SpriteXSpeed.
+01DD90 1 SpriteInit_82_SpriteXLow To: SpriteXLow.
+01DD99 1 SpriteInit_82_SpriteYLow To: SpriteYLow.
+01DDA2 10 SpriteInit_82_SpriteFacing To: SpriteFacing.
+01DE11 4 SpriteMain_82_SpriteXSpeed To: SpriteXSpeed.
+01DE15 4 SpriteMain_82_SpriteYSpeed To: SpriteYSpeed.
+01DEE3 36 BonusBlockDraw_TileTileTileTile To: sprite buffer, tile; sprite buffer, tile; sprite buffer, tile; sprite buffer, tile.
+01DF07 9 BonusBlockDraw_Attributes To: sprite buffer, attributes.
+01E07B 22 PodobooSetJumpSpeed_SpriteTimerC To: SpriteTimerC.
+01E190 4 SpriteMain_33_Tile To: sprite buffer, tile.
+01E194 4 SpriteMain_33_Attributes To: sprite buffer, attributes.
+01E35F 2 SpriteMain_4D_SpriteFrame To: SpriteFrame.
+01E38F 2 SpriteMain_4D_SpriteXSpeed To: SpriteXSpeed.
+01E43C 2 SpriteMain_30_X To: sprite buffer, X.
+01E611 9 SpriteMain_2F_SpriteFrame To: SpriteFrame.
+01E76F 16 LakituCloudDraw_X To: sprite buffer, X.
+01E77F 20 LakituCloudDraw_Y To: sprite buffer, Y.
+01E793 17 SpriteMain_87_SpriteYLow To: SpriteYLow.
+01E985 4 LakituCloudDraw_Tile To: sprite buffer, tile.
+01EA17 2 SpawnYoshi_SpriteXSpeed To: SpriteXSpeed.
+01EBBE 2 YoshiSpriteContact_SpriteXSpeed To: SpriteXSpeed.
+01EBC0 2 SpriteMain_35_PlayerXSpeed To: PlayerXSpeed.
+01EBC2 8 SpriteMain_35_SpriteFrame To: SpriteFrame.
+01EC5B 2 SpriteMain_35_SpriteXSpeed To: SpriteXSpeed.
+01EC5D 2 SpriteMain_35_SpriteXLow To: SpriteXLow.
+01EC5F 2 SpriteMain_35_SpriteXHigh To: SpriteXHigh.
+01EDE2 2 PlacePlayerOnYoshiY_PlayerY To: PlayerY.
+01EDF1 2 AnimateYoshi_SpriteXLow To: SpriteXLow.
+01EDF3 2 AnimateYoshi_SpriteXHigh To: SpriteXHigh.
+01EDF9 13 YoshiDrawBody_SpriteFrame To: SpriteFrame.
+01EE06 13 YoshiDrawBody_SpriteFrame2 To: SpriteFrame.
+01EE13 26 YoshiDrawBody_SpriteXLow To: SpriteXLow.
+01EE2D 26 YoshiDrawBody_SpriteXHigh To: SpriteXHigh.
+01EE47 13 YoshiDrawBody_SpriteYLow To: SpriteYLow.
+01EE54 13 YoshiDrawBody_Y To: sprite buffer, Y.
+01F301 4 YoshiMouthState_SpriteXSpeed To: SpriteXSpeed.
+01F305 2 YoshiMouthState_SpriteXLow To: SpriteXLow.
+01F307 2 YoshiMouthState_SpriteXHigh To: SpriteXHigh.
+01F3D9 2 YoshiMouthState_SpriteFrame To: SpriteFrame.
+01F88C 2 SpriteInit_38_SpriteXSpeed To: SpriteXSpeed.
+01F8D1 4 SpriteMain_28_SpriteFrame To: SpriteFrame.
+01FA37 3 SpriteMain_28_Tile To: sprite buffer, tile.
+01FA3A 3 SpriteMain_28_Attributes To: sprite buffer, attributes.
+01FA4C 2 SpriteMain_A7_Attributes To: sprite buffer, attributes.
+01FA4E 4 SpriteMain_A7_Tile To: sprite buffer, tile.
+01FA52 4 SpriteMain_A7_Attributes2 To: sprite buffer, attributes.
+01FA56 2 SpriteMain_A7_SpriteXSpeed To: SpriteXSpeed.
+01FADD 8 SpriteMain_29_SpriteXSpeed To: SpriteXSpeed.
+01FAE5 16 SpriteMain_29_SpriteFrame2 To: SpriteFrame.
+01FD95 16 SpriteMain_29_SpriteFrame3 To: SpriteFrame.
+01FDA5 2 TiltBossThrowBall_SpriteXLow To: SpriteXLow.
+01FDF3 96 TiltBossDraw_X To: sprite buffer, X.
+01FE53 48 TiltBossDraw_Y To: sprite buffer, Y.
+01FE83 48 TiltBossDraw_Tile To: sprite buffer, tile.
+01FEB3 3 TiltBossDraw_Tile2 To: sprite buffer, tile.
+01FEB6 6 TiltBossDraw_SizeAttributes To: sprite buffer, size bit and ninth bit of X; sprite buffer, attributes.
+01FF53 4 TiltBossDrawFall_Tile To: sprite buffer, tile.
+01FF57 4 TiltBossDrawFall_Attributes To: sprite buffer, attributes.
+028072 10 BobOmbExplosion_X To: sprite buffer, X.
+02807C 10 BobOmbExplosion_Y To: sprite buffer, Y.
+028178 87 DrawBossRoomBackSprites_X To: sprite buffer, X.
+0281CF 87 DrawBossRoomBackSprites_Y To: sprite buffer, Y.
+028226 87 DrawBossRoomBackSprites_Tile To: sprite buffer, tile.
+0288C5 17 SpawnBlockContents_SpriteStatus To: SpriteStatus.
+0288D6 3 SpawnBlockContents_SpriteID To: SpriteID.
+0288D9 3 SpawnBlockContents_SpriteStatus2 To: SpriteStatus.
+028A42 2 SpawnBlockContents_SpriteAttributes To: SpriteAttributes.
+028B84 8 MinorSprite_01_Tile To: sprite buffer, tile.
+028B8C 8 MinorSprite_01_Attributes To: sprite buffer, attributes.
+028C6A 4 MinorSprite_0B_Tile To: sprite buffer, tile.
+028CB8 12 MinorSprite_0A_Tile To: sprite buffer, tile.
+028D42 13 MinorSprite_07_Tile To: sprite buffer, tile.
+028DD7 4 MinorSprite_06_Tile To: sprite buffer, tile.
+028ECC 6 MinorSprite_02_Tile To: sprite buffer, tile.
+028F2B 4 MinorSprite_04_Tile To: sprite buffer, tile.
+0290D6 4 RunBounceBlock_PlayerYSpeed To: PlayerYSpeed.
+0290DA 4 RunBounceBlock_PlayerXSpeed To: PlayerXSpeed.
+0291F0 8 BounceBlockDraw_Tile To: sprite buffer, tile.
+029392 2 HitSpriteFromBelow_SpriteXSpeed To: SpriteXSpeed.
+0296D8 7 RunSmokeSprite_Tile To: sprite buffer, tile.
+029922 5 RunSmokeSprite_Tile2 To: sprite buffer, tile.
+029C33 11 ExtSprite_0F_Tile To: sprite buffer, tile.
+029D6E 12 ExtSprite_09_X To: sprite buffer, X.
+029D86 12 ExtSprite_09_Tile To: sprite buffer, tile.
+029D92 3 ExtSprite_09_Attributes To: sprite buffer, attributes.
+029D95 4 ExtSprite_09_Size To: sprite buffer, size bit and ninth bit of X.
+029E82 4 ExtSprite_07_Tile To: sprite buffer, tile.
+029EEA 4 ExtSprite_12_X To: sprite buffer, X.
+02A151 2 FireballHitsSprites_SpriteXSpeed To: SpriteXSpeed.
+02A15B 4 DrawFireballForRoom_Tile To: sprite buffer, tile. Also read by DrawFireballInSlot.
+02A15F 4 DrawFireballForRoom_Attributes To: sprite buffer, attributes. Also read by DrawFireballInSlot.
+02A163 4 HammerDraw_Tile To: sprite buffer, tile.
+02A167 4 HammerDraw_Attributes To: sprite buffer, attributes.
+02A217 2 ExtSprite_03_Tile To: sprite buffer, tile.
+02A2DF 8 BoneDraw_Tile To: sprite buffer, tile.
+02A2E7 8 BoneDraw_Attributes To: sprite buffer, attributes.
+02A347 4 ExtSprite_01_Tile To: sprite buffer, tile.
+02A34B 4 ExtSprite_01_Attributes To: sprite buffer, attributes.
+02AD4C 22 RunScoreSprite_Tile To: sprite buffer, tile.
+02AD62 22 RunScoreSprite_Tile2 To: sprite buffer, tile.
+02AF2D 3 SpawnRotatingPlatforms_SpriteFrame To: SpriteFrame.
+02AF87 5 SpawnEerieGroup_SpriteXLow To: SpriteXLow.
+02AF8C 5 SpawnEerieGroup_SpriteXHigh To: SpriteXHigh.
+02AF91 5 SpawnEerieGroup_SpriteYSpeed To: SpriteYSpeed.
+02AF96 5 SpawnEerieGroup_SpriteState To: SpriteState.
+02AF9B 2 SpawnEerieGroup_SpriteXSpeed To: SpriteXSpeed.
+02B0FA 9 GeneratorSpawnBulletBill_SpriteXLow To: SpriteXLow.
+02B103 9 GeneratorSpawnBulletBill_SpriteYLow To: SpriteYLow.
+02B10C 9 GeneratorSpawnBulletBill_SpriteState To: SpriteState.
+02B153 4 RunGenerator_SpriteXLow To: SpriteXLow.
+02B157 4 RunGenerator_SpriteXSpeed To: SpriteXSpeed.
+02B1B8 2 RunGenerator_SpriteXLow2 To: SpriteXLow.
+02B1BA 2 RunGenerator_SpriteXHigh To: SpriteXHigh.
+02B25A 3 RunGenerator_SpriteStateSpriteXHigh To: SpriteState; SpriteXHigh.
+02B25D 6 RunGenerator_SpriteXSpeed2 To: SpriteXSpeed.
+02B264 1 RunGenerator_SpriteYSpeed To: SpriteYSpeed.
+02B2D0 2 RunGenerator_SpriteXLow3 To: SpriteXLow.
+02B2D2 2 RunGenerator_SpriteXHigh2 To: SpriteXHigh.
+02B2D4 2 RunGenerator_SpriteXSpeed3 To: SpriteXSpeed.
+02B325 4 RunGenerator_SpriteXSpeed4 To: SpriteXSpeed.
+02B657 4 PokeyMain_SpriteState To: SpriteState.
+02B65B 4 PokeyMain_SpriteState2 To: SpriteState.
+02B65F 4 PokeyMain_X To: sprite buffer, X.
+02B663 2 PokeyMain_SpriteXSpeed To: SpriteXSpeed.
+02B824 5 PokeyRemoveSegment_SpriteState To: SpriteState.
+02B8BA 2 TorpedoTedMain_SpriteXSpeed To: SpriteXSpeed.
+02B8F0 5 TorpedoTedDraw_XX To: sprite buffer, X; sprite buffer, X.
+02B8F5 2 TorpedoTedDraw_Attributes To: sprite buffer, attributes.
+02BB0B 4 YoshiDrawWing_X To: sprite buffer, X.
+02BB13 4 YoshiDrawWing_Y To: sprite buffer, Y.
+02BB17 4 YoshiDrawWing_Tile To: sprite buffer, tile.
+02BB1B 4 YoshiDrawWing_Attributes To: sprite buffer, attributes.
+02BB1F 4 YoshiDrawWing_Size To: sprite buffer, size bit and ninth bit of X.
+02BB88 6 DolphinMain_SpriteXSpeed To: SpriteXSpeed.
+02BC0E 2 DolphinDraw_Tile To: sprite buffer, tile.
+02BC10 2 DolphinDraw_Tile2 To: sprite buffer, tile.
+02BC12 2 DolphinDraw_Tile3 To: sprite buffer, tile.
+02BC8F 8 WallFollowerMain_SpriteXSpeed To: SpriteXSpeed.
+02BC97 8 WallFollowerMain_SpriteYSpeed To: SpriteYSpeed.
+02BC9F 8 WallFollowerMain_SpriteXSpeed2 To: SpriteXSpeed.
+02BCA7 8 WallFollowerMain_SpriteYSpeed2 To: SpriteYSpeed.
+02BCB7 16 WallFollowerMain_SpriteFrame To: SpriteFrame.
+02BCC7 16 WallFollowerMain_SpriteAttributes To: SpriteAttributes.
+02BCD7 4 UrchinDraw_SpriteFrame To: SpriteFrame.
+02BE4C 2 WallFollowerDraw_Attributes To: sprite buffer, attributes.
+02BE8D 4 WallFollowerDraw_X To: sprite buffer, X.
+02BE91 4 WallFollowerDraw_Y To: sprite buffer, Y.
+02BE95 8 WallFollowerDraw_Tile To: sprite buffer, tile.
+02BE9D 8 WallFollowerDraw_Attributes2 To: sprite buffer, attributes.
+02BEA5 8 WallFollowerDraw_X2 To: sprite buffer, X.
+02BEAD 8 WallFollowerDraw_Y2 To: sprite buffer, Y.
+02BF49 5 UrchinDraw_X To: sprite buffer, X.
+02BF4E 5 UrchinDraw_Y To: sprite buffer, Y.
+02BF53 5 UrchinDraw_Attributes To: sprite buffer, attributes.
+02BF58 4 UrchinDraw_Tile To: sprite buffer, tile.
+02C132 4 ChuckMain_SpriteTimerA To: SpriteTimerA.
+02C136 4 ChuckMain_SpriteFrame To: SpriteFrame.
+02C194 2 ChuckThrowRock_SpriteXLow To: SpriteXLow.
+02C196 2 ChuckThrowRock_SpriteXHigh To: SpriteXHigh.
+02C198 2 ChuckThrowRock_SpriteXSpeed To: SpriteXSpeed.
+02C228 2 ChuckMain_SpriteYSpeed To: SpriteYSpeed.
+02C3B3 4 ChuckMain_SpriteTimerA2 To: SpriteTimerA.
+02C3B7 4 ChuckMain_SpriteFrame2 To: SpriteFrame.
+02C3BB 16 ChuckMain_SpriteFrame3 To: SpriteFrame.
+02C4B5 8 ChuckMain_SpriteFrame4 To: SpriteFrame.
+02C57E 2 ChuckSplit_SpriteXSpeed To: SpriteXSpeed.
+02C580 2 ChuckMain_SpriteXSpeed To: SpriteXSpeed.
+02C69F 4 ChuckMain_SpriteXSpeed2 To: SpriteXSpeed.
+02C6A3 4 ChuckMain_SpriteFrame5 To: SpriteFrame.
+02C73D 6 ChuckMain_SpriteFrame6 To: SpriteFrame.
+02C743 7 ChuckMain_SpriteTimerA3 To: SpriteTimerA.
+02C79B 2 ChuckPlayerContact_PlayerXSpeed To: PlayerXSpeed.
+02C830 26 ChuckDrawHead_X To: sprite buffer, X.
+02C84A 26 ChuckDrawHead_Y To: sprite buffer, Y.
+02C87E 7 ChuckDrawHead_Tile To: sprite buffer, tile.
+02C885 7 ChuckDrawHead_Attributes To: sprite buffer, attributes.
+02C909 52 ChuckDrawBody_X To: sprite buffer, X.
+02C93D 52 ChuckDrawBody_X2 To: sprite buffer, X.
+02C971 26 ChuckDrawBody_Y To: sprite buffer, Y.
+02C98B 26 ChuckDrawBody_Tile To: sprite buffer, tile.
+02C9A5 26 ChuckDrawBody_Tile2 To: sprite buffer, tile.
+02C9BF 26 ChuckDrawBody_Attributes To: sprite buffer, attributes.
+02C9D9 26 ChuckDrawBody_Attributes2 To: sprite buffer, attributes.
+02C9F3 26 ChuckDrawBody_Size To: sprite buffer, size bit and ninth bit of X.
+02CA93 2 ChuckDrawArms_X To: sprite buffer, X.
+02CA95 2 ChuckDrawArms_X2 To: sprite buffer, X.
+02CA97 2 ChuckDrawArms_Tile To: sprite buffer, tile.
+02CA99 2 ChuckDrawArms_Y To: sprite buffer, Y.
+02CA9B 2 ChuckDrawArms_Size To: sprite buffer, size bit and ninth bit of X.
+02CAFA 2 ChuckDrawArms_Attributes To: sprite buffer, attributes.
+02CB90 6 ChuckDrawShovel_X To: sprite buffer, X.
+02CB96 2 ChuckDrawShovel_Attributes To: sprite buffer, attributes.
+02CB98 3 ChuckDrawShovel_Y To: sprite buffer, Y.
+02CB9B 3 ChuckDrawShovel_Tile To: sprite buffer, tile.
+02CB9E 3 ChuckDrawShovel_Size To: sprite buffer, size bit and ninth bit of X.
+02CCB1 4 WingedCageDraw_X To: sprite buffer, X.
+02CCB5 4 WingedCageDraw_Y To: sprite buffer, Y.
+02CD35 8 FlatSwitchMain_X To: sprite buffer, X.
+02CD3D 8 FlatSwitchMain_Y To: sprite buffer, Y.
+02CD45 8 FlatSwitchMain_Tile To: sprite buffer, tile.
+02CD4D 8 FlatSwitchMain_Attributes To: sprite buffer, attributes.
+02CD55 4 FlatSwitchMain_Attributes2 To: sprite buffer, attributes.
+02CDFF 8 WallSpringboardMain_PlayerYSpeed To: PlayerYSpeed.
+02CE07 8 WallSpringboardPlayerContact_PlayerYSpeed To: PlayerYSpeed.
+02D1F1 2 YoshiFindBerryInFront_SpriteFrame To: SpriteFrame.
+02D376 2 GetSpriteDrawInfo_Bank2_SpriteOffscreenY To: SpriteOffscreenY.
+02D57F 8 WigglerMain_SoundPort0 To: SoundPort0.
+02D5A4 16 BanzaiBillDraw_X To: sprite buffer, X.
+02D5B4 16 BanzaiBillDraw_Y To: sprite buffer, Y.
+02D5C4 16 BanzaiBillDraw_Tile To: sprite buffer, tile.
+02D5D4 16 BanzaiBillDraw_Attributes To: sprite buffer, attributes.
+02D807 4 BallAndChainDrawBall_X To: sprite buffer, X.
+02D80B 4 BallAndChainDrawBall_Y To: sprite buffer, Y.
+02D80F 4 BallAndChainDrawBall_Attributes To: sprite buffer, attributes.
+02D840 4 RotatingPlatformDraw_X To: sprite buffer, X.
+02D844 4 RotatingPlatformDraw_Tile To: sprite buffer, tile.
+02D8A5 4 BubbleMain_Tile To: sprite buffer, tile.
+02D8A9 4 BubbleMain_Attributes To: sprite buffer, attributes.
+02D8B5 2 BubbleMain_SpriteXSpeed To: SpriteXSpeed.
+02D8B7 2 BubbleMain_SpriteYSpeed To: SpriteYSpeed.
+02D9A1 4 BubbleMain_SpriteID To: SpriteID.
+02D9A5 15 BubbleDraw_X To: sprite buffer, X.
+02D9B4 15 BubbleDraw_Y To: sprite buffer, Y.
+02D9C3 5 BubbleDraw_Tile To: sprite buffer, tile.
+02D9C8 5 BubbleDraw_Attributes To: sprite buffer, attributes.
+02D9CD 5 BubbleDraw_Size To: sprite buffer, size bit and ninth bit of X.
+02DAE9 4 HammerBroDraw_X To: sprite buffer, X.
+02DAED 4 HammerBroDraw_Y To: sprite buffer, Y.
+02DAF1 8 HammerBroDraw_Tile To: sprite buffer, tile.
+02DAF9 4 HammerBroDraw_Size To: sprite buffer, size bit and ninth bit of X.
+02DB54 2 HammerBroPlatformMain_SpriteXSpeed To: SpriteXSpeed.
+02DB58 2 HammerBroPlatformMain_SpriteYSpeed To: SpriteYSpeed.
+02DC0F 8 HammerBroPlatformDraw_X To: sprite buffer, X.
+02DC17 8 HammerBroPlatformDraw_Y To: sprite buffer, Y.
+02DC1F 8 HammerBroPlatformDraw_Tile To: sprite buffer, tile.
+02DC27 8 HammerBroPlatformDraw_Attributes To: sprite buffer, attributes.
+02DC2F 8 HammerBroPlatformDraw_Size To: sprite buffer, size bit and ninth bit of X.
+02DD0C 2 SumoBroMain_SpriteXSpeed To: SpriteXSpeed.
+02DDC6 48 SumoBroDraw_X To: sprite buffer, X.
+02DDF6 24 SumoBroDraw_Y To: sprite buffer, Y.
+02DE0E 24 SumoBroDraw_Tile To: sprite buffer, tile.
+02DE26 24 SumoBroDraw_Size To: sprite buffer, size bit and ninth bit of X.
+02E008 3 VolcanoLotusDraw_Tile To: sprite buffer, tile.
+02E1F9 4 DirectionalCoinsMain_SpriteXSpeed To: SpriteXSpeed.
+02E1FD 4 DirectionalCoinsMain_SpriteYSpeed To: SpriteYSpeed.
+02E30B 2 GasBubbleMain_SpriteXSpeed To: SpriteXSpeed.
+02E30D 2 GasBubbleMain_SpriteYSpeed To: SpriteYSpeed.
+02E372 16 GasBubbleDraw_Tile To: sprite buffer, tile.
+02E382 16 GasBubbleDraw_Attributes To: sprite buffer, attributes.
+02E3A2 4 GasBubbleDraw_X To: sprite buffer, X.
+02E520 4 ScalePlatformChangeBlock_BlockToMake To: BlockToMake.
+02E666 4 MovingHoleDraw_X To: sprite buffer, X.
+02E66A 4 MovingHoleDraw_Tile To: sprite buffer, tile.
+02E66E 4 MovingHoleDraw_Attributes To: sprite buffer, attributes.
+02E74C 2 JumpingFishMain_SpriteXSpeed To: SpriteXSpeed.
+02E835 4 GrowingPipeMain_SpriteYSpeed To: SpriteYSpeed.
+02E9E6 3 PipeLakituDraw_Tile To: sprite buffer, tile.
+02E9E9 3 PipeLakituDraw_Tile2 To: sprite buffer, tile.
+02EB2F 2 SuperKoopaMain_SpriteXSpeed To: SpriteXSpeed.
+02EB89 2 SuperKoopaMain_SpriteXSpeed2 To: SpriteXSpeed.
+02EB8B 2 SuperKoopaMain_SpriteXSpeed3 To: SpriteXSpeed.
+02EC06 72 SuperKoopaDraw_X To: sprite buffer, X.
+02EC4E 36 SuperKoopaDraw_Y To: sprite buffer, Y.
+02EC72 36 SuperKoopaDraw_Tile To: sprite buffer, tile.
+02ECBA 36 SuperKoopaDraw_Size To: sprite buffer, size bit and ninth bit of X.
+02ED7F 3 SkullRaftInit_SpriteXLow To: SpriteXLow.
+02EEB1 2 CoinCloudMain_SpriteYSpeed To: SpriteYSpeed.
+02F031 4 WigglerMain_SpriteXSpeed To: SpriteXSpeed.
+02F108 4 WigglerMain_Y To: sprite buffer, Y.
+02F10C 4 WigglerMain_Tile To: sprite buffer, tile.
+02F2D3 2 WigglerMain_X To: sprite buffer, X.
+02F2D5 2 WigglerMain_X2 To: sprite buffer, X.
+02F340 2 YoshiHouseBirdMain_SpriteXSpeed To: SpriteXSpeed.
+02F3DB 5 YoshiHouseBirdDraw_Tile To: sprite buffer, tile.
+02F3E0 6 YoshiHouseBirdDraw_AttributesAttributes To: sprite buffer, attributes; sprite buffer, attributes.
+02F4E7 2 YoshiHouseFireplaceDraw_Tile To: sprite buffer, tile.
+02F4E9 2 YoshiHouseFireplaceDraw_Tile2 To: sprite buffer, tile.
+02F59E 10 GhostHouseExitDraw_X To: sprite buffer, X.
+02F5B2 10 GhostHouseExitDraw_Y To: sprite buffer, Y.
+02F5BC 10 GhostHouseExitDraw_Tile To: sprite buffer, tile.
+02F5C6 10 GhostHouseExitDraw_Attributes To: sprite buffer, attributes.
+02F619 8 EntranceSignDraw_X To: sprite buffer, X.
+02F621 8 EntranceSignDraw_Y To: sprite buffer, Y.
+02F629 8 EntranceSignDraw_Tile To: sprite buffer, tile.
+02F631 8 EntranceSignDraw_Attributes To: sprite buffer, attributes.
+02F6A0 12 CastleEntranceDoorDraw_X To: sprite buffer, X.
+02F6AC 12 CastleEntranceDoorDraw_Y To: sprite buffer, Y.
+02F6F1 32 GhostHouseEntranceDoor_X To: sprite buffer, X.
+02F711 8 GhostHouseEntranceDoor_Y To: sprite buffer, Y.
+02F719 8 GhostHouseEntranceDoor_Attributes To: sprite buffer, attributes.
+02F721 32 GhostHouseEntranceDoor_Tile To: sprite buffer, tile.
+02F8FC 8 Cluster06Draw_Y To: sprite buffer, Y.
+02F904 8 Cluster06Draw_Tile To: sprite buffer, tile.
+02FA0E 4 ClusterSprite_05_Tile To: sprite buffer, tile.
+02FA12 4 ClusterSprite_05_Attributes To: sprite buffer, attributes.
+02FBBF 8 ClusterSpriteDraw_Tile To: sprite buffer, tile.
+02FDB8 4 ClusterSpriteDraw_Tile2 To: sprite buffer, tile.
+03800E 4 FootballMain_SpriteYSpeed To: SpriteYSpeed.
+0380FA 2 BigBooBossMain_SpriteXSpeed To: SpriteXSpeed.
+038100 2 BigBooBossMain_SpriteYSpeed To: SpriteYSpeed.
+038102 4 BigBooBossMain_SpriteFrame To: SpriteFrame.
+038280 80 BooDraw_X To: sprite buffer, X.
+0382D0 40 BooDraw_Y To: sprite buffer, Y.
+0382F8 80 BooDraw_Tile To: sprite buffer, tile.
+038348 80 BooDraw_Attributes To: sprite buffer, attributes.
+03848A 4 FallingPlatformDraw_X To: sprite buffer, X.
+03848E 4 FallingPlatformDraw_Tile To: sprite buffer, tile.
+0384C6 2 BlurpMain_SpriteXSpeed To: SpriteXSpeed.
+0384C8 2 BlurpMain_SpriteYSpeed To: SpriteYSpeed. Also read by SwooperMain.
+03852B 2 PorcuPufferMain_SpriteXSpeed To: SpriteXSpeed.
+038587 8 PorcuPufferDraw_X To: sprite buffer, X.
+03858F 4 PorcuPufferDraw_Y To: sprite buffer, Y.
+038593 8 PorcuPufferDraw_Tile To: sprite buffer, tile.
+03859B 8 PorcuPufferDraw_Attributes To: sprite buffer, attributes.
+0385F4 2 FlyingTurnBlocksMain_SpriteYSpeed To: SpriteYSpeed.
+038676 10 FlyingTurnBlocksDraw_X To: sprite buffer, X.
+038680 10 FlyingTurnBlocksDraw_Y To: sprite buffer, Y.
+03868A 10 FlyingTurnBlocksDraw_Tile To: sprite buffer, tile.
+038694 10 FlyingTurnBlocksDraw_Attributes To: sprite buffer, attributes.
+03869E 10 FlyingTurnBlocksDraw_Size To: sprite buffer, size bit and ninth bit of X.
+038734 3 LavaPlatformDraw_Tile To: sprite buffer, tile.
+038737 3 LavaPlatformDraw_Attributes To: sprite buffer, attributes.
+03876E 2 MegaMoleMain_SpriteXSpeed To: SpriteXSpeed.
+03882B 8 MegaMoleDraw_X To: sprite buffer, X.
+038833 4 MegaMoleDraw_Y To: sprite buffer, Y.
+038837 8 MegaMoleDraw_Tile To: sprite buffer, tile.
+0388A0 3 SwooperMain_Tile To: sprite buffer, tile.
+0388E2 2 SwooperMain_SpriteXSpeed To: SpriteXSpeed.
+038956 2 SlidingKoopaMain_SpriteXSpeed To: SpriteXSpeed.
+038ABF 2 BowserStatueMain_SpriteXSpeed To: SpriteXSpeed.
+038AC7 2 BowserStatueSpitFire_SpriteXLow To: SpriteXLow.
+038AC9 2 BowserStatueSpitFire_SpriteXHigh To: SpriteXHigh.
+038B25 6 BowserStatueDraw_X To: sprite buffer, X.
+038B2B 3 BowserStatueDraw_Y To: sprite buffer, Y.
+038B2E 6 BowserStatueDraw_Tile To: sprite buffer, tile.
+038B34 3 BowserStatueDraw_Size To: sprite buffer, size bit and ninth bit of X.
+038B37 6 BowserStatueDraw_Attributes To: sprite buffer, attributes.
+038BAA 128 CarrotLiftMain_PlayerY To: PlayerY.
+038C2A 4 CarrotLiftMain_SpriteXSpeed To: SpriteXSpeed.
+038D0C 6 CarrotLiftDraw_X To: sprite buffer, X.
+038D12 6 CarrotLiftDraw_Y To: sprite buffer, Y.
+038D18 6 CarrotLiftDraw_Tile To: sprite buffer, tile.
+038D1E 6 CarrotLiftDraw_Attributes To: sprite buffer, attributes.
+038D66 9 InfoBoxMain_Layer1Y To: Layer1Y.
+038DFF 3 TimedLiftDraw_X To: sprite buffer, X.
+038E02 3 TimedLiftDraw_Y To: sprite buffer, Y.
+038E08 3 TimedLiftDraw_Attributes To: sprite buffer, attributes.
+038E0B 3 TimedLiftDraw_Size To: sprite buffer, size bit and ninth bit of X.
+038E0E 4 TimedLiftDraw_Tile To: sprite buffer, tile.
+038E71 4 MovingCastleBlockMain_SpriteXSpeed To: SpriteXSpeed.
+038E75 4 MovingCastleBlockMain_SpriteTimerA To: SpriteTimerA.
+038EA8 4 MovingCastleBlockDraw_X To: sprite buffer, X.
+038EAC 4 MovingCastleBlockDraw_Y To: sprite buffer, Y.
+038EB0 4 MovingCastleBlockDraw_Tile To: sprite buffer, tile.
+038EEA 2 StatueFireMain_SpriteXSpeed To: SpriteXSpeed.
+038F07 4 StatueFireDraw_X To: sprite buffer, X.
+038F0B 8 StatueFireDraw_Tile To: sprite buffer, tile.
+038F13 8 StatueFireDraw_Attributes To: sprite buffer, attributes.
+038F6D 8 BooStreamMain_Tile To: sprite buffer, tile.
+03905D 2 FishinBooMain_SpriteXSpeed To: SpriteXSpeed.
+039061 2 FishinBooMain_SpriteYSpeed To: SpriteYSpeed.
+03912E 40 FishinBooDraw_X To: sprite buffer, X.
+039156 10 FishinBooDraw_Y To: sprite buffer, Y.
+03916A 10 FishinBooDraw_Attributes To: sprite buffer, attributes.
+039174 4 FishinBooDraw_Tile To: sprite buffer, tile.
+039178 4 FishinBooDraw_Attributes2 To: sprite buffer, attributes.
+03917C 4 FishinBooDraw_Attributes3 To: sprite buffer, attributes.
+03926F 5 CreatingBlockMain_SpriteXSpeed To: SpriteXSpeed.
+039274 5 CreatingBlockMain_SpriteYSpeed To: SpriteYSpeed.
+039279 11 CreatingBlockMain_SpriteFacing To: SpriteFacing.
+0393EF 52 CreatingBlockMain_SpriteFrame To: SpriteFrame.
+039484 2 WoodenSpikePlayerContact_PlayerX To: PlayerX.
+039486 2 WoodenSpikePlayerContact_PlayerX2 To: PlayerX.
+0394B1 10 WoodenSpikeDraw_Y To: sprite buffer, Y.
+0394BB 10 WoodenSpikeDraw_Tile To: sprite buffer, tile.
+0394C5 10 WoodenSpikeDraw_Attributes To: sprite buffer, attributes.
+039513 4 RexMain_SpriteXSpeed To: SpriteXSpeed.
+039625 3 RexMain_SpriteXSpeed2 To: SpriteXSpeed.
+03964C 24 RexDraw_X To: sprite buffer, X.
+039664 12 RexDraw_Y To: sprite buffer, Y.
+039670 12 RexDraw_Tile To: sprite buffer, tile.
+03967C 2 RexDraw_Attributes To: sprite buffer, attributes.
+03972D 2 FishboneMain_SpriteXSpeed To: SpriteXSpeed.
+03977E 4 FishboneDraw_X To: sprite buffer, X.
+039782 2 FishboneDraw_Y To: sprite buffer, Y.
+039784 4 FishboneDraw_Attributes To: sprite buffer, attributes.
+039788 4 FishboneDraw_Tile To: sprite buffer, tile.
+03988E 2 ReznorMain_PlayerXSpeed To: PlayerXSpeed.
+039B51 8 ReznorDraw_X To: sprite buffer, X.
+039B59 4 ReznorDraw_Y To: sprite buffer, Y.
+039B5D 12 ReznorDraw_Tile To: sprite buffer, tile.
+039B69 12 ReznorDraw_Attributes To: sprite buffer, attributes.
+039C6E 3 DinoMain_SpriteXLow To: SpriteXLow.
+039C71 3 DinoMain_SpriteXHigh To: SpriteXHigh.
+039CA4 4 DinoMain_SpriteXSpeed To: SpriteXSpeed.
+039DFE 10 DinoDraw_X To: sprite buffer, X.
+039E08 10 DinoDraw_Y To: sprite buffer, Y.
+039E12 10 DinoDraw_Tile To: sprite buffer, tile.
+039E1C 5 DinoDraw_Attributes To: sprite buffer, attributes.
+039E21 4 DinoDraw_Tile2 To: sprite buffer, tile.
+039E25 8 DinoDraw_X2 To: sprite buffer, X.
+039E2D 8 DinoDraw_Attributes2 To: sprite buffer, attributes.
+039E35 4 DinoDraw_Y2 To: sprite buffer, Y.
+039E39 16 DinoDraw_Tile3 To: sprite buffer, tile.
+039FED 2 BlarggMain_SpriteXSpeed To: SpriteXSpeed.
+03A082 10 BlarggDraw_X To: sprite buffer, X.
+03A08C 5 BlarggDraw_Y To: sprite buffer, Y.
+03A091 10 BlarggDraw_Tile To: sprite buffer, tile.
+03A09B 2 BlarggDraw_Attributes To: sprite buffer, attributes.
+03A341 72 BowserDrawSpark_X To: sprite buffer, X.
+03A389 72 BowserDrawSpark_Y To: sprite buffer, Y.
+03A3D1 8 BowserDrawSpark_Attributes To: sprite buffer, attributes.
+03A3D9 9 BowserDrawSpark_Tile To: sprite buffer, tile.
+03A490 2 BowserMain_SpriteXSpeed To: SpriteXSpeed.
+03A494 2 BowserMain_SpriteYSpeed To: SpriteYSpeed.
+03A4EB 2 BowserFacePlayer_SpriteFacing To: SpriteFacing.
+03A71F 2 BowserMain_SpriteXSpeed2 To: SpriteXSpeed.
+03A725 2 BowserMain_SpriteYSpeed2 To: SpriteYSpeed.
+03A841 10 BowserMain_SoundPort3MusicPort To: SoundPort3; MusicPort.
+03A92E 80 PeachDrawFrame_X To: sprite buffer, X.
+03A97E 80 PeachDrawFrame_Y To: sprite buffer, Y.
+03A9CE 80 PeachDrawFrame_Tile To: sprite buffer, tile.
+03AA1E 80 PeachDrawFrame_Attributes To: sprite buffer, attributes.
+03AB15 2 BowserMain_SpriteXSpeed3 To: SpriteXSpeed.
+03AB19 2 BowserMain_SpriteYSpeed3 To: SpriteYSpeed.
+03AB62 2 BowserMain_SpriteXSpeed4 To: SpriteXSpeed.
+03AC93 2 PeachMain_Y To: sprite buffer, Y.
+03AC95 2 PeachMain_Tile To: sprite buffer, tile.
+03ADD9 4 PeachMain_SpriteXSpeed To: SpriteXSpeed.
+03AE5B 84 PeachMain_SpriteTimerA To: SpriteTimerA.
+03AF34 8 BowserDrawPropeller_X To: sprite buffer, X.
+03AF3C 8 BowserDrawPropeller_Y To: sprite buffer, Y.
+03AF44 8 BowserDrawPropeller_Attributes To: sprite buffer, attributes.
+03AF4C 13 BowserDrawPropeller_Y2 To: sprite buffer, Y.
+03B013 2 SpawnMechakoopa_SpriteXLow To: SpriteXLow.
+03B015 2 SpawnMechakoopa_SpriteXHigh To: SpriteXHigh.
+03B017 2 SpawnMechakoopa_SpriteXSpeed To: SpriteXSpeed.
+03B074 2 BowserPlayerContact_PlayerXSpeed To: PlayerXSpeed.
+03B076 2 BowserPlayerContact_PlayerXSpeed2 To: PlayerXSpeed.
+03B161 2 BowlingBallMain_SpriteXSpeed To: SpriteXSpeed.
+03B1D5 12 BowlingBallDraw_X To: sprite buffer, X.
+03B1E1 12 BowlingBallDraw_Y To: sprite buffer, Y.
+03B1ED 12 BowlingBallDraw_Tile To: sprite buffer, tile.
+03B1F9 12 BowlingBallDraw_Attributes To: sprite buffer, attributes.
+03B205 12 BowlingBallDraw_Size To: sprite buffer, size bit and ninth bit of X.
+03B211 8 BowlingBallDraw_X2 To: sprite buffer, X.
+03B219 8 BowlingBallDraw_Y2 To: sprite buffer, Y.
+03B2A7 2 MechakoopaMain_SpriteXSpeed To: SpriteXSpeed.
+03B30F 8 MechakoopaDraw_X To: sprite buffer, X.
+03B317 24 MechakoopaDraw_Y To: sprite buffer, Y.
+03B32F 24 MechakoopaDraw_Tile To: sprite buffer, tile.
+03B347 8 MechakoopaDraw_Attributes To: sprite buffer, attributes.
+03B34F 4 MechakoopaDraw_Size To: sprite buffer, size bit and ninth bit of X.
+03B353 2 MechakoopaDraw_SpriteAttributes To: SpriteAttributes.
+03B3EF 2 MechakoopaDrawKey_X To: sprite buffer, X.
+03B3F1 2 MechakoopaDrawKey_Attributes To: sprite buffer, attributes.
+03B3F3 4 MechakoopaDrawKey_Tile To: sprite buffer, tile.
+03B443 4 BowserArenaDrawItemBox_X To: sprite buffer, X.
+03B447 4 BowserArenaDrawItemBox_Y To: sprite buffer, Y.
+03B44B 4 BowserArenaDrawItemBox_Attributes To: sprite buffer, attributes.
+03B48C 16 BowserArenaDrawFloor_X To: sprite buffer, X.
+03B49C 16 BowserArenaDrawFloor_Y To: sprite buffer, Y.
+03B75E 2 GetSpriteDrawInfo_Bank3_SpriteOffscreenY To: SpriteOffscreenY.
+03B7D2 38 BounceSpriteOffFloor_SpriteYSpeed To: SpriteYSpeed.
+03C0B2 4 TiltArenaDrawLava_Tile To: sprite buffer, tile.
+03C176 40 YoshiDrawBody_X To: sprite buffer, X.
+03C19E 40 YoshiDrawBody_Y2 To: sprite buffer, Y.
+03C1C6 2 SpriteSlideOffSteepSlope_SpriteXLow To: SpriteXLow.
+03C1C8 2 SpriteSlideOffSteepSlope_SpriteXHigh To: SpriteXHigh.
+03C1EC 9 LightSwitchMain_Layer1Y To: Layer1Y.
+03C25B 4 ChainsawDraw_Tile To: sprite buffer, tile.
+03C25F 2 ChainsawDraw_Y To: sprite buffer, Y.
+03C261 2 ChainsawDraw_Attributes To: sprite buffer, attributes.
+03C348 4 NinjiMain_SpriteYSpeed To: SpriteYSpeed.
+03C3B3 12 DryBonesDraw_X To: sprite buffer, X.
+03C3BF 6 DryBonesDraw_Attributes To: sprite buffer, attributes.
+03C3C5 9 DryBonesDraw_Y To: sprite buffer, Y.
+03C3CE 9 DryBonesDraw_Tile To: sprite buffer, tile.
+03C493 9 SpotlightDrawMarker_Tile To: sprite buffer, tile.
+03C49C 9 SpotlightDrawMarker_Attributes To: sprite buffer, attributes.
+03C6CE 84 FireworkDrawSparks_WRMPYA To: WRMPYA.
+03C722 84 FireworkDrawSparks_WRMPYA2 To: WRMPYA.
+03C776 4 PeachMain_SpriteXLow To: SpriteXLow.
+03C77A 4 FireworkMain_SoundPort0 To: SoundPort0.
+03C77E 4 FireworkMain_SoundPort3 To: SoundPort3.
+03C782 4 FireworkMain_SoundPort02 To: SoundPort0.
+03C786 4 FireworkMain_SoundPort32 To: SoundPort3.
+03C824 4 FireworkMain_SpriteYSpeed To: SpriteYSpeed.
+03C841 4 FireworkMain_SpriteTurnTimer To: SpriteTurnTimer.
+03C8F1 80 FireworkExpand_SpriteFrame To: SpriteFrame.
+03C969 4 FireworkDrawRocket_Tile To: sprite buffer, tile.
+03C9B9 40 FireworkDrawSparks_Tile To: sprite buffer, tile.
+03C9E1 8 FireworkDrawSparks_X To: sprite buffer, X.
+03CBAD 2 ChuckKickFootball_SpriteXLow To: SpriteXLow.
+03CBAF 2 ChuckKickFootball_SpriteXHigh To: SpriteXHigh.
+03CBB1 2 ChuckKickFootball_SpriteXSpeed To: SpriteXSpeed.
+03CC38 8 PipeBossMain_SpriteXLow To: SpriteXLow.
+03CC48 9 PipeBossMain_SpriteTimerA To: SpriteTimerA.
+03CC51 9 PipeBossMain_SpriteFrame To: SpriteFrame.
+03CD37 144 PipeBossMain_SpriteFrame2 To: SpriteFrame.
+03CE56 4 PipeBossMain_SpriteFrame3 To: SpriteFrame.
+03CEF2 138 PipeBossDraw_X To: sprite buffer, X.
+03CF7C 138 PipeBossDraw_X2 To: sprite buffer, X.
+03D006 138 PipeBossDraw_Y To: sprite buffer, Y.
+03D090 138 PipeBossDraw_Y2 To: sprite buffer, Y.
+03D11A 138 PipeBossDraw_Tile To: sprite buffer, tile.
+03D1A4 138 PipeBossDraw_Tile2 To: sprite buffer, tile.
+03D22E 138 PipeBossDraw_Attributes To: sprite buffer, attributes.
+03D2B8 138 PipeBossDraw_Attributes2 To: sprite buffer, attributes.
+03D342 138 PipeBossDraw_Size To: sprite buffer, size bit and ninth bit of X.
+03D3CC 138 PipeBossDraw_Size2 To: sprite buffer, size bit and ninth bit of X.
+03D524 2 DrawPeachMessage_X To: sprite buffer, X.
+03D526 334 DrawPeachMessage_Tile To: sprite buffer, tile.
+03D700 12 ReznorBreakBridge_BlockX To: BlockX.
+03D8EC 108 UploadMode7Tilemap_VMDATALVMDATAL To: VMDATAL; VMDATAL.
+03DE4E 64 UploadMode7BossMap_VMDATAL To: VMDATAL.
+049414 2 MapProcess_04_WRMPYA To: WRMPYA.
+049416 4 CentreMapOnPlayer_Layer1X To: Layer1X.
+04941A 4 CentreMapOnPlayer_Layer1X2 To: Layer1X.
+04941E 8 MapProcess_04_LevelFlags To: LevelFlags. Also read by MapCheckExitPath.
+04DAB3 7 UploadMapLayer1_DMAP1 To: DMAP1.
+04DBC8 7 MapProcess_0A_MusicPort To: MusicPort.
+04DC02 7 MapProcess_0A_Tileset To: Tileset. Also read by LoadMapLayer1.
+04EB56 44 MapProcess_01_X To: sprite buffer, X.
+04EB82 44 MapProcess_01_Y To: sprite buffer, Y.
+04EBAE 44 MapProcess_01_Attributes To: sprite buffer, attributes.
+05B29B 64 DrawSwitchMessageBlocks_Tile To: sprite buffer, tile.
+05B2DB 16 DrawSwitchMessageBlocks_X To: sprite buffer, X.
+05CBE3 8 RunFirstScrollCommand_WRDIVBWRDIVB To: WRDIVB; WRDIVB.
+05CE42 10 CalculateTimeBonus_WRMPYA To: WRMPYA.
+05D760 6 SetupLevelEntrance_Tileset To: Tileset.
+05D790 6 SetupLevelEntrance_PlayerY To: PlayerY.
+05DB08 18 PickChocolateIsland2Room_Layer1Ptr To: Layer1Ptr.
+05DB1A 18 PickChocolateIsland2Room_SpriteDataPtr To: SpriteDataPtr.
+05DB2C 18 PickChocolateIsland2Room_Layer2Ptr To: Layer2Ptr.
+07F000 180 TickSpriteTimers_SpriteOAMIndex To: SpriteOAMIndex.
+07F0C8 108 GoalTapeDrawStarFrame_X To: sprite buffer, X.
+07F134 108 GoalTapeDrawStarFrame_Y To: sprite buffer, Y.
+07F24E 4 GoalTapeDrawStarFrame_Tile To: sprite buffer, tile.
+07F7DB 1112 RotatePlatformSetup_WRMPYA To: WRMPYA. Also read by BallAndChainMain, ClusterSprite_04, ReznorMain.
+0C9559 7 UploadCreditsBackground_DMAP1 To: DMAP1.
+0C9560 7 UploadCreditsBackground_DMAP12 To: DMAP1.
+0CA08F 42 EndingDrawBackSprites_Tile To: sprite buffer, tile.
+0CA0B9 42 EndingDrawBackSprites_Attributes To: sprite buffer, attributes.
+0CA136 16 EndingDrawThankYouTiles_Tile To: sprite buffer, tile.
+0CA5D2 4 EndingMoveEggShells_Tile To: sprite buffer, tile.
+0CA5D6 4 EndingMoveEggShells_Attributes To: sprite buffer, attributes.
+0CA7B9 52 EndingDrawYoshi16x32_TileTile To: sprite buffer, tile; sprite buffer, tile.
+0CA7ED 52 EndingDrawYoshi16x32_AttributesAttributes To: sprite buffer, attributes; sprite buffer, attributes.
+0CA8D8 7 EndingDrawObjects_Attributes To: sprite buffer, attributes.
+0CA93A 24 EndingDrawCrouchedYoshi_TileTile To: sprite buffer, tile; sprite buffer, tile.
+0CA952 24 EndingDrawCrouchedYoshi_AttributesAttributes To: sprite buffer, attributes; sprite buffer, attributes.
+0CA96A 24 EndingDrawCrouchedYoshi_XX To: sprite buffer, X; sprite buffer, X.
+0CA982 24 EndingDrawCrouchedYoshi_YY To: sprite buffer, Y; sprite buffer, Y.
+0CAA0B 6 EndingDraw16x32_TileTile To: sprite buffer, tile; sprite buffer, tile.
+0CAA11 4 EndingDraw16x32_AttributesAttributes To: sprite buffer, attributes; sprite buffer, attributes.
+0CCB7C 4 RunCastleScene_Tile To: sprite buffer, tile.
+0CCC9F 18 CastleSceneDrawExplosion_Tile To: sprite buffer, tile.
+0CCE40 8 CastleSceneDrawDust_Tile To: sprite buffer, tile.
+0CCEA3 4 CastleSceneDrawRocketFlame_Tile To: sprite buffer, tile.
+0CCEA7 4 CastleSceneDrawRocketFlame_Attributes To: sprite buffer, attributes.
+0CCF3B 7 CastleSceneDrawDistantCastle_Tile To: sprite buffer, tile.
+0CCF42 7 CastleSceneDrawDistantCastle_Attributes To: sprite buffer, attributes.
+0CCF9F 4 CastleSceneDrawFizzle_Tile To: sprite buffer, tile.
+0CD061 4 CastleSceneDrawImpact_Tile To: sprite buffer, tile.
+0CD065 4 CastleSceneDrawImpact_Attributes To: sprite buffer, attributes.
+0CD423 2 CastleSceneMoveDebris_Tile To: sprite buffer, tile.
+0CD464 32 CastleSceneDrawQuestionMark_Y To: sprite buffer, Y.
+0CD484 32 CastleSceneDrawQuestionMark_X To: sprite buffer, X.
+0CD4F4 4 RunCastleScene_Tile2 To: sprite buffer, tile. Also read by CastleSceneDrawPuffAbove.
+0CD5E9 19 CastleSceneDrawHammer_Tile To: sprite buffer, tile.
+0CD5FC 19 CastleSceneDrawHammer_Attributes To: sprite buffer, attributes.
+0CD60F 38 CastleSceneDrawHammer_X To: sprite buffer, X.
+0CD635 38 CastleSceneDrawHammer_Y To: sprite buffer, Y.
+0CD6CA 6 CastleSceneDrawMop_Y To: sprite buffer, Y.
+0CD6D3 3 CastleSceneDrawMop_Y2 To: sprite buffer, Y.
+0CD6D6 3 CastleSceneDrawMop_Tile To: sprite buffer, tile.
+0CD7F3 16 CastleScenePlayerWalk_Y To: sprite buffer, Y.

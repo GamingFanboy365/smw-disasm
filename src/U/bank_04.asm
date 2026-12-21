@@ -838,7 +838,7 @@ loc_0486C5:
   lsr a
   sta $04
   ldx #$0000
-  jsr Sub_048789
+  jsr DrawMapPlayerHalo
   lda $0DD6
   lsr a
   tay
@@ -907,7 +907,7 @@ loc_048739:
   eor #$0200
   sta $04
   ldx #$0020
-  jsr Sub_048789
+  jsr DrawMapPlayerHalo
   lda $0DD6
   lsr a
   eor #$0002
@@ -936,7 +936,8 @@ loc_048786:
   rts
 
 
-Sub_048789:
+; Two tiles over a player whose life count is below zero.
+DrawMapPlayerHalo:
 .a16
 .i16
   lda $8A
@@ -1256,7 +1257,8 @@ loc_048D67:
   rts
 
 
-Data_048D74:
+; Levels skipped by the check in InitMapState.
+MapSkippedLevels:
   .byte $0B,$00,$13,$00,$1A,$00,$1B,$00,$1F,$00,$20,$00,$31,$00,$32,$00
   .byte $34,$00,$35,$00,$40,$00
 
@@ -1349,7 +1351,7 @@ loc_048DDF:
 loc_048E25:
   lda LevelIndex
   and #$00FF
-  cmp Data_048D74,y
+  cmp MapSkippedLevels,y
   beq loc_048E38
   dey
   dey
@@ -2068,7 +2070,7 @@ loc_049384:
   stz $02
   ldx #$0017
 loc_04938E:
-  lda Data_04A03C,x
+  lda MapPathExceptions,x
   and #$00FF
   cmp $00
   bne loc_0493B5
@@ -2139,16 +2141,20 @@ loc_0493DA:
 loc_049411:
   jmp CentreMapOnPlayer
 
-Data_049414:
+; To: WRMPYA.
+MapProcess_04_WRMPYA:
   .byte $0D,$08
 
-Data_049416:
+; To: Layer1X.
+CentreMapOnPlayer_Layer1X:
   .byte $EF,$FF,$D7,$FF
 
-Data_04941A:
+; To: Layer1X.
+CentreMapOnPlayer_Layer1X2:
   .byte $11,$01,$31,$01
 
-Data_04941E:
+; To: LevelFlags. Also read by MapCheckExitPath.
+MapProcess_04_LevelFlags:
   .byte $08,$00,$04,$00,$02,$00,$01,$00
 
 Data_049426:
@@ -2214,7 +2220,7 @@ loc_0494A4:
 .a8
 .i16
   ldx $1B80
-  lda Data_049414,x
+  lda MapProcess_04_WRMPYA,x
   asl a
   asl a
   asl a
@@ -2251,7 +2257,7 @@ loc_0494DA:
   rep #$20
   sta $0E
   ldx $1B80
-  lda Data_049414,x
+  lda MapProcess_04_WRMPYA,x
   and #$00FF
   asl a
   asl a
@@ -2384,7 +2390,7 @@ loc_0495DE:
   tax
   dex
   ldy #$0000
-  lda Data_049FEB,x
+  lda MapPathDirections,x
   sta $0E
   and #$00FF
   cmp #$0014
@@ -2494,7 +2500,7 @@ loc_0496A5:
   lda f:$7ED000,x
   and #$00FF
   tax
-  lda Data_04941E,y
+  lda MapProcess_04_LevelFlags,y
   ora LevelFlags,x
   sta LevelFlags,x
   ply
@@ -2513,14 +2519,14 @@ loc_0496D2:
   sta $00
   ldx #$0017
 loc_0496F2:
-  lda Data_04A03C,x
+  lda MapPathExceptions,x
   and #$00FF
   cmp $00
   bne loc_049704
   txa
   asl a
   tax
-  lda Data_04A054,x
+  lda MapPathExceptionSteps,x
   bra loc_049718
 loc_049704:
   dex
@@ -2538,9 +2544,9 @@ loc_04971D:
   dec a
   asl a
   tax
-  lda Data_049F49,x
+  lda MapPathReverse,x
   sta $04
-  lda Data_049EA7,x
+  lda MapPathStep,x
 loc_049728:
   sta $00
   txa
@@ -2719,14 +2725,14 @@ loc_04985E:
   sec
   sbc #$0080
   bpl loc_049870
-  cmp Data_049416,y
+  cmp CentreMapOnPlayer_Layer1X,y
   bcs loc_049878
-  lda Data_049416,y
+  lda CentreMapOnPlayer_Layer1X,y
   bra loc_049878
 loc_049870:
-  cmp Data_04941A,y
+  cmp CentreMapOnPlayer_Layer1X2,y
   bcc loc_049878
-  lda Data_04941A,y
+  lda CentreMapOnPlayer_Layer1X2,y
 loc_049878:
   sta Layer1X,x
   sta Layer2X,x
@@ -2869,7 +2875,7 @@ loc_049949:
   lda f:$7ED000,x
   and #$00FF
   tax
-  lda Data_04941E,y
+  lda MapProcess_04_LevelFlags,y
   ora LevelFlags,x
   sta LevelFlags,x
   sep #$30
@@ -3317,7 +3323,8 @@ loc_049EA6:
   rts
 
 
-Data_049EA7:
+; Player step for each path tile, two signed bytes.
+MapPathStep:
   .byte $10,$F8,$10,$00,$10,$FC,$10,$00,$10,$FC,$10,$00,$08,$FC,$0C,$F4
   .byte $FC,$04,$04,$FC,$F8,$10,$00,$10,$FC,$08,$FC,$08,$FC,$10,$00,$10
   .byte $F8,$04,$FC,$10,$00,$10,$10,$08,$10,$04,$10,$04,$08,$04,$0C,$0C
@@ -3330,7 +3337,8 @@ Data_049EA7:
   .byte $04,$FC,$04,$04,$04,$04,$00,$10,$00,$10,$10,$00,$10,$00,$FC,$10
   .byte $FC,$04
 
-Data_049F49:
+; Whether the step is reversed, by direction of travel.
+MapPathReverse:
   .byte $01,$00,$01,$00,$01,$00,$01,$00,$01,$00,$01,$00,$00,$01,$00,$01
   .byte $00,$01,$00,$01,$01,$00,$01,$00,$00,$01,$01,$00,$01,$00,$01,$00
   .byte $00,$01,$01,$00,$01,$00,$01,$00,$01,$00,$01,$00,$01,$00,$01,$00
@@ -3343,7 +3351,8 @@ Data_049F49:
   .byte $00,$01,$01,$00,$01,$00,$01,$00,$01,$00,$01,$00,$01,$00,$01,$00
   .byte $00,$01
 
-Data_049FEB:
+; Direction bits of each path tile.
+MapPathDirections:
   .byte $04,$04,$04,$04,$04,$04,$04,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $04,$00,$00,$04,$04,$04,$04,$00,$00,$00,$00,$00,$00,$00,$04,$00
   .byte $00,$00,$04,$00,$00,$04,$04,$08,$08,$08,$0C,$0C,$08,$08,$08,$08
@@ -3351,11 +3360,12 @@ Data_049FEB:
   .byte $14,$04,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$04,$08
   .byte $00
 
-Data_04A03C:
+; Tiles that use the next table for their step.
+MapPathExceptions:
   .byte $07,$09,$0A,$0D,$0E,$11,$17,$19,$1A,$1C,$1D,$1F,$28,$29,$2D,$2E
   .byte $35,$36,$37,$49,$4A,$4B,$4D,$51
 
-Data_04A054:
+MapPathExceptionSteps:
   .byte $08,$FC,$FC,$08,$FC,$08,$FC,$08,$FC,$08,$04,$00,$08,$04,$04,$08
   .byte $04,$08,$04,$00,$04,$08,$04,$00,$FC,$08,$00,$00,$FC,$08,$FC,$08
   .byte $04,$00,$04,$00,$00,$00,$08,$FC,$08,$04,$08,$04,$FC,$08,$08,$FC
@@ -3467,7 +3477,7 @@ loc_04D714:
   sta VMADDH
   ldx #$06
 loc_04D750:
-  lda f:Data_04DAB3,x
+  lda f:UploadMapLayer1_DMAP1,x
   sta DMAP1,x
   dex
   bpl loc_04D750
@@ -3705,7 +3715,8 @@ LoadMapTilemaps:
   rtl
 
 
-Data_04DAB3:
+; To: DMAP1.
+UploadMapLayer1_DMAP1:
   .byte $01,$18,$00,$40,$7F,$00,$20
 
 UnpackMapLayer2:
@@ -3856,7 +3867,7 @@ loc_04DB9D:
   tax
   lda $1F11,x
   tax
-  lda f:Data_04DC02,x
+  lda f:MapProcess_0A_Tileset,x
   sta Tileset
   jsl f:LoadMapPalette_L
   lda #$FE
@@ -3870,7 +3881,8 @@ loc_04DB9D:
   rts
 
 
-Data_04DBC8:
+; To: MusicPort.
+MapProcess_0A_MusicPort:
   .byte $02,$03,$04,$06,$07,$09,$05
 loc_04DBCF:
   stz $1DE8
@@ -3893,14 +3905,15 @@ loc_04DBCF:
 loc_04DBF3:
   lda $1F11,y
   tax
-  lda f:Data_04DBC8,x
+  lda f:MapProcess_0A_MusicPort,x
   sta MusicPort
   stz $1B9E
 loc_04DC01:
   rts
 
 
-Data_04DC02:
+; To: Tileset. Also read by LoadMapLayer1.
+MapProcess_0A_Tileset:
   .byte $11,$12,$13,$14,$15,$16,$17
 
 LoadMapLayer1:
@@ -3911,7 +3924,7 @@ LoadMapLayer1:
   tax
   lda $1F11,x
   tax
-  lda f:Data_04DC02,x
+  lda f:MapProcess_0A_Tileset,x
   sta Tileset
   lda #$11
   sta $192B
@@ -4948,17 +4961,20 @@ loc_04E8E3:
   rts
 
 
-Data_04E8E4:
+; Event each redraw step belongs to.
+EventRedrawIndex:
   .byte $06,$06,$06,$06,$06,$06,$06,$06,$14,$14,$14,$14,$14,$1D,$1D,$1D
   .byte $1D,$12,$12,$12,$1C,$2F,$2F,$2F,$2F,$2F,$34,$34,$34,$47,$4E,$4E
   .byte $01,$0F,$24,$24,$6C,$0F,$0F,$54,$55,$57,$58,$5D
 
-Data_04E910:
+; Bit 0: 0 = one block, 1 = a group of tiles.
+EventRedrawKind:
   .byte $00,$00,$00,$00,$00,$00,$01,$01,$00,$01,$01,$01,$01,$01,$01,$01
   .byte $00,$01,$01,$00,$00,$01,$01,$01,$01,$01,$01,$01,$01,$00,$01,$00
   .byte $00,$01,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00
 
-Data_04E93C:
+; Where the block or tiles go.
+EventRedrawDest:
   .byte $15,$02,$35,$02,$45,$02,$55,$02,$65,$02,$75,$02,$14,$11,$94,$10
   .byte $A9,$00,$A4,$05,$24,$05,$28,$07,$A4,$06,$A8,$01,$AC,$01,$B0,$01
   .byte $3C,$00,$00,$29,$80,$28,$10,$05,$54,$01,$30,$18,$B0,$18,$2E,$19
@@ -4966,7 +4982,8 @@ Data_04E93C:
   .byte $12,$02,$94,$31,$A0,$32,$20,$33,$16,$1D,$14,$31,$25,$06,$F0,$01
   .byte $F0,$01,$04,$03,$04,$03,$27,$02
 
-Data_04E994:
+; Block number, or where the tiles are.
+EventRedrawSource:
   .byte $68,$00,$24,$00,$24,$00,$25,$00,$00,$00,$81,$00,$38,$09,$28,$09
   .byte $66,$00,$9C,$09,$28,$09,$F8,$09,$FC,$09,$98,$09,$98,$09,$28,$09
   .byte $66,$00,$38,$09,$28,$09,$66,$00,$68,$00,$80,$0A,$84,$0A,$88,$0A
@@ -4982,7 +4999,7 @@ loc_04E9EC:
 StartMapEvent:
   ldx #$2B
 loc_04E9F3:
-  cmp f:Data_04E8E4,x
+  cmp f:EventRedrawIndex,x
   beq loc_04EA25
 loc_04E9F9:
   dex
@@ -5009,7 +5026,7 @@ loc_04EA24:
 
 loc_04EA25:
   phx
-  lda f:Data_04E910,x
+  lda f:EventRedrawKind,x
   sta $02
   txa
   asl a
@@ -5017,9 +5034,9 @@ loc_04EA25:
   rep #$20
 .a16
 .i8
-  lda f:Data_04E994,x
+  lda f:EventRedrawSource,x
   sta $00
-  lda f:Data_04E93C,x
+  lda f:EventRedrawDest,x
   sta $04
   lda $02
   and #$0001
@@ -5191,17 +5208,20 @@ loc_04EB48:
   bne loc_04EB48
   jmp loc_04EA8B
 
-Data_04EB56:
+; To: sprite buffer, X.
+MapProcess_01_X:
   .byte $F5,$11,$F2,$15,$F5,$11,$F3,$14,$F5,$11,$F3,$14,$F6,$10,$F4,$13
   .byte $F7,$0F,$F5,$12,$F8,$0E,$F7,$11,$FA,$0D,$F9,$10,$FC,$0C,$FB,$0D
   .byte $FF,$0A,$FE,$0B,$01,$07,$01,$07,$00,$08,$00,$08
 
-Data_04EB82:
+; To: sprite buffer, Y.
+MapProcess_01_Y:
   .byte $F8,$F8,$11,$12,$F8,$F8,$10,$11,$F8,$F8,$10,$11,$F9,$F9,$0F,$10
   .byte $FA,$FA,$0E,$0F,$FB,$FB,$0C,$0D,$FC,$FC,$0B,$0B,$FE,$FE,$0A,$0A
   .byte $00,$00,$08,$08,$01,$01,$07,$07,$00,$00,$08,$08
 
-Data_04EBAE:
+; To: sprite buffer, attributes.
+MapProcess_01_Attributes:
   .byte $F6,$B6,$76,$36,$F6,$B6,$76,$36,$36,$76,$B6,$F6,$36,$76,$B6,$F6
   .byte $36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36
   .byte $36,$36,$36,$36,$36,$36,$36,$36,$30,$70,$B0,$F0
@@ -5258,15 +5278,15 @@ loc_04EC2E:
 loc_04EC34:
   lda $00
   clc
-  adc Data_04EB56,x
+  adc MapProcess_01_X,x
   sta $0280,y
   lda $01
   clc
-  adc Data_04EB82,x
+  adc MapProcess_01_Y,x
   sta $0281,y
   lda $02
   sta $0282,y
-  lda Data_04EBAE,x
+  lda MapProcess_01_Attributes,x
   sta $0283,y
   iny
   iny
@@ -6121,10 +6141,11 @@ loc_04F6BE:
 Data_04F6D0:
   .byte $70,$7F,$78,$7F,$70,$7F,$78,$7F
 
-Data_04F6D8:
+; Positions from the screen edge.
+LightningX:
   .byte $F0,$FF,$20,$00,$C0,$00,$F0,$FF,$F0,$FF,$80,$00,$F0,$FF,$00,$00
 
-Data_04F6E8:
+LightningY:
   .byte $70,$00,$60,$01,$58,$01,$B0,$00,$60,$01,$60,$01,$70,$00,$60,$01
 
 Data_04F6F8:
@@ -6200,7 +6221,7 @@ loc_04F770:
 .i8
   lda Layer1X
   clc
-  adc Data_04F6D8,y
+  adc LightningX,y
   sep #$20
 .a8
 .i8
@@ -6212,7 +6233,7 @@ loc_04F770:
 .i8
   lda Layer1Y
   clc
-  adc Data_04F6E8,y
+  adc LightningY,y
   sep #$20
 .a8
 .i8
@@ -6623,7 +6644,7 @@ MapSprite_03:
   lda #$0E
   sta SoundPort0
 
-Sub_04FA7D:
+MapSprite_03SetTimer:
   lda #$0F
   sta $0E25,x
 loc_04FA82:
@@ -6634,7 +6655,7 @@ loc_04FA83:
   lda $0EB5,x
   cmp #$E4
   bne loc_04FA90
-  jsr Sub_04FA7D
+  jsr MapSprite_03SetTimer
 loc_04FA90:
   jsr MapSpriteMove
   lda $0E55,x
@@ -6772,7 +6793,7 @@ loc_04FB5D:
   stz $0DE5,x
 loc_04FB64:
   lda #$32
-  jsr Sub_04FB77
+  jsr MapSprite_05DrawPart
   rep #$20
 .a16
 .i8
@@ -6785,7 +6806,7 @@ loc_04FB64:
 .i8
   lda #$72
 
-Sub_04FB77:
+MapSprite_05DrawPart:
   xba
   lda #$44
 
@@ -7115,16 +7136,16 @@ loc_04FDAE:
   adc #$20
   tax
   lda #$08
-  jsr Sub_04FDD2
+  jsr MapSprite_0ASwing
   txa
   clc
   adc #$10
   tax
   lda #$06
-  jsr Sub_04FDD2
+  jsr MapSprite_0ASwing
   lda #$04
 
-Sub_04FDD2:
+MapSprite_0ASwing:
   ora $0DF5,x
   tay
   lda loc_04FCEF+23,y

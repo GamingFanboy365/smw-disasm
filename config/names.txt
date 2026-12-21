@@ -747,7 +747,7 @@
 00A82D UnpackIntroTextGraphics
 00AB42 UploadGFX27
 00ADA6 LoadTitlePalette
-00ADD9 LoadMode7BossPalette
+00ADD9 LoadTiltArenaPalette
 00AF17 FadeLevelAtGoal
 00AF35 FadeLevelPalette
 00AFA3 FadePaletteStep
@@ -1059,3 +1059,78 @@
 01DC54 LineRopeDraw Sprite $64.
 02A178 HammerDraw
 01DC0B LineGrinderDraw Sprite $67.
+0082C3 InterruptReturn
+00919B StartLevelState Run the walk-in scene, or if there is none and no room was just entered, set $0DC0 to 30.
+0092A8 SetupBossRoomWindow Clear the window table except its last 20 lines.
+00961E StartSceneFade_Default
+009622 StartSceneFade X, Y: layers on the main and sub screens.
+00A6C7 SetPlayerEntrance X: player state, Y: timer.
+00AE15 LoadMode7BossPalette
+00C90A StopYoshiDrums Mute the drum track. Also sets $1B9B.
+00D1F4 TickCapeTimers
+00F04D IsSubmergedSlope Carry set if tile A is one of the slope surfaces that are under water.
+00F120 TouchHurtBlockOnFoot As TouchHurtBlock, but does nothing while riding Yoshi.
+00F2C2 NoteWaterTile Tiles below $06 are water.
+00C00D MarkItemMemory Note that the block at BlockX, BlockY is used, so it stays gone when the player returns.
+00F465 ReadCollisionTile
+00FCF5 PlaceKoopaKid
+019F09 DrawSprite16x16WithFlip A: attribute bits to add, such as the vertical flip.
+01A755 KoopaStartKick
+01B209 JumpingFishContact Shared end of the handler for sprite $17.
+01FF5B TiltBossDrawFall The spinning tile shown for part of the fall into the lava.
+02827D DrawBossRoomBackSprites Boss room scenery made of sprites, scrolling slower than the room.
+029D36 StoreExtSpriteAttributes
+02A02C DrawFireballForRoom Boss rooms use a different set of sprite slots.
+02B9FA FindBerryAtPoint If the block at a point is a berry, note its colour in $18D6.
+02C628 ChuckSetTurnTimer
+02CBFD WingedCageInit Does nothing.
+02CBFE WingedCageMain Sprite $88.
+02D0D4 YoshiFindBerryInFront_L
+02D0E6 YoshiFindBerryInFront If the block at Yoshi's mouth is a berry, start eating it.
+02D3EA Layer3SmashMain Sprite $89.
+02DA59 HammerBroInit Does nothing.
+02EFF2 WigglerInit Sprite $86.
+039872 ReznorInit Sprite $A9.
+039C34 InvisibleBlockMain Sprite $6D.
+039FC0 BlarggFacePlayer
+03A0F1 BowserInit Sprite $A0.
+03A3E2 BowserDrawSpark Eight copies of one tile in a ring that changes size.
+03AA6E PeachDrawInClownCar With the flashing pair of tiles above her at the top of her rise.
+048789 DrawMapPlayerHalo Two tiles over a player whose life count is below zero.
+04FA7D MapSprite_03SetTimer
+04FB77 MapSprite_05DrawPart
+04FDD2 MapSprite_0ASwing
+05C95B MoveLayer2ByRange Layer 2 rises or falls when the camera is inside one of the ranges in the table.
+0CA146 EndingDrawThankYou The large letters, as sprites.
+0CA159 EndingSlideThankYou The two halves on their way in.
+0CA183 EndingDrawThankYouTiles
+0CA315 EndingYoshisHop The four grown Yoshis hopping.
+0CA478 EndingYoshisCrouch
+0CA4B6 EndingYoshisCrouchLow
+0CA5DE EndingMoveEggShells Shell pieces of the egg that just hatched.
+0CA821 EndingDrawYoshi16x32
+0CA99E EndingDrawCrouchedYoshi
+0CCA8F CastleSceneDrawSpeechBubble "THANK YOU!", from the egg.
+0CCACE CastleSceneRaiseFlag
+0CCAFD CastleSceneDrawFlag
+0CCB5B CastleSceneDrawDetonator Castles 1, 4 and 5.
+0CCBFA CastleSceneDrawDoor
+0CCCB6 CastleSceneDrawExplosion The "BOMB" burst.
+0CCE48 CastleSceneDrawDust
+0CCEAB CastleSceneDrawRocketFlame Castle 4 takes off.
+0CCF49 CastleSceneDrawDistantCastle Castle 4 coming down far away.
+0CCFA3 CastleSceneDrawFizzle The first failed blast of castle 5.
+0CD069 CastleSceneDrawImpact Four small tiles where the player hits the castle.
+0CD1D0 CastleSceneDrawRuins
+0CD22D CastleSceneWipeCastle Castle 6 is mopped away, a column at a time.
+0CD31A CastleSceneStartCollapse
+0CD4A4 CastleSceneDrawQuestionMark
+0CD4F8 CastleSceneDrawPuffAbove Small puff rising from the player, castle 5.
+0CD65B CastleSceneDrawHammer Castle 3.
+0CD6EC CastleSceneDrawMop Castle 6.
+0DA78D ObjStoreOverScenery Leave the block if the new tile is blank ($25); use the overlapping form of tiles $49-$53.
+0DB4D9 ObjStoreOverGround Pick a joined tile where the block already holds $08 or $0E.
+0DB84E ObjStoreByBackdrop Tile A over nothing, A+1 over $3F, A+2 over anything else.
+0DB997 ObjStoreJoinedColumn
+0DB9F6 ObjStorePairOverGround
+0DED4A ObjDrawThreePartRow Left end, repeated middle, right end.

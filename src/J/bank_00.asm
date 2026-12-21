@@ -390,7 +390,7 @@ loc_008292:
   pla
   plp
 
-Sub_0082B4:
+InterruptReturn:
 .a8
 .i8
   rti
@@ -469,7 +469,7 @@ loc_00834D:
   lda $13FC
   asl a
   tax
-  lda Data_00F888,x
+  lda NMI_PlayerY,x
   cmp #$2A
   bne loc_008362
   ldy #$2D
@@ -628,7 +628,8 @@ UploadOAM:
   rts
 
 
-Data_008466:
+; Offset of each group of 16 sprite tiles in the unpacked size table.
+OAMHighTableOffsets:
   .byte $00,$00,$08,$00,$10,$00,$18,$00,$20,$00,$28,$00,$30,$00,$38,$00
   .byte $40,$00,$48,$00,$50,$00,$58,$00,$60,$00,$68,$00,$70,$00,$78
 
@@ -636,7 +637,7 @@ Data_008466:
 PackOAMHighTable:
   ldy #$1E
 loc_008487:
-  ldx Data_008466,y
+  ldx OAMHighTableOffsets,y
   lda $0423,x
   asl a
   asl a
@@ -715,7 +716,7 @@ ClearLayer3:
   sta VMADDH
   ldx #$06
 loc_0085A3:
-  lda Data_0085DE,x
+  lda ClearLayer3_DMAP1,x
   sta DMAP1,x
   dex
   bpl loc_0085A3
@@ -730,7 +731,7 @@ loc_0085A3:
   sta VMADDH
   ldx #$06
 loc_0085C4:
-  lda Data_0085DE,x
+  lda ClearLayer3_DMAP1,x
   sta DMAP1,x
   dex
   bpl loc_0085C4
@@ -741,7 +742,8 @@ loc_0085C4:
   jsl f:$7F8000
   jmp UploadOAM
 
-Data_0085DE:
+; To: DMAP1.
+ClearLayer3_DMAP1:
   .byte $08,$18,$00,$00,$00,$00,$10
 
 ; Held and newly pressed buttons for both pads.
@@ -978,7 +980,7 @@ loc_008755:
   sta VMADDH
   ldx #$06
 loc_008768:
-  lda Data_0089AB,x
+  lda UploadLevelTiles_DMAP1,x
   sta DMAP1,x
   dex
   bpl loc_008768
@@ -993,7 +995,7 @@ loc_008768:
   sta VMADDH
   ldx #$06
 loc_00878A:
-  lda Data_0089B2,x
+  lda UploadLevelTiles_DMAP12,x
   sta DMAP1,x
   dex
   bpl loc_00878A
@@ -1007,7 +1009,7 @@ loc_00878A:
   sta VMADDH
   ldx #$06
 loc_0087AA:
-  lda Data_0089B9,x
+  lda UploadLevelTiles_DMAP13,x
   sta DMAP1,x
   dex
   bpl loc_0087AA
@@ -1023,7 +1025,7 @@ loc_0087AA:
   sta VMADDH
   ldx #$06
 loc_0087CD:
-  lda Data_0089C0,x
+  lda UploadLevelTiles_DMAP14,x
   sta DMAP1,x
   dex
   bpl loc_0087CD
@@ -1039,7 +1041,7 @@ loc_0087DE:
   sta VMADDH
   ldx #$06
 loc_0087F1:
-  lda Data_0089AB,x
+  lda UploadLevelTiles_DMAP1,x
   sta DMAP1,x
   dex
   bpl loc_0087F1
@@ -1054,7 +1056,7 @@ loc_0087F1:
   sta VMADDH
   ldx #$06
 loc_008813:
-  lda Data_0089B2,x
+  lda UploadLevelTiles_DMAP12,x
   sta DMAP1,x
   dex
   bpl loc_008813
@@ -1071,7 +1073,7 @@ loc_008813:
   sta VMADDH
   ldx #$06
 loc_00883A:
-  lda Data_0089B9,x
+  lda UploadLevelTiles_DMAP13,x
   sta DMAP1,x
   dex
   bpl loc_00883A
@@ -1088,7 +1090,7 @@ loc_00883A:
   sta VMADDH
   ldx #$06
 loc_00885F:
-  lda Data_0089C0,x
+  lda UploadLevelTiles_DMAP14,x
   sta DMAP1,x
   dex
   bpl loc_00885F
@@ -1116,7 +1118,7 @@ loc_008888:
   sta VMADDH
   ldx #$06
 loc_00889B:
-  lda Data_0089C7,x
+  lda UploadLevelTiles_DMAP15,x
   sta DMAP1,x
   dex
   bpl loc_00889B
@@ -1131,7 +1133,7 @@ loc_00889B:
   sta VMADDH
   ldx #$06
 loc_0088BD:
-  lda Data_0089CE,x
+  lda UploadLevelTiles_DMAP16,x
   sta DMAP1,x
   dex
   bpl loc_0088BD
@@ -1145,7 +1147,7 @@ loc_0088BD:
   sta VMADDH
   ldx #$06
 loc_0088DD:
-  lda Data_0089D5,x
+  lda UploadLevelTiles_DMAP17,x
   sta DMAP1,x
   dex
   bpl loc_0088DD
@@ -1161,7 +1163,7 @@ loc_0088DD:
   sta VMADDH
   ldx #$06
 loc_008900:
-  lda Data_0089DC,x
+  lda UploadLevelTiles_DMAP18,x
   sta DMAP1,x
   dex
   bpl loc_008900
@@ -1177,7 +1179,7 @@ loc_008911:
   sta VMADDH
   ldx #$06
 loc_008924:
-  lda Data_0089C7,x
+  lda UploadLevelTiles_DMAP15,x
   sta DMAP1,x
   dex
   bpl loc_008924
@@ -1192,7 +1194,7 @@ loc_008924:
   sta VMADDH
   ldx #$06
 loc_008946:
-  lda Data_0089CE,x
+  lda UploadLevelTiles_DMAP16,x
   sta DMAP1,x
   dex
   bpl loc_008946
@@ -1209,7 +1211,7 @@ loc_008946:
   sta VMADDH
   ldx #$06
 loc_00896D:
-  lda Data_0089D5,x
+  lda UploadLevelTiles_DMAP17,x
   sta DMAP1,x
   dex
   bpl loc_00896D
@@ -1226,7 +1228,7 @@ loc_00896D:
   sta VMADDH
   ldx #$06
 loc_008992:
-  lda Data_0089DC,x
+  lda UploadLevelTiles_DMAP18,x
   sta DMAP1,x
   dex
   bpl loc_008992
@@ -1240,28 +1242,36 @@ loc_0089A5:
   rtl
 
 
-Data_0089AB:
+; To: DMAP1.
+UploadLevelTiles_DMAP1:
   .byte $01,$18,$E6,$1B,$00,$40,$00
 
-Data_0089B2:
+; To: DMAP1.
+UploadLevelTiles_DMAP12:
   .byte $01,$18,$26,$1C,$00,$2C,$00
 
-Data_0089B9:
+; To: DMAP1.
+UploadLevelTiles_DMAP13:
   .byte $01,$18,$66,$1C,$00,$40,$00
 
-Data_0089C0:
+; To: DMAP1.
+UploadLevelTiles_DMAP14:
   .byte $01,$18,$A6,$1C,$00,$2C,$00
 
-Data_0089C7:
+; To: DMAP1.
+UploadLevelTiles_DMAP15:
   .byte $01,$18,$E8,$1C,$00,$40,$00
 
-Data_0089CE:
+; To: DMAP1.
+UploadLevelTiles_DMAP16:
   .byte $01,$18,$28,$1D,$00,$2C,$00
 
-Data_0089D5:
+; To: DMAP1.
+UploadLevelTiles_DMAP17:
   .byte $01,$18,$68,$1D,$00,$40,$00
 
-Data_0089DC:
+; To: DMAP1.
+UploadLevelTiles_DMAP18:
   .byte $01,$18,$A8,$1D,$00,$2C,$00
 
 ; Zero low RAM except the stack page.
@@ -1401,7 +1411,7 @@ MultiplyBySineEntry:
   lda $00
 loc_008AC9:
   sta $01
-  lda Data_008AEC,x
+  lda SineTable,x
   sta WRMPYA
   lda $00
   sta WRMPYB
@@ -1425,7 +1435,8 @@ loc_008AC9:
   rts
 
 
-Data_008AEC:
+; Quarter wave, 129 words, 256 = 1.
+SineTable:
   .byte $00
 
 Data_008AED:
@@ -1445,10 +1456,15 @@ Data_008AED:
   .byte $00,$F5,$00,$F6,$00,$F7,$00,$F8,$00,$F9,$00,$F9,$00,$FA,$00,$FB
   .byte $00,$FB,$00,$FC,$00,$FC,$00,$FD,$00,$FD,$00,$FE,$00,$FE,$00,$FE
   .byte $00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$00
-  .byte $01,$B7,$3C,$B7,$BC,$B8,$3C,$B9,$3C,$BA,$3C,$BB,$3C,$BA,$3C,$BA
-  .byte $BC,$BC,$3C,$BD,$3C,$BE,$3C,$BF,$3C,$C0,$3C,$B7,$BC,$C1,$3C,$B9
-  .byte $3C,$C2,$3C,$C2,$BC,$B7,$3C,$C0,$FC,$3A,$38,$3B,$38,$3B,$38,$3A
-  .byte $78
+  .byte $01
+; 008BEE: no direct reference found
+  .byte $B7,$3C,$B7,$BC,$B8,$3C,$B9,$3C,$BA,$3C,$BB,$3C,$BA,$3C,$BA,$BC
+  .byte $BC,$3C,$BD,$3C,$BE,$3C,$BF,$3C,$C0,$3C,$B7,$BC,$C1,$3C,$B9,$3C
+  .byte $C2,$3C,$C2,$BC,$B7,$3C,$C0,$FC
+
+; Layer 3 tiles of the fixed parts of the status bar (four transfers).
+StatusBarBorderTiles:
+  .byte $3A,$38,$3B,$38,$3B,$38,$3A,$78
 
 Data_008C1E:
   .byte $30,$28,$31,$28,$32,$28,$33,$28,$34,$28,$FC,$38,$FC,$3C,$FC,$3C
@@ -1471,7 +1487,7 @@ UploadStatusBarBorder:
   sta VMADDH
   ldx #$06
 loc_008CA5:
-  lda Data_008D25,x
+  lda UploadStatusBarBorder_DMAP1,x
   sta DMAP1,x
   dex
   bpl loc_008CA5
@@ -1485,7 +1501,7 @@ loc_008CA5:
   sta VMADDH
   ldx #$06
 loc_008CC4:
-  lda Data_008D2C,x
+  lda UploadStatusBarBorder_DMAP12,x
   sta DMAP1,x
   dex
   bpl loc_008CC4
@@ -1499,7 +1515,7 @@ loc_008CC4:
   sta VMADDH
   ldx #$06
 loc_008CE3:
-  lda Data_008D33,x
+  lda UploadStatusBarBorder_DMAP13,x
   sta DMAP1,x
   dex
   bpl loc_008CE3
@@ -1513,7 +1529,7 @@ loc_008CE3:
   sta VMADDH
   ldx #$06
 loc_008D02:
-  lda Data_008D3A,x
+  lda UploadStatusBarBorder_DMAP14,x
   sta DMAP1,x
   dex
   bpl loc_008D02
@@ -1533,16 +1549,20 @@ loc_008D14:
   rts
 
 
-Data_008D25:
+; To: DMAP1.
+UploadStatusBarBorder_DMAP1:
   .byte $01,$18,$16,$8C,$00,$08,$00
 
-Data_008D2C:
+; To: DMAP1.
+UploadStatusBarBorder_DMAP12:
   .byte $01,$18,$1E,$8C,$00,$38,$00
 
-Data_008D33:
+; To: DMAP1.
+UploadStatusBarBorder_DMAP13:
   .byte $01,$18,$56,$8C,$00,$36,$00
 
-Data_008D3A:
+; To: DMAP1.
+UploadStatusBarBorder_DMAP14:
   .byte $01,$18,$8C,$8C,$00,$08,$00
 
 UploadStatusBar:
@@ -1553,7 +1573,7 @@ UploadStatusBar:
   sta VMADDH
   ldx #$06
 loc_008D50:
-  lda Data_008D7C,x
+  lda UploadStatusBar_DMAP1,x
   sta DMAP1,x
   dex
   bpl loc_008D50
@@ -1566,7 +1586,7 @@ loc_008D50:
   sta VMADDH
   ldx #$06
 loc_008D6D:
-  lda Data_008D83,x
+  lda UploadStatusBar_DMAP12,x
   sta DMAP1,x
   dex
   bpl loc_008D6D
@@ -1575,25 +1595,30 @@ loc_008D6D:
   rts
 
 
-Data_008D7C:
+; To: DMAP1.
+UploadStatusBar_DMAP1:
   .byte $00,$18,$F9,$0E,$00,$1C,$00
 
-Data_008D83:
+; To: DMAP1.
+UploadStatusBar_DMAP12:
   .byte $00,$18,$15,$0F,$00,$1B,$00
 
 Data_008D8A:
   .byte $40,$41,$42,$43
 
-Data_008D8E:
+; To: sprite buffer, tile.
+DrawReserveItem_Tile:
   .byte $44,$24,$26,$48,$0E
 
-Data_008D93:
+; To: sprite buffer, attributes.
+DrawReserveItem_Attributes:
   .byte $00,$02,$04
 
 Data_008D96:
   .byte $02,$08,$0A,$00,$04
 
-Data_008D9B:
+; Top and bottom tile of each large digit.
+LargeDigitTiles:
   .byte $B7
 
 Data_008D9C:
@@ -1801,7 +1826,7 @@ loc_008F44:
   lda $0F1E,x
   asl a
   tay
-  lda Data_008D9B,y
+  lda LargeDigitTiles,y
   sta $0F03,x
   lda Data_008D9C,y
   sta $0F1E,x
@@ -1960,7 +1985,7 @@ loc_009023:
   and #$03
   phy
   tay
-  lda Data_008D93,y
+  lda DrawReserveItem_Attributes,y
   ply
   sta $00
 loc_009040:
@@ -1973,7 +1998,7 @@ loc_009040:
   ora $00
   sta $0203,y
   ldx $0DC2
-  lda Data_008D8E,x
+  lda DrawReserveItem_Tile,x
   sta $0202,y
   tya
   lsr a
@@ -1985,31 +2010,36 @@ loc_009065:
   rts
 
 
-Data_009066:
+; To: sprite buffer, tile.
+DrawLevelIntroLetter_Tile:
   .byte $00,$FF,$4D,$4C,$03,$4D,$5D,$FF,$03,$00,$4C,$03,$04,$15,$00,$02
   .byte $00,$4A,$4E,$FF,$4C,$4B,$4A,$03,$5F,$05,$04,$03,$02,$00,$FF,$01
   .byte $4A,$5F,$05,$04,$00,$4D,$5D,$03,$02,$01,$00,$FF,$5B,$14,$5F,$01
   .byte $5E,$FF,$FF,$FF
 
-Data_00909A:
+; To: sprite buffer, tile.
+DrawLevelIntroLetter_Tile2:
   .byte $10,$FF,$00,$5C,$13,$00,$5D,$FF,$03,$00,$5C,$13,$14,$15,$00,$12
   .byte $00,$03,$5E,$FF,$5C,$4B,$5A,$03,$5F,$05,$14,$13,$12,$10,$FF,$11
   .byte $03,$5F,$05,$14,$00,$00,$5D,$03,$12,$11,$10,$FF,$5B,$01,$5F,$01
   .byte $5E,$FF,$FF,$FF
 
-Data_0090CE:
+; To: sprite buffer, attributes.
+DrawLevelIntroLetter_Attributes:
   .byte $34,$00,$34,$34,$34,$34,$30,$00,$34,$34,$34,$34,$74,$34,$34,$34
   .byte $34,$34,$34,$00,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$00,$34
   .byte $34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34
   .byte $34
 
-Data_0090FF:
+; To: sprite buffer, attributes.
+DrawLevelIntroLetter_Attributes2:
   .byte $34,$00,$B4,$34,$34,$B4,$F0,$00,$B4,$B4,$34,$34,$74,$B4,$B4,$34
   .byte $B4,$B4,$34,$00,$34,$B4,$34,$B4,$B4,$B4,$34,$34,$34,$34,$00,$34
   .byte $B4,$B4,$B4,$34,$B4,$B4,$B4,$B4,$34,$34,$34,$34,$F4,$B4,$F4,$B4
   .byte $B4
 
-Sub_009130:
+; Run the walk-in scene, or if there is none and no room was just entered, set $0DC0 to 30.
+StartLevelState:
   lda PlayerState
   cmp #$0A
   bne loc_00913B
@@ -2056,9 +2086,9 @@ loc_009174:
   jmp PackOAMHighTable
 
 DrawLevelIntroLetter:
-  lda Data_0090CE,x
+  lda DrawLevelIntroLetter_Attributes,x
   sta $030B,y
-  lda Data_0090FF,x
+  lda DrawLevelIntroLetter_Attributes2,x
   sta $030F,y
   lda $00
   sta $0308,y
@@ -2079,10 +2109,10 @@ loc_00919B:
   sta $0462,y
   sta $0463,y
   ply
-  lda Data_009066,x
+  lda DrawLevelIntroLetter_Tile,x
   bmi loc_0091C3
   sta $030A,y
-  lda Data_00909A,x
+  lda DrawLevelIntroLetter_Tile2,x
   sta $030E,y
   lda #$68
   sta $0309,y
@@ -2099,7 +2129,7 @@ UploadPalette:
   stz CGADD
   ldx #$06
 loc_0091CF:
-  lda Data_0091DE,x
+  lda UploadPalette_DMAP2,x
   sta DMAP2,x
   dex
   bpl loc_0091CF
@@ -2108,13 +2138,14 @@ loc_0091CF:
   rts
 
 
-Data_0091DE:
+; To: DMAP2.
+UploadPalette_DMAP2:
   .byte $00,$22,$03,$07,$00,$00,$02
 
 SetupWindowHDMA:
   ldx #$04
 loc_0091E7:
-  lda Data_00920C,x
+  lda SetupWindowHDMA_DMAP7,x
   sta DMAP7,x
   dex
   bpl loc_0091E7
@@ -2142,7 +2173,8 @@ loc_0091FF:
   rts
 
 
-Data_00920C:
+; To: DMAP7.
+SetupWindowHDMA_DMAP7:
   .byte $41,$26,$11,$92,$00,$F0,$A0,$04,$F0,$80,$05,$00
 loc_009218:
   jsr ClearWindowTable
@@ -2171,7 +2203,8 @@ EnableWindowHDMA:
   rts
 
 
-Sub_00923D:
+; Clear the window table except its last 20 lines.
+SetupBossRoomWindow:
   jsr ClearWindowTable
   rep #$10
 .a8
@@ -2191,11 +2224,11 @@ SetupLayerScrollHDMA:
   stz $04BD
   ldx #$04
 loc_00925D:
-  lda Data_0092A8,x
+  lda SetupLayerScrollHDMA_DMAP5,x
   sta DMAP5,x
-  lda Data_0092AD,x
+  lda SetupLayerScrollHDMA_DMAP6,x
   sta DMAP6,x
-  lda Data_0092B2,x
+  lda SetupLayerScrollHDMA_DMAP7,x
   sta DMAP7,x
   dex
   bpl loc_00925D
@@ -2233,13 +2266,16 @@ loc_00928A:
   rts
 
 
-Data_0092A8:
+; To: DMAP5.
+SetupLayerScrollHDMA_DMAP5:
   .byte $02,$0D,$A0,$04,$00
 
-Data_0092AD:
+; To: DMAP6.
+SetupLayerScrollHDMA_DMAP6:
   .byte $02,$0F,$AA,$04,$00
 
-Data_0092B2:
+; To: DMAP7.
+SetupLayerScrollHDMA_DMAP7:
   .byte $02,$11,$B4,$04,$00
 
 RunGameMode:
@@ -2299,10 +2335,12 @@ BlankScreen:
   rts
 
 
-Data_00931E:
+; To: sprite buffer, X.
+GameMode_00_X:
   .byte $60,$70,$80,$90
 
-Data_009322:
+; To: sprite buffer, tile.
+GameMode_00_Tile:
   .byte $02,$04,$06,$08
 
 GameMode_00:
@@ -2312,11 +2350,11 @@ GameMode_00:
   ldy #$0C
   ldx #$03
 loc_009333:
-  lda Data_00931E,x
+  lda GameMode_00_X,x
   sta $0200,y
   lda #$70
   sta $0201,y
-  lda Data_009322,x
+  lda GameMode_00_Tile,x
   sta $0202,y
   lda #$30
   sta $0203,y
@@ -2413,7 +2451,8 @@ DrawIrisAtScreenCentre:
 Data_0093ED:
   .byte $03,$06,$05,$06,$03,$03,$06,$06
 
-Data_0093F5:
+; To: StripeImage.
+GameMode_19_StripeImage:
   .byte $03,$AB,$AB,$75,$0F,$AB,$78,$75
 
 GameMode_19:
@@ -2447,7 +2486,7 @@ GameMode_19:
 loc_009447:
   lda #$15
   sta MusicPort
-  lda Data_0093F5,x
+  lda GameMode_19_StripeImage,x
   sta StripeImage
   jsr UploadStripe
   lda #$7B
@@ -2481,7 +2520,7 @@ loc_009477:
   jsl f:AnimateCape
   ldx #$17
   ldy #$00
-  jsr Sub_0095B7
+  jsr StartSceneFade
 
 GameMode_1B:
   jsl f:$7F8000
@@ -2580,7 +2619,7 @@ GameMode_1D:
   jsr ClearLayer3
   jsr UploadLayer3Graphics
   jsl f:InitEnding
-  jsr Sub_0095B3
+  jsr StartSceneFade_Default
 
 GameMode_1F:
   jsl f:$7F8000
@@ -2622,9 +2661,9 @@ loc_00957E:
   bne loc_0095A7
   ldx #$0B
 loc_009598:
-  lda Data_00B360,x
+  lda EndingEnemyColours1,x
   sta $0807,x
-  lda Data_00B36C,x
+  lda EndingEnemyColours2,x
   sta $0827,x
   dex
   bpl loc_009598
@@ -2634,11 +2673,12 @@ loc_0095A7:
   jsr UploadStripe
   jsr GameMode_25
 
-Sub_0095B3:
+StartSceneFade_Default:
   ldx #$15
   ldy #$02
 
-Sub_0095B7:
+; X, Y: layers on the main and sub screens.
+StartSceneFade:
   jsr SetFadeDelay1
   lda #$09
   sta $3E
@@ -2682,7 +2722,7 @@ loc_0095F5:
   jsr PackOAMHighTable
   ldx #$14
   ldy #$00
-  jmp Sub_0095B7
+  jmp StartSceneFade
 
 GameMode_29:
   rts
@@ -2874,8 +2914,8 @@ loc_009791:
   dec Tileset
   bra loc_0097D2
 loc_009796:
-  jsr LoadMode7BossPalette
-  jsr Sub_00923D
+  jsr LoadTiltArenaPalette
+  jsr SetupBossRoomWindow
   ldx #$50
   jsr FillBossRoomTile05
   rep #$20
@@ -2942,7 +2982,8 @@ loc_00981D:
   rts
 
 
-Data_009826:
+; To: VMADDL.
+UploadMode7BossTiles_VMADDL:
   .byte $9E,$12,$1E,$12,$9E,$11,$1E,$11,$1E,$16,$9E,$15,$1E,$15,$9E,$14
   .byte $1E,$14,$9E,$13,$1E,$13,$9E,$16
 
@@ -2992,7 +3033,7 @@ loc_009884:
   stx A1B2
   ldx #$04
 loc_00989B:
-  lda Data_009826,y
+  lda UploadMode7BossTiles_VMADDL,y
   sta VMADDL
   lda $02
   sta A1TL2
@@ -3029,7 +3070,7 @@ SetupMode7BossRoom:
   sep #$20
 .a8
 .i8
-  jsr Sub_00ADB3
+  jsr LoadMode7BossPalette
   jsl f:RunSprites
   lda $0D9B
   lsr a
@@ -3048,7 +3089,7 @@ loc_0098F0:
   asl a
   tax
   ldy #$02C0
-  lda Data_00F888,x
+  lda NMI_PlayerY,x
   bpl loc_009905
   ldy #$FB80
 loc_009905:
@@ -3168,7 +3209,7 @@ loc_0099E7:
   cmp #$04
   beq loc_009A04
   jsr ClearOAM
-  jsl f:Sub_02827D
+  jsl f:DrawBossRoomBackSprites
   rts
 
 loc_009A04:
@@ -3994,7 +4035,7 @@ loc_009F98:
 loc_009FA5:
   ldx #$07
 loc_009FA7:
-  lda Data_00B60C,x
+  lda Layer3TideColours,x
   sta $071B,x
   dex
   bpl loc_009FA7
@@ -4057,10 +4098,12 @@ loc_009FEE:
   rts
 
 
-Data_00A009:
+; To: Layer1X.
+GameMode_0C_Layer1X:
   .byte $00,$00,$EF,$FF,$EF,$FF,$EF,$FF,$F0,$00,$F0,$00,$F0,$00
 
-Data_00A017:
+; To: Layer1Y.
+GameMode_0C_Layer1Y:
   .byte $00,$00,$D8,$FF,$80,$00,$28,$01,$D8,$FF,$80,$00,$28,$01
 
 GameMode_0C:
@@ -4142,10 +4185,10 @@ loc_00A0B9:
   rep #$20
 .a16
 .i8
-  lda Data_00A009,x
+  lda GameMode_0C_Layer1X,x
   sta Layer1X
   sta Layer2X
-  lda Data_00A017,x
+  lda GameMode_0C_Layer1Y,x
   sta Layer1Y
   sta Layer2Y
   sep #$20
@@ -4532,7 +4575,7 @@ loc_00A3BC:
   lsr a
   adc $00
   tay
-  lda Data_00B5AC,y
+  lda UploadFlashingColour_CGDATACGDATA,y
   sta CGDATA
   lda Data_00B5AD,y
   sta CGDATA
@@ -4670,10 +4713,12 @@ UploadMapAnimatedTiles:
   lda #$7D
   jmp loc_00A3BC
 
-Data_00A4BF:
+; To: VMADDH.
+UploadMapTilemapPart_VMADDH:
   .byte $00,$04,$08,$0C
 
-Data_00A4C3:
+; To: A1TH1.
+UploadMapTilemapPart_A1TH1:
   .byte $00,$08,$10,$18
 
 UploadMapTilemapPart:
@@ -4682,11 +4727,11 @@ UploadMapTilemapPart:
   stz VMADDL
   lda #$30
   clc
-  adc Data_00A4BF,y
+  adc UploadMapTilemapPart_VMADDH,y
   sta VMADDH
   ldx #$06
 loc_00A4DA:
-  lda Data_00A524,x
+  lda UploadMapTilemapPart_DMAP1,x
   sta DMAP1,x
   dex
   bpl loc_00A4DA
@@ -4701,7 +4746,7 @@ loc_00A4DA:
 loc_00A4F3:
   lda A1TH1
   clc
-  adc Data_00A4C3,y
+  adc UploadMapTilemapPart_A1TH1,y
   sta A1TH1
   lda #$02
   sta MDMAEN
@@ -4710,11 +4755,11 @@ loc_00A4F3:
   stz VMADDL
   lda #$20
   clc
-  adc Data_00A4BF,y
+  adc UploadMapTilemapPart_VMADDH,y
   sta VMADDH
   ldx #$06
 loc_00A515:
-  lda Data_00A52B,x
+  lda UploadMapTilemapPart_DMAP12,x
   sta DMAP1,x
   dex
   bpl loc_00A515
@@ -4723,10 +4768,12 @@ loc_00A515:
   rts
 
 
-Data_00A524:
+; To: DMAP1.
+UploadMapTilemapPart_DMAP1:
   .byte $01,$18,$00,$40,$7F,$00,$08
 
-Data_00A52B:
+; To: DMAP1.
+UploadMapTilemapPart_DMAP12:
   .byte $01,$18,$00,$E4,$7E,$00,$08
 
 LoadMapPalette_L:
@@ -4775,7 +4822,7 @@ loc_00A56D:
   sep #$30
 .a8
 .i8
-  jsr Sub_009130
+  jsr StartLevelState
   jsr PackOAMHighTable
   jmp loc_009389
 
@@ -4795,7 +4842,8 @@ loc_00A59B:
 ; 00A5AB: no direct reference found
   .byte $00,$01,$01,$01
 
-Data_00A5AF:
+; To: PlayerY.
+ResumeLevelMusic_PlayerY:
   .byte $0D,$00,$F3,$FF,$FE,$FF,$FE,$FF,$00,$00,$00,$00
 
 Data_00A5BB:
@@ -4861,7 +4909,7 @@ loc_00A61B:
   bne loc_00A66A
   lda $13CF
   beq loc_00A654
-  jsr Sub_00C8AA
+  jsr StopYoshiDrums
   bra loc_00A66A
 loc_00A654:
   stz PlayerInAir
@@ -4870,10 +4918,11 @@ loc_00A654:
   ldx #$0A
   ldy #$00
   lda HasYoshi
-  beq Sub_00A665
+  beq SetPlayerEntrance
   ldy #$0F
 
-Sub_00A665:
+; X: player state, Y: timer.
+SetPlayerEntrance:
   stx PlayerState
   sty $88
   rts
@@ -4932,7 +4981,7 @@ loc_00A6B4:
   tsb PlayerY
   ldx #$07
   ldy #$20
-  bra Sub_00A665
+  bra SetPlayerEntrance
 loc_00A6D2:
   sty $85
   lda $13CF
@@ -4966,7 +5015,7 @@ loc_00A706:
   ldy #$1C
 loc_00A708:
   sty PlayerYSpeed
-  jsr Sub_00A665
+  jsr SetPlayerEntrance
   lda RidingYoshi
   beq loc_00A733
   ldx $89
@@ -4986,7 +5035,7 @@ loc_00A708:
   sta PlayerX
   lda PlayerY
   clc
-  adc Data_00A5AF,x
+  adc ResumeLevelMusic_PlayerY,x
   sta PlayerY
   sep #$20
 loc_00A733:
@@ -5162,7 +5211,8 @@ loc_00A851:
   rts
 
 
-Data_00A861:
+; Four graphics files for each sprite set.
+SpriteGraphicsSets:
   .byte $00,$01,$13,$02,$00,$01,$12,$03,$00,$01,$13,$05,$00,$01,$13,$04
   .byte $00,$01,$13,$06,$00,$01,$13,$09,$00,$01,$13,$04,$00,$01,$06,$11
   .byte $00,$01,$13,$20,$00,$01,$13,$0F,$00,$01,$13,$23,$00,$01,$0D,$14
@@ -5171,7 +5221,8 @@ Data_00A861:
   .byte $00,$22,$13,$2D,$00,$01,$0F,$22,$00,$26,$2E,$22,$21,$0B,$25,$0A
   .byte $00,$0D,$24,$22,$2C,$30,$2D,$0E
 
-Data_00A8C9:
+; Four graphics files for each tileset.
+LevelGraphicsSets:
   .byte $14,$17,$19,$15,$14,$17,$1B,$18,$14,$17,$1B,$16,$14,$17,$0C,$1A
   .byte $14,$17,$1B,$08,$14,$17,$0C,$07,$14,$17,$0C,$16,$14,$17,$1B,$15
   .byte $14,$17,$19,$16,$14,$17,$0D,$1A,$14,$17,$1B,$08,$14,$17,$1B,$18
@@ -5219,10 +5270,12 @@ loc_00A950:
   rts
 
 
-Data_00A970:
+; To: VMADDH.
+UploadSpriteGraphics_VMADDH:
   .byte $78,$70,$68,$60
 
-Data_00A974:
+; To: VMADDH.
+UploadSpriteGraphics_VMADDH2:
   .byte $18,$10,$08,$00
 
 ; Load only the four files that changed.
@@ -5235,7 +5288,7 @@ UploadSpriteGraphics:
   asl a
   tay
 loc_00A985:
-  lda Data_00A861,y
+  lda SpriteGraphicsSets,y
   sta $04,x
   iny
   dex
@@ -5245,7 +5298,7 @@ loc_00A985:
 loc_00A992:
   ldx $0F
   stz VMADDL
-  lda Data_00A970,x
+  lda UploadSpriteGraphics_VMADDH,x
   sta VMADDH
   ldy $04,x
   lda $0101,x
@@ -5270,7 +5323,7 @@ loc_00A9AF:
   asl a
   tay
 loc_00A9C6:
-  lda Data_00A8C9,y
+  lda LevelGraphicsSets,y
   sta $04,x
   iny
   dex
@@ -5280,7 +5333,7 @@ loc_00A9C6:
 loc_00A9D3:
   ldx $0F
   stz VMADDL
-  lda Data_00A974,x
+  lda UploadSpriteGraphics_VMADDH2,x
   sta VMADDH
   ldy $04,x
   lda $0105,x
@@ -5772,7 +5825,7 @@ LoadTitlePalette:
   rts
 
 
-LoadMode7BossPalette:
+LoadTiltArenaPalette:
   jsr LoadLevelPalette
   rep #$30
 .a16
@@ -5803,7 +5856,7 @@ LoadMode7BossPalette:
   rts
 
 
-Sub_00ADB3:
+LoadMode7BossPalette:
   lda #$02
   sta $192E
   lda #$07
@@ -5831,7 +5884,8 @@ Sub_00ADB3:
 Data_00ADDF:
   .byte $00,$05,$0A
 
-Data_00ADE2:
+; To: COLDATA.
+UploadBackdropColour_COLDATA:
   .byte $20,$40,$80
 
 UploadBackdropColour:
@@ -5852,7 +5906,7 @@ loc_00ADF5:
 .a8
 .i8
   and #$1F
-  ora Data_00ADE2,x
+  ora UploadBackdropColour_COLDATA,x
   sta COLDATA
   dex
   bpl loc_00ADE7
@@ -5868,7 +5922,8 @@ Data_00AE09:
 Data_00AE0F:
   .byte $01,$00,$20,$00,$00,$04
 
-Data_00AE15:
+; Frames on which a colour part of each brightness takes a fade step.
+FadeMasks:
   .byte $00,$00,$00,$00,$01,$00,$00,$00,$00,$80,$00,$80,$20,$80,$00,$04
   .byte $80,$80,$80,$80,$08,$82,$40,$10,$20,$84,$20,$84,$44,$88,$10,$22
   .byte $88,$88,$88,$88,$22,$91,$88,$44,$48,$92,$48,$92,$92,$A4,$24,$49
@@ -5878,7 +5933,8 @@ Data_00AE15:
   .byte $EE,$EE,$EE,$EE,$BB,$F7,$EE,$DD,$DE,$FB,$DE,$FB,$F7,$FD,$BE,$EF
   .byte $FE,$FE,$FE,$FE,$DF,$FF,$FE,$FB,$FE,$FF,$FE,$FF,$FF,$FF,$FE,$FF
 
-Data_00AE95:
+; One bit for each of the 16 fade steps.
+FadeStepBits:
   .byte $00,$80,$00,$40,$00,$20,$00,$10,$00,$08,$00,$04,$00,$02,$00,$01
   .byte $80,$00,$40,$00,$20,$00,$10,$00,$08,$00,$04,$00,$02,$00,$01,$00
 
@@ -5976,7 +6032,7 @@ FadePaletteStep:
   tya
   and #$001E
   tay
-  lda Data_00AE95,y
+  lda FadeStepBits,y
   sta $0E
   rts
 
@@ -6003,7 +6059,7 @@ loc_00AF7D:
   lda a:$0006,y
   ora $0C
   tay
-  lda Data_00AE15,y
+  lda FadeMasks,y
   ply
   and $0E
   beq loc_00AF97
@@ -6167,7 +6223,9 @@ SpritePalettes_Fixed:
   .byte $B7,$00,$3F,$02,$00,$00,$08,$6D,$AD,$6D,$31,$7E,$B7,$00,$3F,$02
   .byte $00,$00,$11,$00,$17,$00,$1F,$00,$B7,$00,$3F,$02,$00,$00,$E0,$01
   .byte $E0,$02,$E0,$03,$B7,$00,$3F,$02
-; 00B268: no direct reference found
+
+; Four sets of 10 colours, reached through PlayerPalettePointers.
+PlayerPalettes:
   .byte $5F,$63,$1D,$58,$0A,$00,$1F,$39,$C4,$44,$08,$4E,$70,$67,$B6,$30
   .byte $DF,$35,$FF,$03,$3F,$4F,$1D,$58,$40,$11,$E0,$3F,$07,$3C,$AE,$7C
   .byte $B3,$7D,$00,$2F,$5F,$16,$FF,$03,$5F,$63,$1D,$58,$29,$25,$FF,$7F
@@ -6188,37 +6246,49 @@ SpritePalettes:
   .byte $00,$00,$DF,$4E,$DE,$5A,$BD,$66,$7C,$72,$1F,$40,$00,$00,$F5,$7F
   .byte $F7,$7F,$F9,$7F,$FC,$7F,$FF,$7F
 
-Data_00B360:
+; Six colours set for cast screen $0C.
+EndingEnemyColours1:
   .byte $00,$00,$FB,$63,$0C,$03,$0B,$02,$35,$15,$5F,$1A
 
-Data_00B36C:
-  .byte $00,$00,$34,$34,$3A,$44,$9F,$65,$16,$01,$7F,$02,$00,$00,$28,$12
-  .byte $A8,$12,$48,$13,$7B,$32,$BF,$5B,$60,$7D,$00,$00,$DE,$7B,$48,$13
-  .byte $60,$7D,$7B,$32,$BF,$37,$7F,$2D,$00,$00,$68,$32,$E8,$32,$48,$13
-  .byte $FF,$5E,$7F,$6F,$60,$7D,$00,$00,$DE,$7B,$3B,$57,$A0,$7E,$F6,$01
-  .byte $A8,$12,$48,$13,$00,$00,$28,$12,$A8,$12,$48,$13,$7B,$32,$BF,$5B
-  .byte $28,$7E,$00,$00,$DE,$7B,$48,$13,$28,$7E,$7B,$32,$BF,$37,$FF,$03
-  .byte $00,$00,$12,$32,$75,$3E,$3B,$57,$7B,$32,$BF,$5B,$28,$7E,$00,$00
-  .byte $DE,$7B,$3B,$57,$28,$7E,$7B,$32,$C4,$38,$48,$13,$C7,$2C,$F0,$69
-  .byte $B2,$66,$D5,$67,$34,$66,$DE,$53,$FF,$7F,$C7,$2C,$60,$45,$80,$66
-  .byte $F7,$7F,$1F,$03,$7F,$03,$FF,$47,$2C,$41,$F0,$69,$B2,$66,$D5,$67
-  .byte $1F,$00,$FF,$7F,$C7,$2C,$C7,$2C,$F0,$69,$B2,$66,$D5,$67,$2C,$41
-  .byte $D5,$3A,$9C,$5B,$00,$00,$EC,$49,$2E,$56,$F1,$62,$26,$31,$BF,$5B
-  .byte $00,$00,$00,$00,$DE,$7B,$95,$57,$28,$7E,$26,$31,$BF,$37,$7F,$2D
-  .byte $00,$00,$26,$31,$89,$3D,$EC,$49,$26,$31,$BF,$5B,$28,$7E,$00,$00
-  .byte $DE,$7B,$3B,$57,$C6,$32,$26,$31,$7F,$03,$7F,$03,$00,$00,$05,$1A
-  .byte $C5,$0A,$EF,$22,$75,$1A,$59,$43,$60,$7D,$00,$00,$39,$77,$EF,$22
-  .byte $60,$7D,$18,$1E,$5C,$37,$09,$7E,$00,$00,$60,$36,$20,$4B,$EF,$22
-  .byte $5A,$4E,$3A,$53,$60,$7D,$00,$00,$7B,$32,$EF,$22,$19,$21,$F6,$01
-  .byte $E6,$2D,$A8,$36,$C7,$2C,$F0,$69,$00,$00,$00,$00,$34,$66,$F9,$7F
-  .byte $FF,$7F,$00,$00,$60,$45,$80,$66,$F7,$7F,$1F,$03,$7F,$03,$FF,$47
-  .byte $2C,$41,$F0,$69,$B2,$66,$D5,$67,$1F,$00,$FF,$7F,$C7,$2C,$C7,$2C
-  .byte $F0,$69,$B2,$66,$D5,$67,$2C,$41,$D5,$3A,$9C,$5B,$00,$00,$E7,$2C
-  .byte $6B,$3D,$EF,$4D,$73,$5E,$F7,$6E,$FF,$7F,$F1,$7F,$BF,$01,$00,$7E
-  .byte $BF,$03,$E0,$03,$FC,$7F,$FF,$7F,$00,$00,$4F,$19,$78,$3E,$3E,$57
-  .byte $20,$7E,$E0,$7E,$E0,$7F,$00,$00,$31,$52,$F6,$66,$9C,$7B,$85,$16
-  .byte $4B,$2F,$F1,$47,$00,$00,$4F,$19,$78,$3E,$3E,$57,$FF,$03,$DE,$7B
-  .byte $1F,$7C,$00,$00,$4F,$19,$78,$3E,$3E,$57,$7F,$2D,$4B,$2F,$F1,$47
+; Six more colours for the same screen.
+EndingEnemyColours2:
+  .byte $00,$00,$34,$34,$3A,$44,$9F,$65,$16,$01,$7F,$02
+
+; Six sets of 4 x 7 colours, one per map palette number.
+MapPalettes:
+  .byte $00,$00,$28,$12,$A8,$12,$48,$13,$7B,$32,$BF,$5B,$60,$7D,$00,$00
+  .byte $DE,$7B,$48,$13,$60,$7D,$7B,$32,$BF,$37,$7F,$2D,$00,$00,$68,$32
+  .byte $E8,$32,$48,$13,$FF,$5E,$7F,$6F,$60,$7D,$00,$00,$DE,$7B,$3B,$57
+  .byte $A0,$7E,$F6,$01,$A8,$12,$48,$13,$00,$00,$28,$12,$A8,$12,$48,$13
+  .byte $7B,$32,$BF,$5B,$28,$7E,$00,$00,$DE,$7B,$48,$13,$28,$7E,$7B,$32
+  .byte $BF,$37,$FF,$03,$00,$00,$12,$32,$75,$3E,$3B,$57,$7B,$32,$BF,$5B
+  .byte $28,$7E,$00,$00,$DE,$7B,$3B,$57,$28,$7E,$7B,$32,$C4,$38,$48,$13
+  .byte $C7,$2C,$F0,$69,$B2,$66,$D5,$67,$34,$66,$DE,$53,$FF,$7F,$C7,$2C
+  .byte $60,$45,$80,$66,$F7,$7F,$1F,$03,$7F,$03,$FF,$47,$2C,$41,$F0,$69
+  .byte $B2,$66,$D5,$67,$1F,$00,$FF,$7F,$C7,$2C,$C7,$2C,$F0,$69,$B2,$66
+  .byte $D5,$67,$2C,$41,$D5,$3A,$9C,$5B,$00,$00,$EC,$49,$2E,$56,$F1,$62
+  .byte $26,$31,$BF,$5B,$00,$00,$00,$00,$DE,$7B,$95,$57,$28,$7E,$26,$31
+  .byte $BF,$37,$7F,$2D,$00,$00,$26,$31,$89,$3D,$EC,$49,$26,$31,$BF,$5B
+  .byte $28,$7E,$00,$00,$DE,$7B,$3B,$57,$C6,$32,$26,$31,$7F,$03,$7F,$03
+  .byte $00,$00,$05,$1A,$C5,$0A,$EF,$22,$75,$1A,$59,$43,$60,$7D,$00,$00
+  .byte $39,$77,$EF,$22,$60,$7D,$18,$1E,$5C,$37,$09,$7E,$00,$00,$60,$36
+  .byte $20,$4B,$EF,$22,$5A,$4E,$3A,$53,$60,$7D,$00,$00,$7B,$32,$EF,$22
+  .byte $19,$21,$F6,$01,$E6,$2D,$A8,$36,$C7,$2C,$F0,$69,$00,$00,$00,$00
+  .byte $34,$66,$F9,$7F,$FF,$7F,$00,$00,$60,$45,$80,$66,$F7,$7F,$1F,$03
+  .byte $7F,$03,$FF,$47,$2C,$41,$F0,$69,$B2,$66,$D5,$67,$1F,$00,$FF,$7F
+  .byte $C7,$2C,$C7,$2C,$F0,$69,$B2,$66,$D5,$67,$2C,$41,$D5,$3A,$9C,$5B
+
+; 6 x 7 colours for the map, placed from colour $29.
+MapLayerPalettes:
+  .byte $00,$00,$E7,$2C,$6B,$3D,$EF,$4D,$73,$5E,$F7,$6E,$FF,$7F,$F1,$7F
+  .byte $BF,$01,$00,$7E,$BF,$03,$E0,$03,$FC,$7F,$FF,$7F,$00,$00,$4F,$19
+  .byte $78,$3E,$3E,$57,$20,$7E,$E0,$7E,$E0,$7F,$00,$00,$31,$52,$F6,$66
+  .byte $9C,$7B,$85,$16,$4B,$2F,$F1,$47,$00,$00,$4F,$19,$78,$3E,$3E,$57
+  .byte $FF,$03,$DE,$7B,$1F,$7C,$00,$00,$4F,$19,$78,$3E,$3E,$57,$7F,$2D
+  .byte $4B,$2F,$F1,$47
+
+; 8 x 7 colours for the map, placed from colour $81. The last seven also colour the lightning in the last battle.
+MapSpritePalettes:
   .byte $FF,$7F,$00,$00,$71,$0D,$7F,$03,$FF,$4F,$3F,$4F,$E0,$7F,$FF,$7F
   .byte $00,$00,$E0,$01,$AD,$7D,$80,$03,$B7,$00,$3F,$02,$FF,$7F,$00,$00
   .byte $16,$00,$1F,$00,$08,$6D,$DD,$2D,$5F,$63,$FF,$7F,$00,$00,$80,$02
@@ -6228,26 +6298,44 @@ Data_00B36C:
   .byte $F1,$47
 
 Data_00B57E:
-  .byte $00,$00,$E7,$2C,$6B,$3D,$EF,$4D,$73,$5E,$F7,$6E,$FF,$7F,$93,$73
-  .byte $00,$00,$FF,$03,$3B,$57,$93,$73,$75,$3E,$12,$32,$AF,$25,$93,$73
-  .byte $3B,$57,$FF,$7F,$00,$00,$93,$73,$00,$00,$3B,$57,$6C,$7E
+  .byte $00,$00,$E7,$2C,$6B,$3D,$EF,$4D,$73,$5E,$F7,$6E,$FF,$7F
 
-Data_00B5AC:
+; 2 x 8 colours for the map. Four of them, from $B5F4 on, are also used in boss rooms.
+MapLayer3Palettes:
+  .byte $93,$73,$00,$00,$FF,$03,$3B,$57,$93,$73,$75,$3E,$12,$32,$AF,$25
+  .byte $93,$73,$3B,$57,$FF,$7F,$00,$00,$93,$73,$00,$00,$3B,$57,$6C,$7E
+
+; To: CGDATA; CGDATA.
+UploadFlashingColour_CGDATACGDATA:
   .byte $DF
 
 Data_00B5AD:
   .byte $02,$5F,$03,$FF,$27,$FF,$5F,$FF,$73,$FF,$5F,$FF,$27,$5F,$03,$BF
-  .byte $01,$1F,$00,$1B,$00,$18,$00,$18,$00,$1B,$00,$1F,$00,$BF,$01,$7F
-  .byte $43,$00,$00,$60,$7F,$3F,$17,$7F,$43,$00,$00,$FF,$1C,$20,$03,$7F
-  .byte $43,$00,$00,$20,$03,$60,$7F,$7F,$43,$BF,$5B,$7B,$32,$E7,$08,$00
-  .byte $7E,$20,$7E,$A0,$7E,$E0,$7E,$20,$7F,$80,$7F,$E0,$7F,$E0,$7F,$00
-  .byte $00,$E0,$1C,$E8,$3D,$F0,$5E,$F8,$7F,$FF,$7F,$85,$16,$4B,$2F
+  .byte $01,$1F,$00,$1B,$00,$18,$00,$18,$00,$1B,$00,$1F,$00,$BF,$01
 
-Data_00B60C:
-  .byte $93,$73,$00,$00,$71,$0D,$9B,$1E,$FF,$7F,$00,$00,$20,$03,$16,$00
-  .byte $1F,$00,$7F,$01,$9F,$02,$FF,$7F,$00,$00,$20,$03,$7D,$34,$1E,$55
-  .byte $FF,$65,$1F,$7B,$FF,$7F,$00,$00,$20,$03,$80,$03,$F1,$1F,$F9,$03
-  .byte $FF,$4F
+; Eight colours for the title screen.
+TitlePalette2:
+  .byte $7F,$43,$00,$00,$60,$7F,$3F,$17,$7F,$43,$00,$00,$FF,$1C,$20,$03
+
+; Eight colours for the title screen.
+TitlePalette1:
+  .byte $7F,$43,$00,$00,$20,$03,$60,$7F,$7F,$43,$BF,$5B,$7B,$32,$E7,$08
+; 00B5EC: no direct reference found
+  .byte $00,$7E,$20,$7E,$A0,$7E,$E0,$7E,$20,$7F,$80,$7F,$E0,$7F,$E0,$7F
+
+; Eight colours for the tilting platform room.
+TiltArenaPalette:
+  .byte $00,$00,$E0,$1C,$E8,$3D,$F0,$5E,$F8,$7F,$FF,$7F,$85,$16,$4B,$2F
+
+; Four colours set with some layer 3 images.
+Layer3TideColours:
+  .byte $93,$73,$00,$00,$71,$0D,$9B,$1E
+
+; 3 x 7 colours loaded in every level, in two places.
+LayerObjectPalettes:
+  .byte $FF,$7F,$00,$00,$20,$03,$16,$00,$1F,$00,$7F,$01,$9F,$02,$FF,$7F
+  .byte $00,$00,$20,$03,$7D,$34,$1E,$55,$FF,$65,$1F,$7B,$FF,$7F,$00,$00
+  .byte $20,$03,$80,$03,$F1,$1F,$F9,$03,$FF,$4F
 
 Data_00B63E:
   .byte $FF,$7F,$C0,$18,$FB,$63,$0C,$03,$0B,$02,$35,$15,$5F,$1A,$9B,$77
@@ -6265,29 +6353,33 @@ Data_00B6BA:
   .byte $C4,$44,$1F,$39,$DF,$4A,$74,$28,$3F,$01,$08,$4E
 
 Data_00B6C6:
-  .byte $D2,$28,$1E,$55,$5F,$63,$1F,$7B,$FB,$01,$DE,$02,$00,$00,$33,$15
-  .byte $B7,$25,$3B,$36,$AF,$25,$BF,$5B,$C6,$5A,$00,$00,$DE,$7B,$3B,$36
-  .byte $C6,$5A,$AF,$25,$BF,$37,$7F,$2D,$00,$00,$33,$15,$B7,$25,$3B,$36
-  .byte $FF,$5E,$7F,$6F,$C6,$5A,$00,$00,$DE,$7B,$3B,$57,$C6,$5A,$AF,$25
-  .byte $A8,$12,$48,$13,$00,$00,$B7,$25,$3B,$36,$BF,$46,$AF,$25,$5F,$5B
-  .byte $C6,$5A,$00,$00,$DE,$7B,$BF,$46,$C6,$5A,$AF,$25,$BF,$37,$FF,$03
-  .byte $00,$00,$85,$16,$4B,$2F,$F1,$47,$AF,$25,$5F,$5B,$C6,$5A,$00,$00
-  .byte $DE,$7B,$3B,$57,$C6,$5A,$AF,$25,$C4,$38,$48,$13,$E7,$1C,$F3,$19
-  .byte $B9,$32,$7F,$4B,$10,$76,$B9,$2E,$FF,$7F,$E7,$1C,$60,$45,$80,$66
-  .byte $F7,$7F,$1F,$03,$7F,$03,$FF,$47,$E7,$1C,$F3,$19,$B9,$32,$7F,$4B
-  .byte $1F,$00,$FF,$7F,$E7,$1C,$E7,$1C,$F3,$19,$B9,$32,$7F,$4B,$C6,$58
-  .byte $D5,$3A,$9C,$5B,$00,$00,$6D,$1D,$D0,$29,$33,$36,$6B,$2D,$F9,$4E
-  .byte $00,$00,$00,$00,$DE,$7B,$33,$36,$82,$30,$6B,$2D,$BF,$37,$7F,$2D
-  .byte $00,$00,$A7,$00,$2B,$15,$8E,$21,$6B,$2D,$F9,$4E,$82,$30,$00,$00
-  .byte $DE,$7B,$F9,$4E,$82,$30,$6B,$2D,$82,$30,$48,$13,$00,$00,$71,$21
-  .byte $F5,$31,$79,$32,$F6,$41,$3B,$57,$60,$7D,$00,$00,$39,$77,$79,$32
-  .byte $60,$7D,$18,$1E,$5C,$37,$09,$7E,$00,$00,$60,$36,$20,$4B,$EF,$22
-  .byte $7A,$52,$3A,$53,$60,$7D,$00,$00,$8E,$21,$79,$32,$19,$21,$75,$3E
-  .byte $35,$11,$98,$1D,$C7,$2C,$F0,$69,$00,$00,$00,$00,$34,$66,$F9,$7F
-  .byte $FF,$7F,$00,$00,$60,$45,$80,$66,$F7,$7F,$1F,$03,$7F,$03,$FF,$47
-  .byte $2C,$41,$F0,$69,$B2,$66,$D5,$67,$1F,$00,$FF,$7F,$C7,$2C,$C7,$2C
-  .byte $F0,$69,$B2,$66,$D5,$67,$2C,$41,$D5,$3A,$9C,$5B,$C0,$BF,$08,$00
-  .byte $80,$08
+  .byte $D2,$28,$1E,$55,$5F,$63,$1F,$7B,$FB,$01,$DE,$02
+
+; Same layout as MapPalettes; used when bit 7 of $1EEA is set.
+MapPalettesAlternate:
+  .byte $00,$00,$33,$15,$B7,$25,$3B,$36,$AF,$25,$BF,$5B,$C6,$5A,$00,$00
+  .byte $DE,$7B,$3B,$36,$C6,$5A,$AF,$25,$BF,$37,$7F,$2D,$00,$00,$33,$15
+  .byte $B7,$25,$3B,$36,$FF,$5E,$7F,$6F,$C6,$5A,$00,$00,$DE,$7B,$3B,$57
+  .byte $C6,$5A,$AF,$25,$A8,$12,$48,$13,$00,$00,$B7,$25,$3B,$36,$BF,$46
+  .byte $AF,$25,$5F,$5B,$C6,$5A,$00,$00,$DE,$7B,$BF,$46,$C6,$5A,$AF,$25
+  .byte $BF,$37,$FF,$03,$00,$00,$85,$16,$4B,$2F,$F1,$47,$AF,$25,$5F,$5B
+  .byte $C6,$5A,$00,$00,$DE,$7B,$3B,$57,$C6,$5A,$AF,$25,$C4,$38,$48,$13
+  .byte $E7,$1C,$F3,$19,$B9,$32,$7F,$4B,$10,$76,$B9,$2E,$FF,$7F,$E7,$1C
+  .byte $60,$45,$80,$66,$F7,$7F,$1F,$03,$7F,$03,$FF,$47,$E7,$1C,$F3,$19
+  .byte $B9,$32,$7F,$4B,$1F,$00,$FF,$7F,$E7,$1C,$E7,$1C,$F3,$19,$B9,$32
+  .byte $7F,$4B,$C6,$58,$D5,$3A,$9C,$5B,$00,$00,$6D,$1D,$D0,$29,$33,$36
+  .byte $6B,$2D,$F9,$4E,$00,$00,$00,$00,$DE,$7B,$33,$36,$82,$30,$6B,$2D
+  .byte $BF,$37,$7F,$2D,$00,$00,$A7,$00,$2B,$15,$8E,$21,$6B,$2D,$F9,$4E
+  .byte $82,$30,$00,$00,$DE,$7B,$F9,$4E,$82,$30,$6B,$2D,$82,$30,$48,$13
+  .byte $00,$00,$71,$21,$F5,$31,$79,$32,$F6,$41,$3B,$57,$60,$7D,$00,$00
+  .byte $39,$77,$79,$32,$60,$7D,$18,$1E,$5C,$37,$09,$7E,$00,$00,$60,$36
+  .byte $20,$4B,$EF,$22,$7A,$52,$3A,$53,$60,$7D,$00,$00,$8E,$21,$79,$32
+  .byte $19,$21,$75,$3E,$35,$11,$98,$1D,$C7,$2C,$F0,$69,$00,$00,$00,$00
+  .byte $34,$66,$F9,$7F,$FF,$7F,$00,$00,$60,$45,$80,$66,$F7,$7F,$1F,$03
+  .byte $7F,$03,$FF,$47,$2C,$41,$F0,$69,$B2,$66,$D5,$67,$1F,$00,$FF,$7F
+  .byte $C7,$2C,$C7,$2C,$F0,$69,$B2,$66,$D5,$67,$2C,$41,$D5,$3A,$9C,$5B
+; 00B822: no direct reference found
+  .byte $C0,$BF,$08,$00,$80,$08
 
 UnpackPlayerGraphics:
   rep #$10
@@ -6483,19 +6575,20 @@ loc_00B930:
   rts
 
 
-Data_00B933:
+; Address of each packed graphics file.
+GraphicsFilePtrLow:
   .byte $FC,$34,$BF,$59,$8D,$76,$86,$28,$72,$B6,$2A,$B0,$77,$E8,$AB,$C7
   .byte $08,$9C,$AA,$FE,$39,$DF,$6B,$B6,$B4,$EB,$93,$79,$91,$9B,$91,$55
   .byte $BF,$89,$F3,$F1,$0E,$DE,$4A,$70,$9D,$E4,$2E,$7F,$2A,$7B,$AB,$FA
   .byte $30,$75
 
-Data_00B965:
+GraphicsFilePtrHigh:
   .byte $D9,$E2,$EC,$F5,$FF,$89,$93,$9D,$A6,$AF,$BA,$C3,$CD,$D5,$DD,$E6
   .byte $EF,$F7,$FF,$88,$93,$9A,$A3,$A9,$B2,$BB,$C3,$CC,$D4,$DC,$E6,$EE
   .byte $F6,$FF,$88,$91,$9B,$A3,$AE,$B7,$C0,$C6,$CC,$D2,$D9,$E1,$EA,$F2
   .byte $F5,$F9
 
-Data_00B997:
+GraphicsFilePtrBank:
   .byte $08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09,$09,$09,$09,$09,$09
   .byte $09,$09,$09,$0A,$0A,$0A,$0A,$0A,$0A,$0A,$0A,$0A,$0A,$0A,$0A,$0A
   .byte $0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B
@@ -6509,11 +6602,11 @@ UnpackGraphicsFile:
   phy
   phk
   plb
-  lda Data_00B933,y
+  lda GraphicsFilePtrLow,y
   sta $8A
-  lda Data_00B965,y
+  lda GraphicsFilePtrHigh,y
   sta $8B
-  lda Data_00B997,y
+  lda GraphicsFilePtrBank,y
   sta $8C
   lda #$00
   sta $00
@@ -6529,10 +6622,11 @@ UnpackGraphicsFile:
 
   .res 18,$FF  ; free space
 
-Data_00BA00:
+; Address of each screen's block data, horizontal levels.
+Layer1ScreenLow:
   .byte $00,$B0,$60,$10,$C0,$70,$20,$D0,$80,$30,$E0,$90,$40,$F0,$A0,$50
 
-Data_00BA10:
+Layer2ScreenLow:
   .byte $00,$B0,$60,$10,$C0,$70,$20,$D0,$80,$30,$E0,$90,$40,$F0,$A0,$50
 
 Data_00BA20:
@@ -6541,10 +6635,10 @@ Data_00BA20:
 Data_00BA2E:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
-Data_00BA3C:
+Layer1ScreenHigh:
   .byte $C8,$C9,$CB,$CD,$CE,$D0,$D2,$D3,$D5,$D7,$D8,$DA,$DC,$DD,$DF,$E1
 
-Data_00BA4C:
+Layer2ScreenHigh:
   .byte $E3,$E4,$E6,$E8,$E9,$EB,$ED,$EE,$F0,$F2,$F3,$F5,$F7,$F8,$FA,$FC
 
 Data_00BA5C:
@@ -6598,7 +6692,8 @@ Data_00BA6A:
   .byte $00,$EC,$7F,$00,$EE,$7F,$00,$F0,$7F,$00,$F2,$7F,$00,$F4,$7F,$00
   .byte $F6,$7F,$00,$F8,$7F,$00,$FA,$7F,$00,$FC,$7F,$00,$FE,$7F
 
-Data_00BD48:
+; A pointer for each of the 32 level modes, to a list of screen addresses.
+LevelModePtrs1:
   .byte $78
 
 Data_00BD49:
@@ -6616,7 +6711,8 @@ Data_00BD89:
   .byte $00,$A8,$BA,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$A8,$BA,$A8,$BA
 
-Data_00BDC8:
+; The second pointer for each level mode.
+LevelModePtrs2:
   .byte $E0
 
 Data_00BDC9:
@@ -6634,7 +6730,8 @@ Data_00BE09:
   .byte $00,$10,$BC,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10,$BC,$10,$BC
 
-Data_00BE48:
+; To: Layer1Ptr; Layer1Ptr. Also read by LoadObjects.
+ChangeBlock_Layer1PtrLayer1Ptr:
   .byte $48
 
 Data_00BE49:
@@ -6687,7 +6784,7 @@ loc_00BE8C:
   lda $1933
   asl a
   tax
-  lda f:Data_00BE48,x
+  lda f:ChangeBlock_Layer1PtrLayer1Ptr,x
   sta Layer1Ptr
   lda f:Data_00BE49,x
   sta $66
@@ -6817,82 +6914,591 @@ ChangeBlockByType:
   phk
   per ChangeBlockByType+12
   jml f:JumpThroughTable16
-; 00BF69: no direct reference found
-  .byte $14,$C0,$17,$C0,$17,$C0,$17,$C0,$17,$C0,$17,$C0,$17,$C0,$17,$C0
-  .byte $64,$C0,$64,$C0,$64,$C0,$64,$C0,$64,$C0,$64,$C0,$64,$C0,$64,$C0
-  .byte $64,$C0,$64,$C0,$64,$C0,$64,$C0,$64,$C0,$61,$C0,$61,$C0,$4C,$C1
-  .byte $D4,$C2,$D4,$C2,$71,$C3,$00,$00,$80,$00,$00,$01,$80,$40,$20,$10
-  .byte $08,$04,$02,$01,$C2,$30,$A5,$9A,$29,$00,$FF,$4A,$4A,$4A,$4A,$4A
-  .byte $4A,$85,$04,$A5,$9A,$29,$80,$00,$4A,$4A,$4A,$4A,$4A,$4A,$4A,$05
-  .byte $04,$85,$04,$A5,$98,$29,$00,$01,$F0,$07,$A5,$04,$09,$02,$00,$85
-  .byte $04,$AD,$BE,$13,$29,$0F,$00,$0A,$AA,$BF,$9F,$BF,$00,$18,$65,$04
-  .byte $85,$04,$A8,$A5,$9A,$29,$70,$00,$4A,$4A,$4A,$4A,$AA,$E2,$20,$B9
-  .byte $F8,$19,$1F,$A5,$BF,$00,$99,$F8,$19,$60,$7F,$BF,$DF,$EF,$F7,$FB
-  .byte $FD,$FE,$25,$25,$25,$06,$49,$48,$2B,$A2,$C6,$20,$AD,$BF,$C2,$30
-  .byte $A5,$98,$29,$F0,$01,$85,$04,$A5,$9A,$4A,$4A,$4A,$4A,$29,$0F,$00
-  .byte $05,$04,$A8,$A5,$9C,$29,$FF,$00,$AA,$E2,$20,$B7,$6E,$29,$FE,$97
-  .byte $6E,$BF,$0B,$C0,$00,$97,$6B,$C2,$20,$29,$FF,$00,$0A,$A8,$4C,$9B
-  .byte $C0,$80,$40,$20,$10,$08,$04,$02,$01,$52,$1B,$23,$1E,$32,$13,$15
-  .byte $16,$2B,$2C,$12,$68,$69,$32,$5E,$20,$AD,$BF,$C2,$30,$A5,$98,$29
-  .byte $F0,$01,$85,$04,$A5,$9A,$4A,$4A,$4A,$4A,$29,$0F,$00,$05,$04,$A8
-  .byte $A5,$9C,$38,$E9,$09,$00,$29,$FF,$00,$AA,$E2,$20,$B7,$6E,$09,$01
-  .byte $97,$6E,$BF,$52,$C0,$00,$97,$6B,$C2,$20,$29,$FF,$00,$09,$00,$01
-  .byte $0A,$A8,$A5,$5B,$85,$00,$AD,$33,$19,$F0,$02,$46,$00,$A5,$00,$29
-  .byte $01,$00,$D0,$1A,$A5,$08,$29,$F0,$FF,$30,$06,$C5,$0C,$F0,$26,$B0
-  .byte $0A,$18,$69,$00,$02,$C5,$0C,$F0,$02,$B0,$1A,$4C,$4B,$C1,$A5,$0A
-  .byte $29,$F0,$FF,$30,$06,$C5,$0E,$F0,$0C,$B0,$77,$18,$69,$00,$02,$C5
-  .byte $0E,$F0,$6F,$90,$6D,$AF,$7B,$83,$7F,$AA,$E2,$20,$A5,$06,$9F,$7D
-  .byte $83,$7F,$9F,$85,$83,$7F,$A5,$07,$9F,$7E,$83,$7F,$18,$69,$20,$9F
-  .byte $86,$83,$7F,$A9,$00,$9F,$7F,$83,$7F,$9F,$87,$83,$7F,$A9,$03,$9F
-  .byte $80,$83,$7F,$9F,$88,$83,$7F,$A9,$FF,$9F,$8D,$83,$7F,$A9,$0D,$85
-  .byte $06,$C2,$20,$B9,$BE,$0F,$85,$04,$A0,$00,$00,$B7,$04,$9F,$81,$83
-  .byte $7F,$C8,$C8,$B7,$04,$9F,$89,$83,$7F,$C8,$C8,$B7,$04,$9F,$83,$83
-  .byte $7F,$C8,$C8,$B7,$04,$9F,$8B,$83,$7F,$8A,$18,$69,$10,$00,$8F,$7B
-  .byte $83,$7F,$60,$20,$AD,$BF,$C2,$30,$A5,$98,$29,$F0,$01,$85,$04,$A5
-  .byte $9A,$4A,$4A,$4A,$4A,$29,$0F,$00,$05,$04,$A8,$E2,$20,$A9,$25,$97
-  .byte $6B,$C2,$20,$98,$18,$69,$10,$00,$A8,$E2,$20,$A9,$25,$97,$6B,$C2
-  .byte $20,$29,$FF,$00,$0A,$A8,$A5,$5B,$85,$00,$AD,$33,$19,$F0,$02,$46
-  .byte $00,$A5,$00,$29,$01,$00,$D0,$1A,$A5,$08,$29,$F0,$FF,$30,$06,$C5
-  .byte $0C,$F0,$26,$B0,$AD,$18,$69,$00,$02,$C5,$0C,$90,$A5,$F0,$A3,$4C
-  .byte $C2,$C1,$A5,$0A,$29,$F0,$FF,$30,$06,$C5,$0E,$F0,$0C,$B0,$93,$18
-  .byte $69,$00,$02,$C5,$0E,$F0,$8B,$90,$89,$AF,$7B,$83,$7F,$AA,$E2,$20
-  .byte $A5,$06,$9F,$7D,$83,$7F,$9F,$89,$83,$7F,$A5,$07,$9F,$7E,$83,$7F
-  .byte $1A,$9F,$8A,$83,$7F,$A9,$80,$9F,$7F,$83,$7F,$9F,$8B,$83,$7F,$A9
-  .byte $07,$9F,$80,$83,$7F,$9F,$8C,$83,$7F,$A9,$FF,$9F,$95,$83,$7F,$A9
-  .byte $0D,$85,$06,$C2,$20,$B9,$BE,$0F,$85,$04,$A0,$00,$00,$B7,$04,$9F
-  .byte $81,$83,$7F,$9F,$85,$83,$7F,$C8,$C8,$B7,$04,$9F,$8D,$83,$7F,$9F
-  .byte $91,$83,$7F,$C8,$C8,$B7,$04,$9F,$83,$83,$7F,$9F,$87,$83,$7F,$C8
-  .byte $C8,$B7,$04,$9F,$8F,$83,$7F,$9F,$93,$83,$7F,$8A,$18,$69,$18,$00
-  .byte $8F,$7B,$83,$7F,$60,$99,$9C,$8B,$1C,$8B,$1C,$8B,$1C,$8B,$1C,$99
-  .byte $DC,$9B,$1C,$F8,$1C,$F8,$1C,$F8,$1C,$F8,$1C,$9B,$5C,$9B,$1C,$F8
-  .byte $1C,$F8,$1C,$F8,$1C,$F8,$1C,$9B,$5C,$9B,$1C,$F8,$1C,$F8,$1C,$F8
-  .byte $1C,$F8,$1C,$9B,$5C,$9B,$1C,$F8,$1C,$F8,$1C,$F8,$1C,$F8,$1C,$9B
-  .byte $5C,$99,$1C,$8B,$9C,$8B,$9C,$8B,$9C,$8B,$9C,$99,$5C,$BA,$9C,$AB
-  .byte $1C,$AB,$1C,$AB,$1C,$AB,$1C,$BA,$DC,$AA,$1C,$82,$1C,$82,$1C,$82
-  .byte $1C,$82,$1C,$AA,$5C,$AA,$1C,$82,$1C,$82,$1C,$82,$1C,$82,$1C,$AA
-  .byte $5C,$AA,$1C,$82,$1C,$82,$1C,$82,$1C,$82,$1C,$AA,$5C,$AA,$1C,$82
-  .byte $1C,$82,$1C,$82,$1C,$82,$1C,$AA,$5C,$BA,$1C,$AB,$9C,$AB,$9C,$AB
-  .byte $9C,$AB,$9C,$BA,$5C,$3E,$C2,$00,$86,$C2,$00,$E6,$07,$A5,$07,$18
-  .byte $69,$20,$85,$07,$A5,$06,$69,$00,$85,$06,$A5,$9C,$38,$E9,$19,$85
-  .byte $00,$0A,$18,$65,$00,$AA,$BF,$D0,$C2,$00,$85,$04,$C2,$30,$BF,$CE
-  .byte $C2,$00,$85,$02,$AF,$7B,$83,$7F,$AA,$A0,$05,$00,$E2,$20,$A5,$06
-  .byte $9F,$7D,$83,$7F,$A5,$07,$9F,$7E,$83,$7F,$A9,$00,$9F,$7F,$83,$7F
-  .byte $A9,$0B,$9F,$80,$83,$7F,$A5,$07,$18,$69,$20,$85,$07,$A5,$06,$69
-  .byte $00,$85,$06,$C2,$20,$8A,$18,$69,$10,$00,$AA,$88,$10,$CE,$AF,$7B
-  .byte $83,$7F,$AA,$A0,$00,$00,$A9,$05,$00,$85,$00,$B7,$02,$9F,$81,$83
-  .byte $7F,$C8,$C8,$E8,$E8,$C6,$00,$10,$F2,$8A,$18,$69,$04,$00,$AA,$C0
-  .byte $48,$00,$D0,$E2,$A9,$FF,$00,$9F,$7D,$83,$7F,$AF,$7B,$83,$7F,$18
-  .byte $69,$60,$00,$8F,$7B,$83,$7F,$60,$C2,$30,$A5,$98,$29,$F0,$01,$85
-  .byte $04,$A5,$9A,$4A,$4A,$4A,$4A,$29,$0F,$00,$05,$04,$A8,$AF,$7B,$83
-  .byte $7F,$AA,$E2,$20,$A9,$25,$97,$6B,$C8,$A9,$25,$97,$6B,$C2,$20,$98
-  .byte $18,$69,$10,$00,$A8,$E2,$20,$A9,$25,$97,$6B,$88,$A9,$25,$97,$6B
-  .byte $A0,$03,$00,$A5,$06,$9F,$7D,$83,$7F,$A5,$07,$9F,$7E,$83,$7F,$A9
-  .byte $40,$9F,$7F,$83,$7F,$A9,$06,$9F,$80,$83,$7F,$C2,$20,$A9,$F8,$18
-  .byte $9F,$81,$83,$7F,$8A,$18,$69,$06,$00,$AA,$E2,$20,$A5,$07,$18,$69
-  .byte $20,$85,$07,$A5,$06,$69,$00,$85,$06,$88,$10,$C7,$A9,$FF,$9F,$7D
-  .byte $83,$7F,$C2,$20,$8A,$8F,$7B,$83,$7F,$60,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$80,$40,$20,$10,$08,$04,$02,$01,$80
-  .byte $40,$20,$10,$08,$04,$02,$01
+
+JumpTable_00BF69:
+  .word .loword(loc_00C014)
+  .word .loword(loc_00C017)
+  .word .loword(loc_00C017)
+  .word .loword(loc_00C017)
+  .word .loword(loc_00C017)
+  .word .loword(loc_00C017)
+  .word .loword(loc_00C017)
+  .word .loword(loc_00C017)
+  .word .loword(loc_00C064)
+  .word .loword(loc_00C064)
+  .word .loword(loc_00C064)
+  .word .loword(loc_00C064)
+  .word .loword(loc_00C064)
+  .word .loword(loc_00C064)
+  .word .loword(loc_00C064)
+  .word .loword(loc_00C064)
+  .word .loword(loc_00C064)
+  .word .loword(loc_00C064)
+  .word .loword(loc_00C064)
+  .word .loword(loc_00C064)
+  .word .loword(loc_00C064)
+  .word .loword(loc_00C061)
+  .word .loword(loc_00C061)
+  .word .loword(loc_00C14C)
+  .word .loword(loc_00C2D4)
+  .word .loword(loc_00C2D4)
+  .word .loword(loc_00C371)
+
+Data_00BF9F:
+  .byte $00,$00,$80,$00,$00,$01
+
+Data_00BFA5:
+  .byte $80,$40,$20,$10,$08,$04,$02,$01
+
+Sub_00BFAD:
+  rep #$30
+.a16
+.i16
+  lda BlockX
+  and #$FF00
+  lsr a
+  lsr a
+  lsr a
+  lsr a
+  lsr a
+  lsr a
+  sta $04
+  lda BlockX
+  and #$0080
+  lsr a
+  lsr a
+  lsr a
+  lsr a
+  lsr a
+  lsr a
+  lsr a
+  ora $04
+  sta $04
+  lda BlockY
+  and #$0100
+  beq loc_00BFDA
+  lda $04
+  ora #$0002
+  sta $04
+loc_00BFDA:
+  lda $13BE
+  and #$000F
+  asl a
+  tax
+  lda f:Data_00BF9F,x
+  clc
+  adc $04
+  sta $04
+  tay
+  lda BlockX
+  and #$0070
+  lsr a
+  lsr a
+  lsr a
+  lsr a
+  tax
+  sep #$20
+.a8
+.i16
+  lda $19F8,y
+  ora f:Data_00BFA5,x
+  sta $19F8,y
+  rts
+
+; 00C003: no direct reference found
+  .byte $7F,$BF,$DF,$EF,$F7,$FB,$FD,$FE
+
+Data_00C00B:
+  .byte $25,$25,$25,$06,$49,$48,$2B,$A2,$C6
+loc_00C014:
+.a8
+.i8
+  jsr Sub_00BFAD
+loc_00C017:
+.a8
+.i16
+  rep #$30
+.a16
+.i16
+  lda BlockY
+  and #$01F0
+  sta $04
+  lda BlockX
+  lsr a
+  lsr a
+  lsr a
+  lsr a
+  and #$000F
+  ora $04
+  tay
+  lda BlockToMake
+  and #$00FF
+  tax
+  sep #$20
+.a8
+.i16
+  lda [$6E],y
+  and #$FE
+  sta [$6E],y
+  lda f:Data_00C00B,x
+  sta [$6B],y
+  rep #$20
+.a16
+.i16
+  and #$00FF
+  asl a
+  tay
+  jmp loc_00C09B
+; 00C04A: no direct reference found
+  .byte $80,$40,$20,$10,$08,$04,$02,$01
+
+Data_00C052:
+  .byte $52,$1B,$23,$1E,$32,$13,$15,$16,$2B,$2C,$12,$68,$69,$32,$5E
+loc_00C061:
+.a8
+.i8
+  jsr Sub_00BFAD
+loc_00C064:
+  rep #$30
+.a16
+.i16
+  lda BlockY
+  and #$01F0
+  sta $04
+  lda BlockX
+  lsr a
+  lsr a
+  lsr a
+  lsr a
+  and #$000F
+  ora $04
+  tay
+  lda BlockToMake
+  sec
+  sbc #$0009
+  and #$00FF
+  tax
+  sep #$20
+.a8
+.i16
+  lda [$6E],y
+  ora #$01
+  sta [$6E],y
+  lda f:Data_00C052,x
+  sta [$6B],y
+  rep #$20
+.a16
+.i16
+  and #$00FF
+  ora #$0100
+  asl a
+  tay
+loc_00C09B:
+  lda $5B
+  sta $00
+  lda $1933
+  beq loc_00C0A6
+  lsr $00
+loc_00C0A6:
+  lda $00
+  and #$0001
+  bne loc_00C0C7
+  lda $08
+  and #$FFF0
+  bmi loc_00C0BA
+  cmp $0C
+  beq loc_00C0DE
+  bcs loc_00C0C4
+loc_00C0BA:
+  clc
+  adc #$0200
+  cmp $0C
+  beq loc_00C0C4
+  bcs loc_00C0DE
+loc_00C0C4:
+  jmp loc_00C14B
+loc_00C0C7:
+  lda $0A
+  and #$FFF0
+  bmi loc_00C0D4
+  cmp $0E
+  beq loc_00C0DE
+  bcs loc_00C14B
+loc_00C0D4:
+  clc
+  adc #$0200
+  cmp $0E
+  beq loc_00C14B
+  bcc loc_00C14B
+loc_00C0DE:
+  lda f:$7F837B
+  tax
+  sep #$20
+.a8
+.i16
+  lda $06
+  sta f:$7F837D,x
+  sta f:$7F8385,x
+  lda $07
+  sta f:$7F837E,x
+  clc
+  adc #$20
+  sta f:$7F8386,x
+  lda #$00
+  sta f:$7F837F,x
+  sta f:$7F8387,x
+  lda #$03
+  sta f:$7F8380,x
+  sta f:$7F8388,x
+  lda #$FF
+  sta f:$7F838D,x
+  lda #$0D
+  sta $06
+  rep #$20
+.a16
+.i16
+  lda $0FBE,y
+  sta $04
+  ldy #$0000
+  lda [$04],y
+  sta f:$7F8381,x
+  iny
+  iny
+  lda [$04],y
+  sta f:$7F8389,x
+  iny
+  iny
+  lda [$04],y
+  sta f:$7F8383,x
+  iny
+  iny
+  lda [$04],y
+  sta f:$7F838B,x
+  txa
+  clc
+  adc #$0010
+  sta f:$7F837B
+loc_00C14B:
+  rts
+
+loc_00C14C:
+.a8
+.i8
+  jsr Sub_00BFAD
+.a8
+.i16
+  rep #$30
+.a16
+.i16
+  lda BlockY
+  and #$01F0
+  sta $04
+  lda BlockX
+  lsr a
+  lsr a
+  lsr a
+  lsr a
+  and #$000F
+  ora $04
+  tay
+  sep #$20
+.a8
+.i16
+  lda #$25
+  sta [$6B],y
+  rep #$20
+.a16
+.i16
+  tya
+  clc
+  adc #$0010
+  tay
+  sep #$20
+.a8
+.i16
+  lda #$25
+  sta [$6B],y
+  rep #$20
+.a16
+.i16
+  and #$00FF
+  asl a
+  tay
+  lda $5B
+  sta $00
+  lda $1933
+  beq loc_00C18A
+  lsr $00
+loc_00C18A:
+  lda $00
+  and #$0001
+  bne loc_00C1AB
+  lda $08
+  and #$FFF0
+  bmi loc_00C19E
+  cmp $0C
+  beq loc_00C1C2
+  bcs loc_00C14B
+loc_00C19E:
+  clc
+  adc #$0200
+  cmp $0C
+  bcc loc_00C14B
+  beq loc_00C14B
+  jmp loc_00C1C2
+loc_00C1AB:
+  lda $0A
+  and #$FFF0
+  bmi loc_00C1B8
+  cmp $0E
+  beq loc_00C1C2
+  bcs loc_00C14B
+loc_00C1B8:
+  clc
+  adc #$0200
+  cmp $0E
+  beq loc_00C14B
+  bcc loc_00C14B
+loc_00C1C2:
+  lda f:$7F837B
+  tax
+  sep #$20
+.a8
+.i16
+  lda $06
+  sta f:$7F837D,x
+  sta f:$7F8389,x
+  lda $07
+  sta f:$7F837E,x
+  inc a
+  sta f:$7F838A,x
+  lda #$80
+  sta f:$7F837F,x
+  sta f:$7F838B,x
+  lda #$07
+  sta f:$7F8380,x
+  sta f:$7F838C,x
+  lda #$FF
+  sta f:$7F8395,x
+  lda #$0D
+  sta $06
+  rep #$20
+.a16
+.i16
+  lda $0FBE,y
+  sta $04
+  ldy #$0000
+  lda [$04],y
+  sta f:$7F8381,x
+  sta f:$7F8385,x
+  iny
+  iny
+  lda [$04],y
+  sta f:$7F838D,x
+  sta f:$7F8391,x
+  iny
+  iny
+  lda [$04],y
+  sta f:$7F8383,x
+  sta f:$7F8387,x
+  iny
+  iny
+  lda [$04],y
+  sta f:$7F838F,x
+  sta f:$7F8393,x
+  txa
+  clc
+  adc #$0018
+  sta f:$7F837B
+  rts
+
+; 00C23E: no direct reference found
+  .byte $99,$9C,$8B,$1C,$8B,$1C,$8B,$1C,$8B,$1C,$99,$DC,$9B,$1C,$F8,$1C
+  .byte $F8,$1C,$F8,$1C,$F8,$1C,$9B,$5C,$9B,$1C,$F8,$1C,$F8,$1C,$F8,$1C
+  .byte $F8,$1C,$9B,$5C,$9B,$1C,$F8,$1C,$F8,$1C,$F8,$1C,$F8,$1C,$9B,$5C
+  .byte $9B,$1C,$F8,$1C,$F8,$1C,$F8,$1C,$F8,$1C,$9B,$5C,$99,$1C,$8B,$9C
+  .byte $8B,$9C,$8B,$9C,$8B,$9C,$99,$5C,$BA,$9C,$AB,$1C,$AB,$1C,$AB,$1C
+  .byte $AB,$1C,$BA,$DC,$AA,$1C,$82,$1C,$82,$1C,$82,$1C,$82,$1C,$AA,$5C
+  .byte $AA,$1C,$82,$1C,$82,$1C,$82,$1C,$82,$1C,$AA,$5C,$AA,$1C,$82,$1C
+  .byte $82,$1C,$82,$1C,$82,$1C,$AA,$5C,$AA,$1C,$82,$1C,$82,$1C,$82,$1C
+  .byte $82,$1C,$AA,$5C,$BA,$1C,$AB,$9C,$AB,$9C,$AB,$9C,$AB,$9C,$BA,$5C
+
+Data_00C2CE:
+  .byte $3E,$C2
+
+Data_00C2D0:
+  .byte $00,$86,$C2,$00
+loc_00C2D4:
+.a8
+.i8
+  inc $07
+  lda $07
+  clc
+  adc #$20
+  sta $07
+  lda $06
+  adc #$00
+  sta $06
+  lda BlockToMake
+  sec
+  sbc #$19
+  sta $00
+  asl a
+  clc
+  adc $00
+  tax
+  lda f:Data_00C2D0,x
+  sta $04
+  rep #$30
+.a16
+.i16
+  lda f:Data_00C2CE,x
+  sta $02
+  lda f:$7F837B
+  tax
+  ldy #$0005
+loc_00C305:
+  sep #$20
+.a8
+.i16
+  lda $06
+  sta f:$7F837D,x
+  lda $07
+  sta f:$7F837E,x
+  lda #$00
+  sta f:$7F837F,x
+  lda #$0B
+  sta f:$7F8380,x
+  lda $07
+  clc
+  adc #$20
+  sta $07
+  lda $06
+  adc #$00
+  sta $06
+  rep #$20
+.a16
+.i16
+  txa
+  clc
+  adc #$0010
+  tax
+  dey
+  bpl loc_00C305
+  lda f:$7F837B
+  tax
+  ldy #$0000
+loc_00C33F:
+  lda #$0005
+  sta $00
+loc_00C344:
+  lda [$02],y
+  sta f:$7F8381,x
+  iny
+  iny
+  inx
+  inx
+  dec $00
+  bpl loc_00C344
+  txa
+  clc
+  adc #$0004
+  tax
+  cpy #$0048
+  bne loc_00C33F
+  lda #$00FF
+  sta f:$7F837D,x
+  lda f:$7F837B
+  clc
+  adc #$0060
+  sta f:$7F837B
+  rts
+
+loc_00C371:
+.a8
+.i8
+  rep #$30
+.a16
+.i16
+  lda BlockY
+  and #$01F0
+  sta $04
+  lda BlockX
+  lsr a
+  lsr a
+  lsr a
+  lsr a
+  and #$000F
+  ora $04
+  tay
+  lda f:$7F837B
+  tax
+  sep #$20
+.a8
+.i16
+  lda #$25
+  sta [$6B],y
+  iny
+  lda #$25
+  sta [$6B],y
+  rep #$20
+.a16
+.i16
+  tya
+  clc
+  adc #$0010
+  tay
+  sep #$20
+.a8
+.i16
+  lda #$25
+  sta [$6B],y
+  dey
+  lda #$25
+  sta [$6B],y
+  ldy #$0003
+loc_00C3AC:
+  lda $06
+  sta f:$7F837D,x
+  lda $07
+  sta f:$7F837E,x
+  lda #$40
+  sta f:$7F837F,x
+  lda #$06
+  sta f:$7F8380,x
+  rep #$20
+.a16
+.i16
+  lda #$18F8
+  sta f:$7F8381,x
+  txa
+  clc
+  adc #$0006
+  tax
+  sep #$20
+.a8
+.i16
+  lda $07
+  clc
+  adc #$20
+  sta $07
+  lda $06
+  adc #$00
+  sta $06
+  dey
+  bpl loc_00C3AC
+  lda #$FF
+  sta f:$7F837D,x
+  rep #$20
+.a16
+.i16
+  txa
+  sta f:$7F837B
+  rts
+
+; 00C3F3: no direct reference found
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$80,$40,$20
+  .byte $10,$08,$04,$02,$01,$80,$40,$20,$10,$08,$04,$02,$01
 
 Data_00C410:
   .byte $90,$00,$90,$00
@@ -6905,6 +7511,8 @@ Data_00C418:
 
 ; Per-frame entry for the player, including the frozen states.
 RunPlayer:
+.a8
+.i8
   stz $78
   lda $13CB
   bpl loc_00C42C
@@ -7103,7 +7711,8 @@ loc_00C571:
 ; 00C581: no direct reference found
   .byte $10,$30,$31,$32,$33,$34,$0E
 
-Data_00C588:
+; Player input for the castle scenes: pairs of buttons and frames, ended by $FF.
+CastleSceneInput:
   .byte $26
 
 Data_00C589:
@@ -7189,13 +7798,13 @@ loc_00C6DF:
   inx
   lda Data_00C589,x
   sta $88
-  lda Data_00C588,x
+  lda CastleSceneInput,x
   cmp #$2D
   bne loc_00C704
   lda #$1E
   sta SoundPort0
 loc_00C704:
-  lda Data_00C588,x
+  lda CastleSceneInput,x
   cmp #$FF
   bne loc_00C70E
   jmp loc_00C798
@@ -7203,7 +7812,7 @@ loc_00C70E:
   pha
   and #$10
   beq loc_00C717
-  jsl f:Sub_0CD522
+  jsl f:CastleSceneDrawQuestionMark
 loc_00C717:
   pla
   tay
@@ -7410,10 +8019,11 @@ loc_00C89B:
   lda #$0F
   sta GameMode
   cpx #$11
-  bcc Sub_00C8AA
+  bcc StopYoshiDrums
   inc HasYoshi
 
-Sub_00C8AA:
+; Mute the drum track. Also sets $1B9B.
+StopYoshiDrums:
   lda #$01
   sta $1B9B
   lda #$03
@@ -7788,7 +8398,8 @@ CircleWindowWidth:
   rts
 
 
-Data_00CBFC:
+; To: PlayerX.
+DebugMoveAxis_PlayerX:
   .byte $00,$00,$00,$00,$02,$00,$06,$00,$FE,$FF,$FA,$FF
 
 PlayerState_00:
@@ -7836,7 +8447,7 @@ loc_00CC45:
 .i8
   lda PlayerX,x
   clc
-  adc Data_00CBFC,y
+  adc DebugMoveAxis_PlayerX,y
   sta PlayerX,x
   sep #$20
 .a8
@@ -8169,7 +8780,7 @@ loc_00CE95:
   lsr a
   lsr a
   tay
-  lda Data_00DC1C,y
+  lda PlayerWalkFrameTime,y
   tay
 loc_00CE9D:
   inx
@@ -8315,7 +8926,7 @@ loc_00CF93:
   lsr a
   ora $13E5
   tay
-  lda Data_00DC1C,y
+  lda PlayerWalkFrameTime,y
   sta $1496
 loc_00CFA2:
   xba
@@ -8549,10 +9160,12 @@ loc_00D127:
   rts
 
 
-Data_00D12D:
+; To: PlayerXSpeed.
+PlayerState_05_PlayerXSpeed:
   .byte $F8,$08
 
-Data_00D12F:
+; To: PlayerYSpeed.
+PlayerState_05_PlayerYSpeed:
   .byte $00,$00,$F0
 
 Data_00D132:
@@ -8566,7 +9179,7 @@ PlayerState_05:
   stz $13DE
   jsl f:AnimateCape
   jsl f:PlayerWalkFrame
-  jsr Sub_00D194
+  jsr TickCapeTimers
   lda RidingYoshi
   beq loc_00D152
   lda #$29
@@ -8615,7 +9228,7 @@ loc_00D190:
   sta $78
   bra loc_00D1CD
 
-Sub_00D194:
+TickCapeTimers:
   lda $14A2
   beq loc_00D19C
   dec $14A2
@@ -8625,7 +9238,8 @@ loc_00D19C:
 Data_00D19F:
   .byte $0A,$06
 
-Data_00D1A1:
+; To: PlayerX.
+PlayerState_06_PlayerX:
   .byte $FF,$01
 
 PlayerState_06:
@@ -8645,7 +9259,7 @@ PlayerState_06:
 loc_00D1C0:
   lda PlayerX
   clc
-  adc Data_00D1A1,x
+  adc PlayerState_06_PlayerX,x
   sta PlayerX
 loc_00D1C8:
   lda #$21
@@ -8675,9 +9289,9 @@ loc_00D1EE:
   lda #$04
   sta SoundPort0
 loc_00D1F9:
-  lda Data_00D12D,y
+  lda PlayerState_05_PlayerXSpeed,y
   sta PlayerXSpeed
-  lda Data_00D12F,y
+  lda PlayerState_05_PlayerYSpeed,y
   sta PlayerYSpeed
   stz PlayerInAir
   jmp PlayerMove
@@ -8726,22 +9340,26 @@ loc_00D252:
   sta PlayerYSpeed
   jmp PlayerMove
 
-Data_00D25D:
+; To: PlayerYSpeed.
+PlayerGroundControl_PlayerYSpeed:
   .byte $B0,$B6,$AE,$B4,$AB,$B2,$A9,$B0,$A6,$AE,$A4,$AB,$A1,$A9,$9F,$A6
 
-Data_00D26D:
+; Speed change per frame when slowing down, by slope and direction.
+PlayerSlowdown:
   .byte $00,$FF,$00,$01,$00,$FF,$00,$01,$00,$FF,$00,$01,$80,$FE,$C0,$00
   .byte $40,$FF,$80,$01,$00,$FE,$40,$00,$C0,$FF,$00,$02,$00,$FE,$40,$00
   .byte $00,$FE,$40,$00,$C0,$FF,$00,$02,$C0,$FF,$00,$02,$00,$FC,$00,$FF
   .byte $00,$01,$00,$04,$00,$FF,$00,$01,$00,$FF,$00,$01
 
-Data_00D2A9:
+; The version read on the ground when bit 7 of $85 is set.
+PlayerSlowdown2:
   .byte $E0,$FF,$20,$00,$E0,$FF,$20,$00,$E0,$FF,$20,$00,$C0,$FF,$20,$00
   .byte $E0,$FF,$40,$00,$80,$FF,$20,$00,$E0,$FF,$80,$00,$80,$FF,$20,$00
   .byte $80,$FF,$20,$00,$E0,$FF,$80,$00,$E0,$FF,$80,$00,$00,$FE,$80,$FF
   .byte $80,$00,$00,$02,$00,$FF,$00,$01,$00,$FF,$00,$01
 
-Data_00D2E5:
+; Speed change per frame, by slope, direction and running.
+PlayerAcceleration:
   .byte $80
 
 Data_00D2E6:
@@ -8762,7 +9380,8 @@ Data_00D2E6:
   .byte $FE,$00,$FC,$00,$03,$00,$06,$00,$FD,$00,$FA,$00,$FD,$00,$FA,$00
   .byte $03,$00,$06,$00,$03,$00,$06
 
-Data_00D3DD:
+; The version read on the ground when $86 is set.
+PlayerAccelerationSlippery:
   .byte $80,$FF,$80,$FE,$80,$00,$80,$01,$80,$FF,$80,$FE,$80,$00,$80,$01
   .byte $80,$FF,$80,$FE,$80,$00,$80,$01,$80,$FE,$80,$FE,$80,$00,$40,$01
   .byte $80,$FF,$C0,$FE,$80,$01,$80,$01,$80,$FE,$80,$FE,$80,$00,$00,$01
@@ -8780,7 +9399,8 @@ Data_00D3DD:
   .byte $C0,$FF,$00,$FE,$00,$03,$00,$03,$00,$FD,$00,$FD,$00,$FD,$00,$FD
   .byte $00,$03,$00,$03,$00,$03,$00,$03
 
-Data_00D4D5:
+; Speed aimed for, by slope, direction and running.
+PlayerTopSpeed:
   .byte $EC,$14,$DC,$24,$DC,$24,$D0,$30,$EC,$14,$DC,$24,$DC,$24,$D0,$30
   .byte $EC,$14,$DC,$24,$DC,$24,$D0,$30,$E8,$12,$DC,$20,$DC,$20,$D0,$2C
   .byte $EE,$18,$E0,$24,$E0,$24,$D4,$30,$DC,$10,$DC,$1C,$DC,$1C,$D0,$28
@@ -8792,7 +9412,8 @@ Data_00D4D5:
   .byte $F0,$10,$E0,$20,$EC,$0C,$D8,$18,$D8,$28,$D4,$2C,$D0,$30,$D0,$D0
   .byte $30,$30,$E0,$20
 
-Data_00D569:
+; Speed at which the player settles, by slope.
+PlayerRestSpeed:
   .byte $00
 
 Data_00D56A:
@@ -8871,7 +9492,7 @@ loc_00D5FE:
   lda #$01
   sta SoundPort1
 loc_00D603:
-  lda Data_00D25D,x
+  lda PlayerGroundControl_PlayerYSpeed,x
   sta PlayerYSpeed
   lda #$0B
   ldy $13E4
@@ -9001,19 +9622,19 @@ loc_00D6D7:
 AcceleratePlayer:
   lda PlayerXSpeed
   sec
-  sbc Data_00D4D5,y
+  sbc PlayerTopSpeed,y
   beq DeceleratePlayerByTerrain
-  eor Data_00D4D5,y
+  eor PlayerTopSpeed,y
   bpl DeceleratePlayerByTerrain
   rep #$20
 .a16
 .i8
-  lda Data_00D2E5,x
+  lda PlayerAcceleration,x
   ldy $86
   beq loc_00D6FF
   ldy PlayerInAir
   bne loc_00D6FF
-  lda Data_00D3DD,x
+  lda PlayerAccelerationSlippery,x
 loc_00D6FF:
   clc
   adc $7A
@@ -9046,20 +9667,20 @@ loc_00D71C:
 .a16
 .i8
   bne loc_00D72C
-  lda Data_00D2A9,y
+  lda PlayerSlowdown2,y
   bit $85
   bmi loc_00D72F
 loc_00D72C:
-  lda Data_00D26D,y
+  lda PlayerSlowdown,y
 loc_00D72F:
   clc
   adc $7A
   sta $7A
   sec
-  sbc Data_00D569,x
-  eor Data_00D26D,y
+  sbc PlayerRestSpeed,x
+  eor PlayerSlowdown,y
   bmi loc_00D742
-  lda Data_00D569,x
+  lda PlayerRestSpeed,x
 loc_00D740:
   sta $7A
 loc_00D742:
@@ -9070,10 +9691,12 @@ loc_00D744:
   rts
 
 
-Data_00D745:
+; To: PlayerYSpeed.
+HandleCapeFlight_PlayerYSpeed:
   .byte $06,$03,$04,$10,$F4,$01,$03,$04,$05,$06
 
-Data_00D74F:
+; To: PlayerYSpeed.
+HandleCapeFlight_PlayerYSpeed2:
   .byte $40,$40,$20,$40,$40,$40,$40,$40,$40,$40
 
 Data_00D759:
@@ -9206,7 +9829,7 @@ loc_00D859:
   ldx $76
   lda PlayerXSpeed
   beq loc_00D864
-  eor Data_00D4D5,x
+  eor PlayerTopSpeed,x
   bpl loc_00D866
 loc_00D864:
   ldy #$02
@@ -9276,9 +9899,9 @@ PlayerGravity:
 loc_00D8D0:
   lda PlayerYSpeed
   bmi loc_00D8E8
-  cmp Data_00D74F,y
+  cmp HandleCapeFlight_PlayerYSpeed2,y
   bcc loc_00D8DC
-  lda Data_00D74F,y
+  lda HandleCapeFlight_PlayerYSpeed2,y
 loc_00D8DC:
   ldx PlayerInAir
   beq loc_00D8E8
@@ -9288,7 +9911,7 @@ loc_00D8DC:
   stx PlayerInAir
 loc_00D8E8:
   clc
-  adc Data_00D745,y
+  adc HandleCapeFlight_PlayerYSpeed,y
 loc_00D8EC:
   sta PlayerYSpeed
   rts
@@ -9334,7 +9957,8 @@ loc_00D91C:
 Data_00D920:
   .byte $16,$1A,$1A,$18
 
-Data_00D924:
+; To: PlayerYSpeed.
+PlayerSwimControl_PlayerYSpeed:
   .byte $E8,$F8,$D0,$D0
 
 PlayerSwimControl:
@@ -9431,9 +10055,9 @@ loc_00D9B3:
   lda #$40
   bra loc_00D9CD
 loc_00D9C5:
-  cmp Data_00D924,x
+  cmp PlayerSwimControl_PlayerYSpeed,x
   bcs loc_00D9CD
-  lda Data_00D924,x
+  lda PlayerSwimControl_PlayerYSpeed,x
 loc_00D9CD:
   sta PlayerYSpeed
   lda PlayerInAir
@@ -9526,7 +10150,8 @@ PlaySwimSound:
 Data_00DA57:
   .byte $10,$08,$F0,$F8
 
-Data_00DA5B:
+; To: PlayerYSpeed.
+PlayerControl_PlayerYSpeed:
   .byte $B0,$F0
 
 Data_00DA5D:
@@ -9541,7 +10166,8 @@ Data_00DA7B:
 Data_00DA7D:
   .byte $1E,$23
 
-Data_00DA7F:
+; To: PlayerXSpeed.
+PlayerControl_PlayerXSpeed:
   .byte $10,$0F,$0E,$0D,$0C,$0B,$0A,$09,$08,$07,$06,$05,$05,$05,$05,$05
   .byte $05,$05
 
@@ -9564,7 +10190,7 @@ loc_00DACE:
   tax
   cpy #$1E
   bcc loc_00DAE5
-  lda Data_00DA7F,x
+  lda PlayerControl_PlayerXSpeed,x
   bit $1878
   bpl loc_00DADE
   eor #$FF
@@ -9631,7 +10257,7 @@ loc_00DB36:
   bpl loc_00DB4C
   lda #$0B
   sta PlayerInAir
-  lda Data_00DA5B,y
+  lda PlayerControl_PlayerYSpeed,y
   sta PlayerYSpeed
   lda #$01
   sta SoundPort1
@@ -9773,7 +10399,8 @@ loc_00DC10:
 Data_00DC18:
   .byte $01,$02,$02,$02
 
-Data_00DC1C:
+; Frames each walking step is shown, by speed.
+PlayerWalkFrameTime:
   .byte $0A,$08,$06,$04,$03,$02,$01,$01,$0A,$08,$06,$04,$03,$02,$01,$01
   .byte $0A,$08,$06,$04,$03,$02,$01,$01,$08,$06,$04,$03,$02,$01,$01,$01
   .byte $08,$06,$04,$03,$02,$01,$01,$01,$05,$04,$03,$02,$01,$01,$01,$01
@@ -9782,18 +10409,20 @@ Data_00DC1C:
   .byte $05,$04,$03,$02,$01,$01,$01,$01,$04,$03,$02,$01,$01,$01,$01,$01
   .byte $04,$03,$02,$01,$01,$01,$01,$01,$02,$02,$02,$02,$02,$02,$02,$02
 
-Data_00DC8C:
+; Tile layout of each pose.
+PlayerPoseLayout:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $02,$04,$04,$04,$0E,$08,$00,$00,$00,$00,$00,$00,$00,$00,$08,$08
   .byte $08,$08,$08,$08,$00,$00,$00,$00,$0C,$10,$12,$14,$16,$18,$1A,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$06,$00,$00
   .byte $00,$00,$00,$0A,$00,$00
 
-Data_00DCD2:
+; Where each layout starts in the offset tables, by layout and facing.
+PlayerLayoutStart:
   .byte $00,$08,$10,$14,$18,$1E,$24,$24,$28,$30,$38,$3E,$44,$4A,$50,$54
   .byte $58,$58,$5C,$60,$64,$68,$6C,$70,$74,$78,$7C,$80
 
-Data_00DCEE:
+PlayerTileXOffsets:
   .byte $00,$00,$00,$00,$10,$00,$10,$00,$00,$00,$00,$00,$F8,$FF,$F8,$FF
   .byte $0E,$00,$06,$00,$F2,$FF,$FA,$FF,$17,$00,$07,$00,$0F,$00,$EA,$FF
   .byte $FA,$FF,$FA,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$10,$00,$10,$00
@@ -9810,7 +10439,7 @@ Data_00DCEE:
   .byte $0D,$00,$0D,$00,$FB,$FF,$FB,$FF,$FB,$FF,$FF,$FF,$0F,$00,$01,$00
   .byte $F9,$FF,$00,$00
 
-Data_00DDD2:
+PlayerTileYOffsets:
   .byte $01,$00,$11,$00,$11,$00,$19,$00,$01,$00,$11,$00,$11,$00,$19,$00
   .byte $0C,$00,$14,$00,$0C,$00,$14,$00,$18,$00,$18,$00,$28,$00,$18,$00
   .byte $18,$00,$28,$00,$06,$00,$16,$00,$01,$00,$11,$00,$09,$00,$11,$00
@@ -9827,10 +10456,12 @@ Data_00DDD2:
   .byte $10,$00,$18,$00,$00,$00,$10,$00,$18,$00,$00,$00,$10,$00,$00,$00
   .byte $10,$00,$F8,$FF
 
-Data_00DEB6:
+; Added to the pose number, by power-up.
+PlayerPowerupPoseStart:
   .byte $00,$46,$83,$46
 
-Data_00DEBA:
+; Which tile list each pose uses.
+PlayerPoseTileList:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -9844,13 +10475,15 @@ Data_00DEBA:
   .byte $00,$1C,$00,$00,$00,$00,$20,$00,$00,$00,$00,$24,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
-Data_00DF7A:
+; Sprite tiles; bit 7 set = draw nothing.
+PlayerTileLists:
   .byte $00,$02,$80,$80,$00,$02,$0C,$80,$00,$02,$1A,$1B,$00,$02,$0D,$80
   .byte $00,$02,$22,$23,$00,$02,$32,$33,$00,$02,$0A,$0B,$00,$02,$30,$31
   .byte $00,$02,$20,$21,$00,$02,$7E,$80,$00,$02,$02,$80,$04,$7F,$4A,$5B
   .byte $4B,$5A
 
-Data_00DFAC:
+; Graphics copied for the first half of each pose.
+PlayerUpperGraphics:
   .byte $50,$50,$50,$09,$50,$50,$50,$50,$50,$50,$09,$2B,$50,$2D,$50,$D5
   .byte $2E,$C4,$C4,$C4,$D6,$B6,$50,$50,$50,$50,$50,$50,$50,$C5,$D7,$2A
   .byte $E0,$50,$D5,$29,$2C,$B6,$D6,$28,$E0,$E0,$C5,$C5,$C5,$C5,$C5,$C5
@@ -9864,7 +10497,8 @@ Data_00DFAC:
   .byte $E2,$72,$0F,$61,$70,$63,$82,$C7,$90,$B3,$D4,$A5,$C0,$08,$64,$0C
   .byte $0E,$1B,$51,$49,$4A,$48,$4B,$4C,$5D,$5E,$5F,$E3,$90,$5F,$5F,$C5
 
-Data_00E06C:
+; Graphics copied for the second half of each pose.
+PlayerLowerGraphics:
   .byte $71,$60,$60,$19,$94,$96,$96,$A2,$97,$97,$18,$3B,$B4,$3D,$A7,$E5
   .byte $2F,$D3,$C3,$C3,$F6,$D0,$B1,$81,$B2,$86,$B4,$87,$A6,$D1,$F7,$3A
   .byte $F0,$F4,$F5,$39,$3C,$C6,$E6,$38,$F1,$F0,$C5,$C5,$C5,$C5,$C5,$C5
@@ -9878,17 +10512,20 @@ Data_00E06C:
   .byte $F2,$73,$1F,$C0,$C1,$C2,$83,$D2,$10,$B7,$E4,$B5,$61,$0A,$55,$0D
   .byte $75,$77,$1E,$59,$59,$58,$02,$02,$6D,$6E,$6F,$F3,$68,$6F,$6F,$06
 
-Data_00E12C:
+; To: sprite buffer, attributes.
+DrawPlayer_Attributes:
   .byte $00,$40
 
-Data_00E12E:
+; Cape record used by each pose.
+PlayerPoseCape:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$0D,$00,$10
   .byte $13,$22,$25,$28,$00,$16,$00,$00,$00,$00,$00,$00,$00,$08,$19,$1C
   .byte $04,$1F,$10,$10,$00,$16,$10,$06,$04,$08,$2B,$30,$35,$3A,$3F,$43
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$16,$16,$00,$00,$08,$00,$00,$00
   .byte $00,$00,$00,$10,$04,$00
 
-Data_00E174:
+; Hidden tiles, graphics and layout of the cape, read from $E1D4 to $E1D8 plus the record offset.
+CapeRecords:
   .byte $06
 
 Data_00E175:
@@ -9907,24 +10544,29 @@ Data_00E178:
   .byte $2F,$00,$8E,$18,$81,$30,$00,$EB,$1A,$90,$31,$04,$ED,$1C,$82,$06
   .byte $92,$1E
 
-Data_00E1BA:
+; Where the cape layouts start in the offset tables, by layout and facing.
+CapeLayoutStart:
   .byte $84,$86,$88,$8A,$8C,$8E,$90,$90,$92,$94,$96,$98,$9A,$9C,$9E,$A0
   .byte $A2,$A4,$A6,$A8,$AA,$B0,$B6,$BC,$C2,$C8,$CE,$D4,$DA,$DE,$E2,$E2
 
-Data_00E1DA:
+; Cape graphics while it flaps.
+CapeFrameGraphics:
   .byte $0A,$0A,$84,$0A,$88,$88,$88,$88,$8A,$8A,$8A,$8A,$44,$44,$44,$44
   .byte $42,$42,$42,$42,$40,$40,$40,$40,$22,$22,$22,$22,$A4,$A4,$A4,$A4
   .byte $A6,$A6,$A6,$A6,$86,$86,$86,$86,$6E,$6E,$6E,$6E
 
-Data_00E206:
+; Cape layout while it flaps.
+CapeFrameLayout:
   .byte $02,$02,$02,$0C,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$12,$04,$04
   .byte $04,$12,$04,$04,$04,$12,$04,$04,$04,$12,$04,$04
 
-Data_00E232:
+; Frames on which the player is hidden after a hit.
+PlayerBlinkMasks:
   .byte $01,$01,$01,$01,$02,$02,$02,$02,$04,$04,$04,$04,$08,$08,$08,$08
 
-Data_00E242:
+; One word per power-up and player, into PlayerPalettes.
+PlayerPalettePointers:
   .byte $68,$B2,$7C,$B2,$68,$B2,$7C,$B2,$68,$B2,$7C,$B2,$90,$B2,$A4,$B2
 
 Data_00E252:
@@ -9933,7 +10575,8 @@ Data_00E252:
 Data_00E256:
   .byte $08,$CC,$08
 
-Data_00E259:
+; To: sprite buffer, attributes.
+DrawPlayer_Attributes2:
   .byte $E0,$10,$10,$30
 
 DrawPlayer:
@@ -9996,7 +10639,7 @@ loc_00E2BA:
   rep #$20
 .a16
 .i8
-  lda Data_00E242,y
+  lda PlayerPalettePointers,y
   sta $0D82
   sep #$20
 .a8
@@ -10052,7 +10695,7 @@ loc_00E309:
   lsr a
   lsr a
   tay
-  lda Data_00E232,y
+  lda PlayerBlinkMasks,y
   and $1497
   ora FreezeSprites
   ora $13FB
@@ -10073,32 +10716,32 @@ loc_00E32D:
   bne loc_00E339
   ldx #$20
 loc_00E339:
-  lda Data_00DC8C,x
+  lda PlayerPoseLayout,x
   ora $76
   tay
-  lda Data_00DCD2,y
+  lda PlayerLayoutStart,y
   sta $05
   ldy Powerup
   lda $13E0
   cmp #$3D
   bcs loc_00E350
-  adc Data_00DEB6,y
+  adc PlayerPowerupPoseStart,y
 loc_00E350:
   tay
-  lda Data_00DEBA,y
+  lda PlayerPoseTileList,y
   sta $06
-  lda Data_00DFAC,y
+  lda PlayerUpperGraphics,y
   sta $0A
-  lda Data_00E06C,y
+  lda PlayerLowerGraphics,y
   sta $0B
   lda $64
   ldx $13F9
   beq loc_00E36A
-  lda Data_00E259,x
+  lda DrawPlayer_Attributes2,x
 loc_00E36A:
   ldy Data_00E252,x
   ldx $76
-  ora Data_00E12C,x
+  ora DrawPlayer_Attributes,x
   sta $0303,y
   sta $0307,y
   sta $030F,y
@@ -10122,7 +10765,7 @@ loc_00E38C:
   lda #$2C
   sta $06
   ldx $13E0
-  lda Data_00E12E,x
+  lda PlayerPoseCape,x
   tax
   lda Data_00E177,x
   sta $0D
@@ -10137,19 +10780,19 @@ loc_00E38C:
   asl a
   ora $0C
   tay
-  lda Data_00E1DA,y
+  lda CapeFrameGraphics,y
   sta $0C
-  lda Data_00E206,y
+  lda CapeFrameLayout,y
   bra loc_00E3D5
 loc_00E3D2:
   lda Data_00E176,x
 loc_00E3D5:
   ora $76
   tay
-  lda Data_00E1BA,y
+  lda CapeLayoutStart,y
   sta $05
   ply
-  lda Data_00E174,x
+  lda CapeRecords,x
   tsb $78
   bmi loc_00E3E8
   jsr DrawPlayerTile
@@ -10170,7 +10813,7 @@ DrawPlayerTile:
   lsr $78
   bcs loc_00E43F
   ldx $06
-  lda Data_00DF7A,x
+  lda PlayerTileLists,x
   bmi loc_00E43F
   sta $0302,y
   ldx $05
@@ -10179,7 +10822,7 @@ DrawPlayerTile:
 .i8
   lda PlayerScreenY
   clc
-  adc Data_00DDD2,x
+  adc PlayerTileYOffsets,x
   pha
   clc
   adc #$0010
@@ -10195,7 +10838,7 @@ DrawPlayerTile:
 .i8
   lda PlayerScreenX
   clc
-  adc Data_00DCEE,x
+  adc PlayerTileXOffsets,x
   pha
   clc
   adc #$0080
@@ -10230,45 +10873,58 @@ loc_00E43F:
   rts
 
 
-Data_00E459:
+; Row of the speed tables for each slope shape.
+SlopeSpeedRow:
   .byte $08,$08,$08,$08,$10,$10,$10,$10,$18,$18,$20,$20,$28,$30,$08,$10
   .byte $00,$00,$28,$00,$00,$00,$00,$00,$38,$50,$48,$40,$58,$58,$60,$60
   .byte $00
 
-Data_00E47A:
+; Falling speed kept on landing.
+SlopeMaxFallSpeed:
   .byte $10,$10,$10,$10,$10,$10,$10,$10,$20,$20,$20,$20,$30,$30,$40,$30
   .byte $30,$30,$30,$00,$00,$00,$00,$00,$30,$30,$30,$30,$40,$40,$40,$40
   .byte $00
 
-Data_00E49B:
+; Downward speed when moving fast on a slope.
+SlopeSlideFallSpeed:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$EC,$EC,$EE,$EE,$DA,$DA,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$DA,$DA,$DA,$DA,$00,$00,$00,$00
   .byte $00
 
-Data_00E4BC:
+; How far into the slope the player must be to land on it.
+SlopeSnapDistance:
   .byte $08,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$0B,$0B,$0B,$0B
   .byte $0B,$0B,$0B,$00,$00,$00,$00,$00,$0B,$0B,$0B,$0B,$14,$14,$14,$14
   .byte $06
 
-Data_00E4DD:
+; Way each shape pushes sliding things; 0 = none.
+SlopeDirection:
   .byte $FF,$FF,$FF,$FF,$01,$01,$01,$01,$FE,$FE,$02,$02,$FD,$03,$FD,$03
   .byte $FD,$03,$FD,$00,$00,$00,$00,$00,$08,$08,$F8,$F8,$FC,$FC,$04,$04
-  .byte $00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$02,$02,$02,$02,$02
-  .byte $03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$05,$05,$05,$05,$05,$06
-  .byte $06,$06,$06,$06,$07,$07,$07,$07,$07,$08,$08,$08,$08,$08,$09,$09
-  .byte $09,$09,$09,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0C,$0C,$0C
-  .byte $0C,$0C,$0D,$0D,$0D,$0D,$0D,$0E,$0F,$10,$11,$03,$03,$04,$04,$09
-  .byte $09,$0A,$0A,$0C,$0C,$0D,$0D,$12,$13,$14,$15,$16,$17,$1C,$1D,$1E
-  .byte $1F,$18,$19,$1A,$1B,$08,$09,$0A,$0B,$0C,$0D,$00,$00,$00,$00,$00
-  .byte $01,$01,$01,$01,$01,$02,$02,$02,$02,$02,$03,$03,$03,$03,$03,$04
-  .byte $04,$04,$04,$04,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$07,$07
-  .byte $07,$07,$07,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$0A,$0A,$0A
-  .byte $0A,$0A,$0B,$0B,$0B,$0B,$0B,$0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D
-  .byte $0D,$0E,$0F,$10,$11,$03,$03,$04,$04,$09,$09,$0A,$0A,$0C,$0C,$0D
-  .byte $0D,$0C,$0D,$0D,$0C,$16,$17,$1C,$1D,$1E,$1F,$18,$19,$1A,$1B,$08
-  .byte $09,$0A,$0B,$0C,$0D
+  .byte $00
 
-Data_00E5D2:
+; Slope shape of each block from $16E on.
+SlopeShapes1:
+  .byte $00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$02,$02,$02,$02,$02,$03
+  .byte $03,$03,$03,$03,$04,$04,$04,$04,$04,$05,$05,$05,$05,$05,$06,$06
+  .byte $06,$06,$06,$07,$07,$07,$07,$07,$08,$08,$08,$08,$08,$09,$09,$09
+  .byte $09,$09,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0C,$0C,$0C,$0C
+  .byte $0C,$0D,$0D,$0D,$0D,$0D,$0E,$0F,$10,$11,$03,$03,$04,$04,$09,$09
+  .byte $0A,$0A,$0C,$0C,$0D,$0D,$12,$13,$14,$15,$16,$17,$1C,$1D,$1E,$1F
+  .byte $18,$19,$1A,$1B,$08,$09,$0A,$0B,$0C,$0D
+
+; The same for the other tilesets.
+SlopeShapes2:
+  .byte $00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$02,$02,$02,$02,$02,$03
+  .byte $03,$03,$03,$03,$04,$04,$04,$04,$04,$05,$05,$05,$05,$05,$06,$06
+  .byte $06,$06,$06,$07,$07,$07,$07,$07,$08,$08,$08,$08,$08,$09,$09,$09
+  .byte $09,$09,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0C,$0C,$0C,$0C
+  .byte $0C,$0D,$0D,$0D,$0D,$0D,$0E,$0F,$10,$11,$03,$03,$04,$04,$09,$09
+  .byte $0A,$0A,$0C,$0C,$0D,$0D,$0C,$0D,$0D,$0C,$16,$17,$1C,$1D,$1E,$1F
+  .byte $18,$19,$1A,$1B,$08,$09,$0A,$0B,$0C,$0D
+
+; Height at each of 16 columns, per shape.
+SlopeHeights:
   .byte $0F,$0F,$0F,$0F,$0E,$0E,$0E,$0E,$0D,$0D,$0D,$0D,$0C,$0C,$0C,$0C
   .byte $0B,$0B,$0B,$0B,$0A,$0A,$0A,$0A,$09,$09,$09,$09,$08,$08,$08,$08
   .byte $07,$07,$07,$07,$06,$06,$06,$06,$05,$05,$05,$05,$04,$04,$04,$04
@@ -10302,7 +10958,8 @@ Data_00E5D2:
   .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$10,$10,$10,$10,$10,$10,$10
   .byte $F0,$F2,$F4,$F6,$F8,$FA,$FC,$FE,$00,$02,$04,$06,$08,$0A
 
-Data_00E7D0:
+; Points tested around the player, words.
+PlayerCollisionPointsX:
   .byte $0C,$0E,$08,$00,$0E,$00,$0E,$00,$08,$00,$05,$00,$0B,$00,$08,$00
   .byte $02,$00,$02,$00,$08,$00,$0B,$00,$05,$00,$08,$00,$0E,$00,$0E,$00
   .byte $08,$00,$05,$00,$0B,$00,$08,$00,$02,$00,$02,$00,$08,$00,$0B,$00
@@ -10311,7 +10968,7 @@ Data_00E7D0:
   .byte $08,$00,$05,$00,$0B,$00,$08,$00,$02,$00,$02,$00,$08,$00,$0B,$00
   .byte $05,$00,$10,$00,$20,$00,$07,$00,$00,$00,$F0,$FF
 
-Data_00E83C:
+PlayerCollisionPointsY:
   .byte $08,$00,$18,$00,$1A,$00,$16,$00
 
 Data_00E844:
@@ -10321,7 +10978,9 @@ Data_00E844:
   .byte $13,$00,$30,$00,$30,$00,$1D,$00,$28,$00,$19,$00,$13,$00,$30,$00
   .byte $30,$00,$1A,$00,$28,$00,$16,$00,$10,$00,$30,$00,$30,$00,$1A,$00
   .byte $28,$00,$16,$00,$10,$00,$30,$00,$30,$00,$18,$00,$18,$00,$18,$00
-  .byte $18,$00,$18,$00,$18,$00
+  .byte $18,$00,$18,$00
+; 00E8A8: no direct reference found
+  .byte $18,$00
 
 Data_00E8AA:
   .byte $01,$02,$11
@@ -10335,10 +10994,12 @@ Data_00E8AE:
 Data_00E8B1:
   .byte $02,$0D
 
-Data_00E8B3:
+; To: PlayerX.
+MovePlayerByConveyor_PlayerX:
   .byte $01,$00,$FF,$FF,$01,$00,$01,$00,$FF,$FF,$FF,$FF
 
-Data_00E8BF:
+; To: PlayerY.
+MovePlayerByConveyor_PlayerY:
   .byte $00,$00,$00,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00
 
 PlayerBlockCollision:
@@ -10581,13 +11242,15 @@ ClearPlayerBlocked:
 Data_00EA59:
   .byte $DE,$23
 
-Data_00EA5B:
+; To: PlayerXSpeed.
+PlayerWallRun_PlayerXSpeed:
   .byte $20,$E0
 
-Data_00EA5D:
+; To: PlayerX.
+PlayerWallRun_PlayerX:
   .byte $08,$00,$F8,$FF
 
-Data_00EA61:
+SubmergedSlopeBlocks:
   .byte $71,$72,$76,$77,$7B,$7C,$81,$86,$8A,$8B,$8F,$90,$94,$95,$99,$9A
   .byte $9E,$9F,$A3,$A4,$A8,$A9,$AD,$AE,$B2,$B3
 
@@ -10656,7 +11319,7 @@ PlayerJumpOffWallRun:
   and #$01
   tay
 loc_00EAE8:
-  lda Data_00EA5B,y
+  lda PlayerWallRun_PlayerXSpeed,y
   sta PlayerXSpeed
   tya
   asl a
@@ -10666,7 +11329,7 @@ loc_00EAE8:
 .i8
   lda PlayerX
   clc
-  adc Data_00EA5D,y
+  adc PlayerWallRun_PlayerX,y
   sta PlayerX
   lda #$0008
   ldy Powerup
@@ -10730,7 +11393,7 @@ loc_00EB45:
   cpy #$6E
   bcc loc_00EB69
   tya
-  jsl f:Sub_00EFED
+  jsl f:IsSubmergedSlope
   bcc loc_00EBC4
   lda #$01
   tsb $8A
@@ -10845,7 +11508,7 @@ loc_00EC2A:
   jsr ReadNextCollisionPoint
   bne loc_00EC51
   lda #$02
-  jsr Sub_00F262
+  jsr NoteWaterTile
   ldy PlayerYSpeed
   bpl loc_00EC43
   lda $1693
@@ -10908,7 +11571,7 @@ loc_00EC7A:
 .a8
 .i16
   tay
-  lda Data_00E5D2,y
+  lda SlopeHeights,y
   sep #$10
 .a8
 .i8
@@ -11030,7 +11693,7 @@ loc_00ED35:
   tax
   lda $90
   sec
-  sbc Data_00E5D2,x
+  sbc SlopeHeights,x
   bpl loc_00ED59
   inc $13EF
 loc_00ED59:
@@ -11039,7 +11702,7 @@ loc_00ED59:
 .i8
   plx
   ply
-  cmp Data_00E4BC,y
+  cmp SlopeSnapDistance,y
   bcs loc_00ED89
   sta $91
   stz $90
@@ -11059,7 +11722,7 @@ loc_00ED7B:
   bra loc_00ED89
 loc_00ED84:
   lda #$04
-  jsr Sub_00F262
+  jsr NoteWaterTile
 loc_00ED89:
   jsr ReadNextCollisionPoint
   bne loc_00ED93
@@ -11146,7 +11809,7 @@ loc_00EE18:
   bne loc_00EE1F
   stz $1909
 loc_00EE1F:
-  jsl f:Sub_00F0C0
+  jsl f:TouchHurtBlockOnFoot
 loc_00EE23:
   ldy #$20
 loc_00EE25:
@@ -11205,7 +11868,7 @@ loc_00EE71:
   sta $97
 
 PlayerLandOnFloor:
-  lda Data_00E4DD,y
+  lda SlopeDirection,y
   bne loc_00EE8F
   ldx $13ED
   beq loc_00EEA5
@@ -11223,13 +11886,13 @@ loc_00EE8F:
 loc_00EEA2:
   stx $13ED
 loc_00EEA5:
-  ldx Data_00E459,y
+  ldx SlopeSpeedRow,y
   stx $13E1
   cpy #$1C
   bcs loc_00EED8
   lda PlayerXSpeed
   beq loc_00EED1
-  lda Data_00E4DD,y
+  lda SlopeDirection,y
   beq loc_00EED1
   eor PlayerXSpeed
   bpl loc_00EED1
@@ -11241,16 +11904,16 @@ loc_00EEA5:
 loc_00EEC6:
   cmp #$28
   bcc loc_00EECF
-  lda Data_00E49B,y
+  lda SlopeSlideFallSpeed,y
   bra loc_00EF00
 loc_00EECF:
   ldy #$20
 loc_00EED1:
   lda PlayerYSpeed
-  cmp Data_00E47A,y
+  cmp SlopeMaxFallSpeed,y
   bcc loc_00EEDB
 loc_00EED8:
-  lda Data_00E47A,y
+  lda SlopeMaxFallSpeed,y
 loc_00EEDB:
   ldx $8E
   bpl loc_00EF00
@@ -11348,11 +12011,11 @@ MovePlayerByConveyor:
 .i8
   lda PlayerX
   clc
-  adc Data_00E8B3,x
+  adc MovePlayerByConveyor_PlayerX,x
   sta PlayerX
   lda PlayerY
   clc
-  adc Data_00E8BF,x
+  adc MovePlayerByConveyor_PlayerY,x
   sta PlayerY
   sep #$20
 loc_00EF87:
@@ -11423,11 +12086,12 @@ loc_00EFEC:
   rts
 
 
-Sub_00EFED:
+; Carry set if tile A is one of the slope surfaces that are under water.
+IsSubmergedSlope:
   phx
   ldx #$19
 loc_00EFF0:
-  cmp f:Data_00EA61,x
+  cmp f:SubmergedSlopeBlocks,x
   beq loc_00EFFA
   dex
   bpl loc_00EFF0
@@ -11437,37 +12101,47 @@ loc_00EFFA:
   rtl
 
 
-Data_00EFFC:
+; Goes to $04, the kind of bounce block.
+HitBlockBounceType:
   .byte $01,$05,$01,$02,$01,$01,$00,$00,$00,$00,$00,$00,$00,$06,$02,$02
   .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$03,$03,$04,$02,$02,$02,$01
   .byte $01,$07,$11,$10
 
-Data_00F020:
+; Goes to $05, what comes out; bit 7 set = picked by another rule.
+HitBlockItem:
   .byte $80,$00,$00,$1E,$00,$00,$05,$09,$06,$81,$0E,$0C,$14,$00,$05,$09
   .byte $06,$07,$0E,$0C,$16,$18,$1A,$1A,$00,$09,$00,$00,$FF,$0C,$0A,$00
   .byte $00,$00,$08,$02
 
-Data_00F044:
+; Sides from which the block reacts.
+HitBlockSides:
   .byte $0C,$08,$0C,$08,$0C,$0F,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08
   .byte $08,$08,$08,$08,$08,$08,$08,$08,$08,$03,$03,$08,$08,$08,$08,$08
   .byte $08,$04,$08,$08
 
-Data_00F068:
+; Goes to $07, the block left behind.
+HitBlockReplacement:
   .byte $0E,$13,$0E,$0D,$0E,$10,$0D,$0D,$0D,$0D,$0A,$0D,$0D,$0C,$0D,$0D
   .byte $0D,$0D,$0B,$0D,$0D,$16,$0D,$0D,$0D,$11,$11,$12,$0D,$0D,$0D,$0E
   .byte $0F,$0C,$0D,$0D
 
-Data_00F08C:
-  .byte $08,$01,$02,$04,$ED,$F6,$00,$7D,$BE,$00,$6F,$B7
+; Bit for each side in HitBlockSides.
+HitSideBits:
+  .byte $08,$01,$02,$04
+; 00F090: no direct reference found
+  .byte $ED,$F6,$00,$7D,$BE,$00,$6F,$B7
 
-Data_00F098:
+; To: BlockX.
+HitBlockContents_BlockX:
   .byte $40,$50,$00,$70,$80,$00,$A0,$B0
 
-Data_00F0A0:
+; Item for blocks whose contents depend on their column.
+HitBlockItemByColumn:
   .byte $05,$09,$06,$05,$09,$06,$05,$09,$06,$05,$09,$06,$05,$09,$06,$05
   .byte $07,$0A,$10,$07,$0A,$10,$07,$0A,$10,$07,$0A,$10,$07,$0A,$10,$07
 
-Sub_00F0C0:
+; As TouchHurtBlock, but does nothing while riding Yoshi.
+TouchHurtBlockOnFoot:
   xba
   lda RidingYoshi
   bne loc_00F0FF
@@ -11539,16 +12213,16 @@ HitBlockContents:
   phx
   pha
   tyx
-  lda f:Data_00F08C,x
+  lda f:HitSideBits,x
   plx
-  and f:Data_00F044,x
+  and f:HitBlockSides,x
   beq loc_00F196
   sty $06
-  lda f:Data_00F068,x
+  lda f:HitBlockReplacement,x
   sta $07
-  lda f:Data_00EFFC,x
+  lda f:HitBlockBounceType,x
   sta $04
-  lda f:Data_00F020,x
+  lda f:HitBlockItem,x
   bpl loc_00F15A
   cmp #$FF
   bne loc_00F14E
@@ -11564,7 +12238,7 @@ loc_00F14E:
   lsr a
   lsr a
   tax
-  lda f:Data_00F0A0,x
+  lda f:HitBlockItemByColumn,x
 loc_00F15A:
   lsr a
   bcc loc_00F170
@@ -11624,7 +12298,7 @@ loc_00F199:
   lsr a
   tax
   lda $13F3,y
-  ora f:Data_00F08C,x
+  ora f:HitSideBits,x
   ldx $13F3,y
   sta $13F3,y
   cmp #$FF
@@ -11665,7 +12339,7 @@ loc_00F1EE:
   pha
   lda #$0D
   sta BlockToMake
-  lda f:Data_00F098,x
+  lda f:HitBlockContents_BlockX,x
   sta BlockX
   jsl f:ChangeBlock
   pla
@@ -11730,7 +12404,8 @@ loc_00F25F:
 loc_00F260:
   lda #$01
 
-Sub_00F262:
+; Tiles below $06 are water.
+NoteWaterTile:
   cpy #$06
   bcs TouchItemBlock
   tsb $8A
@@ -11880,7 +12555,7 @@ LevelFlagBit:
   lda LevelIndex
   and #$07
   tax
-  lda f:Data_05AF12,x
+  lda f:LevelFlagBits,x
   rts
 
 
@@ -11909,7 +12584,8 @@ loc_00F379:
 Data_00F383:
   .byte $0A,$FF
 
-Data_00F385:
+; To: FreezeSprites.
+EnterHorizontalPipe_FreezeSprites:
   .byte $02,$01,$08,$04
 
 EnterVerticalPipe:
@@ -11936,7 +12612,7 @@ loc_00F3A8:
 loc_00F3AA:
   sta $88
   lda PadHeldA
-  and Data_00F385,x
+  and EnterHorizontalPipe_FreezeSprites,x
   beq loc_00F3DE
   sta FreezeSprites
   and #$01
@@ -11986,21 +12662,21 @@ ReadNextCollisionPoint:
 .i8
   lda PlayerX
   clc
-  adc Data_00E7D0,x
+  adc PlayerCollisionPointsX,x
   sta BlockX
   lda PlayerY
   clc
-  adc Data_00E83C,x
+  adc PlayerCollisionPointsY,x
   sta BlockY
 
 ReadBlockAtPoint:
-  jsr Sub_00F405
+  jsr ReadCollisionTile
 .a8
 .i8
   rts
 
 
-Sub_00F405:
+ReadCollisionTile:
 .a16
 .i8
   sep #$20
@@ -12034,10 +12710,10 @@ loc_00F412:
   lsr a
   ora $00
   clc
-  adc f:Data_00BA00,x
+  adc f:Layer1ScreenLow,x
   sta $00
   lda $99
-  adc f:Data_00BA3C,x
+  adc f:Layer1ScreenHigh,x
   bra loc_00F46D
 loc_00F440:
   plx
@@ -12109,10 +12785,10 @@ loc_00F48C:
   lsr a
   ora $00
   clc
-  adc f:Data_00BA10,x
+  adc f:Layer2ScreenLow,x
   sta $00
   lda $99
-  adc f:Data_00BA4C,x
+  adc f:Layer2ScreenHigh,x
   bra loc_00F46D
 loc_00F4BB:
   lda $9B
@@ -12358,7 +13034,8 @@ Data_00F643:
 Data_00F647:
   .byte $FD,$FF,$05,$00,$FA,$FF
 
-Data_00F64D:
+; To: Layer1Y.
+ScrollVertically_Layer1Y:
   .byte $00,$00,$00,$00,$C0,$00
 
 Data_00F653:
@@ -12625,9 +13302,9 @@ loc_00F823:
 loc_00F832:
   clc
   adc Layer1Y
-  cmp Data_00F64D,y
+  cmp ScrollVertically_Layer1Y,y
   bpl loc_00F83D
-  lda Data_00F64D,y
+  lda ScrollVertically_Layer1Y,y
 loc_00F83D:
   sta Layer1Y
   lda $04
@@ -12674,7 +13351,8 @@ loc_00F87E:
 Data_00F87F:
   .byte $0C,$0C,$08,$00,$20,$04,$0A,$0D,$0D
 
-Data_00F888:
+; To: PlayerY. Also read by KeepPlayerInBossArena, SetupMode7BossRoom.
+NMI_PlayerY:
   .byte $2A,$00,$2A,$00,$12,$00,$00,$00,$ED,$FF
 
 KeepPlayerInBossArena:
@@ -12694,9 +13372,9 @@ KeepPlayerInBossArena:
 .a16
 .i8
   lda PlayerY
-  cmp Data_00F888,x
+  cmp NMI_PlayerY,x
   bpl loc_00F8BE
-  lda Data_00F888,x
+  lda NMI_PlayerY,x
   sta PlayerY
   sep #$20
 .a8
@@ -12711,7 +13389,7 @@ loc_00F8BE:
 .a8
 .i8
   plx
-  lda Data_00F888,x
+  lda NMI_PlayerY,x
   cmp #$2A
   bne loc_00F8ED
   rep #$20
@@ -13072,7 +13750,8 @@ loc_00FB2A:
   rts
 
 
-Data_00FB41:
+; To: sprite buffer, tile.
+GoalItemMain_Tile:
   .byte $66,$64,$62,$60,$E8,$EA,$EC,$EA
 
 GoalItem_L:
@@ -13112,7 +13791,7 @@ loc_00FB72:
   lsr a
   ldy SpriteOAMIndex,x
   tax
-  lda Data_00FB41,x
+  lda GoalItemMain_Tile,x
   sta $0302,y
   plx
   rts
@@ -13251,7 +13930,7 @@ loc_00FC8B:
   rts
 
 
-Sub_00FC92:
+PlaceKoopaKid:
   lda #$A0
   sta SpriteXLow,x
   lda #$00

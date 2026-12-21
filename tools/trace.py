@@ -14,7 +14,7 @@ SIG16 = bytes.fromhex('84037a8400c23029ff000aa868')   # word table helper
 SIG24 = bytes.fromhex('84057a8402c23029ff0085030a6503')  # long table helper
 BR = {'bpl','bmi','bvc','bvs','bcc','bcs','bne','beq'}
 # Jump tables whose end cannot be inferred, keyed by the bytes just before the table.
-SIZES = {bytes.fromhex(k): n for k, n in (('9d641560b5c222', 4), ('60e230ade81d22', 8), ('21f8ca10f26022', 9))}
+SIZES = {bytes.fromhex(k): n for k, n in (('9d641560b5c222', 4), ('60e230ade81d22', 8), ('21f8ca10f26022', 9), ('9c3a4b6203005c', 27))}
 
 class Trace:
     def __init__(s, rom, extra=(), stop=()):
@@ -146,6 +146,8 @@ class Trace:
         if name in ('jmp','jml'):
             if mode in ('abs','long'):
                 t = v if mode == 'long' else bank | v
+                if t in (s.h16, s.h24):     # phk / per *+6 / jml: a hand-made jsl
+                    s.calls[t].add(a); s.table(nx, 2 if t == s.h16 else 3, fn, 1, 1); s.enter(t, m, x); return
                 if t >= 0x8000 and t & 0xffff >= 0x8000: s.jumps[t].add(a); go(t)
                 return
             if mode == 'absxi': s.table(bank | v, 2, fn, m, x); return

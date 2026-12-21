@@ -819,7 +819,8 @@ Level012_Sprites:
 
   .res 2193,$FF  ; free space
 
-Data_07F000:
+; To: SpriteOAMIndex.
+TickSpriteTimers_SpriteOAMIndex:
   .byte $30,$44,$58,$6C,$80,$94,$A8,$BC,$D0,$E4,$28,$2C,$80,$94,$A8,$BC
   .byte $D0,$E4,$30,$58,$00,$00,$28,$2C,$30,$54,$64,$74,$84,$94,$A4,$B4
   .byte $00,$00,$28,$2C,$30,$54,$78,$8C,$A0,$B4,$C8,$DC,$F0,$F8,$28,$2C
@@ -833,11 +834,13 @@ Data_07F000:
   .byte $90,$A8,$C0,$D8,$00,$00,$28,$2C,$30,$44,$58,$5C,$60,$64,$68,$6C
   .byte $70,$00,$28,$2C
 
-Data_07F0B4:
+; Row of the sprite tile slot table, by sprite memory setting.
+SpriteOAMRow:
   .byte $00,$0C,$18,$24,$30,$3C,$00,$48,$54,$60,$6C,$78,$84,$90,$9C,$00
   .byte $A8,$0C,$00,$B4
 
-Data_07F0C8:
+; To: sprite buffer, X.
+GoalTapeDrawStarFrame_X:
   .byte $00,$08,$10,$00,$10,$00,$10,$00,$10,$00,$08,$10,$FF,$08,$08,$08
   .byte $08,$08,$FF,$00,$08,$10,$10,$08,$00,$00,$08,$10,$FF,$00,$08,$10
   .byte $08,$10,$10,$00,$08,$10,$FF,$00,$00,$10,$00,$10,$00,$08,$10,$10
@@ -846,7 +849,8 @@ Data_07F0C8:
   .byte $FF,$00,$08,$10,$00,$10,$00,$08,$10,$00,$10,$00,$08,$10,$FF,$00
   .byte $08,$10,$00,$10,$00,$08,$10,$10,$00,$08,$10,$FF
 
-Data_07F134:
+; To: sprite buffer, Y.
+GoalTapeDrawStarFrame_Y:
   .byte $00,$00,$00,$08,$08,$10,$10,$18,$18,$20,$20,$20,$FF,$00,$08,$10
   .byte $18,$20,$FF,$00,$00,$00,$08,$10,$18,$20,$20,$20,$FF,$00,$00,$08
   .byte $10,$10,$18,$20,$20,$20,$FF,$00,$08,$08,$10,$10,$18,$18,$18,$20
@@ -898,14 +902,14 @@ loc_07F1ED:
 
 
 GoalTapeDrawStarFrame:
-  lda f:Data_07F0C8,x
+  lda f:GoalTapeDrawStarFrame_X,x
   bmi loc_07F24A
   clc
   adc #$64
   clc
   adc $02
   sta $0200,y
-  lda f:Data_07F134,x
+  lda f:GoalTapeDrawStarFrame_Y,x
   clc
   adc #$40
   sta $0201,y
@@ -918,7 +922,7 @@ GoalTapeDrawStarFrame:
   lsr a
   lsr a
   tax
-  lda f:Data_07F24E,x
+  lda f:GoalTapeDrawStarFrame_Tile,x
 loc_07F22A:
   sta $0202,y
   plx
@@ -946,7 +950,8 @@ loc_07F24A:
   rts
 
 
-Data_07F24E:
+; To: sprite buffer, tile.
+GoalTapeDrawStarFrame_Tile:
   .byte $66,$66,$6E,$FF
 
 GoalTapeGiveStars:
@@ -1147,7 +1152,8 @@ InitSpriteTables:
   rtl
 
 
-Data_07F7DB:
+; To: WRMPYA. Also read by BallAndChainMain, ClusterSprite_04, ReznorMain.
+RotatePlatformSetup_WRMPYA:
   .byte $00,$00,$03,$00,$06,$00,$09,$00,$0C,$00,$0F,$00,$12,$00,$15,$00
   .byte $19,$00,$1C,$00,$1F,$00,$22,$00,$25,$00,$28,$00,$2B,$00,$2E,$00
   .byte $31,$00,$35,$00,$38,$00,$3B,$00,$3E,$00,$41,$00,$44,$00,$47,$00

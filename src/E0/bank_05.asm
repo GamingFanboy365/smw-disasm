@@ -814,7 +814,7 @@ loc_05863E:
   and #$00FF
   asl a
   tax
-  lda f:Data_00BEA8,x
+  lda f:ChangeBlock_Layer1PtrLayer1Ptr,x
   sta $03
   lda f:Data_00BEAC,x
   sta $06
@@ -1305,11 +1305,11 @@ loc_0589CE:
   sep #$20
 .a8
 .i16
-  lda f:Data_00BDA8,x
+  lda f:LevelModePtrs1,x
   sta $0A
   lda f:Data_00BDA9,x
   sta $0B
-  lda f:Data_00BE28,x
+  lda f:LevelModePtrs2,x
   sta $0D
   lda f:Data_00BE29,x
   sta $0E
@@ -1429,11 +1429,11 @@ loc_058A9B:
   sep #$20
 .a8
 .i16
-  lda f:Data_00BDA8,x
+  lda f:LevelModePtrs1,x
   sta $0A
   lda f:Data_00BDA9,x
   sta $0B
-  lda f:Data_00BE28,x
+  lda f:LevelModePtrs2,x
   sta $0D
   lda f:Data_00BE29,x
   sta $0E
@@ -2034,7 +2034,8 @@ Layer3Tilemap0B:
 
   .res 30,$FF  ; free space
 
-Data_05A580:
+; VRAM address of each message box line.
+MessageLineAddresses:
   .byte $51,$A7,$51,$87,$51,$67,$51,$47,$51,$27,$51,$07,$50,$E7,$50,$C7
 
 ; Level for each message; bit 7 selects the second box.
@@ -2193,7 +2194,7 @@ loc_05B1DB:
   tax
   ldy #$000E
 loc_05B1EF:
-  lda Data_05A580,y
+  lda MessageLineAddresses,y
   sta f:$7F837D,x
   lda #$2300
   sta f:$7F837F,x
@@ -2294,13 +2295,15 @@ loc_05B299:
   rtl
 
 
-Data_05B29B:
+; To: sprite buffer, tile.
+DrawSwitchMessageBlocks_Tile:
   .byte $AD,$35,$AD,$75,$AD,$B5,$AD,$F5,$A7,$35,$A7,$75,$B7,$35,$B7,$75
   .byte $BD,$37,$BD,$77,$BD,$B7,$BD,$F7,$A7,$37,$A7,$77,$B7,$37,$B7,$77
   .byte $AD,$39,$AD,$79,$AD,$B9,$AD,$F9,$A7,$39,$A7,$79,$B7,$39,$B7,$79
   .byte $BD,$3B,$BD,$7B,$BD,$BB,$BD,$FB,$A7,$3B,$A7,$7B,$B7,$3B,$B7,$7B
 
-Data_05B2DB:
+; To: sprite buffer, X.
+DrawSwitchMessageBlocks_X:
   .byte $50,$4F,$58,$4F,$50,$57,$58,$57,$92,$4F,$9A,$4F,$92,$57,$9A,$57
 
 DrawSwitchMessageBlocks:
@@ -2317,11 +2320,11 @@ DrawSwitchMessageBlocks:
 .i8
   ldy #$1C
 loc_05B2F8:
-  lda Data_05B29B,x
+  lda DrawSwitchMessageBlocks_Tile,x
   sta $0202,y
   phx
   ldx $00
-  lda Data_05B2DB,x
+  lda DrawSwitchMessageBlocks_X,x
   sta $0200,y
   plx
   inx
@@ -2386,14 +2389,17 @@ loc_05B35A:
   rtl
 
 
-Data_05B35B:
-  .byte $80,$40,$20,$10,$08,$04,$02,$01,$98,$29,$07,$48,$98,$4A,$4A,$4A
-  .byte $AA,$BD,$02,$1F,$FA,$3F,$5B,$B3,$05,$6B
+LevelFlagBits:
+  .byte $80,$40,$20,$10,$08,$04,$02,$01
+; 05B363: no direct reference found
+  .byte $98,$29,$07,$48,$98,$4A,$4A,$4A,$AA,$BD,$02,$1F,$FA,$3F,$5B,$B3
+  .byte $05,$6B
 
 Stripe01:
   .incbin "baserom.sfc",$2B375,905  ; tilemap
 
-Data_05B6FE:
+; Stripe images of the file menus.
+FileSelectText:
   .byte $51,$E5,$40,$2E,$FC,$38,$52,$08,$40,$1C,$FC,$38,$52,$25,$40,$2E
   .byte $FC,$38,$52,$48,$40,$1C,$FC,$38,$52,$65,$40,$2E,$FC,$38,$52,$A5
   .byte $40,$1C,$FC,$38,$51,$ED,$00,$1F,$76,$31,$71,$31,$74,$31,$82,$30
@@ -3078,7 +3084,7 @@ loc_05BF6A:
   adc #$0A
   tax
   ldy #$01
-  jsr Sub_05C95B
+  jsr MoveLayer2ByRange
   rep #$20
 .a16
 .i8
@@ -3572,7 +3578,7 @@ loc_05C295:
   sep #$20
 .a8
 .i8
-  lda Data_05CBE3,x
+  lda RunFirstScrollCommand_WRDIVBWRDIVB,x
   sta WRDIVB
   nop
   nop
@@ -3609,7 +3615,7 @@ loc_05C2E5:
   beq loc_05C2F3
   ldx $1441
 loc_05C2F3:
-  lda Data_05CBE3,x
+  lda RunFirstScrollCommand_WRDIVBWRDIVB,x
   and #$00FF
   asl a
   asl a
@@ -4427,29 +4433,31 @@ loc_05C87D:
   rts
 
 
-Data_05C880:
+; Layer 1 positions between which layer 2 moves.
+Layer2RangeStart:
   .byte $00,$00,$C0,$01,$00,$03,$00,$08,$38,$08,$00,$0A,$00,$00,$80,$03
   .byte $50,$04,$90,$08,$60,$09,$80,$0E,$00,$40,$00,$40,$00,$40,$00,$40
   .byte $00,$40,$00,$00
 
-Data_05C8A4:
+Layer2RangeEnd:
   .byte $08,$00,$00,$03,$10,$04,$38,$08,$70,$08,$00,$0B,$08,$00,$50,$04
   .byte $A0,$04,$60,$09,$40,$0A,$FF,$0F,$00,$50,$00,$50,$00,$50,$00,$50
   .byte $00,$50,$80,$00
 
-Data_05C8C8:
+Layer2RangeTargets:
   .byte $C0,$00,$B0,$00,$70,$00,$C0,$00,$C0,$00,$C0,$00,$00,$00,$00,$00
   .byte $C0,$00,$B0,$00,$A0,$00,$70,$00,$B0,$00,$B0,$00,$B0,$00,$00,$00
   .byte $00,$00,$B0,$00,$20,$00,$20,$00,$20,$00,$10,$00,$10,$00,$10,$00
   .byte $00,$00,$00,$00,$10,$00
 
-Data_05C8FE:
+Layer2RangeSpeeds:
   .byte $00,$01,$00,$01,$00,$08,$00,$01,$00,$01,$00,$08,$00,$00,$00,$00
   .byte $80,$01,$00,$FF,$00,$FF,$00,$00,$00,$FF,$00,$FF,$00,$FF,$00,$FF
   .byte $00,$FF,$00,$FF,$00,$F8,$00,$F8,$00,$F8,$00,$F8,$00,$F8,$00,$F8
   .byte $00,$00,$00,$00,$40,$FE
 
-Data_05C934:
+; Frames before the next move.
+Layer2RangeWait:
   .byte $66,$33,$01,$66,$00,$00,$66,$00,$33,$00,$00,$19,$33,$00,$19,$00
   .byte $00,$19,$66,$66,$19,$66,$66,$19,$00,$00,$80
 
@@ -4462,15 +4470,16 @@ loc_05C955:
   ldx $1440
   ldy $1441
 
-Sub_05C95B:
+; Layer 2 rises or falls when the camera is inside one of the ranges in the table.
+MoveLayer2ByRange:
   rep #$20
 loc_05C95D:
 .a16
 .i8
   lda $1466
-  cmp Data_05C880,x
+  cmp Layer2RangeStart,x
   bcc loc_05C97B
-  cmp Data_05C8A4,x
+  cmp Layer2RangeEnd,x
   bcs loc_05C97B
   txa
   lsr a
@@ -4504,18 +4513,18 @@ loc_05C98B:
 .i8
   lda $1468
   sec
-  sbc Data_05C8C8,y
-  eor Data_05C8FE,y
+  sbc Layer2RangeTargets,y
+  eor Layer2RangeSpeeds,y
   bpl loc_05C9A9
-  lda Data_05C8FE,y
+  lda Layer2RangeSpeeds,y
   jmp loc_05C875
 loc_05C9A9:
-  lda Data_05C8C8,y
+  lda Layer2RangeTargets,y
   sta $1468
   sep #$20
 .a8
 .i8
-  lda Data_05C934,x
+  lda Layer2RangeWait,x
   sta $1444
   lda $1443
   clc
@@ -4653,7 +4662,8 @@ Data_05CBC8:
   .byte $70,$80,$10,$28,$30,$30,$30,$30,$14,$02,$30,$30,$30,$30,$70,$80
   .byte $70,$80,$70,$80,$70,$80,$70,$80,$70,$80,$18
 
-Data_05CBE3:
+; To: WRDIVB; WRDIVB.
+RunFirstScrollCommand_WRDIVBWRDIVB:
   .byte $18,$18
 
 Data_05CBE5:
@@ -4696,7 +4706,8 @@ JumpTable_05CC0E:
   .word .loword(loc_05CECA)
   .word .loword(loc_05CFE9)
 
-Data_05CC16:
+; Stripe image.
+CourseClearText:
   .byte $51,$0D,$00,$09,$30,$28,$31,$28,$32,$28,$33,$28,$34,$28,$51,$49
   .byte $00,$19,$0C,$38,$18,$38,$1E,$38,$1B,$38,$1C,$38,$0E,$38,$FC,$38
   .byte $0C,$38,$15,$38,$0E,$38,$0A,$38,$1B,$38,$28,$38,$51,$A9,$00,$19
@@ -4737,7 +4748,7 @@ loc_05CC84:
   adc f:$7F837B
   tax
 loc_05CC9D:
-  lda Data_05CC16,y
+  lda CourseClearText,y
   sta f:$7F837D,x
   dex
   dex
@@ -4826,12 +4837,14 @@ loc_05CD26:
   rts
 
 
-Data_05CD3F:
+; Stripe image.
+BonusStarsText:
   .byte $52,$0A,$00,$15,$0B,$38,$18,$38,$17,$38,$1E,$38,$1C,$38,$28,$38
   .byte $FC,$38,$64,$28,$26,$38,$FC,$38,$FC,$38,$51,$F3,$00,$03,$FC,$38
   .byte $FC,$38,$FF
 
-Data_05CD62:
+; Same digits as LargeDigitTiles.
+LargeDigitTiles2:
   .byte $B7
 
 Data_05CD63:
@@ -4848,7 +4861,7 @@ loc_05CD76:
   adc f:$7F837B
   tax
 loc_05CD89:
-  lda Data_05CD3F,y
+  lda BonusStarsText,y
   sta f:$7F837D,x
   dex
   dey
@@ -4861,7 +4874,7 @@ loc_05CD89:
   tay
   lda Data_05CD63,y
   sta f:$7F8395,x
-  lda Data_05CD62,y
+  lda LargeDigitTiles2,y
   sta f:$7F839D,x
   lda $1900
   and #$F0
@@ -4874,7 +4887,7 @@ loc_05CD89:
   tay
   lda Data_05CD63,y
   sta f:$7F8393,x
-  lda Data_05CD62,y
+  lda LargeDigitTiles2,y
   sta f:$7F839B,x
 loc_05CDC9:
   lda #$22
@@ -4894,7 +4907,8 @@ loc_05CDE8:
   rts
 
 
-Data_05CDE9:
+; Long words, for printing the time bonus.
+PowersOfTen:
   .byte $00,$00
 
 Data_05CDEB:
@@ -4915,7 +4929,7 @@ loc_05CE08:
   sbc Data_05CDEB,x
   sta $06
   lda $00
-  sbc Data_05CDE9,x
+  sbc PowersOfTen,x
   sta $04
   plx
   bcc loc_05CE2F
@@ -4942,7 +4956,8 @@ loc_05CE2F:
 Data_05CE3A:
   .byte $00,$00,$64,$00,$C8,$00,$2C,$01
 
-Data_05CE42:
+; To: WRMPYA.
+CalculateTimeBonus_WRMPYA:
   .byte $00,$0A,$14,$1E,$28,$32,$3C,$46,$50,$5A
 
 Sub_05CE4C:
@@ -4958,7 +4973,7 @@ Sub_05CE4C:
   sta $00
   lda TimerTens
   tax
-  lda Data_05CE42,x
+  lda CalculateTimeBonus_WRMPYA,x
   and #$00FF
   clc
   adc $00
@@ -4998,7 +5013,8 @@ Sub_05CE4C:
   rts
 
 
-Data_05CEA3:
+; Stripe image.
+TimeBonusText:
   .byte $51,$B1,$00,$09,$FC,$38,$FC,$38,$FC,$38,$FC,$38,$00,$38,$51,$F3
   .byte $00,$03,$FC,$38,$FC,$38,$52,$13,$00,$03,$FC,$38,$FC,$38,$FF
 
@@ -5085,7 +5101,7 @@ loc_05CF4D:
   inc a
   sta $0A
 loc_05CF59:
-  lda Data_05CEA3,y
+  lda TimeBonusText,y
   sta f:$7F837D,x
   dex
   dex
@@ -5132,7 +5148,7 @@ loc_05CFA0:
   and #$0F
   asl a
   tay
-  lda Data_05CD62,y
+  lda LargeDigitTiles2,y
   sta f:$7F8391,x
   lda Data_05CD63,y
   sta f:$7F8399,x
@@ -5143,7 +5159,7 @@ loc_05CFA0:
   lsr a
   beq loc_05CFDC
   tay
-  lda Data_05CD62,y
+  lda LargeDigitTiles2,y
   sta f:$7F838F,x
   lda Data_05CD63,y
   sta f:$7F8397,x
@@ -5207,11 +5223,12 @@ EntrancePlayerX:
 Data_05D758:
   .byte $00,$00,$00,$00,$01,$01,$01,$01
 
-Data_05D760:
+; To: Tileset.
+SetupLevelEntrance_Tileset:
   .byte $05,$01,$02,$06,$08,$01
 
-; Layer 1 pointers for the walk-in scenes (castle, ghost house, No-Yoshi sign).
-EntranceScenes:
+; Level data pointers for the special screens that SetupLevelEntrance sets up itself.
+SpecialLevelLayer1:
   .byte $00
 
 Data_05D767:
@@ -5220,7 +5237,7 @@ Data_05D767:
 Data_05D768:
   .byte $07,$1E,$80,$07,$4E,$80,$07,$9F,$80,$07,$B1,$80,$07,$90,$80,$07
 
-Data_05D778:
+SpecialLevelLayer2:
   .byte $18
 
 Data_05D779:
@@ -5232,7 +5249,8 @@ Data_05D77A:
 Data_05D78A:
   .byte $03,$00,$00,$00,$00,$00
 
-Data_05D790:
+; To: PlayerY.
+SetupLevelEntrance_PlayerY:
   .byte $70,$70,$60,$70,$70,$70
 
 SetupLevelEntrance:
@@ -5598,7 +5616,7 @@ loc_05DA24:
   lda [Layer1Ptr],y
   and #$0F
 loc_05DA2C:
-  cmp f:Data_05D760,x
+  cmp f:SetupLevelEntrance_Tileset,x
   beq loc_05DA38
   dex
   bpl loc_05DA2C
@@ -5627,7 +5645,7 @@ loc_05DA5E:
 loc_05DA60:
   lda $13CF
   bne loc_05DAD0
-  lda f:Data_05D790,x
+  lda f:SetupLevelEntrance_PlayerY,x
   sta PlayerY
   lda #$01
   sta $97
@@ -5662,20 +5680,20 @@ loc_05DA60:
   clc
   adc $00
   tay
-  lda EntranceScenes,y
+  lda SpecialLevelLayer1,y
   sta Layer1Ptr
   lda Data_05D767,y
   sta $66
   lda Data_05D768,y
   sta $67
-  lda Data_05D778,y
+  lda SpecialLevelLayer2,y
   sta Layer2Ptr
   lda Data_05D779,y
   sta $69
   lda Data_05D77A,y
   sta $6A
 loc_05DAD0:
-  lda f:Data_05D760,x
+  lda f:SetupLevelEntrance_Tileset,x
   sta Tileset
 loc_05DAD7:
   lda $141A
@@ -5709,15 +5727,18 @@ JumpTable_05DAFF:
   .faraddr loc_05DB6E
   .faraddr loc_05DB82
 
-ChocolateIsland2_Layer1:
+; To: Layer1Ptr.
+PickChocolateIsland2Room_Layer1Ptr:
   .byte $24,$EC,$7E,$EC,$7E,$EC,$85,$E9,$FB,$E9,$B0,$EA,$0B,$EB,$72,$EB
   .byte $BE,$EB
 
-ChocolateIsland2_Sprites:
+; To: SpriteDataPtr.
+PickChocolateIsland2Room_SpriteDataPtr:
   .byte $99,$D8,$A1,$D8,$A1,$D8,$E5,$D7,$EA,$D7,$25,$D8,$4B,$D8,$6E,$D8
   .byte $88,$D8
 
-ChocolateIsland2_Layer2:
+; To: Layer2Ptr.
+PickChocolateIsland2Room_Layer2Ptr:
   .byte $59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF
   .byte $59,$DF
 loc_05DB3E:
@@ -5730,11 +5751,11 @@ loc_05DB49:
   rep #$20
 .a16
 .i8
-  lda f:ChocolateIsland2_Layer1,x
+  lda f:PickChocolateIsland2Room_Layer1Ptr,x
   sta Layer1Ptr
-  lda f:ChocolateIsland2_Sprites,x
+  lda f:PickChocolateIsland2Room_SpriteDataPtr,x
   sta SpriteDataPtr
-  lda f:ChocolateIsland2_Layer2,x
+  lda f:PickChocolateIsland2Room_Layer2Ptr,x
   sta Layer2Ptr
   sep #$20
 .a8
@@ -5800,10 +5821,12 @@ loc_05DBBF:
   rts
 
 
-Data_05DBC9:
-  .byte $50,$88,$00,$03,$FE,$38,$FE,$38,$FF,$B8,$3C,$B9,$3C,$BA,$3C,$BB
-  .byte $3C,$BA,$3C,$BA,$BC,$BC,$3C,$BD,$3C,$BE,$3C,$BF,$3C,$C0,$3C,$B7
-  .byte $BC,$C1,$3C,$B9,$3C,$C2,$3C,$C2,$BC
+; Stripe image.
+MapLivesText:
+  .byte $50,$88,$00,$03,$FE,$38,$FE,$38,$FF
+; 05DBD2: no direct reference found
+  .byte $B8,$3C,$B9,$3C,$BA,$3C,$BB,$3C,$BA,$3C,$BA,$BC,$BC,$3C,$BD,$3C
+  .byte $BE,$3C,$BF,$3C,$C0,$3C,$B7,$BC,$C1,$3C,$B9,$3C,$C2,$3C,$C2,$BC
 
 DrawMapLivesCount:
   phb
@@ -5811,7 +5834,7 @@ DrawMapLivesCount:
   plb
   ldx #$08
 loc_05DBF7:
-  lda Data_05DBC9,x
+  lda MapLivesText,x
   sta f:$7F837D,x
   dex
   bpl loc_05DBF7

@@ -6,25 +6,26 @@ regenerate it and notes on how the versions differ and what they leave unused.
 ## Progress
 
 <!-- progress -->
-**USA version: 94.1% of the ROM identified**
+**USA version: 98.5% of the ROM identified**
 
-`████████████████████████░` 94.1%
+`█████████████████████████` 98.5%
 
 | Version | Identified | Code | Parsed assets | Jump tables | Documented tables | Free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |
 |---|---|---|---|---|---|---|---|---|---|---|
-| J / JC | **94.1%** | 25.2% | 58.7% | 0.8% | 3.6% | 5.8% | 5.4% | 0.6% | 1076/1153 (93%) | yes |
-| U / UC | **94.1%** | 25.2% | 59.1% | 0.8% | 3.7% | 5.3% | 5.4% | 0.5% | 1085/1159 (94%) | yes |
-| E0 | **93.8%** | 25.2% | 59.1% | 0.8% | 3.7% | 5.1% | 5.4% | 0.8% | 1064/1155 (92%) | yes |
-| E1 | **92.2%** | 25.2% | 59.2% | 0.8% | 3.7% | 3.4% | 5.4% | 2.4% | 1060/1153 (92%) | yes |
-| SS | **92.5%** | 25.1% | 59.1% | 0.8% | 3.7% | 3.7% | 5.5% | 2.1% | 1077/1154 (93%) | yes |
-| B | **91.6%** | 25.2% | 59.2% | 0.8% | 3.7% | 2.8% | 5.4% | 3.0% | 1034/1156 (89%) | yes |
+| J / JC | **98.4%** | 25.4% | 58.7% | 0.8% | 7.7% | 5.8% | 1.3% | 0.4% | 1150/1154 (99%) | yes |
+| U / UC | **98.5%** | 25.4% | 59.1% | 0.8% | 7.9% | 5.3% | 1.1% | 0.3% | 1160/1160 (100%) | yes |
+| E0 | **98.3%** | 25.4% | 59.1% | 0.8% | 7.9% | 5.1% | 1.1% | 0.6% | 1138/1156 (98%) | yes |
+| E1 | **96.6%** | 25.4% | 59.2% | 0.8% | 7.9% | 3.4% | 1.1% | 2.2% | 1134/1154 (98%) | yes |
+| SS | **96.8%** | 25.3% | 59.1% | 0.8% | 7.9% | 3.8% | 1.3% | 1.9% | 1151/1155 (99%) | yes |
+| B | **96.1%** | 25.3% | 59.2% | 0.8% | 7.9% | 2.8% | 1.1% | 2.8% | 1108/1157 (95%) | yes |
 
 **Sound program:** 100.0% of its 3,646 bytes are code or known tables; 61/61 routines named. Its bytes count as parsed assets above.
 <!-- /progress -->
 
 *Identified* means code reached from the hardware vectors (or listed as unreachable), data whose format the
-tools parse completely, jump tables, tables described in `config/data.txt`, and filler. *Named routines* is the better guide to how much is
-**understood**: everything else is disassembled but still has an address for a name.
+tools parse completely, jump tables, tables described in `config/data.txt` or named
+automatically from how the code uses them (`config/inferred.txt`), and filler. It does not mean everything is
+**understood**: most names come from reading the code, not from testing it.
 Refresh with `python3 tools/progress.py`.
 
 ## Versions
@@ -65,6 +66,7 @@ Graphics, levels, music and sound effects are pulled from your dump at build tim
 | `src/sound/` | Generated source of the sound program (SPC700), one file per distinct program |
 | `config/` | Names, comments, RAM and register labels. **Edit these**, not `src/` |
 | `tools/disasm.py` | Regenerates `src/` |
+| `tools/infer.py` | Names tables after the routine that reads them and where the data goes |
 | `tools/trace.py` | Finds code by following control flow, tracking register widths |
 | `tools/match.py` | Pairs the same code across versions, so a name given once applies everywhere |
 | `tools/text.py` | Prints credits, cast, map names and messages, or compares them between versions |

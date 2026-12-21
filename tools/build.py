@@ -17,6 +17,7 @@ def main():
         for v, fl in ((base, []), (alt, ['-D', 'REISSUE'])):
             if not v: continue
             o = os.path.join(d, v + '.o'); r = os.path.join(B, v + '.sfc')
+            if os.path.exists(r): os.remove(r)     # a failed build must not leave an old image behind
             subprocess.run(['ca65', *fl, '-I', os.path.join(ROOT, 'src'), '-I', os.path.join(ROOT, 'src', base), '--bin-include-dir', d,
                             '-o', o, os.path.join(ROOT, 'src', base, 'main.asm')], check=True)
             subprocess.run(['ld65', '-C', cfg, '-o', r, o], check=True)

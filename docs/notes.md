@@ -34,14 +34,23 @@ program takes its names from the USA one by matching instructions. Names there w
 
 `tools/assets.py` finds tilemaps, backgrounds, tile definitions and map data through the game's own pointer tables, so
 it works on each version separately. Plain tables are listed in `config/data.txt` by USA address and carried over by
-code matching. `tools/disasm.py` prints any table it could not place; four of the five missing in Japan are the English level-name
-tables, which Japan does not have.
+code matching. `tools/disasm.py` prints any table it could not place. In Japan these are mostly
+text tables, which differ or don't exist there; in Europe, the gravity tables, which have another format.
+
+## Inferred tables
+
+`tools/infer.py` follows each value read from a table until the code stores it, and names the table after the routine and
+the place it goes: a hardware register, a named variable, or the X, Y, tile or attribute byte of a sprite tile. The result
+is `config/inferred.txt`. These names say where the data goes, not what it means, and only cover the first use of each
+value: a byte stored as both tile and attributes is named after the tile. A table in `config/data.txt` always wins.
 
 ## To do
 
-- Name more routines; the README shows the count. Names describe what the code does, and were read, not tested.
+- Test the routine names. They describe what the code does and were read, not run, except the castle scenes and the ending,
+  which were watched in an emulator.
   Enemy names were assigned from the sprite ID each routine handles, cross-checked with a public list of sprite IDs.
-  Routines whose purpose is unclear keep their `Sub_` address label instead of a guess.
-- Document the remaining tables (about 5% of the ROM), mostly sprite drawing data in banks 01-03 and player data in bank 00.
+  In versions other than the USA one, a few routines that don't match keep their `Sub_` address label.
+- Document the last tables (about 1% of the ROM); they are labelled `Data_`. Another 0.3% has no known reader.
+- Give better names to the tables in `config/inferred.txt`, and move them to `config/data.txt`.
 - Put names to the songs and effects by listening; `docs/formats.md` lists them by number only.
 - Check the candidate unused sprites for creation through tables.

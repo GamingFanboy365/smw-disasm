@@ -27,7 +27,7 @@ def main():
          '| Version | Identified | Code | Parsed assets | Jump tables | Documented tables | Free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |', '|---|---|---|---|---|---|---|---|---|---|---|']
     for v, m in rows.items():
         nm = v + (f' / {TREES[v]}' if TREES[v] else '')
-        t.append(f"| {nm} | **{P(ident(m))}** | {P(m['code'])} | {P(m['asset'])} | {P(m['table'])} | {P(m['doc'])} | {P(m['free'])} | {P(m['data'])} | {P(m['unk'])} | {m['named']}/{m['subs']} ({100*m['named']/m['subs']:.0f}%) | {chk(v)} |")
+        t.append(f"| {nm} | **{P(ident(m))}** | {P(m['code'])} | {P(m['asset'])} | {P(m['table'])} | {P(m['doc'])} | {P(m['free'])} | {P(m['data'])} | {P(m['unk'])} | {m['named']}/{m['subs']} ({100*m['named']//m['subs']}%) | {chk(v)} |")
     import sound
     q = sound.Program(load('U')); calls = {v['@'] for a, (_, mn, _, v) in q.ins.items() if mn == 'call'}
     calls |= {q.word(0x0f90 + 2*i) for i in range(25)} - {0}
