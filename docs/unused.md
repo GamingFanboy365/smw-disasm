@@ -51,7 +51,16 @@ Island 2 rooms picked during play. Neither group is in the main level tables.
 The map gives this name to slots `17` and `19` (`04A12A`, `04A12E`). Each slot number occurs once on the map grid. Slot
 `17` loads the same level and sprites as Donut Plains 1 (`15`); slot `19` loads the placeholder. Neither has a level of
 its own, so this looks like a leftover. The Japanese version leaves both slots without a name, so the text was added with
-the English names. Whether the player can ever stand on either spot was not tested.
+the English names.
+
+**The player cannot walk to either spot.** They are on the main map at tiles (5, 23) and (3, 25), south-west of Donut
+Plains. This is the same in all six base versions:
+
+- Slot `19` has nothing but empty tiles around it. Slot `17` has two decorative tiles (`$A6`, `$87`) beside it, which are
+  not path tiles.
+- No event changes either spot, no pipe, star or submap crossing leads to one, and neither opens any direction.
+- **Tested (USA):** with the player placed on each spot in an emulator and every direction unlocked, none of the four
+  directions moves them. The same test on slot `15` does. Pressing A on the spots does load levels `17` and `19`.
 
 ## Never placed in a level
 

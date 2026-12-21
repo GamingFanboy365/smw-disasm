@@ -1,0 +1,110 @@
+# Plain tables whose meaning is known.
+# USA address, size in bytes, name, what it holds (| = line break)
+# --- bank 00: colours
+00B0A0 16 BackdropColours Eight level backdrop colours, chosen by header byte 1.
+00B0B0 192 BackgroundPalettes Eight sets of 2 x 6 colours, chosen by header byte 0.
+00B170 32 LayerPalettes_Fixed Layer 3 colours loaded in every level.
+00B190 192 ForegroundPalettes Eight sets of 2 x 6 colours, chosen by header byte 3.
+00B250 120 SpritePalettes_Fixed Sprite and object colours loaded in every level.
+00B318 168 SpritePalettes Seven sets of 2 x 6 colours, chosen by header byte 3.
+# --- bank 04: the map
+048000 6 MapAnimSources RAM addresses of the three groups of animated map tiles.
+048006 128 MapAnimFrames RAM addresses of the frames of the animated map tiles.
+048431 54 MapWarpX 27 pipe and star entrances: X tile, with the submap from bit 9 up.
+048467 54 MapWarpY Y tile of the same 27 entrances.
+04849D 54 MapWarpDestX Where each entrance leads: X tile, with the submap from bit 9 up.
+0484D3 54 MapWarpDestY Y tile of the same destinations.
+0487CB 384 MapPlayerTiles_Walk Tile and attributes for the player on the map, four 8 x 8 tiles a frame.
+0489DE 384 MapPlayerTiles_Yoshi The same for a player riding Yoshi, eight tiles a frame. $FFFF: no tile.
+048B5E 192 MapPlayerX_Yoshi X offset for each of those tiles.
+048C1E 192 MapPlayerY_Yoshi Y offset for each of those tiles.
+048D8A 7 MapMusic Song for the main map and each submap.
+049078 10 MapScriptedLevels Levels whose exit follows a scripted path instead of the tiles.
+049086 68 MapScriptedTiles Path tiles to pretend to walk on, in order, for the scripted paths.
+0490CA 68 MapScriptedDirections Direction of each of those steps.
+049964 70 MapSubmapExitFrom Player position (Y, X) and submap at which the map changes.
+0499AA 70 MapSubmapExitTo New position (Y, X) for each of those.
+0499F0 28 MapSubmapExitToTile The same new position in tiles.
+049A0C 24 SubmapCamera Camera X, Y for each submap.
+049AC5 460 LevelNameText Pieces of level names. See docs/formats.md.
+049C91 62 LevelNamePieces1 Offset of each first piece.
+049CCF 30 LevelNamePieces2 Offset of each middle piece.
+049CED 26 LevelNamePieces3 Offset of each last piece.
+04A0FC 186 LevelNames Three piece numbers per map level.
+04D678 113 MapLevelDirections One byte per map level: two bits per exit for the direction it opens.
+04D85D 224 MapEventTile Grid index of the level or path tile each event changes.
+04D93D 224 MapEventVRAM Screen address of the same tile.
+04DA1D 22 MapTileBefore Tiles that an event replaces...
+04DA33 22 MapTileAfter ...and what each becomes, such as an unbeaten level turning into a beaten one.
+04DD8D 1484 MapEventPieces Four bytes each: index into MapEvent_Tiles, destination in the layer 2 tilemap.|Sources below $900 are 6 x 6 tiles, the rest 2 x 2.
+04E359 242 MapEventRanges First piece of each event; the next word is where it stops.
+04E44B 8 EventFlagBit
+04E587 32 CastleRuinVRAM Screen address of each castle that turns to ruins.
+04E5B6 32 CastleRuinTile Grid index of each of those castles.
+04E5D6 16 CastleRuinLevel Map level number of each.
+04ECD3 176 MapTileAfterGraphics The four 8 x 8 tiles to draw for each entry of MapTileAfter.
+04EE7A 48 CastleRuinGraphics The 8 x 8 tiles to draw for the ruins.
+# --- bank 05: levels
+058000 30 TileDefPointers For each tileset, its own 16 x 16 tile definitions, in bank 0D.
+0581BB 64 TileDefIsShared One bit per tile: set if every tileset shares its definition.
+058417 32 ModeVertical Per level mode: which layers scroll vertically ($5B).
+058437 32 ModeMainScreen Per level mode: layers on the main screen.
+058457 32 ModeSubScreen Per level mode: layers on the sub screen.
+058477 32 ModeColourMath Per level mode: colour math setting.
+058497 32 ModeSpecial Per level mode: boss-room flags ($0D9B).
+0584B7 32 ModeSpritePriority Per level mode: priority bits for the player and sprites ($64).
+0584D7 4 HeaderTimeLimits Hundreds digit of the timer.
+0584DB 8 HeaderMusic Song for each music setting.
+059000 135 Layer3TilemapPointers Three pointers per tileset, one for each layer 3 setting above zero.
+05A590 23 MessageLevels Level for each message; bit 7 selects the second box.
+05A5A7 50 MessageOffsets
+05B93B 48 TileAnimDestinations Video addresses the animated tiles are copied to, three per frame.
+05B96B 18 TileAnimKind 0: always the same, 1: depends on a switch or timer, 2: depends on the tileset.
+05B97D 14 TileAnimSwitch Which timer a switched animation watches.
+05B98B 14 TileAnimTileset Offset to the animation set for each tileset.
+05B999 160 TileAnimFrames RAM address of each frame, four frames per animation.
+05BA39 256 Mode7TileAnimFrames RAM addresses of the animated lava and boss-room tiles.
+05CA6E 80 ScrollPathX Camera path points for automatic scrolling, in tiles.
+05CABE 80 ScrollPathY
+05CB0F 80 ScrollPathSpeed Speed between points.
+05D608 93 LevelEvent Map event that beating each map level sets off. $FF: none.
+05D708 4 EntranceLayer1Y
+05D70C 4 EntranceLayer2Y
+05D710 16 EntranceLayer2VScroll
+05D720 16 EntranceLayer2HScroll
+05D730 32 EntrancePlayerY Sixteen low bytes, then sixteen high bytes.
+05D750 16 EntrancePlayerX Eight low bytes, then eight high bytes.
+05E000 1536 LevelLayer1Pointers Three bytes per level.
+05E600 1536 LevelLayer2Pointers Three bytes per level. Bank $FF: a background in bank 0C.
+05EC00 1024 LevelSpritePointers Two bytes per level, bank 07.
+05F000 512 LevelEntrance_YScroll Main entrance of each level: layer 2 scroll setting, player Y.
+05F200 512 LevelEntrance_X Main entrance of each level: layer 3 setting, how the player enters, player X.
+05F400 512 LevelEntrance_Layers Main entrance of each level: midway screen, layer 1 Y, layer 2 Y.
+05F600 512 LevelEntrance_Screen Main entrance of each level: walk-in scene off, vertical flags, screen.
+05F800 512 Secondary_Level Secondary entrances: level number, low byte.
+05FA00 512 Secondary_Y Secondary entrances: layer 2 Y, layer 1 Y, player Y.
+05FC00 512 Secondary_X Secondary entrances: player X, screen.
+05FE00 512 Secondary_Type Secondary entrances: how the player enters.
+# --- bank 07: sprites
+07F26C 201 SpriteAttributes1 Copied to $1656, one byte per sprite ID, as are the five tables below.
+07F335 201 SpriteAttributes2 Copied to $1662.
+07F3FE 201 SpriteAttributes3 Copied to $166E.
+07F4C7 201 SpriteAttributes4 Copied to $167A.
+07F590 201 SpriteAttributes5 Copied to $1686. Bit 0: Yoshi cannot swallow it.
+07F659 201 SpriteAttributes6 Copied to $190F.
+# --- bank 0C: ending and castle scenes
+0C93C1 14 CreditsBackgrounds Background for each of the seven credits scenes, top layer.
+0C93CF 14 CreditsBackgrounds2 The same for the other layer.
+0C9D18 404 CreditsRowOffsets Offset of the text for each row of the scroll.
+0CAA53 140 FinalScreenSprites Sprites of the last screen: X, Y, tile, attributes.
+0CAB9C 8 CreditsPaletteOffsets
+0CAD58 26 CastLayer1Pointers Level objects for each enemy cast screen.
+0CAD72 26 CastLayer2Pointers Background for each enemy cast screen.
+0CADC2 26 CastLayer2Y Background height for each enemy cast screen.
+0CAF11 1681 CastSprites Enemies of the cast screens: X, Y, tile, attributes. $FF ends a screen.|Bit 5 of the attributes makes a sprite scroll with the background.
+0CB5A2 26 CastSpriteOffsets Start of each screen in the list above.
+0CD1A7 41 SceneTiles_0CD1A7 Stripe image drawn during a castle scene.
+0CD1F0 13 SceneTiles_0CD1F0 Stripe image drawn during a castle scene.
+0CD386 16 SceneDebrisYSpeed
+0CD396 16 SceneDebrisXSpeed
+0CD7ED 6 ScenePlayerWalkFrames

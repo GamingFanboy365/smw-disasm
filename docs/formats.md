@@ -6,13 +6,13 @@
 |---|---|
 | 00 | Start-up, NMI/IRQ, game modes, player, map-block data, unpacker |
 | 01-03 | Sprites. 03 also holds the credits music (`03E400`) |
-| 04 | World map |
-| 05 | Level loading, layer scrolling, message text, level tables (`05E000`) |
+| 04 | World map, including its background and events |
+| 05 | Level loading, layer scrolling, message text, layer 3 tilemaps, level tables (`05E000`) |
 | 06 | Level layers |
 | 07 | More layers, sprite lists (from `07C300`), sprite property tables (`07F000`) |
-| 08-0B | Packed graphics |
-| 0C | Backgrounds, castle scenes, credits |
-| 0D | Level objects |
+| 08-0B | Packed graphics; 08 starts with the player's |
+| 0C | Map events, backgrounds, castle scenes, credits, map grid (`0CF7DF`) |
+| 0D | Tile definitions, level objects, cast screens (`0DF300`) |
 | 0E | Sound program, sound effects, music |
 | 0F | Instrument samples |
 
@@ -49,10 +49,63 @@ Extended object 0 is a screen exit and has a fourth byte, the destination.
 
 This grammar reads all 512 levels in all six base versions with no overlaps, which is good evidence that it is right.
 
+**Entrances.** Four bytes per level in four tables, `05F000`, `05F200`, `05F400` and `05F600`. The start positions are
+picked from short lists at `05D708`-`05D75F`.
+
+| Table | Bits | Meaning |
+|---|---|---|
+| `05F000` | `ssssyyyy` | How layer 2 scrolls; player Y |
+| `05F200` | `33eeexxx` | Layer 3 setting; way of entering (pipe, door and so on); player X |
+| `05F400` | `mmmmffbb` | Midway screen; layer 1 Y; layer 2 Y |
+| `05F600` | `nvvSSSSS` | Skip the walk-in scene; vertical-level flags (`$5B`); screen |
+
+Secondary entrances, 512 of them, use `05F800` (level, low byte), `05FA00` (`bbffyyyy`), `05FC00` (`xxxSSSSS`) and
+`05FE00` (way of entering, bits 0-2).
+
+## Tile definitions
+
+Levels are built from 16 x 16 tiles. A definition is eight bytes: four words (tile and attributes), column by column.
+Of the 512 tiles, 334 are shared by every tileset (`0D8000`) and 178 come from the tileset's own list, found through
+`058000`. The bits at `0581BB` say which is which: set means shared. Both lists are stored without gaps, so a tile's
+position is the number of tiles of the same kind before it. The 15 tilesets share five lists. Tilesets 0 and 7 then replace
+eight tiles with those at `0D8A70`. Backgrounds have 512 definitions of their own at `0D9100`, and the map 193 at `05D000`.
+
+## Backgrounds
+
+Run-length data, used for level backgrounds and credits scenes. A control byte with bit 7 clear means copy the next *n*+1
+bytes; with bit 7 set, repeat the next byte (*n* & `$7F`)+1 times. `FF FF` ends it. The result is one byte per 16 x 16 tile.
+Backgrounds from `0CE8FE` up use the second page of 256 definitions; the choice is made from the address alone.
+
+## Stripe images
+
+The common format for text and other screen changes, queued through `StripeImage`, which indexes 86 pointers at `0084D0`.
+Each stripe has a four-byte header: video address, high byte first, then length minus one, also high byte first, with bit 15
+for vertical and bit 14 for "repeat one tile". Tile and attribute pairs follow. A byte with bit 7 set ends the image. The layer 3
+scenery of levels (water, mist, cages) uses the same format, through `059000`: three pointers for each of 15 tilesets.
+
+## The map
+
+| ROM | Contents |
+|---|---|
+| `0CF7DF` | Layer 1: 2,048 bytes, two pages of 32 x 32 tiles, each stored as four 16 x 16 blocks. The first page is the main map, the second holds the submaps |
+| `04A533`, `04C02B` | Layer 2: tile numbers, then attributes. Run-length data as above, but it stops at a set size |
+| `0C8000`, `0C8D00` | Tiles that events draw on layer 2, and their attributes (run-length) |
+| `04D678` | Directions each level opens |
+| `05D608` | Event each level sets off |
+| `04E359`, `04DD8D` | Which pieces an event draws, and the pieces |
+| `04D85D`, `04DA1D`, `04DA33` | The layer 1 tile an event changes, and what it changes from and to |
+| `048431`-`0484D3` | Pipes and stars: 27 entrances and where they lead |
+| `049964`, `0499AA` | Paths that cross from one submap to another |
+
+Tiles `$56`-`$80` of layer 1 are level spots. The game numbers them in grid order when it loads the map, and that number
+is the level's slot, so moving one spot would renumber all the later ones.
+
+An event piece is a source and a destination. Sources below `$900` are 6 x 6 tiles and the rest 2 x 2.
+
 ## Packed graphics
 
 Fifty files are listed in three parallel byte tables at `00B992`, `00B9C4` and `00B9F6` (low, high, bank).
-Player graphics at `08BFC0` are loaded separately. Streams run across bank boundaries.
+Two more are loaded separately: `088000`, 16,320 bytes that unpack to 23,808 of player graphics, and `08BFC0`. Streams run across bank boundaries.
 
 A command byte is `CCCLLLLL` (length minus one). If `CCC` is 7, it is `111CCCLL LLLLLLLL` instead. `$FF` ends the file.
 
@@ -146,6 +199,9 @@ letters two tiles high: `$C0`-`$CF` for A-P and `$E0`-`$E9` for Q-Z, with the lo
 Names are the stripes with attribute `$38`.
 
 `tools/text.py` prints all of this; `--diff` compares versions.
+
+Each screen also has a small level layout (`0CAD58`), a background (`0CAD72`) and a list of sprites at `0CAF11`: X, Y,
+tile, attributes, ending with `$FF`. Bit 5 of the attributes makes a sprite scroll with the background instead of the ground.
 
 ## Japanese text
 

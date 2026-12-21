@@ -6,24 +6,24 @@ regenerate it and notes on how the versions differ and what they leave unused.
 ## Progress
 
 <!-- progress -->
-**USA version: 77.8% of the ROM identified**
+**USA version: 94.1% of the ROM identified**
 
-`███████████████████░░░░░░` 77.8%
+`████████████████████████░` 94.1%
 
-| Version | Identified | Code | Parsed assets | Jump tables | Free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |
-|---|---|---|---|---|---|---|---|---|---|
-| J / JC | **78.1%** | 25.2% | 45.4% | 0.8% | 6.7% | 10.7% | 11.2% | 1076/1153 (93%) | yes |
-| U / UC | **77.8%** | 25.2% | 45.6% | 0.8% | 6.2% | 10.8% | 11.4% | 1085/1159 (94%) | yes |
-| E0 | **77.5%** | 25.2% | 45.6% | 0.8% | 5.9% | 10.8% | 11.7% | 1064/1155 (92%) | yes |
-| E1 | **75.8%** | 25.2% | 45.6% | 0.8% | 4.3% | 10.8% | 13.3% | 1060/1153 (92%) | yes |
-| SS | **76.1%** | 25.1% | 45.6% | 0.8% | 4.6% | 10.9% | 13.0% | 1077/1154 (93%) | yes |
-| B | **75.3%** | 25.2% | 45.6% | 0.8% | 3.7% | 13.4% | 11.3% | 1034/1156 (89%) | yes |
+| Version | Identified | Code | Parsed assets | Jump tables | Documented tables | Free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |
+|---|---|---|---|---|---|---|---|---|---|---|
+| J / JC | **94.1%** | 25.2% | 58.7% | 0.8% | 3.6% | 5.8% | 5.4% | 0.6% | 1076/1153 (93%) | yes |
+| U / UC | **94.1%** | 25.2% | 59.1% | 0.8% | 3.7% | 5.3% | 5.4% | 0.5% | 1085/1159 (94%) | yes |
+| E0 | **93.8%** | 25.2% | 59.1% | 0.8% | 3.7% | 5.1% | 5.4% | 0.8% | 1064/1155 (92%) | yes |
+| E1 | **92.2%** | 25.2% | 59.2% | 0.8% | 3.7% | 3.4% | 5.4% | 2.4% | 1060/1153 (92%) | yes |
+| SS | **92.5%** | 25.1% | 59.1% | 0.8% | 3.7% | 3.7% | 5.5% | 2.1% | 1077/1154 (93%) | yes |
+| B | **91.6%** | 25.2% | 59.2% | 0.8% | 3.7% | 2.8% | 5.4% | 3.0% | 1034/1156 (89%) | yes |
 
 **Sound program:** 100.0% of its 3,646 bytes are code or known tables; 61/61 routines named. Its bytes count as parsed assets above.
 <!-- /progress -->
 
 *Identified* means code reached from the hardware vectors (or listed as unreachable), data whose format the
-tools parse completely, jump tables, and filler. *Named routines* is the better guide to how much is
+tools parse completely, jump tables, tables described in `config/data.txt`, and filler. *Named routines* is the better guide to how much is
 **understood**: everything else is disassembled but still has an address for a name.
 Refresh with `python3 tools/progress.py`.
 

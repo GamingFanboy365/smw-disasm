@@ -32,6 +32,14 @@ but not all, and its sound program is byte-identical to Japan's.
 
 **Graphics.** Files 08, 0D, 10, 27, 28, 29, 2A and 2B differ once unpacked.
 
+**Unchanged.** All 17 level backgrounds, the map (grid, background, events, paths, pipes), the player graphics, the level
+entrances and nearly all tile definitions are the same in every version.
+
+**Screens.** The castle-scene text and several other stripe images differ, as expected of translated text.
+
+**Sprites.** Yoshi can swallow dolphins (IDs `41`-`43`) in Japan only. Bit 0 of `SpriteAttributes5` makes his tongue bounce off
+(`YoshiTongueHit`); it is clear for them in Japan (`$8C`) and set in every other version (`$8D`). Read from the code, not tested.
+
 **Code.**
 - Re-entering a beaten castle by holding L+R (`049141`) is absent from the Japanese version.
 - Message boxes: Japan writes two tile rows per line of text, for the marks above kana (`05B1EC`-`05B22C`).
@@ -153,6 +161,7 @@ No level, graphics, sound or text changes. (E1's text is the same too.) The work
 - Sets the 239-line display bit (`SETINI`, `008A79`), then adjusts everything that depended on 224 lines: window
   tables, off-screen tests, and boss arena positions.
 - Graphics files 18, 29, 2A and 2B are changed, consistent with a taller title frame.
+- One castle tile (`$086`, tileset 1) has its top half no longer flipped upside down (`0DBC99`, `0DBC9D`).
 - The unpacker reads back-reference offsets low byte first, as in Japan, and the files are packed to match.
 
 ## USA → Nintendo Super System (SS)

@@ -3,8 +3,9 @@
 
 .include "common.inc"
 .segment "BANK08"
-; 088000: no direct reference found
-  .incbin "baserom.sfc",$40000,16320
+
+GFX32:
+  .incbin "baserom.sfc",$40000,16320  ; gfx
 
 GFX_08BFC0:
   .incbin "baserom.sfc",$43FC0,6716  ; gfx

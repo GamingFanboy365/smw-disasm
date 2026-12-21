@@ -30,12 +30,18 @@ program takes its names from the USA one by matching instructions. Names there w
 - RAM names are applied by address, so a location reused for something else shows its main name.
 - Japanese voicing marks are separate tiles. Message boxes store the mark before its letter, map names after it.
 
+## Data tables
+
+`tools/assets.py` finds tilemaps, backgrounds, tile definitions and map data through the game's own pointer tables, so
+it works on each version separately. Plain tables are listed in `config/data.txt` by USA address and carried over by
+code matching. `tools/disasm.py` prints any table it could not place; four of the five missing in Japan are the English level-name
+tables, which Japan does not have.
+
 ## To do
 
 - Name more routines; the README shows the count. Names describe what the code does, and were read, not tested.
   Enemy names were assigned from the sprite ID each routine handles, cross-checked with a public list of sprite IDs.
   Routines whose purpose is unclear keep their `Sub_` address label instead of a guess.
-- Trace the map paths, to see whether slots `17` and `19` can be reached.
-- Document backgrounds, map layout and castle-scene data in banks 04, 05 and 0C.
+- Document the remaining tables (about 5% of the ROM), mostly sprite drawing data in banks 01-03 and player data in bank 00.
 - Put names to the songs and effects by listening; `docs/formats.md` lists them by number only.
 - Check the candidate unused sprites for creation through tables.

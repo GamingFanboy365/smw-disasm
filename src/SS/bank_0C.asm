@@ -4,12 +4,16 @@
 .include "common.inc"
 .segment "BANK0C"
 
-Data_0C8000:
-  .incbin "baserom.sfc",$60000,4968
+MapEvent_Tiles:
+  .incbin "baserom.sfc",$60000,3328  ; map
 
-  .res 24,$FF  ; free space
-; 0C9380: no direct reference found
-  .byte $20,$00,$5F,$FE,$F8,$00,$30,$00,$5F,$FE,$FA,$08,$FF
+MapEvent_Attributes:
+  .incbin "baserom.sfc",$60D00,1642  ; map
+
+  .res 22,$FF  ; free space
+
+Stripe46:
+  .incbin "baserom.sfc",$61380,13  ; tilemap
 
 RunCredits_L:
 .a8
@@ -58,10 +62,12 @@ loc_0C93BF:
   rtl
 
 
-Data_0C93C1:
+; Background for each of the seven credits scenes, top layer.
+CreditsBackgrounds:
   .byte $5A,$F4,$C0,$E7,$82,$EC,$44,$DD,$00,$D9,$59,$DF,$54,$DE
 
-Data_0C93CF:
+; The same for the other layer.
+CreditsBackgrounds2:
   .byte $FF,$FF,$FF,$FE,$FF,$FE,$FF,$FE,$FF,$FF,$FF,$FE,$FF,$FE
 
 LoadCreditsScenes:
@@ -74,9 +80,9 @@ loc_0C93E2:
   and #$00FF
   asl a
   tax
-  lda f:Data_0C93C1,x
+  lda f:CreditsBackgrounds,x
   sta Layer2Ptr
-  lda f:Data_0C93CF,x
+  lda f:CreditsBackgrounds2,x
   sta Layer1Ptr
   sep #$20
 .a8
@@ -342,7 +348,8 @@ loc_0C95A8:
 Text_Credits:
   .incbin "baserom.sfc",$615C7,1873  ; text
 
-Data_0C9D18:
+; Offset of the text for each row of the scroll.
+CreditsRowOffsets:
   .byte $C1,$00,$26,$00,$DD,$00,$FB,$00,$26,$00,$26,$00,$26,$00,$19,$01
   .byte $26,$00,$33,$01,$4F,$01,$26,$00,$26,$00,$26,$00,$6B,$01,$26,$00
   .byte $87,$01,$A5,$01,$26,$00,$26,$00,$26,$00,$C3,$01,$26,$00,$E5,$01
@@ -409,7 +416,7 @@ loc_0C9ECB:
   and #$00FF
   asl a
   tay
-  lda Data_0C9D18,y
+  lda CreditsRowOffsets,y
   tay
   sep #$20
 .a8
@@ -1916,7 +1923,8 @@ EndingDraw16x32:
   rts
 
 
-Data_0CAA53:
+; Sprites of the last screen: X, Y, tile, attributes.
+FinalScreenSprites:
   .byte $53
 
 Data_0CAA54:
@@ -1943,7 +1951,7 @@ DrawFinalScreenSprites:
   ldx #$00
   txy
 loc_0CAAE5:
-  lda Data_0CAA53,y
+  lda FinalScreenSprites,y
   sta $0200,x
   lda Data_0CAA54,y
   sta $0201,x
@@ -2058,7 +2066,7 @@ loc_0CAB7C:
   rts
 
 
-Data_0CAB9C:
+CreditsPaletteOffsets:
   .byte $00,$18,$30,$48,$60,$78,$90,$A8
 
 Data_0CABA4:
@@ -2086,14 +2094,14 @@ LoadCreditsSceneColours:
   and #$000F
   asl a
   tax
-  lda f:Data_00B0B0,x
+  lda f:BackdropColours,x
   sta $0701
   lda #$B0C0
   sta $00
   lda Data_0CABAB,y
   and #$000F
   tax
-  lda Data_0CAB9C,x
+  lda CreditsPaletteOffsets,x
   and #$00FF
   clc
   adc $00
@@ -2128,32 +2136,53 @@ loc_0CAC06:
 .i8
   rts
 
-; 0CAC29: no direct reference found
-  .byte $E0,$00,$00,$00,$00,$26,$2B,$41,$0A,$F4,$10,$26,$3B,$51,$2B,$37
-  .byte $00,$2C,$40,$3F,$FF,$00,$20,$05,$01,$00,$26,$3A,$57,$26,$4B,$54
-  .byte $0C,$F3,$30,$2C,$38,$33,$2C,$49,$36,$FF,$40,$40,$05,$00,$00,$04
-  .byte $92,$02,$26,$4B,$94,$28,$49,$71,$26,$3A,$1B,$27,$40,$53,$27,$34
-  .byte $58,$28,$38,$57,$2B,$16,$10,$2D,$40,$27,$2D,$38,$25,$FF,$20,$C0
-  .byte $08,$07,$07,$05,$96,$01,$23,$2C,$21,$23,$3C,$C1,$26,$3A,$60,$07
-  .byte $6B,$90,$2B,$32,$47,$2B,$43,$40,$2B,$34,$48,$2D,$38,$27,$2D,$49
-  .byte $21,$2D,$3B,$28,$FF,$00,$20,$0A,$01,$00,$23,$2C,$21,$23,$3C,$81
-  .byte $26,$3A,$50,$07,$6B,$40,$25,$23,$10,$25,$34,$11,$27,$31,$40,$08
-  .byte $62,$31,$27,$34,$47,$27,$45,$40,$27,$36,$48,$2C,$40,$3F,$FF,$C0
-  .byte $60,$03,$22,$03,$21,$26,$46,$6C,$A6,$39,$64,$61,$12,$6A,$60,$55
-  .byte $FF,$80,$40,$04,$1A,$09,$60,$68,$24,$65,$68,$14,$08,$0B,$7F,$09
-  .byte $08,$7F,$6C,$60,$33,$FF,$60,$40,$07,$2C,$05,$65,$83,$09,$6A,$8A
-  .byte $02,$66,$94,$91,$66,$99,$91,$6B,$9B,$71,$FF,$C0,$80,$01,$0B,$01
-  .byte $60,$C8,$22,$63,$CD,$42,$64,$C1,$24,$65,$C6,$21,$65,$CA,$22,$69
-  .byte $C3,$11,$6B,$CA,$24,$FF,$60,$A0,$01,$0B,$01,$60,$C3,$22,$64,$C9
-  .byte $23,$69,$C1,$42,$2A,$84,$3B,$FF,$C0,$20,$01,$13,$01,$29,$C0,$0F
-  .byte $2C,$A0,$3F,$FF,$A0,$60,$0C,$0B,$01,$28,$40,$76,$28,$37,$75,$29
-  .byte $A8,$61,$28,$3A,$73,$28,$4B,$74,$FF,$01,$60,$00,$20,$01,$FF
 
-Data_0CAD58:
+Cast00_Layer1:
+  .incbin "baserom.sfc",$62C29,21  ; level
+
+Cast01_Layer1:
+  .incbin "baserom.sfc",$62C3E,21  ; level
+
+Cast02_Layer1:
+  .incbin "baserom.sfc",$62C53,36  ; level
+
+Cast03_Layer1:
+  .incbin "baserom.sfc",$62C77,39  ; level
+
+Cast04_Layer1:
+  .incbin "baserom.sfc",$62C9E,42  ; level
+
+Cast05_Layer1:
+  .incbin "baserom.sfc",$62CC8,18  ; level
+
+Cast06_Layer1:
+  .incbin "baserom.sfc",$62CDA,21  ; level
+
+Cast07_Layer1:
+  .incbin "baserom.sfc",$62CEF,21  ; level
+
+Cast08_Layer1:
+  .incbin "baserom.sfc",$62D04,27  ; level
+
+Cast09_Layer1:
+  .incbin "baserom.sfc",$62D1F,18  ; level
+
+Cast10_Layer1:
+  .incbin "baserom.sfc",$62D31,12  ; level
+
+Cast11_Layer1:
+  .incbin "baserom.sfc",$62D3D,21  ; level
+
+Cast12_Layer1:
+  .incbin "baserom.sfc",$62D52,6  ; level
+
+; Level objects for each enemy cast screen.
+CastLayer1Pointers:
   .byte $29,$AC,$3E,$AC,$53,$AC,$77,$AC,$9E,$AC,$C8,$AC,$DA,$AC,$EF,$AC
   .byte $04,$AD,$1F,$AD,$31,$AD,$3D,$AD,$52,$AD
 
-Data_0CAD72:
+; Background for each enemy cast screen.
+CastLayer2Pointers:
   .byte $82,$EC,$44,$DD,$59,$DF,$00,$D9,$54,$DE,$FE,$E8,$B9,$DA,$80,$EF
   .byte $5A,$F4,$03,$E1,$5A,$F4,$03,$E1,$52,$AD
 
@@ -2176,9 +2205,9 @@ loc_0CAD9D:
   rep #$20
 .a16
 .i8
-  lda Data_0CAD58,y
+  lda CastLayer1Pointers,y
   sta Layer1Ptr
-  lda Data_0CAD72,y
+  lda CastLayer2Pointers,y
   sta Layer2Ptr
   sep #$20
 .a8
@@ -2190,7 +2219,8 @@ loc_0CAD9D:
 Data_0CADB5:
   .byte $28,$28,$44,$28,$38,$20,$28,$20,$08,$28,$7C,$68,$28
 
-Data_0CADC2:
+; Background height for each enemy cast screen.
+CastLayer2Y:
   .byte $00,$00,$88,$00,$E0,$00,$C0,$00,$E8,$00,$00,$00,$A0,$00,$50,$00
   .byte $B0,$00,$E0,$00,$18,$00,$E0,$00,$00,$00
 
@@ -2264,7 +2294,7 @@ loc_0CAE48:
   rep #$20
 .a16
 .i8
-  lda Data_0CADC2,x
+  lda CastLayer2Y,x
   sta Layer2Y
   lda $1DE9
   and #$00FF
@@ -2349,7 +2379,9 @@ loc_0CAF0C:
   sep #$20
   jmp loc_0CB5BC
 
-Data_0CAF11:
+; Enemies of the cast screens: X, Y, tile, attributes. $FF ends a screen.
+; Bit 5 of the attributes makes a sprite scroll with the background.
+CastSprites:
   .byte $29
 
 Data_0CAF12:
@@ -2361,7 +2393,8 @@ Data_0CAF13:
 Data_0CAF14:
   .incbin "baserom.sfc",$62F14,1678
 
-Data_0CB5A2:
+; Start of each screen in the list above.
+CastSpriteOffsets:
   .byte $FC,$02,$1C,$01,$C1,$01,$22,$02,$00,$00,$45,$00,$8B,$02,$95,$03
   .byte $9E,$00,$2A,$04,$93,$04,$E7,$00,$FC,$04
 loc_0CB5BC:
@@ -2379,7 +2412,7 @@ loc_0CB5CA:
 .a8
 .i16
   tay
-  ldx Data_0CB5A2,y
+  ldx CastSpriteOffsets,y
   ldy #$007F
   sty $01
   ldy #$01FC
@@ -2393,7 +2426,7 @@ loc_0CB5DB:
 loc_0CB5E8:
   sty $03
   ply
-  lda Data_0CAF11,x
+  lda CastSprites,x
   cmp #$FF
   beq loc_0CB633
   sec
@@ -2437,12 +2470,12 @@ loc_0CB633:
 .i8
   rts
 
-; 0CB636: no direct reference found
-  .byte $50,$EA,$00,$17,$E3,$20,$FC,$20,$C7,$20,$FC,$20,$C4,$20,$FC,$20
-  .byte $FC,$20,$C4,$20,$FC,$20,$CD,$20,$FC,$20,$C3,$20,$51,$0A,$00,$17
-  .byte $F3,$20,$FC,$20,$D7,$20,$FC,$20,$D4,$20,$FC,$20,$FC,$20,$D4,$20
-  .byte $FC,$20,$DD,$20,$FC,$20,$D3,$20,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FE,$FF,$FF,$FF,$FF,$FF,$FF
+
+Stripe47:
+  .incbin "baserom.sfc",$63636,57  ; tilemap
+; 0CB66F: no direct reference found
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FE,$FF,$FF,$FF,$FF,$FF
+  .byte $FF
 
   .res 32,$00  ; free space
 
@@ -2475,8 +2508,180 @@ loc_0CB633:
   .res 20,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0CB800: no direct reference found
-  .incbin "baserom.sfc",$63800,4430
+
+Stripe05:
+  .incbin "baserom.sfc",$63800,447  ; tilemap
+
+Stripe45:
+  .incbin "baserom.sfc",$639BF,151  ; tilemap
+
+Stripe43:
+  .incbin "baserom.sfc",$63A56,355  ; tilemap
+
+Stripe44:
+  .incbin "baserom.sfc",$63BB9,329  ; tilemap
+
+Stripe55:
+  .incbin "baserom.sfc",$63D02,387  ; tilemap
+
+Stripe12:
+  .incbin "baserom.sfc",$63E85,53  ; tilemap
+
+Stripe11:
+  .incbin "baserom.sfc",$63EBA,53  ; tilemap
+
+Stripe10:
+  .incbin "baserom.sfc",$63EEF,53  ; tilemap
+
+Stripe0F:
+  .incbin "baserom.sfc",$63F24,53  ; tilemap
+
+Stripe0E:
+  .incbin "baserom.sfc",$63F59,53  ; tilemap
+
+Stripe0D:
+  .incbin "baserom.sfc",$63F8E,53  ; tilemap
+
+Stripe0C:
+  .incbin "baserom.sfc",$63FC3,47  ; tilemap
+
+Stripe1A:
+  .incbin "baserom.sfc",$63FF2,53  ; tilemap
+
+Stripe19:
+  .incbin "baserom.sfc",$64027,53  ; tilemap
+
+Stripe18:
+  .incbin "baserom.sfc",$6405C,53  ; tilemap
+
+Stripe17:
+  .incbin "baserom.sfc",$64091,53  ; tilemap
+
+Stripe16:
+  .incbin "baserom.sfc",$640C6,53  ; tilemap
+
+Stripe15:
+  .incbin "baserom.sfc",$640FB,53  ; tilemap
+
+Stripe14:
+  .incbin "baserom.sfc",$64130,53  ; tilemap
+
+Stripe13:
+  .incbin "baserom.sfc",$64165,43  ; tilemap
+
+Stripe22:
+  .incbin "baserom.sfc",$64190,53  ; tilemap
+
+Stripe21:
+  .incbin "baserom.sfc",$641C5,53  ; tilemap
+
+Stripe20:
+  .incbin "baserom.sfc",$641FA,53  ; tilemap
+
+Stripe1F:
+  .incbin "baserom.sfc",$6422F,53  ; tilemap
+
+Stripe1E:
+  .incbin "baserom.sfc",$64264,53  ; tilemap
+
+Stripe1D:
+  .incbin "baserom.sfc",$64299,53  ; tilemap
+
+Stripe1C:
+  .incbin "baserom.sfc",$642CE,43  ; tilemap
+
+Stripe2A:
+  .incbin "baserom.sfc",$642F9,53  ; tilemap
+
+Stripe29:
+  .incbin "baserom.sfc",$6432E,53  ; tilemap
+
+Stripe28:
+  .incbin "baserom.sfc",$64363,53  ; tilemap
+
+Stripe27:
+  .incbin "baserom.sfc",$64398,53  ; tilemap
+
+Stripe26:
+  .incbin "baserom.sfc",$643CD,53  ; tilemap
+
+Stripe25:
+  .incbin "baserom.sfc",$64402,53  ; tilemap
+
+Stripe24:
+  .incbin "baserom.sfc",$64437,53  ; tilemap
+
+Stripe23:
+  .incbin "baserom.sfc",$6446C,51  ; tilemap
+
+Stripe32:
+  .incbin "baserom.sfc",$6449F,53  ; tilemap
+
+Stripe31:
+  .incbin "baserom.sfc",$644D4,53  ; tilemap
+
+Stripe30:
+  .incbin "baserom.sfc",$64509,53  ; tilemap
+
+Stripe2F:
+  .incbin "baserom.sfc",$6453E,53  ; tilemap
+
+Stripe2E:
+  .incbin "baserom.sfc",$64573,53  ; tilemap
+
+Stripe2D:
+  .incbin "baserom.sfc",$645A8,53  ; tilemap
+
+Stripe2C:
+  .incbin "baserom.sfc",$645DD,53  ; tilemap
+
+Stripe3A:
+  .incbin "baserom.sfc",$64612,53  ; tilemap
+
+Stripe39:
+  .incbin "baserom.sfc",$64647,53  ; tilemap
+
+Stripe38:
+  .incbin "baserom.sfc",$6467C,53  ; tilemap
+
+Stripe37:
+  .incbin "baserom.sfc",$646B1,53  ; tilemap
+
+Stripe36:
+  .incbin "baserom.sfc",$646E6,53  ; tilemap
+
+Stripe35:
+  .incbin "baserom.sfc",$6471B,53  ; tilemap
+
+Stripe34:
+  .incbin "baserom.sfc",$64750,53  ; tilemap
+
+Stripe33:
+  .incbin "baserom.sfc",$64785,53  ; tilemap
+
+Stripe42:
+  .incbin "baserom.sfc",$647BA,53  ; tilemap
+
+Stripe41:
+  .incbin "baserom.sfc",$647EF,53  ; tilemap
+
+Stripe40:
+  .incbin "baserom.sfc",$64824,53  ; tilemap
+
+Stripe3F:
+  .incbin "baserom.sfc",$64859,53  ; tilemap
+
+Stripe3E:
+  .incbin "baserom.sfc",$6488E,53  ; tilemap
+
+Stripe3D:
+  .incbin "baserom.sfc",$648C3,53  ; tilemap
+
+Stripe3C:
+  .incbin "baserom.sfc",$648F8,53  ; tilemap
+
+Stripe3B:
+  .incbin "baserom.sfc",$6492D,33  ; tilemap
 
 CastleSceneText:
   lda $1443
@@ -2966,7 +3171,7 @@ loc_0CCC75:
   rep #$20
 .a16
 .i8
-  lda f:Data_00B0B0,x
+  lda f:BackdropColours,x
   sta $0701
   sep #$20
 .a8
@@ -3683,7 +3888,8 @@ loc_0CD1CD:
   rts
 
 
-Data_0CD1CE:
+; Stripe image drawn during a castle scene.
+SceneTiles_0CD1A7:
   .byte $20,$B3,$00,$0F,$C0,$01,$C1,$01,$C2,$01,$C3,$01,$C4,$01,$C5,$01
   .byte $C1,$41,$C0,$41,$20,$D3,$00,$0F,$D0,$01,$D1,$01,$D2,$01,$D3,$01
   .byte $D4,$01,$D5,$01,$D1,$41,$D0,$41,$FF
@@ -3695,7 +3901,7 @@ Sub_0CD1F7:
   adc f:$7F837B
   tax
 loc_0CD200:
-  lda Data_0CD1CE,y
+  lda SceneTiles_0CD1A7,y
   sta f:$7F837D,x
   dex
   dey
@@ -3707,7 +3913,8 @@ loc_0CD200:
   rts
 
 
-Data_0CD217:
+; Stripe image drawn during a castle scene.
+SceneTiles_0CD1F0:
   .byte $20,$F4,$40,$02,$F8,$00,$21,$14,$40,$02,$F8,$00,$FF
 
 Data_0CD224:
@@ -3727,7 +3934,7 @@ Sub_0CD254:
   adc f:$7F837B
   tax
 loc_0CD263:
-  lda Data_0CD217,y
+  lda SceneTiles_0CD1F0,y
   sta f:$7F837D,x
   dex
   dey
@@ -3909,10 +4116,10 @@ ClearSceneSubpixels:
   rts
 
 
-Data_0CD3AD:
+SceneDebrisYSpeed:
   .byte $C8,$C0,$C4,$C8,$C0,$B4,$C8,$B8,$C6,$B7,$C4,$B0,$C8,$C0,$C8,$C4
 
-Data_0CD3BD:
+SceneDebrisXSpeed:
   .byte $18,$F8,$0A,$20,$E8,$1A,$EA,$08,$F0,$18,$E0,$2A,$F8,$20,$FA,$18
 
 CastleSceneSpawnDebris:
@@ -3931,9 +4138,9 @@ loc_0CD3DD:
   sta $0B8C,x
   lda #$04
   sta $0B7D,x
-  lda Data_0CD3AD,x
+  lda SceneDebrisYSpeed,x
   sta $0B05,x
-  lda Data_0CD3BD,x
+  lda SceneDebrisXSpeed,x
   sta $0B14,x
   lda PlayerX
   clc
@@ -4480,7 +4687,7 @@ loc_0CD80C:
 Data_0CD812:
   .byte $F7,$F6
 
-Data_0CD814:
+ScenePlayerWalkFrames:
   .byte $63,$5F,$62,$5F,$62,$5E
 
 Data_0CD81A:
@@ -4508,7 +4715,7 @@ loc_0CD83F:
   lda $13DB
   rol a
   tay
-  lda Data_0CD814,y
+  lda ScenePlayerWalkFrames,y
   ldy PlayerX
   cpy #$40
   bcs loc_0CD87F
@@ -4551,62 +4758,63 @@ loc_0CD87F:
 
   .res 32,$FF  ; free space
 ; 0CD8E0: no direct reference found
-  .incbin "baserom.sfc",$658E0,7935
-
-  .res 58,$00  ; free space
-; 0CF819: no direct reference found
-  .byte $82,$04,$6E,$04,$72,$04
-
-  .res 51,$00  ; free space
-; 0CF852: no direct reference found
-  .byte $99,$A3,$9B,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $97,$98,$6E,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$10,$00,$00,$00,$00,$00,$00,$00,$83,$00,$00,$00,$00,$00
-  .byte $0A,$03,$63,$04,$4E,$04,$6E,$15,$1A,$00,$10,$00,$00,$00,$00,$00
-  .byte $12,$00,$10,$00,$00,$00,$3F,$00,$20,$88,$4C,$00,$00,$00,$00,$00
-  .byte $10,$00,$3F,$00,$00,$00,$2A,$00,$6E,$04,$5D,$00,$00,$00,$76,$04
-  .byte $7B,$00,$2A,$00,$BC,$00,$1E,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$74,$32,$35,$00,$19,$16,$82,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$2A,$00,$20
-
-  .res 49,$00  ; free space
-; 0CF908: no direct reference found
-  .incbin "baserom.sfc",$67908,683
-
-  .res 48,$00  ; free space
-; 0CFBE3: no direct reference found
-  .byte $40,$00,$00,$00,$00,$4D,$00,$00,$00,$00,$00,$00,$97,$00,$98,$00
-  .byte $3F,$00,$99,$9A,$9B,$4C,$87,$9C,$9D,$00,$00,$00,$00,$9E,$9F,$00
-  .byte $2A,$00,$00,$00,$00,$5D,$15,$1A,$9E,$9F,$00,$00,$99,$A0,$00,$00
-  .byte $3F,$00,$00,$A1,$A2,$99,$A0,$20,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $3F,$00,$00,$00,$00,$00,$00,$72,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $0F,$00,$00,$9E,$00,$9F,$00,$0F,$00,$00,$00,$00,$00,$00,$00,$0D
-  .byte $0E,$00,$B5,$99,$A0,$6E,$05,$09,$00,$00,$00,$00,$00,$00,$00,$12
-  .byte $00,$07,$56,$17,$00,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$66
-  .byte $05,$11,$00,$1F,$16,$66,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$B6,$BB,$00,$82
-  .byte $00,$00,$B8,$00,$00,$00,$00,$00,$00,$B8,$00,$00,$B8,$00,$B9,$3F
-  .byte $00,$00,$00,$00,$63,$04,$04,$15,$1A,$B9,$00,$00,$00,$00,$BA,$3F
-  .byte $B8,$00,$00,$00,$10,$00,$00,$00,$20,$00,$00,$00,$5A,$04,$04,$70
-  .byte $00,$00,$00,$BB,$3F,$B9,$00,$00,$6F,$00,$00,$00,$00,$00,$B8,$3F
-  .byte $B6,$00,$00,$B8,$3F,$BA,$00,$B8,$10,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$A7,$A8,$00,$00,$00,$00,$00,$00,$00,$00,$6E,$04,$82,$00
-  .byte $00,$A9,$AA,$AB,$AC,$00,$00,$00,$00,$00,$00,$00,$10,$00,$00,$00
-  .byte $00,$AD,$AE,$AF,$B0,$B1,$00,$00,$00,$00,$00,$00,$82,$00,$00,$B6
-  .byte $5A,$B2,$B3,$60,$B4,$61,$00,$BA,$00,$00,$00,$00,$00,$00,$B8,$00
-  .byte $10,$00,$8D,$4C,$00,$10,$00,$00,$00,$BA,$00,$00,$00,$00,$00,$BA
-  .byte $70,$04,$04,$5D,$00,$58,$00,$00,$B8,$BB,$00,$00,$00,$00,$00,$B7
-  .byte $10,$00,$00,$10,$00,$10,$00,$00,$00,$00,$00,$00,$00,$B8,$78,$00
-  .byte $6E,$04,$04,$63,$04,$71,$04,$6E,$04,$15,$1A,$00,$B6,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20,$00,$BB,$B9,$00,$00
-  .byte $82,$04,$04,$6E,$04,$04,$04,$04,$82,$00,$47,$00,$00,$00,$00,$00
-  .byte $00,$00,$8E,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$8F,$90,$91,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$92,$93
+  .byte $21,$20,$00,$00,$20,$00,$00,$00,$20,$01,$00,$00,$45,$00,$00,$00
 
-  .res 57,$00  ; free space
-; 0CFDE0: no direct reference found
-  .incbin "baserom.sfc",$67DE0,524
+Background_0CD900:
+  .incbin "baserom.sfc",$65900,441  ; background
+
+Background_0CDAB9:
+  .incbin "baserom.sfc",$65AB9,440  ; background
+
+Background_0CDC71:
+  .incbin "baserom.sfc",$65C71,211  ; background
+
+Background_0CDD44:
+  .incbin "baserom.sfc",$65D44,272  ; background
+
+Background_0CDE54:
+  .incbin "baserom.sfc",$65E54,261  ; background
+
+Background_0CDF59:
+  .incbin "baserom.sfc",$65F59,426  ; background
+
+Background_0CE103:
+  .incbin "baserom.sfc",$66103,879  ; background
+
+Background_0CE472:
+  .incbin "baserom.sfc",$66472,514  ; background
+
+Background_0CE674:
+  .incbin "baserom.sfc",$66674,16  ; background
+
+Background_0CE684:
+  .incbin "baserom.sfc",$66684,316  ; background
+
+Background_0CE7C0:
+  .incbin "baserom.sfc",$667C0,302  ; background
+
+Background_0CE8EE:
+  .incbin "baserom.sfc",$668EE,16  ; background
+
+Background_0CE8FE:
+  .incbin "baserom.sfc",$668FE,900  ; background
+
+Background_0CEC82:
+  .incbin "baserom.sfc",$66C82,766  ; background
+
+Background_0CEF80:
+  .incbin "baserom.sfc",$66F80,501  ; background
+
+Background_0CF175:
+  .incbin "baserom.sfc",$67175,741  ; background
+
+Background_0CF45A:
+  .incbin "baserom.sfc",$6745A,901  ; background
+
+MapLayer1:
+  .incbin "baserom.sfc",$677DF,2048  ; map
+; 0CFFDF: no direct reference found
+  .byte $FF,$00,$00,$80,$20,$00,$00,$00,$00,$00,$00,$00,$40
 
   .res 20,$00  ; free space

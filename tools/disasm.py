@@ -23,11 +23,15 @@ def names():
         p = ln.split(None, 2); out[int(p[0], 16)] = (p[1], p[2] if len(p) > 2 else '')
     return out
 
+def plain():
+    for ln in cfg('data.txt'):
+        p = ln.split(None, 3); yield int(p[0], 16), int(p[1]), p[2], p[3] if len(p) > 3 else ''
+
 class Source:
     def __init__(s, v, ref=None):
         s.v = v; s.rom = load(v); s.t = Trace(s.rom); s.assets = assets.find(s.rom)
         s.alt = load(TREES[v]) if TREES[v] and have(TREES[v]) else None
-        s.eq = equates(); s.lab = {}; s.note = {}
+        s.eq = equates(); s.lab = {}; s.note = {}; s.missing = []
         mp = None
         if ref: code, data, s.diff = pair(ref.live, s.t); mp = {**data, **code}
         s.live = s.t; live = set(s.t.owner); s.dead = {}
@@ -58,11 +62,19 @@ class Source:
         for a, (n, c) in names().items():
             b = a if mp is None else mp.get(a, a if a >= 0x05e000 and a < 0x060000 else None)
             if b is not None: s.lab[b] = n; s.note[b] = c
+        s.plain = []
+        for a, n, nm, c in plain():
+            b = a if mp is None else mp.get(a, a if 0x05e000 <= a < 0x060000 else None)
+            if b is None and ref:       # reached through a constant or not matched: same bytes, found once
+                k = ref.rom[pc(a):pc(a)+n]; i = s.rom.find(k)
+                if i >= 0 and s.rom.find(k, i + 1) < 0: b = snes(i)
+            if b is None: s.missing.append(nm)
+            else: s.plain.append((b, n, nm, c))
         s.layout()
 
     def layout(s):
         t, rom = s.t, s.rom
-        s.kind = bytearray(0x80000)      # 0 unknown 1 code 2 asset 3 fill 4 jump table 5 referenced data
+        s.kind = bytearray(0x80000)      # 0 unknown 1 code 2 asset 3 fill 4 jump table 5 referenced data 6 documented table
         for a in t.owner: s.kind[pc(a)] = 1
         s.asset = {}
         for st, en, k, lab in s.assets:
@@ -92,6 +104,11 @@ class Source:
                 if s.kind[i] == 0: s.kind[i] = 3
         for o in s.refs: 
             while o < 0x80000 and s.kind[o] == 3: s.kind[o] = 0; o += 1
+        for a, n, nm, c in s.plain:
+            o = pc(a)
+            if any(k not in (0, 3) for k in s.kind[o:o+n]): s.missing.append(nm); continue
+            for i in range(o, o + n): s.kind[i] = 6
+            s.lab[a] = nm; s.note[a] = c
         o = 0
         while o < 0x80000:
             if s.kind[o]: o += 1; continue
@@ -227,5 +244,5 @@ def main():
         out = os.path.join(ROOT, 'src', v); s.emit(out)
         with open(os.path.join(out, 'main.asm'), 'w') as f:
             f.write(''.join(f'.include "bank_{b:02X}.asm"\n' for b in range(16)))
-        print(v, 'ok')
+        print(v, 'ok', 'tables not placed: ' + ' '.join(s.missing) if s.missing else '')
 if __name__ == '__main__': main()

@@ -5633,7 +5633,7 @@ loc_02A996:
   phx
   lda SpriteID,x
   tax
-  lda f:Data_07F659,x
+  lda f:SpriteAttributes6,x
   plx
   and #$40
   bne loc_02A9C9
