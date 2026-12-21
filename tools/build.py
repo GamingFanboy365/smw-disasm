@@ -8,8 +8,8 @@ def main():
     with open(cfg, 'w') as f:
         f.write('MEMORY {\n' + ''.join(f'  B{b:02X}: start=${b:02X}8000,size=$8000,fill=yes;\n' for b in range(16)) + '}\nSEGMENTS {\n'
                 + ''.join(f'  BANK{b:02X}: load=B{b:02X},type=ro;\n' for b in range(16)) + '}\n')
-    for base, alt in TREES.items():
-        if not have(base) or (sys.argv[1:] and base not in sys.argv[1:]): continue
+    def tree(base, alt):
+        res = []
         d = os.path.join(B, base); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'baserom.sfc'), 'wb').write(load(base))
         for v, fl in ((base, []), (alt, ['-D', 'REISSUE'])):
@@ -18,7 +18,12 @@ def main():
             subprocess.run(['ca65', *fl, '-I', os.path.join(ROOT, 'src'), '-I', os.path.join(ROOT, 'src', base), '--bin-include-dir', d,
                             '-o', o, os.path.join(ROOT, 'src', base, 'main.asm')], check=True)
             subprocess.run(['ld65', '-C', cfg, '-o', r, o], check=True)
-            ok = hashlib.sha1(open(r, 'rb').read()).hexdigest() == VERSIONS[v][0]; bad |= not ok
-            print(f'{v:3} {"OK, identical to the original" if ok else "MISMATCH"}')
+            ok = hashlib.sha1(open(r, 'rb').read()).hexdigest() == VERSIONS[v][0]; res.append((v, ok))
+        return res
+    from concurrent.futures import ThreadPoolExecutor
+    todo = [(b, a) for b, a in TREES.items() if have(b) and (not sys.argv[1:] or b in sys.argv[1:])]
+    with ThreadPoolExecutor() as ex:
+        for res in ex.map(lambda t: tree(*t), todo):
+            for v, ok in res: bad |= not ok; print(f'{v:3} {"OK, identical to the original" if ok else "MISMATCH"}')
     sys.exit(bad)
 if __name__ == '__main__': main()

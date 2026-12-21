@@ -5,7 +5,11 @@
 .segment "BANK0C"
 
 Data_0C8000:
-  .incbin "baserom.sfc",$60000,5005
+  .incbin "baserom.sfc",$60000,4968
+
+  .res 24,$FF  ; free space
+; 0C9380: no direct reference found
+  .byte $20,$00,$5F,$FE,$F8,$00,$30,$00,$5F,$FE,$FA,$08,$FF
 
 Sub_0C938D:
 .a8
@@ -46,7 +50,7 @@ Sub_0C93AD:
   dec $145B
   bne loc_0C93BF
   lda #$23
-  sta $0100
+  sta GameMode
   lda #$FF
   sta $1DE9
 loc_0C93BF:
@@ -71,14 +75,14 @@ loc_0C93E2:
   asl a
   tax
   lda f:Data_0C93C1,x
-  sta $68
+  sta Layer2Ptr
   lda f:Data_0C93CF,x
-  sta $65
+  sta Layer1Ptr
   sep #$20
 .a8
 .i16
   ldy #$0000
-  ldx $68
+  ldx Layer2Ptr
   cpx #$E8FE
   bcc loc_0C9405
   ldy #$0001
@@ -105,7 +109,7 @@ loc_0C9409:
   cmp #$0007
   bne loc_0C93E2
   lda #$5840
-  sta $65
+  sta Layer1Ptr
   sep #$30
 .a8
 .i8
@@ -114,7 +118,7 @@ loc_0C9409:
   jsl f:Sub_0C9567
   jsr Sub_0CA051
   lda #$09
-  sta $1DFB
+  sta MusicPort
   rtl
 
 
@@ -132,7 +136,7 @@ Sub_0C944C:
   sta $0F
 loc_0C945B:
   ldy $03
-  lda [$68],y
+  lda [Layer2Ptr],y
   sta $07
   iny
   sty $03
@@ -141,7 +145,7 @@ loc_0C945B:
   lda $07
   and #$7F
   sta $07
-  lda [$68],y
+  lda [Layer2Ptr],y
   iny
   sty $03
   ldy $05
@@ -154,7 +158,7 @@ loc_0C9475:
   bra loc_0C9492
 loc_0C9480:
   ldy $03
-  lda [$68],y
+  lda [Layer2Ptr],y
   iny
   sty $03
   ldy $05
@@ -165,11 +169,11 @@ loc_0C9480:
   bpl loc_0C9480
 loc_0C9492:
   ldy $03
-  lda [$68],y
+  lda [Layer2Ptr],y
   cmp #$FF
   bne loc_0C945B
   iny
-  lda [$68],y
+  lda [Layer2Ptr],y
   cmp #$FF
   bne loc_0C945B
   rep #$20
@@ -229,7 +233,7 @@ loc_0C94EB:
   asl a
   tax
   lda $0FBE,x
-  sta $68
+  sta Layer2Ptr
   ldy #$0000
   lda $00
   asl a
@@ -242,23 +246,23 @@ loc_0C94EB:
   asl a
   ora $06
   tax
-  lda [$68],y
-  and $65
+  lda [Layer2Ptr],y
+  and Layer1Ptr
   sta f:$7F4000,x
   iny
   iny
-  lda [$68],y
-  and $65
+  lda [Layer2Ptr],y
+  and Layer1Ptr
   sta f:$7F4040,x
   iny
   iny
-  lda [$68],y
-  and $65
+  lda [Layer2Ptr],y
+  and Layer1Ptr
   sta f:$7F4002,x
   iny
   iny
-  lda [$68],y
-  and $65
+  lda [Layer2Ptr],y
+  and Layer1Ptr
   sta f:$7F4042,x
   inc $00
   inc $04
@@ -385,7 +389,7 @@ Sub_0C9EB1:
 .i16
   lda $66
   sta f:$7F837D,x
-  lda $65
+  lda Layer1Ptr
   sta f:$7F837E,x
   inx
   inx
@@ -424,7 +428,7 @@ loc_0C9ECB:
   iny
   lda $66
   sta f:$7F837D,x
-  lda $65
+  lda Layer1Ptr
   clc
   adc $02
   sta f:$7F837E,x
@@ -458,15 +462,15 @@ loc_0C9F43:
   sep #$10
 .a16
 .i8
-  lda $65
+  lda Layer1Ptr
   clc
   adc #$0020
-  sta $65
+  sta Layer1Ptr
   and #$03FF
   bne loc_0C9F5B
-  lda $65
+  lda Layer1Ptr
   eor #$0C00
-  sta $65
+  sta Layer1Ptr
 loc_0C9F5B:
   rts
 
@@ -483,11 +487,11 @@ Sub_0C9F6A:
   ldx #$00
   lda #$FF80
   sta $1446,x
-  lda $1E,x
+  lda Layer2X,x
   sta $00,x
   jsr Sub_0C9FCB
   lda $00,x
-  sta $1E,x
+  sta Layer2X,x
   lda $24
   cmp #$0559
   bcs loc_0C9FAC
@@ -556,23 +560,23 @@ loc_0C9FEA:
 .a16
 .i8
   lda #$0038
-  sta $94
+  sta PlayerX
   lda #$008F
-  sta $96
+  sta PlayerY
   sep #$20
 .a8
 .i8
   lda #$01
-  sta $19
+  sta Powerup
   lda #$08
-  sta a:$007B
+  sta a:PlayerXSpeed
   jsr Sub_0CA75A
   lda #$52
-  sta $E4
-  stz $14E0
+  sta SpriteXLow
+  stz SpriteXHigh
   lda #$8F
-  sta $D8
-  stz $14D4
+  sta SpriteYLow
+  stz SpriteYHigh
   lda #$A0
   sta $15EA
   jsr Sub_0CA778
@@ -805,7 +809,7 @@ loc_0CA1CD:
 Sub_0CA1D4:
   jsr Sub_0CAB1F
   lda $1442
-  jsl f:Sub_0086FA
+  jsl f:JumpThroughTable24
 
 JumpTable_0CA1DE:
   .faraddr loc_0CA1ED
@@ -821,7 +825,7 @@ loc_0CA1ED:
 
 loc_0CA1F6:
   lda #$60
-  sta $96
+  sta PlayerY
   lda #$01
   sta $97
   ldx #$00
@@ -835,7 +839,7 @@ loc_0CA1F6:
   jsr Sub_0CA7B4
   lda $1442
   bne loc_0CA22D
-  lda $E4
+  lda SpriteXLow
   sta $00
   lda #$9F
   sta $02
@@ -867,25 +871,25 @@ loc_0CA24F:
   sta $0B14,x
   jsr Sub_0CA74F
   lda $0B50,x
-  sta $94
+  sta PlayerX
   lda $0B6E,x
   sta $95
   lda #$01
-  sta $19
+  sta Powerup
   lda #$08
-  sta a:$007B
+  sta a:PlayerXSpeed
   jsr Sub_0CA75A
   lda $0B50
   clc
   adc #$30
-  sta $E4
+  sta SpriteXLow
   lda $0B6E
   adc #$00
-  sta $14E0
+  sta SpriteXHigh
   lda #$60
-  sta $D8
+  sta SpriteYLow
   lda #$01
-  sta $14D4
+  sta SpriteYHigh
   lda #$30
   sta $15EA
   jsr Sub_0CA778
@@ -1091,7 +1095,7 @@ Sub_0CA3C9:
   sta $1B89
   sta $1928
   lda #$0A
-  sta $1DFB
+  sta MusicPort
   ldx #$0D
   ldy #$06
 loc_0CA414:
@@ -1228,7 +1232,7 @@ loc_0CA4E9:
   asl a
   tay
 loc_0CA510:
-  lda $E4
+  lda SpriteXLow
   sta $00
   lda #$9F
   sta $02
@@ -1296,7 +1300,7 @@ loc_0CA53A:
   cmp #$08
   beq loc_0CA5B6
   lda #$0A
-  sta $1DFC
+  sta SoundPort3
   bra loc_0CA5CB
 loc_0CA5B6:
   stz $0B70
@@ -1304,7 +1308,7 @@ loc_0CA5B6:
   sta $0B52
   stz $0B16
   lda #$0B
-  sta $1DFB
+  sta MusicPort
   inc $1442
   bra loc_0CA5CE
 loc_0CA5CB:
@@ -1440,7 +1444,7 @@ loc_0CA6B0:
   jsr Sub_0CA315
   jsr Sub_0CA2FC
   lda #$60
-  sta $96
+  sta PlayerY
   lda #$01
   sta $97
   stz $18E2
@@ -1452,7 +1456,7 @@ loc_0CA6B0:
   lda Data_0CA311,y
   asl a
   tay
-  lda $E4
+  lda SpriteXLow
   sta $00
   lda $0B42
   sta $02
@@ -1470,7 +1474,7 @@ loc_0CA6B0:
   sta $01
   lda #$9F
   sta $02
-  lda $13
+  lda FrameCounter
   and #$08
   lsr a
   lsr a
@@ -1485,7 +1489,7 @@ loc_0CA6B0:
   dec $145D
   lda $145D
   bne loc_0CA720
-  inc $0100
+  inc GameMode
   lda #$40
   sta $145B
 loc_0CA720:
@@ -1559,14 +1563,14 @@ Sub_0CA778:
   ldx #$00
   stx $15E9
   lda #$35
-  sta $9E
+  sta SpriteID
   lda $1602
   pha
   jsl f:Sub_07F7D2
   pla
   sta $1602
   lda #$02
-  sta $C2
+  sta SpriteState
   lda #$01
   sta $157C
   lda $1456
@@ -2008,7 +2012,7 @@ loc_0CAB3B:
   stx $1B88
   cpy #$06
   bcc loc_0CAB57
-  inc $0100
+  inc GameMode
   bra loc_0CAB6B
 loc_0CAB57:
   pha
@@ -2180,9 +2184,9 @@ loc_0CADAF:
 .a16
 .i8
   lda Data_0CAD6A,y
-  sta $65
+  sta Layer1Ptr
   lda Data_0CAD84,y
-  sta $68
+  sta Layer2Ptr
   sep #$20
 .a8
 .i8
@@ -2268,13 +2272,13 @@ loc_0CAE5A:
 .a16
 .i8
   lda Data_0CADD4,x
-  sta $20
+  sta Layer2Y
   lda $1DE9
   and #$00FF
   cmp #$000C
   bne loc_0CAE9A
-  stz $1A
-  stz $1E
+  stz Layer1X
+  stz Layer2X
   stz $22
   stz $1462
   stz $1466
@@ -2282,13 +2286,13 @@ loc_0CAE5A:
   bra loc_0CAEB5
 loc_0CAE9A:
   lda #$FF00
-  sta $1A
+  sta Layer1X
   sta $22
   lda #$0100
   sta $1462
   sta $146A
   lda #$FF80
-  sta $1E
+  sta Layer2X
   lda #$0080
   sta $1466
 loc_0CAEB5:
@@ -2312,7 +2316,7 @@ loc_0CAECE:
   rep #$20
 .a16
 .i8
-  lda $1A
+  lda Layer1X
   cmp $1462
   bne loc_0CAEE2
   lda $145B
@@ -2320,19 +2324,19 @@ loc_0CAECE:
   dec $145B
   jmp loc_0CAF1E
 loc_0CAEE2:
-  lda $1A
+  lda Layer1X
   clc
   adc #$0002
-  sta $1A
+  sta Layer1X
   sta $22
   lda $1462
   sec
   sbc #$0002
   sta $1462
   sta $146A
-  inc $1E
+  inc Layer2X
   dec $1466
-  lda $1A
+  lda Layer1X
   and $1462
   and #$00FF
   sep #$20
@@ -2342,12 +2346,12 @@ loc_0CAEE2:
 loc_0CAF0A:
   lda $145B
   bne loc_0CAF1E
-  inc $0100
+  inc GameMode
   lda $1DE9
   cmp #$0C
   beq loc_0CAF1E
   lda #$22
-  sta $0100
+  sta GameMode
 loc_0CAF1E:
   sep #$20
   jmp loc_0CB5CE
@@ -2388,7 +2392,7 @@ loc_0CB5DC:
   ldy #$01FC
 loc_0CB5ED:
   phy
-  ldy $1A
+  ldy Layer1X
   lda Data_0CAF26,x
   and #$20
   beq loc_0CB5FA
@@ -2441,7 +2445,46 @@ loc_0CB645:
   rts
 
 ; 0CB648: no direct reference found
-  .incbin "baserom.sfc",$63648,4870
+  .byte $50,$EA,$00,$17,$E3,$20,$FC,$20,$C7,$20,$FC,$20,$C4,$20,$FC,$20
+  .byte $FC,$20,$C4,$20,$FC,$20,$CD,$20,$FC,$20,$C3,$20,$51,$0A,$00,$17
+  .byte $F3,$20,$FC,$20,$D7,$20,$FC,$20,$D4,$20,$FC,$20,$FC,$20,$D4,$20
+  .byte $FC,$20,$DD,$20,$FC,$20,$D3,$20,$FF
+
+  .res 31,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0CB6C0: no direct reference found
+  .byte $00,$00,$05,$00,$80,$00,$00,$00,$00,$00,$04,$40,$02
+
+  .res 19,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0CB700: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$88
+
+  .res 17,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0CB740: no direct reference found
+  .byte $00,$00,$00,$44,$00,$00,$00,$00,$00,$04,$40,$21,$00,$00,$01
+
+  .res 17,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0CB780: no direct reference found
+  .byte $00,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10
+
+  .res 19,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0CB7C0: no direct reference found
+  .byte $00,$00,$80,$40,$00,$00,$00,$00,$00,$00,$00,$01,$00,$00,$04
+
+  .res 17,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0CB800: no direct reference found
+  .incbin "baserom.sfc",$63800,4430
 
 Sub_0CC94E:
   lda $1443
@@ -2487,7 +2530,7 @@ Sub_0CC97E:
 
 
 Sub_0CC98C:
-  lda $13
+  lda FrameCounter
   and #$03
   bne loc_0CC99A
   lda $144D
@@ -2497,7 +2540,7 @@ loc_0CC99A:
   jsr Sub_0CD803
   lda $13C6
   dec a
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_0CC9A5:
   .word .loword(loc_0CC9B3)
@@ -2511,7 +2554,7 @@ loc_0CC9B3:
   jsr Sub_0CCB5B
   jsr Sub_0CCACE
   lda $1442
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_0CC9C0:
   .word .loword(loc_0CCB1C)
@@ -2523,7 +2566,7 @@ JumpTable_0CC9C0:
 loc_0CC9CC:
   jsr Sub_0CCACE
   lda $1442
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_0CC9D6:
   .word .loword(loc_0CD003)
@@ -2536,7 +2579,7 @@ loc_0CC9E0:
   jsr Sub_0CCACE
   jsr Sub_0CD4F8
   lda $1442
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_0CC9F0:
   .word .loword(loc_0CCB1C)
@@ -2561,7 +2604,7 @@ loc_0CCA11:
   jsr Sub_0CCF49
 loc_0CCA18:
   lda $1442
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_0CCA1F:
   .word .loword(loc_0CCB1C)
@@ -2582,7 +2625,7 @@ loc_0CCA2F:
 loc_0CCA3F:
   jsr Sub_0CD3F4
   lda $1442
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_0CCA49:
   .word .loword(loc_0CD0BC)
@@ -2601,14 +2644,14 @@ loc_0CCA51:
   jsr Sub_0CCAFD
 loc_0CCA67:
   lda $1442
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_0CCA6E:
   .word .loword(loc_0CD0C9)
   .word .loword(loc_0CCFDE)
 loc_0CCA72:
   lda $1442
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_0CCA79:
   .word .loword(loc_0CD0D2)
@@ -2890,7 +2933,7 @@ Data_0CCC49:
 Data_0CCC4D:
   .byte $93,$73,$FF,$7F
 loc_0CCC51:
-  lda $13
+  lda FrameCounter
   and #$02
   tax
   rep #$20
@@ -3008,10 +3051,10 @@ loc_0CCD1E:
 
 loc_0CCD23:
   ldx #$00
-  lda $1C
+  lda Layer1Y
   cmp #$C0
   bne loc_0CCD31
-  stz $1A
+  stz Layer1X
   stz $1B
   bra loc_0CCD75
 loc_0CCD31:
@@ -3026,22 +3069,22 @@ loc_0CCD31:
   lda $0B5F,x
   sta $1D
   lda $0B41,x
-  sta $1C
+  sta Layer1Y
   cmp #$FD
   bne loc_0CCD59
   lda #$01
   sta $1444
 loc_0CCD59:
-  lda $1C
+  lda Layer1Y
   cmp #$E8
   bne loc_0CCD62
   jsr Sub_0CD5C9
 loc_0CCD62:
-  lda $1C
+  lda Layer1Y
   cmp #$C0
   bne loc_0CCD75
   lda #$22
-  sta $1DF9
+  sta SoundPort0
   jsr Sub_0CD1D0
   lda #$08
   sta $0B06
@@ -3069,7 +3112,7 @@ loc_0CCD94:
 loc_0CCD9E:
   brl loc_0CCE2A
 loc_0CCDA1:
-  lda $13
+  lda FrameCounter
   and #$03
   bne loc_0CCDB9
   lda $1447
@@ -3082,7 +3125,7 @@ loc_0CCDA1:
   sta $1447
 loc_0CCDB9:
   ldx #$00
-  lda $1C
+  lda Layer1Y
   sta $0B41,x
   lda $1D
   sta $0B5F,x
@@ -3099,7 +3142,7 @@ loc_0CCDDA:
   lda $0B5F,x
   sta $1D
   lda $0B41,x
-  sta $1C
+  sta Layer1Y
   beq loc_0CCDEF
   cmp #$20
   bcc loc_0CCDEF
@@ -3215,7 +3258,7 @@ Sub_0CCEAB:
   sta $0200,x
   lda $0B43
   sta $0201,x
-  lda $13
+  lda FrameCounter
   and #$06
   lsr a
   tay
@@ -3241,7 +3284,7 @@ loc_0CCEE2:
   lda $1440
   cmp #$02
   bcs loc_0CCF0F
-  lda $13
+  lda FrameCounter
   and #$01
   beq loc_0CCEF7
   lda $1440
@@ -3273,7 +3316,7 @@ loc_0CCF0F:
   cpx #$01
   bne loc_0CCF31
   lda #$08
-  sta $1DF9
+  sta SoundPort0
 loc_0CCF31:
   cpx #$06
   bne loc_0CCF38
@@ -3369,13 +3412,13 @@ loc_0CCFDE:
   lda $1443
   ora $144D
   bne loc_0CCFF6
-  lda $16
-  ora $18
+  lda PadPressedA
+  ora PadPressedB
   and #$C0
   beq loc_0CCFF6
   stz $1442
   lda #$0B
-  sta $0100
+  sta GameMode
 loc_0CCFF6:
   rts
 
@@ -3408,7 +3451,7 @@ loc_0CD023:
   dec $143F
   bpl loc_0CD046
   stz $143E
-  stz $1A
+  stz Layer1X
   stz $1B
   bra loc_0CD046
 loc_0CD034:
@@ -3422,7 +3465,7 @@ loc_0CD03E:
   inc $1442
 loc_0CD046:
   ldx #$A8
-  lda $1A
+  lda Layer1X
   beq loc_0CD054
   bpl loc_0CD052
   ldx #$A9
@@ -3446,12 +3489,12 @@ Data_0CD065:
 Sub_0CD069:
   ldy #$00
   ldx #$04
-  lda $94
+  lda PlayerX
   clc
   adc #$10
   sta $00
   sta $02
-  lda $96
+  lda PlayerY
   clc
   adc #$10
   sta $01
@@ -3512,7 +3555,7 @@ loc_0CD0D2:
   cmp #$01
   bne loc_0CD107
   ldx #$00
-  lda $1C
+  lda Layer1Y
   sta $0B41,x
   lda $1D
   sta $0B5F,x
@@ -3528,7 +3571,7 @@ loc_0CD0D2:
   sta $1447
   bra loc_0CD107
 loc_0CD100:
-  sta $1C
+  sta Layer1Y
   lda $0B5F,x
   sta $1D
 loc_0CD107:
@@ -3551,17 +3594,17 @@ loc_0CD11E:
   lda #$40
   sta $143F
   lda #$1A
-  sta $1DFC
+  sta SoundPort3
   inc $1442
   rts
 
 loc_0CD133:
   ldx #$00
-  lda $1C
+  lda Layer1Y
   sta $0B41,x
   lda $1D
   sta $0B5F,x
-  lda $1A
+  lda Layer1X
   sta $0B50,x
   lda $1B
   sta $0B6E,x
@@ -3572,27 +3615,27 @@ loc_0CD133:
   jsr Sub_0CD33A
   jsr Sub_0CD368
   lda $0B41,x
-  sta $1C
+  sta Layer1Y
   lda $0B5F,x
   sta $1D
   lda $0B50,x
-  sta $1A
+  sta Layer1X
   lda $0B6E,x
   sta $1B
 loc_0CD16E:
   rts
 
 loc_0CD16F:
-  lda $13
+  lda FrameCounter
   and #$02
   beq loc_0CD183
   rep #$20
 .a16
 .i8
-  lda $20
+  lda Layer2Y
   sec
   sbc #$0001
-  sta $20
+  sta Layer2Y
   sep #$20
 .a8
 .i8
@@ -3601,17 +3644,17 @@ loc_0CD183:
   rep #$20
 .a16
 .i8
-  lda $20
+  lda Layer2Y
   clc
   adc #$0001
-  sta $20
+  sta Layer2Y
   sep #$20
 loc_0CD18F:
 .a8
 .i8
   dec $143F
   bpl loc_0CD19B
-  stz $20
+  stz Layer2Y
   stz $21
   inc $1442
 loc_0CD19B:
@@ -3679,7 +3722,7 @@ loc_0CD23C:
   clc
   adc f:$7F837B
   sta f:$7F837B
-  lda $94
+  lda PlayerX
   sec
   sbc #$A0
   sta $00
@@ -3714,13 +3757,13 @@ Sub_0CD283:
   rep #$20
 .a16
 .i8
-  lda $13
+  lda FrameCounter
   and #$0001
   beq loc_0CD290
-  inc $1A
+  inc Layer1X
   bra loc_0CD292
 loc_0CD290:
-  dec $1A
+  dec Layer1X
 loc_0CD292:
   sep #$20
 .a8
@@ -3729,7 +3772,7 @@ loc_0CD292:
 
 loc_0CD295:
   lda #$1A
-  sta $1DFC
+  sta SoundPort3
   lda #$FF
   sta $1440
   lda #$30
@@ -3741,12 +3784,12 @@ loc_0CD295:
   brl loc_0CCC51
 loc_0CD2B2:
   lda #$21
-  sta $1DF9
+  sta SoundPort0
   jsr Sub_0CD31A
   brl loc_0CCD23
 loc_0CD2BD:
   lda #$17
-  sta $1DFC
+  sta SoundPort3
   lda #$77
   sta $0B43
   stz $1447
@@ -3757,7 +3800,7 @@ loc_0CD2D0:
   sta $143F
   stz $1440
   lda #$19
-  sta $1DFC
+  sta SoundPort3
   inc $1442
   jsr Sub_0CCBFA
   brl loc_0CCF72
@@ -3862,7 +3905,7 @@ Sub_0CD3A6:
   dec a
   cmp #$E7
   bcs loc_0CD3F3
-  lda $13
+  lda FrameCounter
   and #$01
   bne loc_0CD3F3
   ldx #$0E
@@ -3877,19 +3920,19 @@ loc_0CD3B6:
   sta $0B05,x
   lda Data_0CD396,x
   sta $0B14,x
-  lda $94
+  lda PlayerX
   clc
   adc #$18
   sta $0B50,x
-  lda $96
+  lda PlayerY
   clc
   adc #$20
   sta $0B41,x
-  lda $13
+  lda FrameCounter
   and #$02
   bne loc_0CD3F3
   lda #$07
-  sta $1DFC
+  sta SoundPort3
   bra loc_0CD3F3
 loc_0CD3EE:
   dex
@@ -3940,7 +3983,7 @@ loc_0CD429:
   lda $0B41,y
   sta $0201,x
   phy
-  lda $13
+  lda FrameCounter
   and #$02
   lsr a
   tay
@@ -3980,7 +4023,7 @@ Sub_0CD4A4:
   phk
   plb
   ldx #$00
-  lda $19
+  lda Powerup
   bne loc_0CD4AF
   ldx #$08
 loc_0CD4AF:
@@ -3997,11 +4040,11 @@ loc_0CD4BD:
   cmp #$80
   beq loc_0CD4ED
   clc
-  adc $94
+  adc PlayerX
   sta $0200,x
   lda Data_0CD464,y
   clc
-  adc $96
+  adc PlayerY
   clc
   adc $02
   sta $0201,x
@@ -4050,7 +4093,7 @@ loc_0CD502:
   bra loc_0CD556
 loc_0CD51B:
   ldx #$00
-  lda $19
+  lda Powerup
   bne loc_0CD523
   ldx #$08
 loc_0CD523:
@@ -4058,11 +4101,11 @@ loc_0CD523:
   ldx #$34
   lda #$04
   clc
-  adc $94
+  adc PlayerX
   sta $0200,x
   lda $0B43
   clc
-  adc $96
+  adc PlayerY
   clc
   adc $00
   sta $0201,x
@@ -4107,7 +4150,7 @@ loc_0CD564:
 loc_0CD585:
   ldx #$0F
   ldy #$0C
-  lda $19
+  lda Powerup
   bne loc_0CD58F
   ldx #$13
 loc_0CD58F:
@@ -4116,13 +4159,13 @@ loc_0CD58F:
   ldx #$34
   lda $0B53
   clc
-  adc $94
+  adc PlayerX
   clc
   adc $01
   sta $0200,x
   lda $0B44
   clc
-  adc $96
+  adc PlayerY
   clc
   adc $00
   sta $0201,x
@@ -4152,7 +4195,7 @@ Sub_0CD5C9:
   lda #$A8
   sta $144D
   lda #$13
-  sta $1DFB
+  sta MusicPort
   rts
 
 ; 0CD5D9: no direct reference found
@@ -4214,11 +4257,11 @@ loc_0CD68A:
   txa
   asl a
   tax
-  lda $19
+  lda Powerup
   beq loc_0CD6A1
   inx
 loc_0CD6A1:
-  lda $96
+  lda PlayerY
   clc
   adc Data_0CD635,x
   sta $02FD,y
@@ -4229,7 +4272,7 @@ loc_0CD6A1:
   inc a
 loc_0CD6B4:
   clc
-  adc $94
+  adc PlayerX
   sta $02FC,y
   tya
   lsr a
@@ -4279,7 +4322,7 @@ loc_0CD6F6:
   bne loc_0CD752
   lda $13DB
   asl a
-  ldy $19
+  ldy Powerup
   beq loc_0CD70A
   inc a
 loc_0CD70A:
@@ -4309,13 +4352,13 @@ loc_0CD720:
   inc a
 loc_0CD731:
   clc
-  adc $94
+  adc PlayerX
   sta $0340,y
   lda $01
   clc
   adc Data_0CD6D3,x
   clc
-  adc $96
+  adc PlayerY
   sta $0341,y
   lda Data_0CD6D6,x
   sta $0342,y
@@ -4346,7 +4389,7 @@ loc_0CD76E:
   sta $0342,y
   lda #$21
   sta $0343,y
-  lda $94
+  lda PlayerX
   sta $0340,y
   lda $00
   sta $0341,y
@@ -4378,17 +4421,17 @@ loc_0CD7A9:
   beq loc_0CD7C9
   lsr a
   bcs loc_0CD7C9
-  lda $13
+  lda FrameCounter
   and #$04
   beq loc_0CD7BA
   lda #$39
   sta $13E0
 loc_0CD7BA:
-  lda $94
+  lda PlayerX
   cmp Data_0CD6E5,x
   beq loc_0CD7C9
   inc a
-  sta $94
+  sta PlayerX
   and #$0F
   beq loc_0CD7E5
   rts
@@ -4405,7 +4448,7 @@ loc_0CD7D4:
   lsr a
   bcs loc_0CD7DD
   lda #$0F
-  sta $1DF9
+  sta SoundPort0
 loc_0CD7DD:
   rts
 
@@ -4437,11 +4480,11 @@ Sub_0CD803:
   beq loc_0CD849
   bra loc_0CD84F
 loc_0CD812:
-  ldy $19
+  ldy Powerup
   beq loc_0CD818
   ldy #$01
 loc_0CD818:
-  lda $94
+  lda PlayerX
   clc
   adc Data_0CD7EB,y
   sta $144C
@@ -4451,20 +4494,20 @@ loc_0CD818:
   rol a
   tay
   lda Data_0CD7ED,y
-  ldy $94
+  ldy PlayerX
   cpy #$40
   bcs loc_0CD858
-  ldy $7B
+  ldy PlayerXSpeed
   bne loc_0CD858
   lda #$10
   sta $1498
   stz $148F
 loc_0CD83D:
   lda #$05
-  cmp $94
+  cmp PlayerX
   bcc loc_0CD84C
-  sta $94
-  lda $7B
+  sta PlayerX
+  lda PlayerXSpeed
   bmi loc_0CD84C
 loc_0CD849:
   inc $144A
@@ -4487,6 +4530,73 @@ loc_0CD858:
   rts
 
 ; 0CD86F: no direct reference found
-  .incbin "baserom.sfc",$6586F,10109
+  .byte $00,$7D,$84,$00,$00,$A2,$5A,$00,$00,$29,$E5,$00,$00,$4D,$5E,$02
+  .byte $00,$FF,$FF,$FF,$FF,$DB,$FF,$FF,$FF,$EF
+
+  .res 23,$FF  ; free space
+; 0CD8A0: no direct reference found
+  .byte $24,$00,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00
+  .byte $2C,$BD,$00,$00,$F3,$5F,$00,$00,$E5,$D4,$00,$04,$49,$4B,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FE,$FD,$FF,$FF,$6F,$FF,$FF,$FF,$EF
+
+  .res 19,$FF  ; free space
+; 0CD8E0: no direct reference found
+  .incbin "baserom.sfc",$658E0,7935
+
+  .res 58,$00  ; free space
+; 0CF819: no direct reference found
+  .byte $82,$04,$6E,$04,$72,$04
+
+  .res 51,$00  ; free space
+; 0CF852: no direct reference found
+  .byte $99,$A3,$9B,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $97,$98,$6E,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$10,$00,$00,$00,$00,$00,$00,$00,$83,$00,$00,$00,$00,$00
+  .byte $0A,$03,$63,$04,$4E,$04,$6E,$15,$1A,$00,$10,$00,$00,$00,$00,$00
+  .byte $12,$00,$10,$00,$00,$00,$3F,$00,$20,$88,$4C,$00,$00,$00,$00,$00
+  .byte $10,$00,$3F,$00,$00,$00,$2A,$00,$6E,$04,$5D,$00,$00,$00,$76,$04
+  .byte $7B,$00,$2A,$00,$BC,$00,$1E,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$74,$32,$35,$00,$19,$16,$82,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$2A,$00,$20
+
+  .res 49,$00  ; free space
+; 0CF908: no direct reference found
+  .incbin "baserom.sfc",$67908,683
+
+  .res 48,$00  ; free space
+; 0CFBE3: no direct reference found
+  .byte $40,$00,$00,$00,$00,$4D,$00,$00,$00,$00,$00,$00,$97,$00,$98,$00
+  .byte $3F,$00,$99,$9A,$9B,$4C,$87,$9C,$9D,$00,$00,$00,$00,$9E,$9F,$00
+  .byte $2A,$00,$00,$00,$00,$5D,$15,$1A,$9E,$9F,$00,$00,$99,$A0,$00,$00
+  .byte $3F,$00,$00,$A1,$A2,$99,$A0,$20,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $3F,$00,$00,$00,$00,$00,$00,$72,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $0F,$00,$00,$9E,$00,$9F,$00,$0F,$00,$00,$00,$00,$00,$00,$00,$0D
+  .byte $0E,$00,$B5,$99,$A0,$6E,$05,$09,$00,$00,$00,$00,$00,$00,$00,$12
+  .byte $00,$07,$56,$17,$00,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$66
+  .byte $05,$11,$00,$1F,$16,$66,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$B6,$BB,$00,$82
+  .byte $00,$00,$B8,$00,$00,$00,$00,$00,$00,$B8,$00,$00,$B8,$00,$B9,$3F
+  .byte $00,$00,$00,$00,$63,$04,$04,$15,$1A,$B9,$00,$00,$00,$00,$BA,$3F
+  .byte $B8,$00,$00,$00,$10,$00,$00,$00,$20,$00,$00,$00,$5A,$04,$04,$70
+  .byte $00,$00,$00,$BB,$3F,$B9,$00,$00,$6F,$00,$00,$00,$00,$00,$B8,$3F
+  .byte $B6,$00,$00,$B8,$3F,$BA,$00,$B8,$10,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$A7,$A8,$00,$00,$00,$00,$00,$00,$00,$00,$6E,$04,$82,$00
+  .byte $00,$A9,$AA,$AB,$AC,$00,$00,$00,$00,$00,$00,$00,$10,$00,$00,$00
+  .byte $00,$AD,$AE,$AF,$B0,$B1,$00,$00,$00,$00,$00,$00,$82,$00,$00,$B6
+  .byte $5A,$B2,$B3,$60,$B4,$61,$00,$BA,$00,$00,$00,$00,$00,$00,$B8,$00
+  .byte $10,$00,$8D,$4C,$00,$10,$00,$00,$00,$BA,$00,$00,$00,$00,$00,$BA
+  .byte $70,$04,$04,$5D,$00,$58,$00,$00,$B8,$BB,$00,$00,$00,$00,$00,$B7
+  .byte $10,$00,$00,$10,$00,$10,$00,$00,$00,$00,$00,$00,$00,$B8,$78,$00
+  .byte $6E,$04,$04,$63,$04,$71,$04,$6E,$04,$15,$1A,$00,$B6,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20,$00,$BB,$B9,$00,$00
+  .byte $82,$04,$04,$6E,$04,$04,$04,$04,$82,$00,$47,$00,$00,$00,$00,$00
+  .byte $00,$00,$8E,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$8F,$90,$91,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$92,$93
+
+  .res 57,$00  ; free space
+; 0CFDE0: no direct reference found
+  .incbin "baserom.sfc",$67DE0,524
 
   .res 20,$00  ; free space

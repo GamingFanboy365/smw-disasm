@@ -1,1 +1,35 @@
-# USA address, name, optional comment
+# USA address, name, comment (use | for line breaks). Other versions inherit these through tools/match.py.
+008000 Reset Power-on entry: silence, blank the screen, build the OAM-clearing routine in RAM.
+008079 UploadToSPC Send blocks at [$00] to the sound CPU: size, destination, data; size 0 ends the upload and starts execution.
+0080E8 UploadSoundEngine
+0080FD UploadSamples
+00810E UploadMapMusic
+008134 UploadLevelMusic
+008159 UploadCreditsMusic
+00816A NMI
+008374 IRQ
+0086DF JumpThroughTable16 Pops its return address and jumps through the word table that follows the call; index in A.
+0086FA JumpThroughTable24 Same as JumpThroughTable16 with three-byte entries.
+009322 RunGameMode
+00B888 UnpackPlayerGraphics
+00B8DE Unpack LZ decompressor: source [$8A], destination [$00]. Commands: copy, byte fill, word fill, increasing fill, back-reference.
+00B983 UnpackReadByte Next compressed byte, stepping to the following bank at $FFFF.
+00BA28 UnpackGraphicsFile Unpack graphics file Y to $7EAD00.
+00C593 RunPlayerState
+00F5B7 HurtPlayer
+00F606 KillPlayer
+01A7DC PlayerSpriteContact_L
+01A7E4 PlayerSpriteContact
+01ACF9 Random Two pseudo-random bytes, returned through $148D and $148E.
+02A9E4 FindFreeSpriteSlot_L
+0584E3 ParseLevelHeader Unpack the five header bytes at the start of layer 1. See docs/formats.md.
+0585FF LoadObjects Walk the object list at [$65].
+05D766 EntranceScenes Layer 1 pointers for the walk-in scenes (castle, ghost house, No-Yoshi sign).
+05DAEF PickChocolateIsland2Room Swap in one of nine rooms depending on Dragon Coins, coins or time left.
+05DB08 ChocolateIsland2_Layer1
+05DB1A ChocolateIsland2_Sprites
+05DB2C ChocolateIsland2_Layer2
+05E000 LevelLayer1Pointers
+05E600 LevelLayer2Pointers
+05EC00 LevelSpritePointers
+07F722 ClearSpriteTables

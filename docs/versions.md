@@ -1,0 +1,102 @@
+# Version differences
+
+Addresses are USA addresses unless marked. Found by walking two versions in lockstep (`tools/match.py`) and by
+comparing unpacked assets. "Tested" means confirmed by running the ROMs in an emulator.
+
+## Overview
+
+Build order suggested by the contents: **J → B → U → E0 / SS / E1**. B has some of the changes made for the USA
+but not all, and its sound program is byte-identical to Japan's.
+
+| | J | B | U | SS | E0 | E1 |
+|---|---|---|---|---|---|---|
+| Sound program | A | A | B | B | B | B |
+| Back-reference byte order in packed graphics | low first | high first | high first | high first | high first | low first |
+| Developer controls | skipped | **active** | skipped | skipped | partly deleted | partly deleted |
+| Saving | yes | yes | yes | **no** | yes | yes |
+| Visible lines | 224 | 224 | 224 | 224 | 224 | 239 |
+
+## Japan → USA
+
+**Levels.** Seven layer 1 layouts and one sprite list differ:
+
+| Level | Change in the USA version |
+|---|---|
+| 009 Donut Plains 2 | One more extended object (`$8E`, a yellow ! block) |
+| 013, 0ED Donut Secret House | Ground and ceiling pieces lengthened from 10 to 16 tiles at the end of the room |
+| 11A Vanilla Dome 1 | One more extended object (`$29`) |
+| 11C Lemmy's Castle | Header timer setting raised: 300 → 400 |
+| 023 Chocolate Island 3 | Two more extended objects (`$86`, arrow signs) |
+| 125 Funky | Six berries changed from object `$1D` to `$1F`; the coin lettering at the end rearranged |
+| 0F7 Sunken Ghost Ship | Three more sprites (`$78`, 1-Up mushrooms) |
+
+**Graphics.** Files 08, 0D, 10, 27, 28, 29, 2A and 2B differ once unpacked.
+
+**Code.**
+- Re-entering a beaten castle by holding L+R (`049141`) is absent from the Japanese version.
+- Message boxes: Japan writes two tile rows per line of text, for the marks above kana (`05B1EC`-`05B22C`).
+  Its text format is therefore different, not just its contents.
+- Map level names are drawn by different code for the same reason (`049D0D`-`049D21`).
+- The Japanese intro and Switch Palace messages use a different dismissal check around `05B13A`-`05B186`.
+- About a hundred table reads use a four-byte `long,x` instruction in Japan and a three-byte `abs,x` in the USA.
+  This changes size and speed, not behaviour, and shifts many addresses.
+- The sound program is 24 bytes longer in J and B. All three music banks are identical in every version.
+
+## USA → prototype (B)
+
+A US build with the developer controls left on. Five spots differ from retail code:
+
+| Address | Retail | Prototype | Effect |
+|---|---|---|---|
+| `00C576` | `bra` | `beq` | Up+Select cycles the power-up. **Tested** |
+| `00CC84` | `bra` | `beq` | L+A cycles free movement. **Tested** |
+| `04824B` | `bra` | `beq` | Select on the map cycles Yoshi. **Tested** |
+| `00950A` | `and #$00` | `and #$30` | L+R after a castle scene repeats it, with Up for the next one |
+| `008E6B` | `jsl KillPlayer` | four `nop`s | Running out of time does not kill the player |
+
+In addition, the test that restricts Start+Select to beaten levels is overwritten with `nop`s (`00A267`), as is the
+branch around the choice of exit (`00A272`).
+
+Levels 11A, 11C, 023 and 0F7 already match the USA version; 009, 013, 0ED and 125 are still as in Japan (125 has
+the new berries but the old lettering). Title and ending graphics (08, 0D, 28-2B) match neither.
+
+Its padding is not blank: see [unused.md](unused.md#leftovers-from-another-game).
+
+## USA → Europe (E0)
+
+No level, graphics or sound changes. The work is a conversion to 50 Hz:
+
+- Player acceleration values are scaled by about 1.25 (for example `$0100` → `$0140`, `$0400` → `$0500`), and
+  slower-than-one-pixel movement now goes through the hardware multiplier (`00DC51`).
+- One unit of the level timer lasts 34 frames instead of 40 (`008D8A`, `008E2D`).
+- Dozens of durations are shortened, among them bosses, the goal walk, and generators.
+- Two pieces of sprite code that skipped every other frame use a finer pattern (`01CA79`, `02FDE0`).
+- The power-up and free-movement developer code is deleted. The rest is still there, unreachable.
+
+## Europe → Europe Rev 1 (E1)
+
+- Sets the 239-line display bit (`SETINI`, `008A79`), then adjusts everything that depended on 224 lines: window
+  tables, off-screen tests, and boss arena positions.
+- Graphics files 18, 29, 2A and 2B are changed, consistent with a taller title frame.
+- The unpacker reads back-reference offsets low byte first, as in Japan, and the files are packed to match.
+
+## USA → Nintendo Super System (SS)
+
+- **No saving.** The save routines at `009B80`, `009BA8` and `009BC9` are reduced to a bare `RTL`, and the
+  erase-file and file-select screens are replaced by a start-world selector.
+- The intro message moves on by itself after a delay (`05B110` in SS).
+- Start+Select no longer leaves a beaten level; the routine is gone (`00A25B`).
+- Castle scenes can be hurried along with a button (`0CC951`).
+- Two-player games lose the control for trading lives on the map (`048366`).
+- Yoshi's Island 4's second room (level 1BE) loses a message box, and the Switch Palace text no longer says that
+  progress is saved.
+
+## Digital re-releases (JC, UC)
+
+Three colours change, and nothing else. All are blues made lighter and less saturated:
+
+| Offset (U / J) | Original | Re-release |
+|---|---|---|
+| `00B27A` / `00B21A` | `$4529` | `$5DEF` |
+| `00B27C` / `00B21C` | `$59AD` | `$7273` |
+| `00B27E` / `00B21E` | `$6610` | `$7ED6` |

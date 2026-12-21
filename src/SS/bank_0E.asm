@@ -22,6 +22,295 @@ SPC_Music_0EAED6:
 SPC_Start_0EF0D7:
   .incbin "baserom.sfc",$770D7,4  ; sound
 ; 0EF0DB: no direct reference found
-  .incbin "baserom.sfc",$770DB,3849
+  .byte $E0,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00,$00
+  .byte $00,$00,$00,$00,$00
+
+  .res 20,$FF  ; free space
+; 0EF114: no direct reference found
+  .byte $FB,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$01,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$40
+
+  .res 18,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EF160: no direct reference found
+  .byte $20,$00,$00,$00,$00,$08,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EF1A0: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$08,$00,$02,$04
+
+  .res 19,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EF1E0: no direct reference found
+  .byte $00,$80,$00,$00,$00,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EF220: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$10,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EF260: no direct reference found
+  .byte $00,$00,$00,$00,$00,$40,$00,$00,$80,$28,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$40,$20,$00,$00,$00,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EF2A0: no direct reference found
+  .byte $01,$00,$00,$00,$00,$00,$00,$00,$00,$04,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$80,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EF2E0: no direct reference found
+  .byte $09,$00,$00,$00,$90,$00,$00,$00,$02,$04,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EF320: no direct reference found
+  .byte $01,$12
+
+  .res 30,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EF360: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$08,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$7F
+
+  .res 18,$FF  ; free space
+; 0EF3A0: no direct reference found
+  .byte $01,$00,$00,$00,$00,$02,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$20,$00,$00,$00,$00,$00,$00
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EF4E0: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20
+
+  .res 20,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EF5A0: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EF820: no direct reference found
+  .byte $48,$20,$00,$00,$10,$00,$00,$00,$02,$00,$00,$00,$18,$02,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EF860: no direct reference found
+  .byte $40,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$40,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$40,$00,$00,$00,$00,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EF8A0: no direct reference found
+  .byte $02,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7
+
+  .res 23,$FF  ; free space
+; 0EF8E0: no direct reference found
+  .byte $04,$00,$00,$00,$01,$00,$00,$00,$01,$08,$00,$00,$30,$02
+
+  .res 18,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EF920: no direct reference found
+  .byte $04,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EF960: no direct reference found
+  .byte $02,$00,$00,$00,$20,$00,$00,$00,$02,$00,$00,$00,$00,$04,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$20,$00,$00,$00,$00,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EF9A0: no direct reference found
+  .byte $44,$00,$00,$00,$04,$00,$00,$00,$00,$00,$00,$00,$04
+
+  .res 19,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EF9E0: no direct reference found
+  .byte $20,$60,$00,$00,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EFA20: no direct reference found
+  .byte $04,$00,$09,$00,$00,$00,$00,$00,$40,$00,$00,$00,$11,$04,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EFA60: no direct reference found
+  .byte $00,$02,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20
+
+  .res 18,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EFAA0: no direct reference found
+  .byte $40,$00,$00,$00,$01,$00,$00,$00,$00,$08,$00,$00,$20,$20,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$20,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EFAE0: no direct reference found
+  .byte $00,$80,$01,$00,$00,$08,$00,$00,$00,$01,$00,$00,$00,$04,$00,$00
+  .byte $00,$02,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01,$00
+
+  .res 32,$FF  ; free space
+; 0EFB20: no direct reference found
+  .byte $01,$20,$00,$00,$80,$28,$00,$00,$50,$10,$00,$00,$00,$40
+
+  .res 18,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EFB60: no direct reference found
+  .byte $20,$00,$00,$00,$00,$00,$00,$00,$00,$20,$00,$00,$00,$00,$00,$00
+  .byte $04,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EFBA0: no direct reference found
+  .byte $00,$80,$00,$00,$00,$00,$00,$00,$02,$00,$00,$00,$08,$04,$00,$00
+  .byte $00,$00,$00,$00,$02,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 0EFBE0: no direct reference found
+  .byte $00,$05,$04,$00,$10,$00,$00,$00,$00,$80,$00,$00,$80,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20,$00,$00
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 25,$FF  ; free space
+; 0EFCD9: no direct reference found
+  .byte $FE,$FF,$FF,$FF,$FF,$FF,$FF
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EFD60: no direct reference found
+  .byte $00,$00,$00,$40
+
+  .res 28,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EFDE0: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EFEE0: no direct reference found
+  .byte $00,$00,$00,$40
+
+  .res 28,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 0EFFE0: no direct reference found
+  .byte $00,$00,$00,$10
 
   .res 28,$00  ; free space

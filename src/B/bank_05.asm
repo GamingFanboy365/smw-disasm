@@ -30,7 +30,7 @@ loc_058026:
   bne loc_058074
   rep #$10
   ldy #$0000
-  ldx $68
+  ldx Layer2Ptr
   cpx #$E8FE
   bcc loc_05804E
   ldy #$0001
@@ -46,7 +46,7 @@ loc_058052:
   lda #$0C
   sta $6A
   stz $1932
-  stz $1931
+  stz Tileset
   ldx #$B900
   stx $0D
   rep #$20
@@ -71,7 +71,7 @@ loc_058079:
   sep #$30
 .a8
 .i8
-  lda $0100
+  lda GameMode
   cmp #$22
   bpl loc_05809C
   jsl f:Sub_02A751
@@ -181,7 +181,7 @@ loc_058136:
 .a8
 .i16
   ldy $03
-  lda [$68],y
+  lda [Layer2Ptr],y
   sta $07
   iny
   rep #$20
@@ -196,7 +196,7 @@ loc_058136:
   lda $07
   and #$7F
   sta $07
-  lda [$68],y
+  lda [Layer2Ptr],y
   iny
   rep #$20
 .a16
@@ -226,7 +226,7 @@ loc_05816A:
   sep #$20
 .a8
 .i16
-  lda [$68],y
+  lda [Layer2Ptr],y
   iny
   rep #$20
 .a16
@@ -255,11 +255,11 @@ loc_058188:
   sep #$20
 .a8
 .i16
-  lda [$68],y
+  lda [Layer2Ptr],y
   cmp #$FF
   bne loc_058136
   iny
-  lda [$68],y
+  lda [Layer2Ptr],y
   cmp #$FF
   bne loc_058136
   rep #$20
@@ -293,7 +293,7 @@ Sub_0581FB:
 .a8
 .i8
   sep #$30
-  lda $1931
+  lda Tileset
   asl a
   tax
   lda #$05
@@ -369,7 +369,7 @@ loc_058262:
   iny
   cpy #$0040
   bne loc_058237
-  lda $1931
+  lda Tileset
   beq loc_058281
   cmp #$07
   bne loc_0582C5
@@ -495,10 +495,10 @@ Sub_0583AC:
 .a8
 .i8
   stz $1933
-  jsr Sub_0584E3
+  jsr ParseLevelHeader
   jsr Sub_0581FB
 loc_0583B8:
-  lda $1925
+  lda LevelMode
   cmp #$09
   beq loc_058412
   cmp #$0B
@@ -506,13 +506,13 @@ loc_0583B8:
   cmp #$10
   beq loc_058412
   ldy #$00
-  lda [$65],y
+  lda [Layer1Ptr],y
   cmp #$FF
   beq loc_0583D2
-  jsr Sub_0585FF
+  jsr LoadObjects
 loc_0583D2:
   sep #$30
-  lda $1925
+  lda LevelMode
   beq loc_058412
   cmp #$0A
   beq loc_058412
@@ -530,10 +530,10 @@ loc_0583D2:
   lda $1933
   cmp #$02
   beq loc_058412
-  lda $68
+  lda Layer2Ptr
   clc
   adc #$05
-  sta $65
+  sta Layer1Ptr
   lda $69
   adc #$00
   sta $66
@@ -579,15 +579,16 @@ Data_0584D7:
 Data_0584DB:
   .byte $02,$06,$01,$08,$07,$03,$05,$12
 
-Sub_0584E3:
+; Unpack the five header bytes at the start of layer 1. See docs/formats.md.
+ParseLevelHeader:
 .a8
 .i8
   ldy #$00
-  lda [$65],y
+  lda [Layer1Ptr],y
   tax
   and #$1F
   inc a
-  sta $5D
+  sta LevelScreens
   txa
   lsr a
   lsr a
@@ -596,9 +597,9 @@ Sub_0584E3:
   lsr a
   sta $1930
   iny
-  lda [$65],y
+  lda [Layer1Ptr],y
   and #$1F
-  sta $1925
+  sta LevelMode
   tax
   lda f:Data_0584B7,x
   sta $64
@@ -613,7 +614,7 @@ Sub_0584E3:
   lda f:Data_058417,x
   sta $5B
   lsr a
-  lda $5D
+  lda LevelScreens
   ldx #$01
 loc_05852B:
   bcc loc_058530
@@ -622,7 +623,7 @@ loc_05852B:
 loc_058530:
   sta $5E
   stx $5F
-  lda [$65],y
+  lda [Layer1Ptr],y
   lsr a
   lsr a
   lsr a
@@ -630,7 +631,7 @@ loc_058530:
   lsr a
   sta $192F
   iny
-  lda [$65],y
+  lda [Layer1Ptr],y
   sta $00
   tax
   and #$0F
@@ -661,7 +662,7 @@ loc_058563:
   ora #$01
   sta $3E
   iny
-  lda [$65],y
+  lda [Layer1Ptr],y
   sta $00
   lsr a
   lsr a
@@ -673,9 +674,9 @@ loc_058563:
   lda $141A
   bne loc_058590
   lda f:Data_0584D7,x
-  sta $0F31
-  stz $0F32
-  stz $0F33
+  sta TimerHundreds
+  stz TimerTens
+  stz TimerOnes
 loc_058590:
   lda $00
   and #$07
@@ -687,17 +688,17 @@ loc_058590:
   lsr a
   sta $192E
   iny
-  lda [$65],y
+  lda [Layer1Ptr],y
   and #$0F
-  sta $1931
+  sta Tileset
   sta $1932
-  lda [$65],y
+  lda [Layer1Ptr],y
   and #$C0
   asl a
   rol a
   rol a
   sta $13BE
-  lda [$65],y
+  lda [Layer1Ptr],y
   and #$30
   lsr a
   lsr a
@@ -709,10 +710,10 @@ loc_058590:
   lda #$00
 loc_0585C7:
   sta $1412
-  lda $65
+  lda Layer1Ptr
   clc
   adc #$05
-  sta $65
+  sta Layer1Ptr
   lda $66
   adc #$00
   sta $66
@@ -744,22 +745,23 @@ loc_0585FE:
   rts
 
 
-Sub_0585FF:
+; Walk the object list at [$65].
+LoadObjects:
   sep #$30
   ldy #$00
-  lda [$65],y
+  lda [Layer1Ptr],y
   sta $0A
   iny
-  lda [$65],y
+  lda [Layer1Ptr],y
   sta $0B
   iny
-  lda [$65],y
+  lda [Layer1Ptr],y
   sta $59
   iny
   tya
   clc
-  adc $65
-  sta $65
+  adc Layer1Ptr
+  sta Layer1Ptr
   lda $66
   adc #$00
   sta $66
@@ -805,7 +807,7 @@ loc_05863E:
   sta $03
   lda f:Data_00BEAC,x
   sta $06
-  lda $1925
+  lda LevelMode
   and #$001F
   asl a
   tay
@@ -869,10 +871,10 @@ loc_0586D2:
 .a8
 .i16
   ldy #$0000
-  lda [$65],y
+  lda [Layer1Ptr],y
   cmp #$FF
   beq loc_0586E2
-  jmp Sub_0585FF
+  jmp LoadObjects
 loc_0586E2:
   rts
 
@@ -909,7 +911,7 @@ Sub_0586F1:
   lda $55
   and #$00FF
   tax
-  lda $1A
+  lda Layer1X
   and #$FFF0
   cmp $4D,x
   beq loc_058737
@@ -923,7 +925,7 @@ loc_058713:
   lda $55
   and #$00FF
   tax
-  lda $1C
+  lda Layer1Y
   and #$FFF0
   cmp $4D,x
   beq loc_058737
@@ -953,7 +955,7 @@ loc_058737:
   lda $56
   and #$00FF
   tax
-  lda $1E
+  lda Layer2X
   and #$FFF0
   cmp $51,x
   beq loc_058774
@@ -967,7 +969,7 @@ loc_058753:
   lda $56
   and #$00FF
   tax
-  lda $20
+  lda Layer2Y
   and #$FFF0
   cmp $51,x
   beq loc_058774
@@ -1002,7 +1004,7 @@ Sub_05877E:
   rep #$20
 .a16
 .i16
-  lda $1A
+  lda Layer1X
   lsr a
   lsr a
   lsr a
@@ -1050,7 +1052,7 @@ loc_0587CB:
   rep #$20
 .a16
 .i16
-  lda $1C
+  lda Layer1Y
   lsr a
   lsr a
   lsr a
@@ -1073,7 +1075,7 @@ loc_0587E1:
   rep #$20
 .a16
 .i16
-  lda $1E
+  lda Layer2X
   lsr a
   lsr a
   lsr a
@@ -1093,7 +1095,7 @@ loc_058802:
   rep #$20
 .a16
 .i16
-  lda $20
+  lda Layer2Y
   lsr a
   lsr a
   lsr a
@@ -1115,8 +1117,8 @@ Sub_05881A:
   sep #$30
 .a8
 .i8
-  lda $1925
-  jsl f:Sub_0086FA
+  lda LevelMode
+  jsl f:JumpThroughTable24
 
 JumpTable_058823:
   .faraddr loc_0589CE
@@ -1158,8 +1160,8 @@ Sub_058883:
   sep #$30
 .a8
 .i8
-  lda $1925
-  jsl f:Sub_0086FA
+  lda LevelMode
+  jsl f:JumpThroughTable24
 
 JumpTable_05888C:
   .faraddr loc_058C70
@@ -1201,8 +1203,8 @@ Sub_0588EC:
   sep #$30
 .a8
 .i8
-  lda $1925
-  jsl f:Sub_0086FA
+  lda LevelMode
+  jsl f:JumpThroughTable24
 
 JumpTable_0588F5:
   .faraddr loc_0589CE
@@ -1240,8 +1242,8 @@ JumpTable_0588F5:
 
 Sub_058955:
   sep #$30
-  lda $1925
-  jsl f:Sub_0086FA
+  lda LevelMode
+  jsl f:JumpThroughTable24
 
 JumpTable_05895E:
   .faraddr loc_058D7A
@@ -1283,7 +1285,7 @@ loc_0589CE:
   rep #$30
 .a16
 .i16
-  lda $1925
+  lda LevelMode
   and #$00FF
   asl a
   tax
@@ -1346,7 +1348,7 @@ loc_058A10:
 .a8
 .i8
   ldy #$0D
-  lda $1931
+  lda Tileset
   cmp #$10
   bmi loc_058A47
   ldy #$05
@@ -1407,7 +1409,7 @@ loc_058A9B:
   rep #$30
 .a16
 .i16
-  lda $1925
+  lda LevelMode
   and #$00FF
   asl a
   tax
@@ -1481,7 +1483,7 @@ loc_058AD5:
 .a8
 .i8
   ldy #$0D
-  lda $1931
+  lda Tileset
   cmp #$10
   bmi loc_058B23
   ldy #$05
@@ -1555,7 +1557,7 @@ loc_058B8D:
   rep #$30
 .a16
 .i16
-  lda $1925
+  lda LevelMode
   and #$00FF
   asl a
   tax
@@ -1563,7 +1565,7 @@ loc_058B8D:
 .a8
 .i16
   ldy #$0000
-  lda $1931
+  lda Tileset
   cmp #$03
   bne loc_058BA7
   ldy #$1000
@@ -1625,7 +1627,7 @@ loc_058BDE:
 .a8
 .i8
   ldy #$0D
-  lda $1931
+  lda Tileset
   cmp #$10
   bmi loc_058C15
   ldy #$05
@@ -1690,7 +1692,7 @@ loc_058C71:
   rep #$30
 .a16
 .i16
-  lda $1925
+  lda LevelMode
   and #$00FF
   asl a
   tax
@@ -1698,7 +1700,7 @@ loc_058C71:
 .a8
 .i16
   ldy #$0000
-  lda $1931
+  lda Tileset
   cmp #$03
   bne loc_058C8B
   ldy #$1000
@@ -1771,7 +1773,7 @@ loc_058CBA:
 .a8
 .i8
   ldy #$0D
-  lda $1931
+  lda Tileset
   cmp #$10
   bmi loc_058D08
   ldy #$05
@@ -2318,9 +2320,9 @@ Data_059002:
   .byte $15,$FB,$15,$FD,$11,$FE,$11,$5D,$51,$00,$11,$FC,$15,$FD,$15,$FE
   .byte $15,$F3,$11,$F4,$11,$F5,$11,$FC,$11,$FD,$11,$FE,$11,$5D,$72,$00
   .byte $0B,$FC,$15,$F9,$15,$F6,$11,$F7,$11,$F8,$11,$DA,$51,$5D,$92,$00
-  .byte $0D,$DA,$15,$FE,$15,$FC,$11,$FD,$11,$FE,$11,$FC,$11,$DA,$55,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+  .byte $0D,$DA,$15,$FE,$15,$FC,$11,$FD,$11,$FE,$11,$FC,$11,$DA,$55
+
+  .res 31,$FF  ; free space
 
 Data_05A580:
   .byte $51,$A7,$51,$87,$51,$67,$51,$47,$51,$27,$51,$07,$50,$E7,$50,$C7
@@ -2550,7 +2552,7 @@ loc_05B129:
   beq loc_05B165
   lda $1DF5
   beq loc_05B165
-  lda $13
+  lda FrameCounter
   and #$03
   bne loc_05B185
   dec $1DF5
@@ -2573,20 +2575,20 @@ Sub_05B157:
 loc_05B15C:
   sta $0DD5
   lda #$0B
-  sta $0100
+  sta GameMode
   rtl
 
 loc_05B165:
-  lda $15
+  lda PadHeldA
   and #$F0
   beq loc_05B185
-  eor $16
+  eor PadPressedA
   and #$F0
   beq loc_05B17D
-  lda $17
+  lda PadHeldB
   and #$C0
   beq loc_05B185
-  eor $18
+  eor PadPressedB
   and #$C0
   bne loc_05B185
 loc_05B17D:
@@ -2616,7 +2618,7 @@ loc_05B19C:
 loc_05B1A6:
   cpy $1426
   bne loc_05B1B0
-  cmp $13BF
+  cmp LevelIndex
   beq loc_05B1B3
 loc_05B1B0:
   dex
@@ -2819,7 +2821,7 @@ loc_05B316:
 Sub_05B320:
   pha
   lda #$01
-  sta $1DFC
+  sta SoundPort3
   pla
 
 Sub_05B327:
@@ -2840,7 +2842,7 @@ loc_05B33C:
 Sub_05B341:
   inc $13CC
   lda #$01
-  sta $1DFC
+  sta SoundPort3
   lda $0DC0
   beq loc_05B351
   dec $0DC0
@@ -3001,7 +3003,7 @@ Sub_05BB24:
   phb
   phk
   plb
-  lda $14
+  lda EffectFrame
   and #$07
   sta $00
   asl a
@@ -3012,7 +3014,7 @@ Sub_05BB24:
   rep #$20
 .a16
 .i8
-  lda $14
+  lda EffectFrame
   and #$0018
   lsr a
   lsr a
@@ -3042,7 +3044,7 @@ loc_05BB52:
   adc #$26
   bra loc_05BB73
 loc_05BB6C:
-  ldy $1931
+  ldy Tileset
   clc
   adc Data_05B976,y
 loc_05BB73:
@@ -3073,11 +3075,11 @@ loc_05BB73:
   rtl
 
 ; 05BB91: no direct reference found
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
 
@@ -3090,19 +3092,19 @@ Sub_05BC00:
   jsr Sub_05BC4A
   lda $1462
   sec
-  sbc $1A
+  sbc Layer1X
   clc
   adc $17BD
   sta $17BD
   lda $1464
   sec
-  sbc $1C
+  sbc Layer1Y
   clc
   adc $17BC
   sta $17BC
   lda $1466
   sec
-  sbc $1E
+  sbc Layer2X
   ldy $143F
   dey
   bne loc_05BC33
@@ -3111,7 +3113,7 @@ loc_05BC33:
   sta $17BF
   lda $1468
   sec
-  sbc $20
+  sbc Layer2Y
   sta $17BE
   lda $13D5
   bne loc_05BC47
@@ -3159,11 +3161,11 @@ Sub_05BC72:
 
 Sub_05BC76:
   stz $1456
-  lda a:$009D
+  lda a:FreezeSprites
   bne loc_05BC49
   lda $143E
   beq loc_05BC49
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_05BC87:
   .word .loword(Sub_05C04D)
@@ -3187,9 +3189,9 @@ Sub_05BCA5:
   sta $1456
   lda $143F
   beq loc_05BC49
-  ldy a:$009D
+  ldy a:FreezeSprites
   bne loc_05BC49
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_05BCB8:
   .word .loword(Sub_05C04D)
@@ -3223,7 +3225,7 @@ Sub_05BCD6:
 
 Sub_05BCE9:
   lda $143E
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_05BCF0:
   .word .loword(loc_05BD36)
@@ -3245,7 +3247,7 @@ JumpTable_05BCF0:
 Sub_05BD0E:
   lda $143F
   beq loc_05BD35
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_05BD17:
   .word .loword(loc_05BD4C)
@@ -3303,15 +3305,46 @@ loc_05BD6E:
   sta $1444,x
   rts
 
-; 05BD7B: no direct reference found
-  .byte $AD,$40,$14,$0A,$A8,$C2,$20,$B9,$E5,$C9,$8D,$3E,$14,$B9,$E7,$C9
-  .byte $8D,$40,$14,$C2,$20,$AC,$40,$14,$AD,$56,$14,$29,$FF,$00,$F0,$03
-  .byte $AC,$41,$14,$AD,$56,$14,$29,$FF,$00,$4A,$4A,$AA,$B9,$E9,$C9,$9D
-  .byte $42,$14,$B9,$C7,$CB,$29,$FF,$00,$F0,$04,$49,$FF,$FF,$1A,$AE,$56
-  .byte $14,$18,$7D,$64,$14,$29,$FF,$00,$9D,$4E,$14,$9E,$50,$14
-loc_05BDC9:
+
+; UNREACHABLE. Unused variant of the layer 2 scroll set-up.
+Dead_ScrollSetup:
+  lda $1440
+  asl a
+  tay
+  rep #$20
 .a16
 .i8
+  lda Data_05C9E5,y
+  sta $143E
+  lda Data_05C9E7,y
+  sta $1440
+  rep #$20
+  ldy $1440
+  lda $1456
+  and #$00FF
+  beq loc_05BD9E
+  ldy $1441
+loc_05BD9E:
+  lda $1456
+  and #$00FF
+  lsr a
+  lsr a
+  tax
+  lda Data_05C9E9,y
+  sta $1442,x
+  lda Data_05CBC7,y
+  and #$00FF
+  beq loc_05BDB9
+  eor #$FFFF
+  inc a
+loc_05BDB9:
+  ldx $1456
+  clc
+  adc $1464,x
+  and #$00FF
+  sta $144E,x
+  stz $1450,x
+loc_05BDC9:
   stz $1446,x
   stz $1448,x
 loc_05BDCF:
@@ -3435,7 +3468,7 @@ Sub_05BE8A:
   stz $1458
   stz $145A
   stz $145C
-  lda $1C
+  lda Layer1Y
   sta $24
   sep #$20
 .a8
@@ -3455,9 +3488,9 @@ loc_05BEA6:
   sta $143E
   lda Data_05CA42,y
   sta $1440
-  stz $1A
+  stz Layer1X
   stz $1462
-  stz $1E
+  stz Layer2X
   stz $1466
 loc_05BEC6:
   rep #$20
@@ -3566,7 +3599,7 @@ loc_05BF6A:
 .a16
 .i8
   lda $1468
-  sta $20
+  sta Layer2Y
   jmp loc_05C32B
 loc_05BF97:
 .a8
@@ -3575,9 +3608,9 @@ loc_05BF97:
   rep #$20
 .a16
 .i8
-  stz $1A
+  stz Layer1X
   stz $1462
-  stz $1E
+  stz Layer2X
   stz $1466
   lda #$0600
   sta $143E
@@ -3595,10 +3628,10 @@ loc_05BFBA:
   rep #$20
 .a16
 .i8
-  stz $1E
+  stz Layer2X
   stz $1466
   lda #$03C0
-  sta $20
+  sta Layer2Y
   sta $1468
   stz $1440
   lda #$0005
@@ -3897,31 +3930,137 @@ loc_05C198:
 .i8
   lda $1466
   sta $1462
-  lda $20
+  lda Layer2Y
   clc
   adc $1888
-  sta $20
+  sta Layer2Y
   sep #$20
 .a8
 .i8
   rts
 
-; 05C1AE: no direct reference found
-  .byte $AD,$56,$14,$4A,$4A,$AA,$BD,$44,$14,$30,$1B,$DE,$44,$14,$BD,$44
-  .byte $14,$C9,$20,$90,$0E,$C2,$20,$AE,$56,$14,$BD,$64,$14,$49,$01,$00
-  .byte $9D,$64,$14,$4C,$2B,$C3,$C2,$30,$AC,$56,$14,$B9,$4E,$14,$AA,$B9
-  .byte $64,$14,$D9,$4E,$14,$90,$06,$85,$04,$86,$02,$80,$04,$85,$02,$86
-  .byte $04,$E2,$10,$A5,$02,$C5,$04,$90,$56,$E2,$20,$AD,$56,$14,$29,$FF
-  .byte $4A,$4A,$AA,$A9,$30,$9D,$44,$14,$C2,$20,$AE,$56,$14,$9E,$48,$14
-  .byte $9E,$50,$14,$AC,$40,$14,$AD,$56,$14,$29,$FF,$00,$F0,$03,$AC,$41
-  .byte $14,$B9,$C7,$CB,$29,$FF,$00,$85,$00,$8A,$4A,$4A,$AA,$BD,$42,$14
-  .byte $49,$01,$00,$9D,$42,$14,$29,$FF,$00,$D0,$08,$A5,$00,$49,$FF,$FF
-  .byte $1A,$85,$00,$AE,$56,$14,$A5,$00,$18,$7D,$4E,$14,$9D,$4E,$14,$AD
-  .byte $56,$14,$29,$FF,$00,$4A,$4A,$A8,$B9,$42,$14,$AA,$BD,$C8,$CB,$29
-  .byte $FF,$00,$E0,$01,$F0,$04,$49,$FF,$FF,$1A,$AE,$56,$14,$A0,$00,$DD
-  .byte $48,$14,$F0,$0E,$10,$02,$A0,$02,$BD,$48,$14,$18,$79,$7B,$CB,$9D
-  .byte $48,$14,$4C,$1D,$C3
+
+; UNREACHABLE. Unused scroll handler.
+Dead_ScrollRun:
+  lda $1456
+  lsr a
+  lsr a
+  tax
+  lda $1444,x
+  bmi loc_05C1D4
+  dec $1444,x
+  lda $1444,x
+  cmp #$20
+  bcc loc_05C1D1
+  rep #$20
+.a16
+.i8
+  ldx $1456
+  lda $1464,x
+  eor #$0001
+  sta $1464,x
+loc_05C1D1:
+  jmp loc_05C32B
+loc_05C1D4:
+.a8
+.i8
+  rep #$30
+.a16
+.i16
+  ldy $1456
+  lda $144E,y
+  tax
+  lda $1464,y
+  cmp $144E,y
+  bcc loc_05C1EB
+  sta $04
+  stx $02
+  bra loc_05C1EF
+loc_05C1EB:
+  sta $02
+  stx $04
+loc_05C1EF:
+  sep #$10
+.a16
+.i8
+  lda $02
+  cmp $04
+  bcc loc_05C24D
+  sep #$20
+.a8
+.i8
+  lda $1456
+  and #$FF
+  lsr a
+  lsr a
+  tax
+  lda #$30
+  sta $1444,x
+  rep #$20
+.a16
+.i8
+  ldx $1456
+  stz $1448,x
+  stz $1450,x
+  ldy $1440
+  lda $1456
+  and #$00FF
+  beq loc_05C21F
+  ldy $1441
+loc_05C21F:
+  lda Data_05CBC7,y
+  and #$00FF
+  sta $00
+  txa
+  lsr a
+  lsr a
+  tax
+  lda $1442,x
+  eor #$0001
+  sta $1442,x
+  and #$00FF
+  bne loc_05C241
+  lda $00
+  eor #$FFFF
+  inc a
+  sta $00
+loc_05C241:
+  ldx $1456
+  lda $00
+  clc
+  adc $144E,x
+  sta $144E,x
+loc_05C24D:
+  lda $1456
+  and #$00FF
+  lsr a
+  lsr a
+  tay
+  lda $1442,y
+  tax
+  lda Data_05CBC8,x
+  and #$00FF
+  cpx #$01
+  beq loc_05C268
+  eor #$FFFF
+  inc a
+loc_05C268:
+  ldx $1456
+  ldy #$00
+  cmp $1448,x
+  beq loc_05C280
+  bpl loc_05C276
+  ldy #$02
+loc_05C276:
+  lda $1448,x
+  clc
+  adc Data_05CB7B,y
+  sta $1448,x
+loc_05C280:
+  jmp loc_05C31D
 loc_05C283:
+.a8
+.i8
   rep #$20
 .a16
 .i8
@@ -4165,18 +4304,18 @@ loc_05C414:
   rep #$20
 .a16
 .i8
-  ldy $1931
+  ldy Tileset
   cpy #$01
   beq loc_05C421
   cpy #$03
   bne loc_05C428
 loc_05C421:
-  lda $1A
+  lda Layer1X
   lsr a
   sta $22
   bra loc_05C491
 loc_05C428:
-  ldy a:$009D
+  ldy a:FreezeSprites
   bne loc_05C48D
   lda $1460
   and #$00FF
@@ -4228,7 +4367,7 @@ loc_05C484:
   adc $00
   sta $22
 loc_05C48D:
-  lda $1C
+  lda Layer1Y
   sta $24
 loc_05C491:
   sep #$20
@@ -4239,10 +4378,10 @@ loc_05C491:
 loc_05C494:
   dec a
   bne loc_05C4EC
-  lda a:$009D
+  lda a:FreezeSprites
   bne loc_05C4EC
   ldy $1460
-  lda $14
+  lda EffectFrame
   and #$03
   bne loc_05C4C0
   lda $145A
@@ -4498,7 +4637,7 @@ loc_05C659:
   dec $1441
   cmp #$20
   bcs loc_05C673
-  lda $14
+  lda EffectFrame
   and #$01
   bne loc_05C673
   lda $1464
@@ -4597,7 +4736,7 @@ loc_05C6EE:
   ldy #$02
 loc_05C711:
   sta $1466
-  sta $1E
+  sta Layer2X
   sty $5B
   jmp loc_05C32B
 
@@ -4641,7 +4780,7 @@ loc_05C74A:
   cpx #$00
   bne loc_05C769
   lda #$0009
-  sta $1DFC
+  sta SoundPort3
   lda #$0020
   sta $1887
 loc_05C769:
@@ -4900,7 +5039,7 @@ loc_05C9A9:
   cmp #$36
   bcc loc_05C9CD
   lda #$09
-  sta $1DFC
+  sta SoundPort3
   lda #$20
   sta $1887
   lda #$00
@@ -4913,9 +5052,17 @@ Data_05C9D1:
   .byte $01,$01,$01,$00,$01,$01,$01,$00,$01,$09
 
 Data_05C9DB:
-  .byte $01,$00,$02,$00,$04,$03,$05,$00,$06,$00,$00,$01,$00,$00,$00,$00
-  .byte $02,$02,$02,$00,$02,$05,$02,$02,$05,$00,$00,$02,$01,$00,$03,$02
-  .byte $03,$04,$03,$01,$00,$01,$00,$00,$03,$00,$00,$00,$00
+  .byte $01,$00,$02,$00,$04,$03,$05,$00,$06,$00
+
+Data_05C9E5:
+  .byte $00,$01
+
+Data_05C9E7:
+  .byte $00,$00
+
+Data_05C9E9:
+  .byte $00,$00,$02,$02,$02,$00,$02,$05,$02,$02,$05,$00,$00,$02,$01,$00
+  .byte $03,$02,$03,$04,$03,$01,$00,$01,$00,$00,$03,$00,$00,$00,$00
 
 Data_05CA08:
   .byte $00,$04,$00,$04
@@ -4992,9 +5139,11 @@ Data_05CB0F:
 
 Data_05CB5F:
   .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF
+  .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF
+
+Data_05CB7B:
   .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF
-  .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF
-  .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$04,$00,$FC,$FF
+  .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF,$04,$00,$FC,$FF
 
 Data_05CB9B:
   .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF
@@ -5007,8 +5156,14 @@ Data_05CBBB:
   .byte $04,$00,$FC,$FF,$04,$00,$FC,$FF
 
 Data_05CBC3:
-  .byte $01,$00,$FF,$FF,$30,$70,$80,$10,$28,$30,$30,$30,$30,$14,$02,$30
-  .byte $30,$30,$30,$70,$80,$70,$80,$70,$80,$70,$80,$70,$80,$70,$80,$18
+  .byte $01,$00,$FF,$FF
+
+Data_05CBC7:
+  .byte $30
+
+Data_05CBC8:
+  .byte $70,$80,$10,$28,$30,$30,$30,$30,$14,$02,$30,$30,$30,$30,$70,$80
+  .byte $70,$80,$70,$80,$70,$80,$70,$80,$70,$80,$18
 
 Data_05CBE3:
   .byte $18,$18
@@ -5044,8 +5199,8 @@ Sub_05CBFF:
 
 
 Sub_05CC07:
-  lda $13D9
-  jsl f:Sub_0086DF
+  lda MapProcess
+  jsl f:JumpThroughTable16
 
 JumpTable_05CC0E:
   .word .loword(loc_05CC66)
@@ -5064,7 +5219,7 @@ Data_05CC61:
   .byte $40,$41,$42,$43,$44
 loc_05CC66:
   ldy #$00
-  ldx $0DB3
+  ldx CurrentPlayer
   lda $0F48,x
 loc_05CC6E:
   cmp #$0A
@@ -5073,9 +5228,9 @@ loc_05CC6E:
   iny
   bra loc_05CC6E
 loc_05CC77:
-  cpy $0F32
+  cpy TimerTens
   bne loc_05CC84
-  cpy $0F33
+  cpy TimerOnes
   bne loc_05CC84
   inc $18E4
 loc_05CC84:
@@ -5106,7 +5261,7 @@ loc_05CC9D:
   sep #$20
 .a8
 .i16
-  lda $0DB3
+  lda CurrentPlayer
   beq loc_05CCC8
   ldy #$0000
 loc_05CCB9:
@@ -5124,7 +5279,7 @@ loc_05CCC8:
   adc f:$7F837B
   tax
 loc_05CCD3:
-  lda $0F31,y
+  lda TimerHundreds,y
   sta f:$7F83AF,x
   dey
   dex
@@ -5171,7 +5326,7 @@ loc_05CD26:
   sep #$20
 .a8
 .i8
-  inc $13D9
+  inc MapProcess
   lda #$28
   sta $1424
   lda #$4A
@@ -5244,9 +5399,9 @@ loc_05CDD5:
   bpl loc_05CDE8
   lda $1900
   sta $1424
-  inc $13D9
+  inc MapProcess
   lda #$11
-  sta $1DFC
+  sta SoundPort3
 loc_05CDE8:
   rts
 
@@ -5308,19 +5463,19 @@ Sub_05CE4C:
   rep #$20
 .a16
 .i8
-  lda $0F31
+  lda TimerHundreds
   asl a
   tax
   lda Data_05CE3A,x
   sta $00
-  lda $0F32
+  lda TimerTens
   tax
   lda Data_05CE42,x
   and #$00FF
   clc
   adc $00
   sta $00
-  lda $0F33
+  lda TimerOnes
   and #$00FF
   clc
   adc $00
@@ -5372,7 +5527,7 @@ loc_05CECA:
 .a16
 .i8
   ldx #$00
-  lda $0DB3
+  lda CurrentPlayer
   and #$00FF
   beq loc_05CEDB
   ldx #$03
@@ -5401,10 +5556,10 @@ loc_05CF05:
   sep #$20
 .a8
 .i8
-  lda $13
+  lda FrameCounter
   and #$03
   bne loc_05CF34
-  ldx $0DB3
+  ldx CurrentPlayer
   lda $0F48,x
   clc
   adc #$01
@@ -5430,9 +5585,9 @@ loc_05CF36:
   bne loc_05CF4D
   ldx #$30
   stx $13D6
-  inc $13D9
+  inc MapProcess
   ldx #$12
-  stx $1DFC
+  stx SoundPort3
 loc_05CF4D:
   ldy #$1E
   tya
@@ -5626,17 +5781,9 @@ Data_05D608:
   .byte $61,$63,$62,$48,$46,$06,$05,$04,$00,$01,$03,$19,$FF,$1D,$1A,$14
   .byte $44,$45,$42,$3E,$40,$41,$43,$3D,$3B,$39,$38,$4F,$17,$1B,$15,$29
   .byte $1C,$30,$2A,$32,$2C,$37,$34,$2E,$6D,$6C,$6B,$6A,$69,$64,$65,$66
-  .byte $67,$68,$56,$53,$54,$5F,$57,$59,$51,$5A,$5D,$50,$5C,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+  .byte $67,$68,$56,$53,$54,$5F,$57,$59,$51,$5A,$5D,$50,$5C
+
+  .res 163,$FF  ; free space
 
 Data_05D708:
   .byte $00,$60,$C0,$00
@@ -5665,7 +5812,8 @@ Data_05D758:
 Data_05D760:
   .byte $05,$01,$02,$06,$08,$01
 
-Data_05D766:
+; Layer 1 pointers for the walk-in scenes (castle, ghost house, No-Yoshi sign).
+EntranceScenes:
   .byte $00
 
 Data_05D767:
@@ -5742,7 +5890,7 @@ loc_05D7D2:
   and #$0F
   tax
   lda f:Data_05D730,x
-  sta $96
+  sta PlayerY
   lda f:Data_05D740,x
   sta $97
   lda $00
@@ -5753,7 +5901,7 @@ loc_05D7D2:
   lsr a
   tax
   lda f:Data_05D708,x
-  sta $1C
+  sta Layer1Y
   lda $00
   lsr a
   lsr a
@@ -5763,7 +5911,7 @@ loc_05D7D2:
   lsr a
   tax
   lda f:Data_05D70C,x
-  sta $20
+  sta Layer2Y
   lda Data_05FC00,y
   sta $01
   lsr a
@@ -5773,7 +5921,7 @@ loc_05D7D2:
   lsr a
   tax
   lda f:Data_05D750,x
-  sta $94
+  sta PlayerX
   lda f:Data_05D758,x
   sta $95
   lda Data_05FE00,y
@@ -5791,8 +5939,8 @@ loc_05D83E:
   rep #$30
 .a16
 .i16
-  stz $1A
-  stz $1E
+  stz Layer1X
+  stz Layer2X
   ldx $0DD6
   lda $1F1F,x
   and #$000F
@@ -5839,7 +5987,7 @@ loc_05D899:
 .a8
 .i16
   lda f:$7ED000,x
-  sta $13BF
+  sta LevelIndex
 loc_05D8A2:
   cmp #$25
   bcc loc_05D8A9
@@ -5865,14 +6013,14 @@ loc_05D8B7:
   sep #$20
 .a8
 .i16
-  lda Data_05E000,y
-  sta $65
+  lda LevelLayer1Pointers,y
+  sta Layer1Ptr
   lda Data_05E001,y
   sta $66
   lda Data_05E002,y
   sta $67
-  lda Data_05E600,y
-  sta $68
+  lda LevelLayer2Pointers,y
+  sta Layer2Ptr
   lda Data_05E601,y
   sta $69
   lda Data_05E602,y
@@ -5887,16 +6035,16 @@ loc_05D8B7:
   sep #$20
 .a8
 .i16
-  lda Data_05EC00,y
-  sta $CE
+  lda LevelSpritePointers,y
+  sta SpriteDataPtr
   lda Data_05EC01,y
   sta $CF
   lda #$07
   sta $D0
-  lda [$CE]
+  lda [SpriteDataPtr]
   and #$3F
   sta $1692
-  lda [$CE]
+  lda [SpriteDataPtr]
   and #$C0
   sta $190E
   rep #$10
@@ -5940,7 +6088,7 @@ loc_05D8B7:
   and #$0F
   tax
   lda f:Data_05D730,x
-  sta $96
+  sta PlayerY
   lda f:Data_05D740,x
   sta $97
   lda Data_05F200,y
@@ -5948,7 +6096,7 @@ loc_05D8B7:
   and #$07
   tax
   lda f:Data_05D750,x
-  sta $94
+  sta PlayerX
   lda f:Data_05D758,x
   sta $95
   lda $02
@@ -5962,14 +6110,14 @@ loc_05D8B7:
   and #$03
   tax
   lda f:Data_05D70C,x
-  sta $20
+  sta Layer2Y
   lda $02
   and #$0C
   lsr a
   lsr a
   tax
   lda f:Data_05D708,x
-  sta $1C
+  sta Layer1Y
   lda Data_05F600,y
   sta $01
 loc_05D9A1:
@@ -5977,7 +6125,7 @@ loc_05D9A1:
   and #$01
   beq loc_05D9B8
   ldy #$0000
-  lda [$65],y
+  lda [Layer1Ptr],y
   and #$1F
   sta $97
   inc a
@@ -5994,14 +6142,14 @@ loc_05D9B8:
   lsr a
   sta $13CD
   stz $13CE
-  ldy $13BF
+  ldy LevelIndex
   lda Data_05D608,y
   sta $1DEA
   sep #$10
 .a8
 .i8
-  ldx $13BF
-  lda $1EA2,x
+  ldx LevelIndex
+  lda LevelFlags,x
   and #$40
   beq loc_05D9EC
   sta $13CF
@@ -6041,7 +6189,7 @@ loc_05DA12:
   sta $1412
 loc_05DA17:
   sep #$30
-  lda $13BF
+  lda LevelIndex
   cmp #$52
   bcc loc_05DA24
   ldx #$03
@@ -6049,7 +6197,7 @@ loc_05DA17:
 loc_05DA24:
   ldx #$04
   ldy #$04
-  lda [$65],y
+  lda [Layer1Ptr],y
   and #$0F
 loc_05DA2C:
   cmp f:Data_05D760,x
@@ -6065,7 +6213,7 @@ loc_05DA38:
   bne loc_05DA35
   lda $141F
   bne loc_05DA35
-  lda $13BF
+  lda LevelIndex
   cmp #$31
   beq loc_05DA5E
   cmp #$32
@@ -6082,26 +6230,26 @@ loc_05DA60:
   lda $13CF
   bne loc_05DAD0
   lda f:Data_05D790,x
-  sta $96
+  sta PlayerY
   lda #$01
   sta $97
   lda #$30
-  sta $94
+  sta PlayerX
   stz $95
   lda #$C0
-  sta $1C
-  sta $20
+  sta Layer1Y
+  sta Layer2Y
   stz $192A
   lda #$EE
-  sta $CE
+  sta SpriteDataPtr
   lda #$C3
   sta $CF
   lda #$07
   sta $D0
-  lda [$CE]
+  lda [SpriteDataPtr]
   and #$3F
   sta $1692
-  lda [$CE]
+  lda [SpriteDataPtr]
   and #$C0
   sta $190E
   stz $1413
@@ -6116,61 +6264,62 @@ loc_05DA60:
   clc
   adc $00
   tay
-  lda Data_05D766,y
-  sta $65
+  lda EntranceScenes,y
+  sta Layer1Ptr
   lda Data_05D767,y
   sta $66
   lda Data_05D768,y
   sta $67
   lda Data_05D778,y
-  sta $68
+  sta Layer2Ptr
   lda Data_05D779,y
   sta $69
   lda Data_05D77A,y
   sta $6A
 loc_05DAD0:
   lda f:Data_05D760,x
-  sta $1931
+  sta Tileset
 loc_05DAD7:
   lda $141A
   beq loc_05DAEB
   lda $1425
   bne loc_05DAEB
-  lda $13BF
+  lda LevelIndex
   cmp #$24
   bne loc_05DAEB
-  jsr Sub_05DAEF
+  jsr PickChocolateIsland2Room
 loc_05DAEB:
   plb
   sep #$30
   rtl
 
 
-Sub_05DAEF:
+; Swap in one of nine rooms depending on Dragon Coins, coins or time left.
+PickChocolateIsland2Room:
   sep #$30
   ldy #$04
-  lda [$65],y
+  lda [Layer1Ptr],y
   and #$C0
   clc
   rol a
   rol a
   rol a
-  jsl f:Sub_0086FA
+  jsl f:JumpThroughTable24
 
 JumpTable_05DAFF:
   .faraddr loc_05DB3E
   .faraddr loc_05DB6E
   .faraddr loc_05DB82
 
-Data_05DB08:
+ChocolateIsland2_Layer1:
   .byte $24,$EC,$7E,$EC,$7E,$EC,$85,$E9,$FB,$E9,$B0,$EA,$0B,$EB,$72,$EB
   .byte $BE,$EB
 
-Data_05DB1A:
+ChocolateIsland2_Sprites:
   .byte $99,$D8,$A1,$D8,$A1,$D8,$E5,$D7,$EA,$D7,$25,$D8,$4B,$D8,$6E,$D8
   .byte $88,$D8
 
-Data_05DB2C:
+ChocolateIsland2_Layer2:
   .byte $59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF
   .byte $59,$DF
 loc_05DB3E:
@@ -6183,19 +6332,19 @@ loc_05DB49:
   rep #$20
 .a16
 .i8
-  lda f:Data_05DB08,x
-  sta $65
-  lda f:Data_05DB1A,x
-  sta $CE
-  lda f:Data_05DB2C,x
-  sta $68
+  lda f:ChocolateIsland2_Layer1,x
+  sta Layer1Ptr
+  lda f:ChocolateIsland2_Sprites,x
+  sta SpriteDataPtr
+  lda f:ChocolateIsland2_Layer2,x
+  sta Layer2Ptr
   sep #$20
 .a8
 .i8
-  lda [$CE]
+  lda [SpriteDataPtr]
   and #$7F
   sta $1692
-  lda [$CE]
+  lda [SpriteDataPtr]
   and #$80
   sta $190E
   rts
@@ -6213,19 +6362,19 @@ loc_05DB7F:
   jmp loc_05DB49
 loc_05DB82:
   ldx #$0C
-  lda $0F31
+  lda TimerHundreds
   cmp #$02
   bmi loc_05DBA6
-  lda $0F32
+  lda TimerTens
   cmp #$03
   bmi loc_05DBA6
   bne loc_05DB9B
-  lda $0F33
+  lda TimerOnes
   cmp #$05
   bmi loc_05DBA6
 loc_05DB9B:
   ldx #$0E
-  lda $0F32
+  lda TimerTens
   cmp #$05
   bmi loc_05DBA6
   ldx #$10
@@ -6269,7 +6418,7 @@ loc_05DBF7:
   dex
   bpl loc_05DBF7
   ldx #$00
-  lda $0DB3
+  lda CurrentPlayer
   beq loc_05DC0A
   ldx #$01
 loc_05DC0A:
@@ -6308,69 +6457,69 @@ loc_05DC3C:
 loc_05DC45:
   rts
 
-; 05DC46: no direct reference found
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
-Data_05E000:
+  .res 26,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 05DFE0: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+LevelLayer1Pointers:
   .byte $54
 
 Data_05E001:
@@ -6474,7 +6623,7 @@ Data_05E002:
   .byte $87,$86,$06,$3A,$B2,$06,$14,$D9,$06,$21,$86,$06,$D2,$DE,$06,$09
   .byte $AD,$06,$6F,$91,$06,$6D,$8E,$06,$22,$9F,$07,$93,$8F,$06
 
-Data_05E600:
+LevelLayer2Pointers:
   .byte $74
 
 Data_05E601:
@@ -6578,7 +6727,7 @@ Data_05E602:
   .byte $5A,$F4,$FF,$74,$E6,$FF,$FE,$E8,$FF,$1B,$86,$06,$80,$EF,$FF,$80
   .byte $EF,$FF,$03,$E1,$FF,$FE,$E8,$FF,$5A,$F4,$FF,$59,$DF,$FF
 
-Data_05EC00:
+LevelSpritePointers:
   .byte $07
 
 Data_05EC01:
@@ -6684,36 +6833,31 @@ Data_05F000:
 Data_05F200:
   .byte $20,$00,$80,$01,$00,$01,$00,$00,$00,$C0,$38,$39,$00,$00,$00,$00
   .byte $00,$F8,$00,$00,$00,$00,$00,$00,$F8,$00,$C0,$00,$00,$01,$00,$80
-  .byte $01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $01
+
+  .res 114,$00  ; free space
+; 05F293: no direct reference found
+  .byte $01,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10,$A0,$20,$18,$A0,$18
+  .byte $18,$00,$01,$18,$00,$01,$10,$10,$10,$00,$10,$10,$10,$31,$30,$20
+  .byte $01,$C0,$00,$00,$18,$20,$00,$10,$01,$C1,$20,$01,$00,$39,$39,$00
+  .byte $18,$00,$00,$10,$C0,$01,$18,$01,$00,$00,$03,$03,$00,$00,$01,$00
+  .byte $10,$10,$31,$30,$20,$38,$00,$00,$00,$00,$10,$01,$18,$20,$00,$80
+  .byte $00,$01,$00,$00,$00,$00,$01,$00,$28,$00,$00,$00,$00,$01,$C0,$00
+  .byte $00,$00,$C0,$00,$00,$01,$00,$00,$00,$01,$00,$00,$00,$38,$00,$00
+  .byte $00,$00,$00,$00,$40,$00,$00,$01,$01,$00,$28,$00,$00,$F8,$00,$00
+  .byte $00,$01
+
+  .res 94,$00  ; free space
+; 05F393: no direct reference found
+  .byte $01,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$01,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10,$A0,$20
-  .byte $18,$A0,$18,$18,$00,$01,$18,$00,$01,$10,$10,$10,$00,$10,$10,$10
-  .byte $31,$30,$20,$01,$C0,$00,$00,$18,$20,$00,$10,$01,$C1,$20,$01,$00
-  .byte $39,$39,$00,$18,$00,$00,$10,$C0,$01,$18,$01,$00,$00,$03,$03,$00
-  .byte $00,$01,$00,$10,$10,$31,$30,$20,$38,$00,$00,$00,$00,$10,$01,$18
-  .byte $20,$00,$80,$00,$01,$00,$00,$00,$00,$01,$00,$28,$00,$00,$00,$00
-  .byte $01,$C0,$00,$00,$00,$C0,$00,$00,$01,$00,$00,$00,$01,$00,$00,$00
-  .byte $38,$00,$00,$00,$00,$00,$00,$40,$00,$00,$01,$01,$00,$28,$00,$00
-  .byte $F8,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$01,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$18,$28
-  .byte $18,$F8,$28,$28,$1B,$19,$18,$00,$00,$20,$20,$20,$00,$00,$F8,$C0
-  .byte $00,$00,$00,$00,$80,$18,$10,$10,$10,$03,$00,$03,$00,$01,$00,$20
-  .byte $18,$10,$D1,$D1,$10,$18,$00,$00,$01,$01,$01,$00,$D1,$10,$10,$D0
-  .byte $09,$11,$01,$C0,$00,$20,$00,$10,$20,$00,$01,$01,$80,$20,$00,$10
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$18,$28,$18,$F8,$28
+  .byte $28,$1B,$19,$18,$00,$00,$20,$20,$20,$00,$00,$F8,$C0,$00,$00,$00
+  .byte $00,$80,$18,$10,$10,$10,$03,$00,$03,$00,$01,$00,$20,$18,$10,$D1
+  .byte $D1,$10,$18,$00,$00,$01,$01,$01,$00,$D1,$10,$10,$D0,$09,$11,$01
+  .byte $C0,$00,$20,$00,$10,$20,$00,$01,$01,$80,$20,$00,$10
 
 Data_05F400:
   .byte $0A,$9A,$8A,$0A,$0A,$AA,$AA,$0A,$0A,$0A,$0A,$0A,$0A,$9A,$0A,$9A
@@ -6752,36 +6896,27 @@ Data_05F400:
 Data_05F600:
   .byte $00,$00,$80,$00,$00,$80,$00,$00,$00,$00,$00,$00,$80,$80,$00,$80
   .byte $00,$00,$64,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$80,$80,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$03,$64,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $10,$07,$00,$00,$00,$00,$00,$00,$04,$00,$00,$64,$09,$00,$01,$00
-  .byte $04,$00,$00,$00,$00,$00,$00,$67,$02,$00,$60,$00,$02,$04,$04,$00
-  .byte $00,$01,$00,$00,$00,$10,$07,$60,$00,$00,$00,$00,$00,$00,$01,$00
-  .byte $00,$00,$80,$80,$00,$00,$00,$00,$00,$66,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$80,$00,$00,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$80,$00,$00,$00,$00,$00,$00,$00,$E4,$00,$80,$00,$00,$00
-  .byte $80,$00,$80,$00,$E0,$80,$80,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$03
-  .byte $00,$03,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$64,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$03,$00,$03,$00,$03,$00,$00
-  .byte $00,$00,$01,$00,$00,$00,$00,$00,$07,$06,$00,$00,$00,$60,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$05,$00,$00,$00,$00
+  .byte $00,$00,$80,$80
+
+  .res 157,$00  ; free space
+; 05F6C1: no direct reference found
+  .byte $03,$64,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10
+  .byte $07,$00,$00,$00,$00,$00,$00,$04,$00,$00,$64,$09,$00,$01,$00,$04
+  .byte $00,$00,$00,$00,$00,$00,$67,$02,$00,$60,$00,$02,$04,$04,$00,$00
+  .byte $01,$00,$00,$00,$10,$07,$60,$00,$00,$00,$00,$00,$00,$01,$00,$00
+  .byte $00,$80,$80,$00,$00,$00,$00,$00,$66,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$80,$00,$00,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$80,$00,$00,$00,$00,$00,$00,$00,$E4,$00,$80,$00,$00,$00,$80
+  .byte $00,$80,$00,$E0,$80,$80
+
+  .res 136,$00  ; free space
+; 05F7BF: no direct reference found
+  .byte $03,$00,$03,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$64
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$03,$00,$03,$00,$03,$00
+  .byte $00,$00,$00,$01,$00,$00,$00,$00,$00,$07,$06,$00,$00,$00,$60,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$05
+
+  .res 4,$00  ; free space
 
 Data_05F800:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -6799,23 +6934,17 @@ Data_05F800:
   .byte $1C,$10,$0A,$06,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$06,$00,$00,$00,$00,$23,$01,$00,$00,$00,$00,$0D,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$1D,$00,$00,$00,$00,$14
-  .byte $00,$00,$00,$00,$05,$00,$00,$00,$00,$00,$00,$00,$00,$15,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$13,$23,$00,$02,$0F
-  .byte $17,$1F,$00,$18,$00,$00,$0B,$00,$00,$2C,$06,$05,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $27,$00,$00,$00,$16,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$1A
-  .byte $00,$00,$00,$00,$00,$19,$00,$0A,$23,$00,$00,$00,$00,$03,$00,$00
+  .byte $00,$00,$00,$00,$05,$00,$00,$00,$00,$00,$00,$00,$00,$15
+
+  .res 189,$00  ; free space
+; 05F9BB: no direct reference found
+  .byte $13,$23,$00,$02,$0F,$17,$1F,$00,$18,$00,$00,$0B,$00,$00,$2C,$06
+  .byte $05,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$27,$00,$00,$00,$16,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$1A,$00,$00,$00,$00,$00,$19,$00,$0A,$23,$00,$00
+  .byte $00,$00,$03
+
+  .res 2,$00  ; free space
 
 Data_05FA00:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -6834,22 +6963,16 @@ Data_05FA00:
   .byte $AA,$00,$A8,$00,$00,$00,$00,$A8,$A8,$AA,$00,$AA,$00,$AB,$A9,$00
   .byte $00,$AB,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00,$00,$00,$00,$AB
   .byte $AA,$00,$00,$00,$A9,$00,$AA,$AB,$00,$00,$00,$00,$00,$A9,$00,$AB
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$A8,$AA,$00,$AB,$A9
-  .byte $A7,$AA,$00,$AA,$00,$00,$A7,$00,$00,$AB,$AB,$A9,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $AA,$00,$00,$00,$A8,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$A7
-  .byte $00,$00,$00,$00,$00,$AB,$00,$AB,$AA,$00,$00,$00,$00,$A9,$00,$00
+
+  .res 187,$00  ; free space
+; 05FBBB: no direct reference found
+  .byte $A8,$AA,$00,$AB,$A9,$A7,$AA,$00,$AA,$00,$00,$A7,$00,$00,$AB,$AB
+  .byte $A9,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$AA,$00,$00,$00,$A8,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$A7,$00,$00,$00,$00,$00,$AB,$00,$AB,$AA,$00,$00
+  .byte $00,$00,$A9
+
+  .res 2,$00  ; free space
 
 Data_05FC00:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -6868,22 +6991,16 @@ Data_05FC00:
   .byte $26,$00,$08,$00,$00,$00,$00,$6D,$70,$2B,$00,$0D,$00,$2D,$27,$00
   .byte $00,$2D,$00,$00,$00,$00,$00,$00,$00,$00,$6A,$00,$00,$00,$00,$02
   .byte $6A,$00,$00,$00,$70,$00,$0E,$21,$00,$00,$00,$00,$00,$2B,$00,$0A
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$08,$04,$00,$05,$03
-  .byte $26,$68,$00,$30,$00,$00,$2A,$00,$00,$69,$70,$08,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $2A,$00,$00,$00,$29,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$2E
-  .byte $00,$00,$00,$00,$00,$2F,$00,$2F,$32,$00,$00,$00,$00,$28,$00,$00
+
+  .res 187,$00  ; free space
+; 05FDBB: no direct reference found
+  .byte $08,$04,$00,$05,$03,$26,$68,$00,$30,$00,$00,$2A,$00,$00,$69,$70
+  .byte $08,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$2A,$00,$00,$00,$29,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$2E,$00,$00,$00,$00,$00,$2F,$00,$2F,$32,$00,$00
+  .byte $00,$00,$28
+
+  .res 2,$00  ; free space
 
 Data_05FE00:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -6901,20 +7018,12 @@ Data_05FE00:
   .byte $03,$03,$07,$03,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$03,$01
   .byte $03,$00,$06,$00,$00,$00,$00,$04,$06,$03,$00,$03,$00,$03,$00,$00
   .byte $00,$03,$00,$00,$00,$00,$00,$00,$00,$00,$03,$00,$00,$00,$00,$00
-  .byte $03,$00,$00,$00,$03,$00,$03,$02,$00,$00,$00,$00,$00,$04,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$03,$00,$03,$03
-  .byte $04,$03,$00,$03,$00,$00,$05,$00,$00,$03,$03,$06,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $03,$00,$00,$00,$03,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02
-  .byte $00,$00,$00,$00,$00,$03,$00,$02,$03,$00,$00,$00,$00,$03,$00,$00
+  .byte $03,$00,$00,$00,$03,$00,$03,$02,$00,$00,$00,$00,$00,$04
+
+  .res 189,$00  ; free space
+; 05FFBB: no direct reference found
+  .byte $04,$03,$00,$03,$03,$04,$03,$00,$03,$00,$00,$05,$00,$00,$03,$03
+  .byte $06,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$03,$00,$00,$00,$03,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$02,$00,$00,$00,$00,$00,$03,$00,$02,$03,$00,$00
+  .byte $00,$00,$03,$00,$00

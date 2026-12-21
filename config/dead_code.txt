@@ -1,0 +1,25 @@
+# Code that no static path reaches in the USA version: address, name, comment.
+00A249 Dead_FrameAdvance Skipped by the BRA above. While paused, controller 2 would hold B for one frame in sixteen, or press Y to step a single frame.
+00A274 Dead_ExitAsBeaten Skipped by the BRA above. Start+Select would clear the level: plain exit normally, secret exit with A or B held (value goes to $13CE).
+00C578 Dead_PowerupCycle Skipped by the BRA above. Up+Select would step $19 through 0-3.
+00CC86 Dead_FreeMovement Skipped by the BRA above. $1E01=2 moves the player freely (Y held = faster); $1E01=1 keeps the flight timers topped up.
+00FA10 Dead_ClearAllSprites Zero all twelve sprite status slots.
+00FC23 Dead_YoshiFetch Find a Yoshi sprite and place it at the left edge of the screen, level with the player.
+01C062 Dead_RaiseSprite Move sprite X up 76 pixels.
+0187C5 Dead_0187C5
+028BB9 Dead_MusicNotes Behind an RTS. Would spawn minor sprite $0B twice, one each side.
+02B9A4 Dead_ChangeBlock Turn the block at sprite X into the block type in A.
+02B9FE Dead_02B9FE
+02C0CF Dead_02C0CF
+02C6B5 Dead_02C6B5
+02D0EA Dead_ReadBlockAhead Look up the map block beside sprite X. The live entry just above skips straight past it.
+02D2C7 Dead_AimAtSprite
+02E429 Dead_02E429
+02FE75 Dead_02FE75
+02FECD Dead_ClusterOffscreen Remove cluster sprites that leave the screen area.
+03B853 Dead_03B853
+04824D Dead_MapYoshiCycle Skipped by the BRA above. Select on the map would step the carried Yoshi: none, 4, 6, 8, 10.
+049138 Dead_StarWarpAnywhere Skipped by the BRA above. Would allow the star warp from map tiles 0 and $56 (Yoshi's House area).
+049E9B Dead_HexToDecimal Split A into tens (Y) and ones (A).
+05BD7B Dead_ScrollSetup Unused variant of the layer 2 scroll set-up.
+05C1AE Dead_ScrollRun Unused scroll handler.

@@ -4,7 +4,8 @@
 .include "common.inc"
 .segment "BANK00"
 
-Sub_008000:
+; Power-on entry: silence, blank the screen, build the OAM-clearing routine in RAM.
+Reset:
 .a8
 .i8
   sei
@@ -47,11 +48,11 @@ loc_008034:
 .i8
   lda #$6B
   sta f:$7F8182
-  jsr Sub_0080E8
-  stz $0100
+  jsr UploadSoundEngine
+  stz GameMode
   stz $0109
   jsr Sub_0089E3
-  jsr Sub_0080FA
+  jsr UploadSamples
   jsr Sub_0091E5
   lda #$03
   sta OBSEL
@@ -60,12 +61,13 @@ loc_00806B:
   lda $10
   beq loc_00806B
   cli
-  inc $13
-  jsr Sub_0092B7
+  inc FrameCounter
+  jsr RunGameMode
   stz $10
   bra loc_00806B
 
-Sub_008079:
+; Send blocks at [$00] to the sound CPU: size, destination, data; size 0 ends the upload and starts execution.
+UploadToSPC:
   php
   rep #$30
 .a16
@@ -148,7 +150,7 @@ loc_0080D3:
   rts
 
 
-Sub_0080E8:
+UploadSoundEngine:
   lda #$00
   sta $00
   lda #$80
@@ -158,12 +160,12 @@ Sub_0080E8:
 
 Sub_0080F4:
   sei
-  jsr Sub_008079
+  jsr UploadToSPC
   cli
   rts
 
 
-Sub_0080FA:
+UploadSamples:
   lda #$00
   sta $00
   lda #$80
@@ -172,7 +174,7 @@ Sub_0080FA:
   sta $02
   bra loc_008114
 
-Sub_008108:
+UploadMapMusic:
   lda #$C9
   sta $00
   lda #$98
@@ -186,7 +188,7 @@ loc_008114:
   ldx #$03
 loc_00811E:
   stz APUIO0,x
-  stz $1DF9,x
+  stz SoundPort0,x
   stz $1DFD,x
   dex
   bpl loc_00811E
@@ -194,7 +196,7 @@ loc_00812A:
   rts
 
 
-Sub_00812B:
+UploadLevelMusic:
   lda $1425
   bne loc_00813F
   lda $0109
@@ -212,7 +214,7 @@ loc_00813F:
   sta $02
   bra loc_008114
 
-Sub_00814D:
+UploadCreditsMusic:
   lda #$00
   sta $00
   lda #$E4
@@ -221,7 +223,7 @@ Sub_00814D:
   sta $02
   bra loc_008114
 
-Sub_00815B:
+NMI:
   sei
   php
   rep #$30
@@ -237,7 +239,7 @@ Sub_00815B:
 .a8
 .i8
   lda RDNMI
-  lda $1DFB
+  lda MusicPort
   bne loc_008177
   ldy APUIO2
   cpy $1DFF
@@ -245,17 +247,17 @@ Sub_00815B:
 loc_008177:
   sta APUIO2
   sta $1DFF
-  stz $1DFB
+  stz MusicPort
 loc_008180:
-  lda $1DF9
+  lda SoundPort0
   sta APUIO0
-  lda $1DFA
+  lda SoundPort1
   sta APUIO1
-  lda $1DFC
+  lda SoundPort3
   sta APUIO3
-  stz $1DF9
-  stz $1DFA
-  stz $1DFC
+  stz SoundPort0
+  stz SoundPort1
+  stz SoundPort3
   lda #$80
   sta INIDISP
   stz HDMAEN
@@ -311,7 +313,7 @@ loc_00820B:
   jsr Sub_00A29E
   bra loc_00822E
 loc_008213:
-  lda $13D9
+  lda MapProcess
   cmp #$0A
   bne loc_008228
   ldy $1DE8
@@ -330,22 +332,22 @@ loc_00822E:
 loc_008234:
   jsr Sub_0085E5
 loc_008237:
-  lda $1A
+  lda Layer1X
   sta BG1HOFS
   lda $1B
   sta BG1HOFS
-  lda $1C
+  lda Layer1Y
   clc
   adc $1888
   sta BG1VOFS
   lda $1D
   adc $1889
   sta BG1VOFS
-  lda $1E
+  lda Layer2X
   sta BG2HOFS
   lda $1F
   sta BG2HOFS
-  lda $20
+  lda Layer2Y
   sta BG2VOFS
   lda $21
   sta BG2VOFS
@@ -474,7 +476,7 @@ loc_00834D:
 loc_008362:
   jmp loc_008285
 
-Sub_008365:
+IRQ:
   sei
   php
   rep #$30
@@ -573,11 +575,11 @@ Sub_008407:
   sta BG1SC
   lda #$07
   sta BG12NBA
-  lda $1A
+  lda Layer1X
   sta BG1HOFS
   lda $1B
   sta BG1HOFS
-  lda $1C
+  lda Layer1Y
   clc
   adc $1888
   sta BG1VOFS
@@ -772,20 +774,20 @@ Sub_0085E5:
   sty $0DAB
   ldx $0DA0
   bpl loc_00863D
-  ldx $0DB3
+  ldx CurrentPlayer
 loc_00863D:
   lda $0DA4,x
   and #$C0
   ora $0DA2,x
-  sta $15
+  sta PadHeldA
   lda $0DA4,x
-  sta $17
+  sta PadHeldB
   lda $0DA8,x
   and #$40
   ora $0DA6,x
-  sta $16
+  sta PadPressedA
   lda $0DA8,x
-  sta $18
+  sta PadPressedB
   rts
 
 
@@ -808,7 +810,8 @@ loc_008664:
   rts
 
 
-Sub_008674:
+; Pops its return address and jumps through the word table that follows the call; index in A.
+JumpThroughTable16:
   sty $03
   ply
   sty $00
@@ -829,7 +832,8 @@ Sub_008674:
   ldy $03
   jml [$0000]
 
-Sub_00868F:
+; Same as JumpThroughTable16 with three-byte entries.
+JumpThroughTable24:
   sty $05
   ply
   sty $02
@@ -1591,7 +1595,7 @@ Data_008D9C:
 
 Sub_008DAF:
   lda $1493
-  ora $9D
+  ora FreezeSprites
   bne loc_008E04
   lda $0D9B
   cmp #$C1
@@ -1600,44 +1604,44 @@ Sub_008DAF:
   bpl loc_008E04
   lda #$28
   sta $0F30
-  lda $0F31
-  ora $0F32
-  ora $0F33
+  lda TimerHundreds
+  ora TimerTens
+  ora TimerOnes
   beq loc_008E04
   ldx #$02
 loc_008DD4:
-  dec $0F31,x
+  dec TimerHundreds,x
   bpl loc_008DE1
   lda #$09
-  sta $0F31,x
+  sta TimerHundreds,x
   dex
   bpl loc_008DD4
 loc_008DE1:
-  lda $0F31
+  lda TimerHundreds
   bne loc_008DF5
-  lda $0F32
-  and $0F33
+  lda TimerTens
+  and TimerOnes
   cmp #$09
   bne loc_008DF5
   lda #$FF
-  sta $1DF9
+  sta SoundPort0
 loc_008DF5:
-  lda $0F31
-  ora $0F32
-  ora $0F33
+  lda TimerHundreds
+  ora TimerTens
+  ora TimerOnes
   bne loc_008E04
-  jsl f:Sub_00F5A6
+  jsl f:KillPlayer
 loc_008E04:
-  lda $0F31
+  lda TimerHundreds
   sta $0F25
-  lda $0F32
+  lda TimerTens
   sta $0F26
-  lda $0F33
+  lda TimerOnes
   sta $0F27
   ldx #$10
   ldy #$00
 loc_008E1A:
-  lda $0F31,y
+  lda TimerHundreds,y
   bne loc_008E2A
   lda #$FC
   sta $0F15,x
@@ -1695,7 +1699,7 @@ loc_008E75:
   cpx #$06
   bne loc_008E75
 loc_008E84:
-  lda $0DB3
+  lda CurrentPlayer
   beq loc_008EB2
   lda $0F39
   sta $00
@@ -1720,15 +1724,15 @@ loc_008EB2:
   lda $13CC
   beq loc_008ED0
   dec $13CC
-  inc $0DBF
-  lda $0DBF
+  inc Coins
+  lda Coins
   cmp #$64
   bcc loc_008ED0
   inc $18E4
-  lda $0DBF
+  lda Coins
   sec
   sbc #$64
-  sta $0DBF
+  sta Coins
 loc_008ED0:
   lda $0DBE
   bmi loc_008EDE
@@ -1746,7 +1750,7 @@ loc_008EDE:
 loc_008EEA:
   stx $0F16
   sta $0F17
-  ldx $0DB3
+  ldx CurrentPlayer
   lda $0F48,x
   cmp #$64
   bcc loc_008F08
@@ -1757,7 +1761,7 @@ loc_008EEA:
   sbc #$64
   sta $0F48,x
 loc_008F08:
-  lda $0DBF
+  lda Coins
   jsr Sub_008FDA
   txy
   bne loc_008F13
@@ -1766,7 +1770,7 @@ loc_008F13:
   sta $0F14
   stx $0F13
   sep #$20
-  ldx $0DB3
+  ldx CurrentPlayer
   stz $00
   stz $01
   stz $03
@@ -1797,7 +1801,7 @@ loc_008F44:
   cpx #$02
   bne loc_008F44
   jsr Sub_00900E
-  lda $0DB3
+  lda CurrentPlayer
   beq loc_008F6D
   ldx #$04
 loc_008F64:
@@ -1941,7 +1945,7 @@ loc_009023:
   sta $00
   cpy #$03
   bne loc_009040
-  lda $13
+  lda FrameCounter
   lsr a
   and #$03
   phy
@@ -1996,10 +2000,10 @@ Data_0090FF:
   .byte $B4
 
 Sub_009130:
-  lda $71
+  lda PlayerState
   cmp #$0A
   bne loc_00913B
-  jsr Sub_00C533
+  jsr RunPlayerState
   bra loc_009145
 loc_00913B:
   lda $141A
@@ -2016,9 +2020,9 @@ Sub_009146:
   lda #$B0
   ldy $1425
   beq loc_00915F
-  stz $0F31
-  stz $0F32
-  stz $0F33
+  stz TimerHundreds
+  stz TimerTens
+  stz TimerOnes
   ldx #$26
   lda #$A4
 loc_00915F:
@@ -2030,7 +2034,7 @@ loc_009165:
   inx
   cpx #$08
   bne loc_009174
-  lda $0DB3
+  lda CurrentPlayer
   beq loc_009174
   ldx #$0E
 loc_009174:
@@ -2198,7 +2202,7 @@ Sub_009282:
   ldy #$0008
   ldx #$0014
 loc_00928A:
-  lda a:$001A,y
+  lda a:Layer1X,y
   sta $04A1,x
   sta $04A4,x
   lda $1462,y
@@ -2227,53 +2231,53 @@ Data_0092AD:
 Data_0092B2:
   .byte $02,$11,$B4,$04,$00
 
-Sub_0092B7:
-  lda $0100
-  jsl f:Sub_008674
+RunGameMode:
+  lda GameMode
+  jsl f:JumpThroughTable16
 
-JumpTable_0092BE:
-  .word .loword(loc_009326)
-  .word .loword(loc_0093A4)
-  .word .loword(loc_009F0D)
-  .word .loword(loc_009643)
-  .word .loword(loc_009A20)
-  .word .loword(loc_009F0D)
-  .word .loword(loc_0093B0)
-  .word .loword(loc_009BF9)
-  .word .loword(loc_009C6B)
-  .word .loword(loc_009AAF)
-  .word .loword(loc_009D98)
-  .word .loword(loc_009F0D)
-  .word .loword(loc_00A025)
-  .word .loword(loc_009F0D)
-  .word .loword(loc_00A15C)
-  .word .loword(loc_009ED5)
-  .word .loword(loc_009623)
-  .word .loword(loc_00966A)
-  .word .loword(Sub_00A53A)
-  .word .loword(loc_009ED5)
-  .word .loword(loc_00A178)
-  .word .loword(loc_009F0D)
-  .word .loword(loc_0096E5)
-  .word .loword(loc_0096EE)
-  .word .loword(loc_009F0D)
-  .word .loword(loc_0093FD)
-  .word .loword(loc_009F0D)
-  .word .loword(loc_009492)
-  .word .loword(loc_009F0D)
-  .word .loword(loc_009518)
-  .word .loword(loc_009F0D)
-  .word .loword(loc_009540)
-  .word .loword(loc_009F0D)
-  .word .loword(loc_009551)
-  .word .loword(loc_009F0D)
-  .word .loword(loc_009556)
-  .word .loword(loc_009F0D)
-  .word .loword(Sub_0095C1)
-  .word .loword(loc_009F0D)
-  .word .loword(loc_0095D2)
-  .word .loword(loc_009F1A)
-  .word .loword(loc_009622)
+GameModeTable:
+  .word .loword(GameMode_00)
+  .word .loword(GameMode_01)
+  .word .loword(GameMode_02)
+  .word .loword(GameMode_03)
+  .word .loword(GameMode_04)
+  .word .loword(GameMode_02)
+  .word .loword(GameMode_06)
+  .word .loword(GameMode_07)
+  .word .loword(GameMode_08)
+  .word .loword(GameMode_09)
+  .word .loword(GameMode_0A)
+  .word .loword(GameMode_02)
+  .word .loword(GameMode_0C)
+  .word .loword(GameMode_02)
+  .word .loword(GameMode_0E)
+  .word .loword(GameMode_0F)
+  .word .loword(GameMode_10)
+  .word .loword(GameMode_11)
+  .word .loword(GameMode_12)
+  .word .loword(GameMode_0F)
+  .word .loword(GameMode_14)
+  .word .loword(GameMode_02)
+  .word .loword(GameMode_16)
+  .word .loword(GameMode_17)
+  .word .loword(GameMode_02)
+  .word .loword(GameMode_19)
+  .word .loword(GameMode_02)
+  .word .loword(GameMode_1B)
+  .word .loword(GameMode_02)
+  .word .loword(GameMode_1D)
+  .word .loword(GameMode_02)
+  .word .loword(GameMode_1F)
+  .word .loword(GameMode_02)
+  .word .loword(GameMode_21)
+  .word .loword(GameMode_02)
+  .word .loword(GameMode_23)
+  .word .loword(GameMode_02)
+  .word .loword(GameMode_25)
+  .word .loword(GameMode_02)
+  .word .loword(GameMode_27)
+  .word .loword(GameMode_28)
+  .word .loword(GameMode_29)
 
 Sub_009312:
   stz NMITIMEN
@@ -2288,7 +2292,8 @@ Data_00931E:
 
 Data_009322:
   .byte $02,$04,$06,$08
-loc_009326:
+
+GameMode_00:
   jsr Sub_00858F
   jsr Sub_008A0E
   jsr Sub_00A931
@@ -2312,7 +2317,7 @@ loc_009333:
   lda #$AA
   sta $0400
   lda #$01
-  sta $1DFC
+  sta SoundPort3
   lda #$40
   sta $1DF5
 loc_00935F:
@@ -2334,7 +2339,7 @@ loc_00937F:
   lda #$20
   jsr Sub_009392
 loc_009389:
-  inc $0100
+  inc GameMode
 loc_00938C:
   lda #$81
   sta NMITIMEN
@@ -2350,22 +2355,24 @@ Sub_009392:
   stz TSW
   rts
 
-loc_0093A4:
+
+GameMode_01:
   dec $1DF5
   bne loc_0093AF
-  jsr Sub_00B828
+  jsr UnpackPlayerGraphics
 loc_0093AC:
-  inc $0100
+  inc GameMode
 loc_0093AF:
   rts
 
-loc_0093B0:
+
+GameMode_06:
   jsr Sub_009A09
   jsr Sub_009C58
   beq loc_0093C3
   lda #$EC
   jsr Sub_0093D5
-  inc $0100
+  inc GameMode
   jmp loc_009C34
 loc_0093C3:
   dec $1DF5
@@ -2395,13 +2402,14 @@ Data_0093ED:
 
 Data_0093F5:
   .byte $03,$AB,$AB,$75,$0F,$AB,$78,$75
-loc_0093FD:
+
+GameMode_19:
   jsr Sub_00858F
   jsr Sub_00A144
   jsr Sub_008A0E
   ldx $13C6
   lda #$18
-  sta $1931
+  sta Tileset
   lda #$14
   sta $192B
   lda Sub_0093D8+13,x
@@ -2417,15 +2425,15 @@ loc_0093FD:
   lda #$7E
   sta $12
   jsr Sub_008567
-  jsr Sub_00814D
+  jsr UploadCreditsMusic
   jsl f:Sub_0C93DD
   jsr Sub_0091F5
-  inc $1931
+  inc Tileset
   inc $192B
   bra loc_00946C
 loc_009447:
   lda #$15
-  sta $1DFB
+  sta MusicPort
   lda Data_0093F5,x
   sta $12
   jsr Sub_008567
@@ -2436,9 +2444,9 @@ loc_009447:
 .a16
 .i8
   lda #$0090
-  sta $94
+  sta PlayerX
   lda #$0058
-  sta $96
+  sta PlayerY
   sep #$20
 .a8
 .i8
@@ -2449,7 +2457,7 @@ loc_00946C:
   jsr Sub_0091C4
   ldx #$0B
 loc_009477:
-  stz $1A,x
+  stz Layer1X,x
   dex
   bpl loc_009477
   lda #$20
@@ -2461,16 +2469,17 @@ loc_009477:
   ldx #$17
   ldy #$00
   jsr Sub_0095B7
-loc_009492:
+
+GameMode_1B:
   jsl f:$7F8000
   lda $13C6
   cmp #$08
   beq loc_0094EC
-  lda $17
+  lda PadHeldB
   and #$00
   cmp #$30
   bne loc_0094BE
-  lda $15
+  lda PadHeldA
   and #$08
   beq loc_0094B8
   lda $13C6
@@ -2482,7 +2491,7 @@ loc_0094B5:
   sta $13C6
 loc_0094B8:
   lda #$18
-  sta $0100
+  sta GameMode
   rts
 
 loc_0094BE:
@@ -2490,14 +2499,14 @@ loc_0094BE:
   rep #$20
 .a16
 .i8
-  lda $1A
+  lda Layer1X
   pha
-  lda $1C
+  lda Layer1Y
   pha
-  lda $1E
-  sta $1A
-  lda $20
-  sta $1C
+  lda Layer2X
+  sta Layer1X
+  lda Layer2Y
+  sta Layer1Y
   sep #$20
 .a8
 .i8
@@ -2506,14 +2515,14 @@ loc_0094BE:
 .a16
 .i8
   pla
-  sta $1C
+  sta Layer1Y
   pla
-  sta $1A
+  sta Layer1X
   sep #$20
 .a8
 .i8
   lda #$0C
-  sta $71
+  sta PlayerState
   jsr Sub_00C41E
   jmp Sub_008485
 loc_0094EC:
@@ -2522,7 +2531,7 @@ loc_0094EC:
 
 Sub_0094F3:
   ldy #$2F
-  jsl f:Sub_00B9C9
+  jsl f:UnpackGraphicsFile
   lda #$80
   sta VMAIN
   rep #$30
@@ -2543,32 +2552,36 @@ loc_009509:
 .i8
   rts
 
-loc_009518:
+
+GameMode_1D:
   inc $13C6
   lda #$28
   ldy #$01
   jsr Sub_009664
-  dec $0100
+  dec GameMode
   lda #$16
   sta $192B
-  jsr Sub_00A53A
-  dec $0100
+  jsr GameMode_12
+  dec GameMode
   jsr Sub_009312
   jsr Sub_00858F
   jsr Sub_00A931
   jsl f:Sub_0CA37C
   jsr Sub_0095B3
-loc_009540:
+
+GameMode_1F:
   jsl f:$7F8000
   jsl f:Sub_0C939A
-  inc $14
+  inc EffectFrame
   jsl f:Sub_05B609
   jmp Sub_008485
-loc_009551:
+
+GameMode_21:
   jsl f:Sub_0C93AD
   rts
 
-loc_009556:
+
+GameMode_23:
   jsr Sub_00858F
   jsr Sub_00A144
   jsr Sub_008A0E
@@ -2606,7 +2619,7 @@ loc_0095A7:
   jsr Sub_0091C4
   jsr Sub_009247
   jsr Sub_008567
-  jsr Sub_0095C1
+  jsr GameMode_25
 
 Sub_0095B3:
   ldx #$15
@@ -2618,13 +2631,14 @@ Sub_0095B7:
   sta $3E
   jmp loc_00937F
 
-Sub_0095C1:
+GameMode_25:
   stz $0D84
   jsr Sub_009282
   jsl f:$7F8000
   jsl f:Sub_0C93A5
   jmp Sub_008485
-loc_0095D2:
+
+GameMode_27:
   jsr Sub_00858F
   jsr Sub_00A144
   jsr Sub_008A0E
@@ -2656,10 +2670,12 @@ loc_0095F5:
   ldx #$14
   ldy #$00
   jmp Sub_0095B7
-loc_009622:
+
+GameMode_29:
   rts
 
-loc_009623:
+
+GameMode_10:
   jsr Sub_00858F
   lda $1425
   bne loc_00963D
@@ -2674,7 +2690,8 @@ loc_00963D:
   jsr Sub_009146
 loc_009640:
   jmp loc_00935F
-loc_009643:
+
+GameMode_03:
   stz NMITIMEN
   jsr Sub_0089E3
   ldx #$07
@@ -2685,9 +2702,9 @@ loc_00964D:
   bpl loc_00964D
   lda $0109
   bne loc_009660
-  jsr Sub_008108
+  jsr UploadMapMusic
   lda #$01
-  sta $1DFB
+  sta MusicPort
 loc_009660:
   lda #$EB
   ldy #$00
@@ -2695,7 +2712,8 @@ loc_009660:
 Sub_009664:
   sta $0109
   sty $1F11
-loc_00966A:
+
+GameMode_11:
   stz NMITIMEN
   jsr Sub_00F5CD
   lda $141A
@@ -2705,17 +2723,17 @@ loc_00966A:
   jsl f:Sub_04DC0B
 loc_00967E:
   stz $13D5
-  stz $13D9
+  stz MapProcess
   lda #$50
   sta $13D6
   jsl f:Sub_05D796
   ldx #$07
 loc_00968F:
-  lda $1A,x
+  lda Layer1X,x
   sta $1462,x
   dex
   bpl loc_00968F
-  jsr Sub_00812B
+  jsr UploadLevelMusic
   jsr Sub_00A5D3
   lda #$20
   sta $5E
@@ -2738,25 +2756,27 @@ loc_0096BD:
   bne loc_0096CD
   lda #$16
 loc_0096CD:
-  sta $1DFB
+  sta MusicPort
 loc_0096D0:
   and #$BF
   sta $0DDA
 loc_0096D5:
   stz $0DAE
   stz $0DAF
-  inc $0100
+  inc GameMode
   jmp loc_00938C
 
 Sub_0096E1:
   jsr Sub_008FDA
   rtl
 
-loc_0096E5:
+
+GameMode_16:
   jsr Sub_00858F
   jsr Sub_00A7CB
   jmp loc_00935F
-loc_0096EE:
+
+GameMode_17:
   jsl f:$7F8000
   lda $143C
   bne loc_009720
@@ -2764,7 +2784,7 @@ loc_0096EE:
   bne loc_009723
   lda $0DBE
   bpl loc_00971D
-  stz $0DC1
+  stz HasYoshi
   lda $0DB4
   ora $0DB5
   bpl loc_00971D
@@ -2820,7 +2840,7 @@ Sub_009751:
   stz $1888
   jsr Sub_00858F
   lda #$FF
-  sta $1931
+  sta Tileset
   jsl f:Sub_03D958
   bit $0D9B
   bvc loc_009796
@@ -2838,7 +2858,7 @@ loc_009786:
   sta $3F
   lda #$12
 loc_009791:
-  dec $1931
+  dec Tileset
   bra loc_0097D2
 loc_009796:
   jsr Sub_00AD77
@@ -2849,13 +2869,13 @@ loc_009796:
 .a16
 .i8
   lda #$0050
-  sta $94
+  sta PlayerX
   lda #$FFD0
-  sta $96
-  stz $1A
+  sta PlayerY
+  stz Layer1X
   stz $1462
   lda #$FF90
-  sta $1C
+  sta Layer1Y
   sta $1464
   lda #$0080
   sta $2A
@@ -2889,8 +2909,8 @@ loc_0097D2:
 Sub_0097F5:
   jsl f:Sub_00E25D
   jsr Sub_00A291
-  jsr Sub_00C533
-  stz $7D
+  jsr RunPlayerState
+  stz PlayerYSpeed
   jsl f:Sub_01808C
   jsl f:$7F8000
   rts
@@ -2917,7 +2937,7 @@ Sub_00983E:
   lda $0D9B
   lsr a
   bcs loc_009876
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
   and #$06
@@ -2984,10 +3004,10 @@ Sub_0098BA:
 .a16
 .i8
   lda #$0020
-  sta $94
-  stz $1A
+  sta PlayerX
+  stz Layer1X
   stz $1462
-  stz $1C
+  stz Layer1Y
   stz $1464
   lda #$0080
   sta $2A
@@ -3092,7 +3112,7 @@ loc_00999C:
   ldx #$B0
   lda #$90
 loc_0099AC:
-  sta $96
+  sta PlayerY
   jsr Sub_0099B4
   jmp loc_009218
 
@@ -3159,10 +3179,11 @@ loc_009A1C:
   sta $0DA0
   rts
 
-loc_009A20:
+
+GameMode_04:
   jsr Sub_009A09
-  jsr Sub_00A53A
-  stz $0F31
+  jsr GameMode_12
+  stz TimerHundreds
   jsr Sub_00858F
   lda #$03
   sta $12
@@ -3196,34 +3217,34 @@ Sub_009A65:
   inc $1B91
   jsr Sub_009E20
   ldx $1B92
-  lda $16
+  lda PadPressedA
   and #$90
   bne loc_009A78
-  lda $18
+  lda PadPressedB
   bpl loc_009A7F
 loc_009A78:
   lda #$01
-  sta $1DFC
+  sta SoundPort3
   bra Sub_009AA6
 loc_009A7F:
   pla
   pla
-  lda $16
+  lda PadPressedA
   and #$20
   lsr a
   lsr a
   lsr a
-  ora $16
+  ora PadPressedA
   and #$0C
   beq loc_009AAB
   ldy #$06
-  sty $1DFC
+  sty SoundPort3
   stz $1B91
   lsr a
   lsr a
   tay
   txa
-  adc loc_009A20+60,y
+  adc GameMode_04+60,y
   bpl loc_009AA2
   lda $8A
   dec a
@@ -3241,7 +3262,8 @@ loc_009AAB:
 
 Data_009AAC:
   .byte $04,$02,$01
-loc_009AAF:
+
+GameMode_09:
   rep #$20
 .a16
 .i8
@@ -3250,13 +3272,13 @@ loc_009AAF:
   jsr Sub_009CCA
 .a8
 .i8
-  lda $16
-  ora $18
+  lda PadPressedA
+  ora PadPressedB
   and #$40
   beq loc_009ACD
 loc_009AC1:
-  dec $0100
-  dec $0100
+  dec GameMode
+  dec GameMode
   jsr Sub_009AA6
   jmp loc_009C42
 loc_009ACD:
@@ -3312,7 +3334,7 @@ Sub_009B15:
 
 Sub_009B1D:
   dec a
-  jsl f:Sub_008674
+  jsl f:JumpThroughTable16
 
 JumpTable_009B22:
   .word .loword(loc_009B26)
@@ -3346,9 +3368,9 @@ Sub_009B45:
   jsr Sub_009A65
   txa
   bne loc_009B59
-  stz $1DFC
+  stz SoundPort3
   lda #$05
-  sta $1DF9
+  sta SoundPort0
   jsl f:Sub_009B5E
 loc_009B59:
   jsl f:Sub_009BA8
@@ -3425,7 +3447,8 @@ Data_009BB5:
   .byte $4E,$80,$10,$00,$30,$41,$58,$00,$20,$60,$01,$00,$30,$60,$01,$00
   .byte $30,$60,$01,$00,$30,$60,$01,$00,$30,$60,$01,$00,$30,$41,$1A,$C1
   .byte $30,$00,$30,$FF
-loc_009BF9:
+
+GameMode_07:
   jsr Sub_009A09
   jsr Sub_009C58
   bne loc_009C34
@@ -3446,18 +3469,18 @@ loc_009C17:
 Sub_009C1E:
   ldy #$02
 loc_009C20:
-  sty $0100
+  sty GameMode
   rts
 
 loc_009C24:
   and #$DF
-  sta $15
+  sta PadHeldA
   cmp Sub_009BA8+10,x
   bne loc_009C2F
   and #$9F
 loc_009C2F:
-  sta $16
-  jmp loc_00A178
+  sta PadPressedA
+  jmp GameMode_14
 loc_009C34:
   jsl f:$7F8000
   lda #$04
@@ -3475,10 +3498,10 @@ loc_009C42:
   jmp loc_0093AC
 
 Sub_009C58:
-  lda $17
+  lda PadHeldB
   and #$C0
   bne loc_009C64
-  lda $15
+  lda PadHeldA
   and #$F0
   bne loc_009C64
 loc_009C64:
@@ -3490,7 +3513,8 @@ Data_009C65:
 
 Data_009C68:
   .byte $00,$8F,$1E
-loc_009C6B:
+
+GameMode_08:
   rep #$20
 .a16
 .i8
@@ -3501,7 +3525,7 @@ loc_009C6B:
 .i8
   ldy #$02
   jsr Sub_009A60
-  inc $0100
+  inc GameMode
   cpx #$03
   bne loc_009C89
   stz $0DDE
@@ -3541,7 +3565,7 @@ loc_009CBC:
 .a8
 .i8
   ldy #$12
-  inc $0100
+  inc GameMode
 
 Sub_009CC3:
   sty $12
@@ -3684,14 +3708,15 @@ loc_009D95:
 .i16
   rts
 
-loc_009D98:
+
+GameMode_0A:
 .a8
 .i8
-  lda $16
-  ora $18
+  lda PadPressedA
+  ora PadPressedB
   and #$40
   beq loc_009DA6
-  dec $0100
+  dec GameMode
   jmp loc_009AC1
 loc_009DA6:
   ldy #$04
@@ -3701,7 +3726,7 @@ loc_009DA6:
   jsl f:Sub_04DAAD
 loc_009DB5:
   lda #$80
-  sta $1DFB
+  sta MusicPort
   lda #$FF
   sta $0DB5
   ldx $0DB2
@@ -3711,9 +3736,9 @@ loc_009DC4:
   dex
   bpl loc_009DC4
   sta $0DBE
-  stz $0DBF
-  stz $0DC1
-  stz $19
+  stz Coins
+  stz HasYoshi
+  stz Powerup
   stz $0DC2
   stz $13C9
   rep #$20
@@ -3721,7 +3746,7 @@ loc_009DC4:
 .i8
   stz $0DB6
   stz $0DB8
-  stz $0DBA
+  stz MapYoshiColour
   stz $0DC2
   stz $0F48
   stz $0F34
@@ -3732,7 +3757,7 @@ loc_009DC4:
   stz $0F36
   stz $0F39
   stz $0DD5
-  stz $0DB3
+  stz CurrentPlayer
 loc_009E00:
   jsr Sub_009EC7
   ldy #$0B
@@ -3851,7 +3876,8 @@ Data_009ECF:
 
 Data_009ED1:
   .byte $0F,$00,$00,$F0
-loc_009ED5:
+
+GameMode_0F:
   dec $0DB1
   bpl loc_009F0C
   jsr Sub_009EC7
@@ -3869,7 +3895,7 @@ loc_009EEA:
   bne loc_009F04
 
 Sub_009EF9:
-  inc $0100
+  inc GameMode
   lda $0DAF
   eor #$01
   sta $0DAF
@@ -3880,14 +3906,16 @@ loc_009F04:
 loc_009F0C:
   rts
 
-loc_009F0D:
+
+GameMode_02:
   dec $0DB1
   bpl loc_009F0C
   jsr Sub_009EC7
 loc_009F15:
   ldy $0DAF
   bra loc_009EEA
-loc_009F1A:
+
+GameMode_28:
   dec $0DB1
   bpl loc_009F0C
   lda #$08
@@ -3900,10 +3928,10 @@ Data_009F26:
   .byte $80,$01,$02,$80,$01,$02,$80,$01,$02,$81,$01,$02,$81,$01,$02,$80
 
 Sub_009F56:
-  lda $1931
+  lda Tileset
   asl a
   clc
-  adc $1931
+  adc Tileset
   sta $00
   lda $1BE3
   beq loc_009FB0
@@ -3930,7 +3958,7 @@ loc_009F88:
   asl a
   bmi loc_009FB0
   beq loc_009FA5
-  lda $1931
+  lda Tileset
   cmp #$01
   beq loc_009F98
   cmp #$03
@@ -3939,7 +3967,7 @@ loc_009F98:
   rep #$20
 .a16
 .i8
-  lda $1A
+  lda Layer1X
   lsr a
   sta $22
   sep #$20
@@ -4018,7 +4046,8 @@ Data_00A009:
 
 Data_00A017:
   .byte $00,$00,$D8,$FF,$80,$00,$28,$01,$D8,$FF,$80,$00,$28,$01
-loc_00A025:
+
+GameMode_0C:
   jsr Sub_009312
   lda $1B9C
   beq loc_00A031
@@ -4033,28 +4062,28 @@ loc_00A031:
   lda #$F0
   sta $0DB0
   lda #$10
-  sta $0100
+  sta GameMode
   jmp loc_00938C
 loc_00A04E:
   jsr Sub_00858F
-  jsr Sub_008108
+  jsr UploadMapMusic
   jsr Sub_008A0E
   stz $0DDA
-  ldx $0DB3
+  ldx CurrentPlayer
   lda $0DBE
   bpl loc_00A065
   inc $1B87
 loc_00A065:
   sta $0DB4,x
-  lda $19
+  lda Powerup
   sta $0DB8,x
-  lda $0DBF
+  lda Coins
   sta $0DB6,x
-  lda $0DC1
+  lda HasYoshi
   beq loc_00A07B
   lda $13C7
 loc_00A07B:
-  sta $0DBA,x
+  sta MapYoshiColour,x
   lda $0DC2
   sta $0DBC,x
   lda #$03
@@ -4090,7 +4119,7 @@ loc_00A0B9:
   stx TMW
   sty TSW
   jsl f:Sub_04DC0B
-  ldx $0DB3
+  ldx CurrentPlayer
   lda $1F11,x
   asl a
   tax
@@ -4098,17 +4127,17 @@ loc_00A0B9:
 .a16
 .i8
   lda Data_00A009,x
-  sta $1A
-  sta $1E
+  sta Layer1X
+  sta Layer2X
   lda Data_00A017,x
-  sta $1C
-  sta $20
+  sta Layer1Y
+  sta Layer2Y
   sep #$20
 .a8
 .i8
   jsr Sub_00A978
   ldy #$14
-  jsl f:Sub_00B9C9
+  jsl f:UnpackGraphicsFile
   jsr Sub_00ACC3
   jsr Sub_0091C4
   lda #$06
@@ -4122,7 +4151,7 @@ loc_00A0B9:
   sta $3F
   jsr Sub_008485
   jsr Sub_008567
-  stz $13D9
+  stz MapProcess
   jsr Sub_009EC7
   lda #$02
   sta $0D9B
@@ -4149,7 +4178,7 @@ Sub_00A133:
   ldx #$008C
 loc_00A138:
   lda $1F49,x
-  sta $1EA2,x
+  sta LevelFlags,x
   dex
   bpl loc_00A138
   sep #$10
@@ -4165,7 +4194,7 @@ Sub_00A144:
   sep #$20
   ldx #$00BD
 loc_00A14B:
-  stz $1A,x
+  stz Layer1X,x
   dex
   bpl loc_00A14B
   ldx #$07CE
@@ -4178,9 +4207,10 @@ loc_00A153:
 .i8
   rts
 
-loc_00A15C:
+
+GameMode_0E:
   jsr Sub_009A09
-  inc $14
+  inc EffectFrame
   jsl f:$7F8000
   jsl f:Sub_048241
   jmp Sub_008485
@@ -4190,7 +4220,8 @@ Data_00A16C:
 
 Data_00A170:
   .byte $FF,$00,$00,$00,$12,$22,$12,$02
-loc_00A178:
+
+GameMode_14:
   lda $1426
   beq loc_00A182
   jsl f:Sub_05ACB5
@@ -4208,53 +4239,62 @@ loc_00A182:
   bcs loc_00A19E
   jsr Sub_00C9D1
   lda #$0D
-  sta $71
+  sta PlayerState
 loc_00A19E:
-  ora $71
+  ora PlayerState
   ora $1493
   beq loc_00A1AF
   lda #$04
-  trb $15
+  trb PadHeldA
   lda #$40
-  trb $16
-  trb $18
+  trb PadPressedA
+  trb PadPressedB
 loc_00A1AF:
   lda $13D3
   beq loc_00A1B9
   dec $13D3
   bra loc_00A1E0
 loc_00A1B9:
-  lda $16
+  lda PadPressedA
   and #$10
   beq loc_00A1E0
   lda $1493
   bne loc_00A1E0
-  lda $71
+  lda PlayerState
   cmp #$09
   bcs loc_00A1E0
   lda #$3C
   sta $13D3
   ldy #$12
-  lda $13D4
+  lda Paused
   eor #$01
-  sta $13D4
+  sta Paused
   beq loc_00A1DD
   ldy #$11
 loc_00A1DD:
-  sty $1DF9
+  sty SoundPort0
 loc_00A1E0:
-  lda $13D4
+  lda Paused
   beq loc_00A228
   bra loc_00A1F9
-; 00A1E7: no direct reference found
-  .byte $2C,$A7,$0D,$70,$0B,$AD,$A3,$0D,$10,$08,$A5,$13,$29,$0F,$D0,$02
-  .byte $80,$2F
+
+; UNREACHABLE. Skipped by the BRA above. While paused, controller 2 would hold B for one frame in sixteen, or press Y to step a single frame.
+Dead_FrameAdvance:
+  bit $0DA7
+  bvs loc_00A1F7
+  lda $0DA3
+  bpl loc_00A1F9
+  lda FrameCounter
+  and #$0F
+  bne loc_00A1F9
+loc_00A1F7:
+  bra loc_00A228
 loc_00A1F9:
-  lda $15
+  lda PadHeldA
   and #$20
   beq loc_00A227
-  ldy $13BF
-  lda $1EA2,y
+  ldy LevelIndex
+  lda LevelFlags,y
   bpl loc_00A227
   lda $0DD5
   beq loc_00A20E
@@ -4262,13 +4302,20 @@ loc_00A1F9:
 loc_00A20E:
   lda #$80
   bra loc_00A21C
-; 00A212: no direct reference found
-  .byte $A9,$01,$24,$15,$10,$01,$1A,$8D,$CE,$13
+
+; UNREACHABLE. Skipped by the BRA above. Start+Select would clear the level: plain exit normally, secret exit with A or B held (value goes to $13CE).
+Dead_ExitAsBeaten:
+  lda #$01
+  bit PadHeldA
+  bpl loc_00A219
+  inc a
+loc_00A219:
+  sta $13CE
 loc_00A21C:
   sta $0DD5
   inc $1DE9
   lda #$0B
-  sta $0100
+  sta GameMode
 loc_00A227:
   rts
 
@@ -4284,7 +4331,7 @@ loc_00A233:
   jsl f:Sub_0586F1
   jsl f:Sub_05B609
 loc_00A247:
-  lda $1C
+  lda Layer1Y
   pha
   lda $1D
   pha
@@ -4298,8 +4345,8 @@ loc_00A247:
   lda Data_00A16C,y
   sta $1888
   clc
-  adc $1C
-  sta $1C
+  adc Layer1Y
+  sta Layer1Y
   lda Data_00A170,y
   sta $1889
   adc $1D
@@ -4314,16 +4361,16 @@ loc_00A273:
   pla
   sta $1D
   pla
-  sta $1C
+  sta Layer1Y
   jmp Sub_008485
 
 Sub_00A291:
   rep #$20
 .a16
 .i8
-  lda $94
+  lda PlayerX
   sta $D1
-  lda $96
+  lda PlayerY
   sta $D3
   sep #$20
 .a8
@@ -4462,7 +4509,7 @@ Sub_00A3BA:
   stz $00
 loc_00A3BC:
   sta CGADD
-  lda $14
+  lda EffectFrame
   and #$1C
   lsr a
   adc $00
@@ -4594,7 +4641,7 @@ Sub_00A481:
   sep #$10
 .a8
 .i8
-  lda $13D9
+  lda MapProcess
   cmp #$0A
   beq loc_00A480
   lda #$6D
@@ -4672,7 +4719,7 @@ Sub_00A532:
   rtl
 
 
-Sub_00A53A:
+GameMode_12:
   jsr Sub_00858F
   jsr Sub_00F5CD
   stz $143A
@@ -4715,12 +4762,12 @@ loc_00A56D:
 
 Sub_00A597:
   lda #$E7
-  trb $14
+  trb EffectFrame
 loc_00A59B:
   jsl f:Sub_05B609
   jsr Sub_00A32E
-  inc $14
-  lda $14
+  inc EffectFrame
+  lda EffectFrame
   and #$07
   bne loc_00A59B
   rts
@@ -4772,7 +4819,7 @@ loc_00A614:
   bne loc_00A614
   ldx #$37
 loc_00A61B:
-  stz $13D9,x
+  stz MapProcess,x
   dex
   bne loc_00A61B
   asl $13CB
@@ -4781,7 +4828,7 @@ loc_00A61B:
   stz $1495
   stz $1419
   ldy #$01
-  ldx $1931
+  ldx Tileset
   cpx #$10
   bcs loc_00A66A
   lda Data_00A5C3,x
@@ -4801,17 +4848,17 @@ loc_00A654:
   sty $89
   ldx #$0A
   ldy #$00
-  lda $0DC1
+  lda HasYoshi
   beq Sub_00A665
   ldy #$0F
 
 Sub_00A665:
-  stx $71
+  stx PlayerState
   sty $88
   rts
 
 loc_00A66A:
-  lda $1C
+  lda Layer1Y
   cmp #$C0
   beq loc_00A673
   inc $13F1
@@ -4825,16 +4872,16 @@ loc_00A67E:
   sty $76
   lda #$24
   sta $72
-  stz $9D
+  stz FreezeSprites
   lda $1434
   beq loc_00A6A2
   lda $0DDA
   ora #$7F
   sta $0DDA
-  lda $94
+  lda PlayerX
   ora #$04
   sta $1436
-  lda $96
+  lda PlayerY
   clc
   adc #$10
   sta $1438
@@ -4842,11 +4889,11 @@ loc_00A6A2:
   lda $1B95
   beq loc_00A6B3
   lda #$08
-  sta $71
+  sta PlayerState
   lda #$A0
-  sta $96
+  sta PlayerY
   lda #$90
-  sta $7D
+  sta PlayerYSpeed
 loc_00A6B3:
   rts
 
@@ -4859,9 +4906,9 @@ loc_00A6B4:
   lda #$FF
   sta $1419
   lda #$08
-  tsb $94
+  tsb PlayerX
   lda #$02
-  tsb $96
+  tsb PlayerY
   ldx #$07
   ldy #$20
   bra Sub_00A665
@@ -4885,19 +4932,19 @@ loc_00A6DE:
   cpy #$06
   bcc loc_00A706
   lda #$08
-  tsb $94
+  tsb PlayerX
   ldx #$06
   cpy #$07
   ldy #$1E
 loc_00A6FE:
   bcc loc_00A708
   ldy #$0F
-  lda $19
+  lda Powerup
   beq loc_00A708
 loc_00A706:
   ldy #$1C
 loc_00A708:
-  sty $7D
+  sty PlayerYSpeed
   jsr Sub_00A665
   lda $187A
   beq loc_00A733
@@ -4912,14 +4959,14 @@ loc_00A708:
   rep #$20
 .a16
 .i8
-  lda $94
+  lda PlayerX
   clc
   adc loc_00A59B+12,x
-  sta $94
-  lda $96
+  sta PlayerX
+  lda PlayerY
   clc
   adc Data_00A5AF,x
-  sta $96
+  sta PlayerY
   sep #$20
 loc_00A733:
 .a8
@@ -4935,12 +4982,12 @@ Sub_00A734:
   beq loc_00A757
   dey
   bne loc_00A745
-  lda $20
+  lda Layer2Y
   sec
-  sbc $1C
+  sbc Layer1Y
   bra loc_00A754
 loc_00A745:
-  lda $1C
+  lda Layer1Y
   lsr a
   dey
   beq loc_00A74D
@@ -4950,7 +4997,7 @@ loc_00A74D:
   eor #$FFFF
   inc a
   clc
-  adc $20
+  adc Layer2Y
 loc_00A754:
   sta $1417
 loc_00A757:
@@ -5009,7 +5056,7 @@ Sub_00A760:
 
 Sub_00A7CB:
   ldy #$0F
-  jsl f:Sub_00B9C9
+  jsl f:UnpackGraphicsFile
   lda $1425
   rep #$30
 .a16
@@ -5048,7 +5095,7 @@ loc_00A7F8:
 .a8
 .i8
   ldy #$00
-  jsl f:Sub_00B9C9
+  jsl f:UnpackGraphicsFile
   rep #$30
 .a16
 .i16
@@ -5123,7 +5170,7 @@ Sub_00A931:
 loc_00A941:
   lda $0E
   tay
-  jsl f:Sub_00B9C9
+  jsl f:UnpackGraphicsFile
   rep #$30
 .a16
 .i16
@@ -5191,11 +5238,11 @@ loc_00A9AF:
   sta $0101,x
   dex
   bpl loc_00A9AF
-  lda $1931
+  lda Tileset
   cmp #$FE
   bcs loc_00A9F9
   ldx #$03
-  lda $1931
+  lda Tileset
   asl a
   asl a
   tay
@@ -5242,20 +5289,20 @@ loc_00AA02:
 
 
 Sub_00AA09:
-  jsl f:Sub_00B9C9
+  jsl f:UnpackGraphicsFile
   cpy #$01
   bne loc_00AA1E
   lda $1EEB
   bpl loc_00AA1E
   ldy #$31
-  jsl f:Sub_00B9C9
+  jsl f:UnpackGraphicsFile
   ldy #$01
 loc_00AA1E:
   rep #$20
 .a16
 .i8
   lda #$0000
-  ldx $1931
+  ldx Tileset
   cpx #$11
   bcc loc_00AA2E
   cpy #$08
@@ -5373,7 +5420,7 @@ loc_00AAC1:
 
 Sub_00AAE0:
   ldy #$27
-  jsl f:Sub_00B9C9
+  jsl f:UnpackGraphicsFile
   rep #$10
 .a8
 .i16
@@ -5622,7 +5669,7 @@ Sub_00ACC3:
   ldy #$B6D2
 loc_00ACD0:
   sty $00
-  lda $1931
+  lda Tileset
   and #$000F
   dec a
   tay
@@ -5814,7 +5861,7 @@ Data_00AE95:
 
 Sub_00AEB5:
   ldy $1493
-  lda $13
+  lda FrameCounter
   lsr a
   bcc loc_00AEC3
   dey
@@ -5830,7 +5877,7 @@ loc_00AEC3:
   jsl f:Sub_05CAFF
 
 Sub_00AED3:
-  lda $13
+  lda FrameCounter
   and #$03
   bne loc_00AF40
   lda $1495
@@ -6041,9 +6088,8 @@ loc_00B00B:
 loc_00B02E:
   rts
 
-; 00B02F: no direct reference found
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF
+
+  .res 17,$FF  ; free space
 
 Data_00B040:
   .byte $9F,$5B,$FB,$6F,$80,$5D,$00,$00,$22,$1D,$C3,$24,$93,$73,$FF,$7F
@@ -6202,7 +6248,7 @@ Data_00B6C6:
   .byte $F0,$69,$B2,$66,$D5,$67,$2C,$41,$D5,$3A,$9C,$5B,$C0,$BF,$08,$00
   .byte $80,$08
 
-Sub_00B828:
+UnpackPlayerGraphics:
   rep #$10
 .a8
 .i16
@@ -6214,7 +6260,7 @@ Sub_00B828:
   sty $00
   lda #$7E
   sta $02
-  jsr Sub_00B87E
+  jsr Unpack
 .a8
 .i8
   lda #$7E
@@ -6253,7 +6299,8 @@ loc_00B877:
   sta $8A
   sep #$20
 
-Sub_00B87E:
+; LZ decompressor: source [$8A], destination [$00]. Commands: copy, byte fill, word fill, increasing fill, back-reference.
+Unpack:
 .a8
 .i8
   rep #$10
@@ -6261,7 +6308,7 @@ Sub_00B87E:
 .i16
   ldy #$0000
 loc_00B883:
-  jsr Sub_00B924
+  jsr UnpackReadByte
   cmp #$FF
   bne loc_00B88D
   sep #$10
@@ -6295,7 +6342,7 @@ loc_00B89F:
   lda $8F
   and #$03
   xba
-  jsr Sub_00B924
+  jsr UnpackReadByte
   rep #$20
 loc_00B8B1:
 .a16
@@ -6312,7 +6359,7 @@ loc_00B8B1:
   bpl loc_00B8DF
   asl a
   bpl loc_00B8EC
-  jsr Sub_00B924
+  jsr UnpackReadByte
   ldx $8D
 loc_00B8C6:
   sta [$00],y
@@ -6322,7 +6369,7 @@ loc_00B8C6:
   bne loc_00B8C6
   jmp loc_00B883
 loc_00B8D0:
-  jsr Sub_00B924
+  jsr UnpackReadByte
   sta [$00],y
   iny
   ldx $8D
@@ -6331,7 +6378,7 @@ loc_00B8D0:
   bne loc_00B8D0
   bra loc_00B883
 loc_00B8DF:
-  jsr Sub_00B924
+  jsr UnpackReadByte
   ldx $8D
 loc_00B8E4:
   sta [$00],y
@@ -6340,9 +6387,9 @@ loc_00B8E4:
   bne loc_00B8E4
   bra loc_00B883
 loc_00B8EC:
-  jsr Sub_00B924
+  jsr UnpackReadByte
   xba
-  jsr Sub_00B924
+  jsr UnpackReadByte
   ldx $8D
 loc_00B8F5:
   xba
@@ -6358,9 +6405,9 @@ loc_00B8F5:
 loc_00B903:
   jmp loc_00B883
 loc_00B906:
-  jsr Sub_00B924
+  jsr UnpackReadByte
   xba
-  jsr Sub_00B924
+  jsr UnpackReadByte
   xba
   tax
 loc_00B90F:
@@ -6382,7 +6429,8 @@ loc_00B90F:
   bne loc_00B90F
   jmp loc_00B883
 
-Sub_00B924:
+; Next compressed byte, stepping to the following bank at $FFFF.
+UnpackReadByte:
   lda [$8A]
   ldx $8A
   inx
@@ -6412,7 +6460,8 @@ Data_00B997:
   .byte $0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B
   .byte $0B,$0B
 
-Sub_00B9C9:
+; Unpack graphics file Y to $7EAD00.
+UnpackGraphicsFile:
 .a8
 .i8
   phb
@@ -6431,14 +6480,13 @@ Sub_00B9C9:
   sta $01
   lda #$7E
   sta $02
-  jsr Sub_00B87E
+  jsr Unpack
   ply
   plb
   rtl
 
-; 00B9EE: no direct reference found
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF
+
+  .res 18,$FF  ; free space
 
 Data_00BA00:
   .byte $00,$B0,$60,$10,$C0,$70,$20,$D0,$80,$30,$E0,$90,$40,$F0,$A0,$50
@@ -6598,17 +6646,17 @@ loc_00BE8C:
   asl a
   tax
   lda f:Data_00BE48,x
-  sta $65
+  sta Layer1Ptr
   lda f:Data_00BE49,x
   sta $66
   stz $67
-  lda $1925
+  lda LevelMode
   asl a
   tay
-  lda [$65],y
+  lda [Layer1Ptr],y
   sta $04
   iny
-  lda [$65],y
+  lda [Layer1Ptr],y
   sta $05
   stz $06
   lda $9B
@@ -6678,32 +6726,32 @@ loc_00BEF7:
   lda $09
   and #$0001
   bne loc_00BF3B
-  lda $1A
+  lda Layer1X
   sec
   sbc #$0080
   tax
-  ldy $1C
+  ldy Layer1Y
   lda $1933
   beq loc_00BF52
-  ldx $1E
-  lda $20
+  ldx Layer2X
+  lda Layer2Y
   sec
   sbc #$0080
   tay
   jmp loc_00BF52
 loc_00BF3B:
-  ldx $1A
-  lda $1C
+  ldx Layer1X
+  lda Layer1Y
   sec
   sbc #$0080
   tay
   lda $1933
   beq loc_00BF52
-  lda $1E
+  lda Layer2X
   sec
   sbc #$0080
   tax
-  ldy $20
+  ldy Layer2Y
 loc_00BF52:
   stx $08
   sty $0A
@@ -6726,7 +6774,7 @@ Sub_00BF5C:
   dec a
   phk
   per Sub_00BF5C+12
-  jml f:Sub_008674
+  jml f:JumpThroughTable16
 ; 00BF69: no direct reference found
   .byte $14,$C0,$17,$C0,$17,$C0,$17,$C0,$17,$C0,$17,$C0,$17,$C0,$17,$C0
   .byte $64,$C0,$64,$C0,$64,$C0,$64,$C0,$64,$C0,$64,$C0,$64,$C0,$64,$C0
@@ -6823,7 +6871,7 @@ loc_00C42C:
   ldy $1434
   beq loc_00C45A
   sty $13FB
-  sty $9D
+  sty FreezeSprites
   ldx $1435
   lda $1433
   cmp Data_00C410,x
@@ -6866,13 +6914,13 @@ loc_00C45C:
 .i8
   lda $1436
   sec
-  sbc $1A
+  sbc Layer1X
   clc
   adc #$04
   sta $00
   lda $1438
   sec
-  sbc $1C
+  sbc Layer1Y
   clc
   adc #$10
   sta $01
@@ -6882,9 +6930,9 @@ loc_00C498:
   beq loc_00C4A0
   jmp loc_00C52F
 loc_00C4A0:
-  lda $9D
+  lda FreezeSprites
   bne loc_00C509
-  inc $14
+  inc EffectFrame
   ldx #$13
 loc_00C4A8:
   lda $1495,x
@@ -6893,7 +6941,7 @@ loc_00C4A8:
 loc_00C4B0:
   dex
   bne loc_00C4A8
-  lda $14
+  lda EffectFrame
   and #$03
   bne loc_00C509
   lda $1425
@@ -6902,12 +6950,12 @@ loc_00C4B0:
   cmp #$44
   bne loc_00C4CA
   ldy #$14
-  sty $1DFB
+  sty MusicPort
 loc_00C4CA:
   cmp #$01
   bne loc_00C4D3
   ldy #$0B
-  sty $0100
+  sty GameMode
 loc_00C4D3:
   ldy $14AD
   cpy $14AE
@@ -6920,14 +6968,14 @@ loc_00C4DE:
   bne loc_00C4EF
   ldy $190C
   bne loc_00C4EF
-  sta $1DFB
+  sta MusicPort
 loc_00C4EF:
   cmp #$FF
   beq loc_00C4FC
   cpy #$1E
   bne loc_00C4FC
   lda #$24
-  sta $1DFC
+  sta SoundPort3
 loc_00C4FC:
   ldx #$06
 loc_00C4FE:
@@ -6938,15 +6986,24 @@ loc_00C506:
   dex
   bne loc_00C4FE
 loc_00C509:
-  jsr Sub_00C533
-  lda $16
+  jsr RunPlayerState
+  lda PadPressedA
   and #$20
   beq loc_00C52F
-  lda $15
+  lda PadHeldA
   and #$08
   bra loc_00C525
-; 00C518: no direct reference found
-  .byte $A5,$19,$1A,$C9,$04,$90,$02,$A9,$00,$85,$19,$80,$0A
+
+; UNREACHABLE. Skipped by the BRA above. Up+Select would step $19 through 0-3.
+Dead_PowerupCycle:
+  lda Powerup
+  inc a
+  cmp #$04
+  bcc loc_00C521
+  lda #$00
+loc_00C521:
+  sta Powerup
+  bra loc_00C52F
 loc_00C525:
   phb
   lda #$02
@@ -6956,36 +7013,38 @@ loc_00C525:
   plb
 loc_00C52F:
   stz $1402
-loc_00C532:
+
+PlayerState_0D:
   rts
 
 
-Sub_00C533:
-  lda $71
-  jsl f:Sub_008674
+RunPlayerState:
+  lda PlayerState
+  jsl f:JumpThroughTable16
 
-JumpTable_00C539:
-  .word .loword(loc_00CC08)
-  .word .loword(loc_00D0C9)
-  .word .loword(loc_00D0E7)
-  .word .loword(loc_00D0FF)
-  .word .loword(loc_00D10F)
-  .word .loword(loc_00D137)
-  .word .loword(loc_00D1A3)
-  .word .loword(loc_00D227)
-  .word .loword(loc_00C79D)
-  .word .loword(loc_00D056)
-  .word .loword(loc_00C810)
-  .word .loword(loc_00C555)
-  .word .loword(loc_00C687)
-  .word .loword(loc_00C532)
-loc_00C555:
+PlayerStateTable:
+  .word .loword(PlayerState_00)
+  .word .loword(PlayerState_01)
+  .word .loword(PlayerState_02)
+  .word .loword(PlayerState_03)
+  .word .loword(PlayerState_04)
+  .word .loword(PlayerState_05)
+  .word .loword(PlayerState_06)
+  .word .loword(PlayerState_07)
+  .word .loword(PlayerState_08)
+  .word .loword(PlayerState_09)
+  .word .loword(PlayerState_0A)
+  .word .loword(PlayerState_0B)
+  .word .loword(PlayerState_0C)
+  .word .loword(PlayerState_0D)
+
+PlayerState_0B:
   stz $13DE
   stz $13ED
   lda $1493
   beq loc_00C56E
   jsl f:Sub_0CAAC6
-  lda $0100
+  lda GameMode
   cmp #$14
   beq loc_00C571
   jmp loc_00C8FB
@@ -7024,28 +7083,29 @@ Data_00C589:
 
 Data_00C67F:
   .byte $01,$00,$10,$A0,$84,$50,$BC,$D8
-loc_00C687:
+
+PlayerState_0C:
   jsr Sub_00F5CD
   stz $13DE
   jsr Sub_00DBCD
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_00C6DF
-  lda $96
+  lda PlayerY
   cmp #$58
   bcs loc_00C6D9
-  ldy $94
+  ldy PlayerX
   cpy #$40
   bcc loc_00C6DF
   cpy #$60
   bcc loc_00C6BC
-  ldy $1C
+  ldy Layer1Y
   beq loc_00C6DF
   clc
-  adc $1C
+  adc Layer1Y
   cmp #$1C
   bmi loc_00C6DF
   sec
-  sbc $1C
+  sbc Layer1Y
   ldx #$D0
   ldy $76
   beq loc_00C6D0
@@ -7055,23 +7115,23 @@ loc_00C6BC:
   cmp #$4C
   bcc loc_00C6DF
   lda #$1B
-  sta $1DFC
+  sta SoundPort3
   inc $143E
   lda #$4C
   ldy #$F4
   ldx #$C0
 loc_00C6CE:
-  sty $7B
+  sty PlayerXSpeed
 loc_00C6D0:
-  stx $7D
+  stx PlayerYSpeed
   ldx #$01
-  stx $1DF9
+  stx SoundPort0
   bra loc_00C6DD
 loc_00C6D9:
   stz $72
   lda #$58
 loc_00C6DD:
-  sta $96
+  sta PlayerY
 loc_00C6DF:
   ldx $13C6
   lda $8F
@@ -7090,7 +7150,7 @@ loc_00C6DF:
   cmp #$2D
   bne loc_00C704
   lda #$1E
-  sta $1DF9
+  sta SoundPort0
 loc_00C704:
   lda Data_00C588,x
   cmp #$FF
@@ -7106,10 +7166,10 @@ loc_00C717:
   tay
   and #$20
   bne loc_00C729
-  sty $15
+  sty PadHeldA
   tya
   and #$BF
-  sta $16
+  sta PadPressedA
   jsr Sub_00CCD9
   bra loc_00C796
 loc_00C729:
@@ -7122,7 +7182,7 @@ loc_00C729:
   lda $1498
   beq loc_00C73D
   lda #$09
-  sta $1DF9
+  sta SoundPort0
 loc_00C73D:
   inc $143E
   bra loc_00C796
@@ -7134,7 +7194,7 @@ loc_00C749:
   dec a
   bne loc_00C756
   lda #$0E
-  sta $1DF9
+  sta SoundPort0
   inc $1446
   bra loc_00C796
 loc_00C756:
@@ -7149,15 +7209,15 @@ loc_00C760:
   lda #$38
   sta $1446
   lda #$07
-  trb $94
+  trb PlayerX
   bra loc_00C796
 loc_00C76E:
   dec a
   bne loc_00C77F
   lda #$09
-  sta $1DFC
+  sta SoundPort3
   lda #$D8
-  sta $7B
+  sta PlayerXSpeed
   inc $143E
   bra loc_00C73D
 loc_00C77F:
@@ -7179,31 +7239,32 @@ loc_00C798:
 
 Data_00C799:
   .byte $C0,$FF,$A0,$00
-loc_00C79D:
+
+PlayerState_08:
   jsr Sub_00F5CD
   lda #$0B
   sta $72
   jsr Sub_00D784
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_00C7AF
   cmp #$90
   bcc loc_00C7B4
 loc_00C7AF:
   sec
   sbc #$0D
-  sta $7D
+  sta PlayerYSpeed
 loc_00C7B4:
   lda #$02
-  ldy $7B
+  ldy PlayerXSpeed
   beq loc_00C7C7
   bmi loc_00C7BE
   lda #$FE
 loc_00C7BE:
   clc
-  adc $7B
-  sta $7B
+  adc PlayerXSpeed
+  sta PlayerXSpeed
   bvc loc_00C7C7
-  stz $7B
+  stz PlayerXSpeed
 loc_00C7C7:
   jsr Sub_00DBCD
   rep #$20
@@ -7216,7 +7277,7 @@ loc_00C7C7:
 .a8
 .i8
   bpl loc_00C7E5
-  stz $71
+  stz PlayerState
   tya
   bne loc_00C7E5
   iny
@@ -7229,9 +7290,10 @@ loc_00C7E5:
   .byte $01,$5F,$00,$30,$08,$30,$00,$20,$40,$01,$00,$30,$01,$80,$FF,$01
   .byte $3F,$00,$30,$20,$01,$80,$06,$00,$3A,$01,$38,$00,$30,$08,$30,$00
   .byte $20,$40,$01,$00,$30,$01,$80,$FF
-loc_00C810:
+
+PlayerState_0A:
   stz $13E2
-  ldx $1931
+  ldx Tileset
   bit Data_00A5C3,x
   bmi loc_00C829
   bvs loc_00C823
@@ -7244,8 +7306,8 @@ loc_00C829:
   jsl f:Sub_02F58A
 loc_00C82D:
   ldx $88
-  lda $16
-  ora $18
+  lda PadPressedA
+  ora PadPressedB
   jsr Sub_00F5CD
   bmi loc_00C89B
   stz $13DE
@@ -7261,17 +7323,17 @@ loc_00C848:
   cmp #$FF
   beq loc_00C89B
   and #$DF
-  sta $15
+  sta PadHeldA
   cmp loc_00C7E5+1,x
   beq loc_00C85C
   ldy #$80
-  sty $18
+  sty PadPressedB
 loc_00C85C:
   asl a
   bpl loc_00C871
   jsr Sub_00F5CD
   ldy #$B0
-  ldx $1931
+  ldx Tileset
   bit Data_00A5C3,x
   bmi loc_00C86E
   ldy #$7F
@@ -7286,16 +7348,16 @@ loc_00C871:
   beq loc_00C881
   lda #$5F
 loc_00C881:
-  ldx $1931
+  ldx Tileset
   bit Data_00A5C3,x
   bvc loc_00C88C
   sec
   sbc #$10
 loc_00C88C:
-  cmp $96
+  cmp PlayerY
   bcs loc_00C898
   inc a
-  sta $96
+  sta PlayerY
   stz $72
   stz $140D
 loc_00C898:
@@ -7303,16 +7365,16 @@ loc_00C898:
 loc_00C89B:
   inc $141D
   lda #$0F
-  sta $0100
+  sta GameMode
   cpx #$11
   bcc Sub_00C8AA
-  inc $0DC1
+  inc HasYoshi
 
 Sub_00C8AA:
   lda #$01
   sta $1B9B
   lda #$03
-  sta $1DFA
+  sta SoundPort1
   rts
 
 loc_00C8B5:
@@ -7340,8 +7402,8 @@ loc_00C8E4:
   jsl f:Sub_05CAFF
 loc_00C8E8:
   ldy #$01
-  sty $9D
-  lda $13
+  sty FreezeSprites
+  lda FrameCounter
   lsr a
   bcc loc_00C90A
   dec $1493
@@ -7368,15 +7430,15 @@ loc_00C90B:
   bcc loc_00C924
   lda #$01
   sta $76
-  sta $15
+  sta PadHeldA
   lda #$05
-  sta $7B
+  sta PlayerXSpeed
 loc_00C924:
   lda $72
   beq loc_00C92B
   jsr Sub_00D70B
 loc_00C92B:
-  lda $7B
+  lda PlayerXSpeed
   bne loc_00C944
   stz $1411
   jsr Sub_00C9DE
@@ -7397,14 +7459,14 @@ loc_00C94F:
   dec $1492
   bne loc_00C961
   lda #$11
-  sta $1DFB
+  sta MusicPort
 loc_00C961:
   rts
 
 loc_00C962:
   jsr Sub_00C9E4
   lda #$01
-  sta $15
+  sta PadHeldA
   jsr Sub_00CCC4
   lda $1433
   bne loc_00C9D0
@@ -7435,7 +7497,7 @@ Sub_00C99E:
   lda $13C6
   beq loc_00C9C5
   ldx #$08
-  lda $13BF
+  lda LevelIndex
   cmp #$13
   bne loc_00C9B2
   inc $0DD5
@@ -7452,7 +7514,7 @@ loc_00C9C0:
   stx $13C6
   ldy #$18
 loc_00C9C5:
-  sty $0100
+  sty GameMode
   inc $1DE9
 
 Sub_00C9CB:
@@ -7519,7 +7581,7 @@ Sub_00CA0D:
   adc #$08
   sta $00
   lda #$18
-  ldy $19
+  ldy Powerup
   beq loc_00CA23
   lda #$10
 loc_00CA23:
@@ -7681,44 +7743,80 @@ Sub_00CBB4:
   ply
   rts
 
-; 00CBFC: no direct reference found
+
+Data_00CBFC:
   .byte $00,$00,$00,$00,$02,$00,$06,$00,$FE,$FF,$FA,$FF
-loc_00CC08:
+
+PlayerState_00:
 .a8
 .i8
-  lda $17
+  lda PadHeldB
   and #$20
   beq loc_00CC21
-  lda $18
+  lda PadPressedB
   cmp #$80
   bne loc_00CC21
-  inc $1E01
-  lda $1E01
+  inc DebugMoveMode
+  lda DebugMoveMode
   cmp #$03
   bcc loc_00CC21
-  stz $1E01
+  stz DebugMoveMode
 loc_00CC21:
-  lda $1E01
+  lda DebugMoveMode
   bra loc_00CC5B
-; 00CC26: no direct reference found
-  .byte $4A,$F0,$2A,$A9,$FF,$8D,$97,$14,$A5,$15,$29,$03,$0A,$0A,$A2,$00
-  .byte $20,$3F,$CC,$A5,$15,$29,$0C,$A2,$02,$24,$15,$50,$02,$09,$02,$A8
-  .byte $C2,$20,$B5,$94,$18,$79,$FC,$CB,$95,$94,$E2,$20,$60,$A9,$70,$8D
-  .byte $E4,$13,$8D,$9F,$14
+
+; UNREACHABLE. Skipped by the BRA above. $1E01=2 moves the player freely (Y held = faster); $1E01=1 keeps the flight timers topped up.
+Dead_FreeMovement:
+  lsr a
+  beq loc_00CC53
+  lda #$FF
+  sta $1497
+  lda PadHeldA
+  and #$03
+  asl a
+  asl a
+  ldx #$00
+  jsr Sub_00CC3F
+  lda PadHeldA
+  and #$0C
+  ldx #$02
+
+Sub_00CC3F:
+  bit PadHeldA
+  bvc loc_00CC45
+  ora #$02
+loc_00CC45:
+  tay
+  rep #$20
+.a16
+.i8
+  lda PlayerX,x
+  clc
+  adc Data_00CBFC,y
+  sta PlayerX,x
+  sep #$20
+.a8
+.i8
+  rts
+
+loc_00CC53:
+  lda #$70
+  sta $13E4
+  sta $149F
 loc_00CC5B:
   lda $1493
   beq loc_00CC63
   jmp loc_00C8B5
 loc_00CC63:
   jsr Sub_00CD7D
-  lda $9D
+  lda FreezeSprites
   bne loc_00CC7F
   stz $13E8
   stz $13DE
   lda $18BD
   beq Sub_00CC80
   dec $18BD
-  stz $7B
+  stz PlayerXSpeed
   lda #$0F
   sta $13E0
 loc_00CC7F:
@@ -7738,9 +7836,9 @@ Sub_00CC80:
 .a16
 .i8
   lda $1436
-  sta $94
+  sta PlayerX
   lda $1438
-  sta $96
+  sta PlayerY
   sep #$20
 .a8
 .i8
@@ -7748,10 +7846,10 @@ Sub_00CC80:
   rep #$20
 .a16
 .i8
-  lda $94
+  lda PlayerX
   sta $1436
   sta $14B4
-  lda $96
+  lda PlayerY
   and #$FFF0
   sta $1438
   sta $14B6
@@ -7766,12 +7864,12 @@ loc_00CCBF:
   bra loc_00CCD6
 
 Sub_00CCC4:
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_00CCD0
   lda $77
   and #$08
   beq loc_00CCD0
-  stz $7D
+  stz PlayerYSpeed
 loc_00CCD0:
   jsr Sub_00DBCD
   jsr Sub_00E8CB
@@ -7796,7 +7894,7 @@ loc_00CCEA:
   and #$1B
   cmp #$1B
   bne loc_00CD19
-  lda $15
+  lda PadHeldA
   and #$0C
   beq loc_00CD19
   ldy $72
@@ -7829,7 +7927,7 @@ loc_00CD2F:
 
 loc_00CD35:
   lda #$42
-  ldx $19
+  ldx Powerup
   beq loc_00CD3D
   lda #$43
 loc_00CD3D:
@@ -7862,7 +7960,7 @@ loc_00CD66:
   lda $141E
   cmp #$01
   bne loc_00CD7C
-  bit $16
+  bit PadPressedA
   bvc loc_00CD7C
   lda #$08
   sta $18DB
@@ -7876,18 +7974,18 @@ Sub_00CD7D:
   beq loc_00CD7C
   ldy $13FE
   lda $13FD
-  sta $9D
+  sta FreezeSprites
   bne loc_00CDEC
   lda $1400
   beq loc_00CD96
   stz $13FE
   bra loc_00CDE8
 loc_00CD96:
-  lda $17
+  lda PadHeldB
   and #$CF
-  ora $15
+  ora PadHeldA
   bne loc_00CDE9
-  lda $17
+  lda PadHeldB
   and #$30
   beq loc_00CDE9
   cmp #$30
@@ -7923,13 +8021,13 @@ loc_00CDD3:
 .i8
   xba
   and #$FF00
-  cmp $1A
+  cmp Layer1X
   sep #$20
 .a8
 .i8
   beq loc_00CDE4
   ldy #$0E
-  sty $1DFC
+  sty SoundPort3
 loc_00CDE4:
   txa
   sta $13FE
@@ -7987,7 +8085,7 @@ Sub_00CE51:
   lda $72
   beq loc_00CE7E
   ldy #$04
-  bit $7D
+  bit PlayerYSpeed
   bpl loc_00CE6D
   cmp #$0C
   beq loc_00CE9D
@@ -8006,7 +8104,7 @@ loc_00CE76:
   ldx #$07
   bra loc_00CEAA
 loc_00CE7E:
-  lda $7B
+  lda PlayerXSpeed
   bne loc_00CE90
   ldy #$08
 loc_00CE84:
@@ -8050,25 +8148,25 @@ loc_00CEB6:
   ora $14A6
   beq loc_00CEEE
   stz $73
-  lda $14
+  lda EffectFrame
   and #$06
   tax
   tay
   lda $72
   beq loc_00CECF
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_00CECF
   iny
 loc_00CECF:
   lda Data_00CE49,y
   sta $13DF
-  lda $19
+  lda Powerup
   beq loc_00CEDA
   inx
 loc_00CEDA:
   lda Data_00CE41,x
   sta $76
-  ldy $19
+  ldy Powerup
   cpy #$02
   bne loc_00CEE8
   jsr Sub_00CFE4
@@ -8134,7 +8232,7 @@ loc_00CF57:
   bne loc_00CFBA
 
 Sub_00CF5C:
-  lda $7B
+  lda PlayerXSpeed
   bpl loc_00CF63
   eor #$FF
   inc a
@@ -8142,7 +8240,7 @@ loc_00CF63:
   tax
   bne loc_00CF74
   xba
-  lda $15
+  lda PadHeldA
   and #$08
   beq loc_00CFA2
   lda #$03
@@ -8151,7 +8249,7 @@ loc_00CF63:
 loc_00CF74:
   lda $86
   beq loc_00CF83
-  lda $15
+  lda PadHeldA
   and #$03
   beq loc_00CFA3
   lda #$68
@@ -8162,7 +8260,7 @@ loc_00CF83:
   bne loc_00CFA3
   dec a
   bpl loc_00CF93
-  ldy $19
+  ldy Powerup
   lda Data_00DC18,y
 loc_00CF93:
   xba
@@ -8220,11 +8318,11 @@ Sub_00CFE4:
   rep #$20
 .a16
 .i8
-  lda $94
+  lda PlayerX
   clc
   adc Data_00CFD4,y
   sta $13E9
-  lda $96
+  lda PlayerY
   clc
   adc Data_00CFDC,y
   sta $13EB
@@ -8235,10 +8333,10 @@ Sub_00CFE4:
 
 
 Sub_00D002:
-  lda $19
+  lda Powerup
   cmp #$02
   bne loc_00D021
-  bit $16
+  bit PadPressedA
   bvc loc_00D04D
   lda $73
   ora $187A
@@ -8247,7 +8345,7 @@ Sub_00D002:
   lda #$12
   sta $14A6
   lda #$04
-  sta $1DFC
+  sta SoundPort3
   rts
 
 loc_00D021:
@@ -8256,7 +8354,7 @@ loc_00D021:
   lda $73
   ora $187A
   bne loc_00D04D
-  bit $16
+  bit PadPressedA
   bvs loc_00D04A
   lda $140D
   beq loc_00D04D
@@ -8278,11 +8376,12 @@ loc_00D04D:
 
 ; 00D04E: no direct reference found
   .byte $7C,$00,$80,$00,$00,$06,$00,$01
-loc_00D056:
-  stz $19
+
+PlayerState_09:
+  stz Powerup
   lda #$3E
   sta $13E0
-  lda $13
+  lda FrameCounter
   and #$03
   bne loc_00D066
   dec $1496
@@ -8293,19 +8392,19 @@ loc_00D066:
   sta $0DD5
   lda $1B9B
   bne loc_00D078
-  stz $0DC1
+  stz HasYoshi
 loc_00D078:
   dec $0DBE
   bpl loc_00D086
   lda #$0A
-  sta $1DFB
+  sta MusicPort
   ldx #$14
   bra loc_00D095
 loc_00D086:
   ldy #$0B
-  lda $0F31
-  ora $0F32
-  ora $0F33
+  lda TimerHundreds
+  ora TimerTens
+  ora TimerOnes
   bne loc_00D0A4
   ldx #$1D
 loc_00D095:
@@ -8316,16 +8415,16 @@ loc_00D095:
   sta $143D
   ldy #$15
 loc_00D0A4:
-  sty $0100
+  sty GameMode
   rts
 
 loc_00D0A8:
   cmp #$26
   bcs loc_00D0BC
-  stz $7B
+  stz PlayerXSpeed
   jsr Sub_00DBCD
   jsr Sub_00D8CE
-  lda $13
+  lda FrameCounter
   lsr a
   lsr a
   and #$01
@@ -8336,7 +8435,8 @@ loc_00D0BC:
 
 Data_00D0BD:
   .byte $00,$3D,$00,$3D,$00,$3D,$46,$3D,$46,$3D,$46,$3D
-loc_00D0C9:
+
+PlayerState_01:
   lda $1496
   beq loc_00D0E0
   lsr a
@@ -8356,7 +8456,8 @@ loc_00D0E0:
   lda #$7F
   sta $1497
   bra loc_00D0F8
-loc_00D0E7:
+
+PlayerState_02:
   lda $1496
   beq loc_00D0F6
   lsr a
@@ -8367,24 +8468,26 @@ loc_00D0E7:
   adc #$0B
   bra loc_00D0D0
 loc_00D0F6:
-  inc $19
+  inc Powerup
 loc_00D0F8:
   lda #$00
-  sta $71
-  stz $9D
+  sta PlayerState
+  stz FreezeSprites
 loc_00D0FE:
   rts
 
-loc_00D0FF:
+
+PlayerState_03:
   lda #$7F
   sta $78
   dec $1496
   bne loc_00D0FE
-  lda $19
+  lda Powerup
   lsr a
   beq loc_00D0E0
   bne loc_00D0F8
-loc_00D10F:
+
+PlayerState_04:
   lda $13ED
   and #$80
   ora $1407
@@ -8411,7 +8514,8 @@ Data_00D132:
 
 Data_00D133:
   .byte $00,$63,$1C,$00
-loc_00D137:
+
+PlayerState_05:
   jsr Sub_00F5CD
   stz $13DE
   jsl f:Sub_00CE51
@@ -8425,12 +8529,12 @@ loc_00D152:
   rep #$20
 .a16
 .i8
-  lda $96
+  lda PlayerY
   sec
   sbc #$0008
   and #$FFF0
   ora #$000E
-  sta $96
+  sta PlayerY
   sep #$20
 .a8
 .i8
@@ -8454,8 +8558,8 @@ loc_00D17B:
   rep #$20
 .a16
 .i8
-  inc $96
-  inc $96
+  inc PlayerY
+  inc PlayerY
   sep #$20
 loc_00D18D:
 .a8
@@ -8477,7 +8581,8 @@ Data_00D19F:
 
 Data_00D1A1:
   .byte $FF,$01
-loc_00D1A3:
+
+PlayerState_06:
   jsr Sub_00F5CD
   stz $13DF
   lda #$0F
@@ -8485,24 +8590,24 @@ loc_00D1A3:
   beq loc_00D1CA
   ldx #$00
   ldy $76
-  lda $94
+  lda PlayerX
   and #$0F
   cmp Data_00D19F,y
   beq loc_00D1C8
   bpl loc_00D1C0
   inx
 loc_00D1C0:
-  lda $94
+  lda PlayerX
   clc
   adc Data_00D1A1,x
-  sta $94
+  sta PlayerX
 loc_00D1C8:
   lda #$21
 loc_00D1CA:
   sta $13E0
 loc_00D1CD:
   lda #$40
-  sta $15
+  sta PadHeldA
   lda #$02
   sta $13F9
   lda $89
@@ -8518,16 +8623,16 @@ loc_00D1CD:
   sta $78
   inc $1405
 loc_00D1EE:
-  lda $7B
-  ora $7D
+  lda PlayerXSpeed
+  ora PlayerYSpeed
   bne loc_00D1F9
   lda #$04
-  sta $1DF9
+  sta SoundPort0
 loc_00D1F9:
   lda Data_00D12D,y
-  sta $7B
+  sta PlayerXSpeed
   lda Data_00D12F,y
-  sta $7D
+  sta PlayerYSpeed
   stz $72
   jmp Sub_00DBCD
 loc_00D208:
@@ -8540,12 +8645,13 @@ loc_00D20A:
 Sub_00D213:
   inc $141A
   lda #$0F
-  sta $0100
+  sta GameMode
   rts
 
 ; 00D21C: no direct reference found
   .byte $A5,$96,$38,$E5,$D3,$18,$65,$88,$85,$88,$60
-loc_00D227:
+
+PlayerState_07:
   jsr Sub_00F5CD
   lda #$02
   sta $13F9
@@ -8561,16 +8667,16 @@ loc_00D23D:
   bcc loc_00D24A
   bne loc_00D252
   lda #$09
-  sta $1DFC
+  sta SoundPort3
 loc_00D24A:
   stz $13F9
   stz $1419
-  stz $9D
+  stz FreezeSprites
 loc_00D252:
   lda #$40
-  sta $7B
+  sta PlayerXSpeed
   lda #$C0
-  sta $7D
+  sta PlayerYSpeed
   jmp Sub_00DBCD
 
 Data_00D25D:
@@ -8664,7 +8770,7 @@ loc_00D599:
   stz $73
   lda $13ED
   bne loc_00D5AB
-  lda $15
+  lda PadHeldA
   and #$04
   beq loc_00D5AB
   sta $73
@@ -8676,13 +8782,13 @@ loc_00D5AB:
   lda $77
   and #$08
   bne loc_00D5BE
-  lda $16
-  ora $18
+  lda PadPressedA
+  ora PadPressedB
   bmi loc_00D5D0
 loc_00D5BE:
   lda $73
   beq loc_00D622
-  lda $7B
+  lda PlayerXSpeed
   beq loc_00D5CD
   lda $86
   bne loc_00D5CD
@@ -8690,7 +8796,7 @@ loc_00D5BE:
 loc_00D5CD:
   jmp loc_00D704
 loc_00D5D0:
-  lda $7B
+  lda PlayerXSpeed
   bpl loc_00D5D7
   eor #$FF
   inc a
@@ -8699,14 +8805,14 @@ loc_00D5D7:
   lsr a
   and #$FE
   tax
-  lda $18
+  lda PadPressedB
   bpl loc_00D5FE
   lda $148F
   bne loc_00D5FE
   inc a
   sta $140D
   lda #$04
-  sta $1DFC
+  sta SoundPort3
   ldy $76
   lda Data_00D590,y
   sta $13E2
@@ -8716,10 +8822,10 @@ loc_00D5D7:
   bra loc_00D603
 loc_00D5FE:
   lda #$01
-  sta $1DFA
+  sta SoundPort1
 loc_00D603:
   lda Data_00D25D,x
-  sta $7D
+  sta PlayerYSpeed
   lda #$0B
   ldy $13E4
   cpy #$70
@@ -8736,7 +8842,7 @@ loc_00D61D:
 loc_00D622:
   lda $13ED
   bmi loc_00D632
-  lda $15
+  lda PadHeldA
   and #$03
   bne loc_00D651
 loc_00D62D:
@@ -8767,7 +8873,7 @@ loc_00D651:
   beq loc_00D675
   cmp $76
   beq loc_00D663
-  ldy $16
+  ldy PadPressedA
   bpl loc_00D62D
 loc_00D663:
   ldx $76
@@ -8797,7 +8903,7 @@ loc_00D68C:
   asl a
   ora $13E1
   tax
-  lda $7B
+  lda PlayerXSpeed
   beq loc_00D6B3
   eor Data_00D2E6,x
   bpl loc_00D6B3
@@ -8815,12 +8921,12 @@ loc_00D6AE:
   tax
 loc_00D6B3:
   ldy #$00
-  bit $15
+  bit PadHeldA
   bvc loc_00D6D7
   inx
   inx
   iny
-  lda $7B
+  lda PlayerXSpeed
   bpl loc_00D6C3
   eor #$FF
   inc a
@@ -8846,7 +8952,7 @@ loc_00D6D7:
   tay
 
 Sub_00D6E2:
-  lda $7B
+  lda PlayerXSpeed
   sec
   sbc Data_00D4D5,y
   beq Sub_00D70B
@@ -8880,7 +8986,7 @@ Sub_00D70B:
   tax
 
 Sub_00D712:
-  lda $7B
+  lda PlayerXSpeed
   sec
   sbc Data_00D56A,x
   bpl loc_00D71C
@@ -8952,10 +9058,10 @@ Sub_00D784:
   bne loc_00D7B1
 loc_00D79F:
   stz $13ED
-  ldx $19
+  ldx Powerup
   cpx #$02
   bne loc_00D7B1
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_00D7B1
   lda $149F
   bne loc_00D7B4
@@ -8978,9 +9084,9 @@ loc_00D7CB:
   cpx #$04
   beq loc_00D7F6
   ldx #$03
-  ldy $7D
+  ldy PlayerYSpeed
   bmi loc_00D7F6
-  lda $15
+  lda PadHeldA
   and #$03
   tay
   bne loc_00D7E9
@@ -9002,7 +9108,7 @@ loc_00D7F6:
   lda $14A4
   bne loc_00D81E
 loc_00D7FB:
-  bit $15
+  bit PadHeldA
   bvs loc_00D801
   ldx #$04
 loc_00D801:
@@ -9023,7 +9129,7 @@ loc_00D81E:
   stx $1408
   ldy $1407
   beq loc_00D86D
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_00D832
   cmp #$C8
   bcs loc_00D83A
@@ -9039,19 +9145,19 @@ loc_00D83A:
   bne loc_00D866
   ldx $1409
   beq loc_00D864
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_00D84F
   lda #$09
-  sta $1DF9
+  sta SoundPort0
   bra loc_00D859
 loc_00D84F:
   cmp $1409
   bcs loc_00D859
-  stx $7D
+  stx PlayerYSpeed
   stz $1409
 loc_00D859:
   ldx $76
-  lda $7B
+  lda PlayerXSpeed
   beq loc_00D864
   eor Data_00D4D5,x
   bpl loc_00D866
@@ -9073,13 +9179,13 @@ loc_00D86D:
   lsr a
   beq loc_00D887
   ldy #$02
-  cpy $19
+  cpy Powerup
   beq loc_00D885
   inx
 loc_00D885:
   bra loc_00D89F
 loc_00D887:
-  lda $19
+  lda Powerup
   cmp #$02
   bne loc_00D8C8
   lda $72
@@ -9094,12 +9200,12 @@ loc_00D89D:
 loc_00D89F:
   lda $14A5
   bne loc_00D8AD
-  lda $15,x
+  lda PadHeldA,x
   bpl loc_00D8C4
   lda #$10
   sta $14A5
 loc_00D8AD:
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_00D8BB
   ldx Data_00D759,y
   bpl loc_00D8C4
@@ -9107,7 +9213,7 @@ loc_00D8AD:
   bcc loc_00D8C4
 loc_00D8BB:
   lda Data_00D759,y
-  cmp $7D
+  cmp PlayerYSpeed
   beq loc_00D8EC
   bmi loc_00D8EC
 loc_00D8C4:
@@ -9115,13 +9221,13 @@ loc_00D8C4:
   beq loc_00D8D0
 loc_00D8C8:
   ldy #$01
-  lda $15
+  lda PadHeldA
   bmi loc_00D8D0
 
 Sub_00D8CE:
   ldy #$00
 loc_00D8D0:
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_00D8E8
   cmp Data_00D74F,y
   bcc loc_00D8DC
@@ -9137,13 +9243,13 @@ loc_00D8E8:
   clc
   adc Data_00D745,y
 loc_00D8EC:
-  sta $7D
+  sta PlayerYSpeed
   rts
 
 
 Sub_00D8EF:
   stz $140A
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_00D8F8
   lda #$00
 loc_00D8F8:
@@ -9189,13 +9295,13 @@ Sub_00D928:
   stz $73
   stz $1407
   stz $140D
-  ldy $7D
+  ldy PlayerYSpeed
   lda $148F
   beq loc_00D98B
   lda $72
   bne loc_00D94F
-  lda $16
-  ora $18
+  lda PadPressedA
+  ora PadPressedB
   bpl loc_00D94F
   lda #$0B
   sta $72
@@ -9203,7 +9309,7 @@ Sub_00D928:
   ldy #$F0
   bra loc_00D955
 loc_00D94F:
-  lda $15
+  lda PadHeldA
   and #$04
   beq loc_00D95D
 loc_00D955:
@@ -9217,7 +9323,7 @@ loc_00D95D:
   lda $13FA
   bne loc_00D96C
   dey
-  lda $14
+  lda EffectFrame
   and #$03
   bne loc_00D96C
   dey
@@ -9234,16 +9340,16 @@ loc_00D977:
   bcs loc_00D97D
   lda #$F0
 loc_00D97D:
-  sta $7D
+  sta PlayerYSpeed
   ldy #$80
-  lda $15
+  lda PadHeldA
   and #$03
   bne loc_00D9E8
   lda $76
   bra loc_00D9E6
 loc_00D98B:
-  lda $16
-  ora $18
+  lda PadPressedA
+  ora PadPressedB
   bpl loc_00D9AB
   lda $13FA
   bne loc_00D9AB
@@ -9260,13 +9366,13 @@ loc_00D9A6:
   sbc #$20
   tay
 loc_00D9AB:
-  lda $14
+  lda EffectFrame
   and #$03
   bne loc_00D9B3
   iny
   iny
 loc_00D9B3:
-  lda $15
+  lda PadHeldA
   and #$0C
   lsr a
   lsr a
@@ -9282,17 +9388,17 @@ loc_00D9C5:
   bcs loc_00D9CD
   lda Data_00D924,x
 loc_00D9CD:
-  sta $7D
+  sta PlayerYSpeed
   lda $72
   bne loc_00D9E0
-  lda $15
+  lda PadHeldA
   and #$04
   beq loc_00D9E0
   stz $13E8
   inc $73
   bra loc_00DA09
 loc_00D9E0:
-  lda $15
+  lda PadHeldA
   and #$03
   beq loc_00DA09
 loc_00D9E6:
@@ -9363,7 +9469,7 @@ loc_00DA45:
 
 Sub_00DA49:
   lda #$0E
-  sta $1DF9
+  sta SoundPort0
   lda $1496
   ora #$10
   sta $1496
@@ -9398,7 +9504,7 @@ Data_00DA91:
   .byte $45,$01,$45,$01,$08,$F8
 loc_00DAB7:
   stz $72
-  stz $7D
+  stz PlayerYSpeed
   stz $13DF
   stz $140D
   ldy $149D
@@ -9417,7 +9523,7 @@ loc_00DACE:
   eor #$FF
   inc a
 loc_00DADE:
-  sta $7B
+  sta PlayerXSpeed
   stz $7A
   stz $13DA
 loc_00DAE5:
@@ -9458,7 +9564,7 @@ loc_00DB16:
   lda Data_00DA6D,y
   bra loc_00DB32
 loc_00DB1D:
-  stz $7B
+  stz PlayerXSpeed
   stz $7A
   ldx $13F9
   lda $149E
@@ -9474,23 +9580,23 @@ loc_00DB32:
 
 loc_00DB36:
   ldy $75
-  bit $16
+  bit PadPressedA
   bpl loc_00DB4C
   lda #$0B
   sta $72
   lda Data_00DA5B,y
-  sta $7D
+  sta PlayerYSpeed
   lda #$01
-  sta $1DFA
+  sta SoundPort1
   bra loc_00DBA0
 loc_00DB4C:
   bvc loc_00DB6A
   lda $74
   bpl loc_00DB6A
   lda #$01
-  sta $1DF9
+  sta SoundPort0
   stx $13F0
-  lda $94
+  lda PlayerX
   and #$08
   lsr a
   lsr a
@@ -9502,7 +9608,7 @@ loc_00DB4C:
 loc_00DB6A:
   lda Data_00DA7B,x
   sta $13E0
-  lda $15
+  lda PadHeldA
   and #$03
   beq loc_00DB92
   lsr a
@@ -9521,9 +9627,9 @@ loc_00DB88:
   ora $75
   tax
   lda Data_00DA57,x
-  sta $7B
+  sta PlayerXSpeed
 loc_00DB92:
-  lda $15
+  lda PadHeldA
   and #$0C
   beq loc_00DBB6
   and #$08
@@ -9543,12 +9649,12 @@ loc_00DBA3:
 loc_00DBAB:
   lda $74
   bmi loc_00DBB1
-  stz $7B
+  stz PlayerXSpeed
 loc_00DBB1:
   lda Data_00DA57,y
-  sta $7D
+  sta PlayerYSpeed
 loc_00DBB6:
-  ora $7B
+  ora PlayerXSpeed
   beq loc_00DBCC
   lda $1496
   ora #$08
@@ -9563,29 +9669,29 @@ loc_00DBCC:
 
 
 Sub_00DBCD:
-  lda $7D
+  lda PlayerYSpeed
   sta $8A
   lda $13E3
   beq loc_00DBE0
   lsr a
-  lda $7B
+  lda PlayerXSpeed
   bcc loc_00DBDE
   eor #$FF
   inc a
 loc_00DBDE:
-  sta $7D
+  sta PlayerYSpeed
 loc_00DBE0:
   ldx #$00
   jsr Sub_00DBEF
   ldx #$02
   jsr Sub_00DBEF
   lda $8A
-  sta $7D
+  sta PlayerYSpeed
   rts
 
 
 Sub_00DBEF:
-  lda $7B,x
+  lda PlayerXSpeed,x
   asl a
   asl a
   asl a
@@ -9597,7 +9703,7 @@ Sub_00DBEF:
 .a16
 .i8
   php
-  lda $7B,x
+  lda PlayerXSpeed,x
   lsr a
   lsr a
   lsr a
@@ -9608,8 +9714,8 @@ Sub_00DBEF:
   ora #$FFF0
 loc_00DC10:
   plp
-  adc $94,x
-  sta $94,x
+  adc PlayerX,x
+  sta PlayerX,x
   sep #$20
 .a8
 .i8
@@ -9798,12 +9904,12 @@ loc_00E26A:
   lda $78
   cmp #$FF
   beq loc_00E283
-  lda $14
+  lda EffectFrame
   and #$03
   bne loc_00E283
   dec $1490
 loc_00E283:
-  lda $13
+  lda FrameCounter
   cpy #$1E
   bcc loc_00E2AA
   bne loc_00E2AC
@@ -9819,9 +9925,9 @@ loc_00E283:
   beq loc_00E2A5
   ldx #$0E
 loc_00E2A5:
-  stx $1DFB
+  stx MusicPort
 loc_00E2A8:
-  lda $13
+  lda FrameCounter
 loc_00E2AA:
   lsr a
   lsr a
@@ -9833,9 +9939,9 @@ loc_00E2AC:
   inc a
   bra loc_00E2BA
 loc_00E2B4:
-  lda $19
+  lda Powerup
   asl a
-  ora $0DB3
+  ora CurrentPlayer
 loc_00E2BA:
   asl a
   tay
@@ -9852,7 +9958,7 @@ loc_00E2BA:
   cmp $13E3
   bcs loc_00E2DE
   lda $13E3
-  ldy $19
+  ldy Powerup
   beq loc_00E2DB
   cpx #$13
   bne loc_00E2DD
@@ -9864,14 +9970,14 @@ loc_00E2DE:
   rep #$20
 .a16
 .i8
-  lda $94
-  sbc $1A
+  lda PlayerX
+  sbc Layer1X
   sta $7E
   lda $188B
   and #$00FF
   clc
-  adc $96
-  ldy $19
+  adc PlayerY
+  ldy Powerup
   cpy #$01
   ldy #$01
 loc_00E2F5:
@@ -9883,7 +9989,7 @@ loc_00E2F9:
   bcs loc_00E300
   cpy $13DB
 loc_00E300:
-  sbc $1C
+  sbc Layer1Y
   cpx #$1C
   bne loc_00E309
   adc #$0001
@@ -9900,7 +10006,7 @@ loc_00E309:
   tay
   lda Data_00E232,y
   and $1497
-  ora $9D
+  ora FreezeSprites
   ora $13FB
   bne loc_00E325
   plb
@@ -9915,7 +10021,7 @@ loc_00E32D:
   sta $04
   cpx #$29
   bne loc_00E339
-  lda $19
+  lda Powerup
   bne loc_00E339
   ldx #$20
 loc_00E339:
@@ -9924,7 +10030,7 @@ loc_00E339:
   tay
   lda Data_00DCD2,y
   sta $05
-  ldy $19
+  ldy Powerup
   lda $13E0
   cmp #$3D
   bcs loc_00E350
@@ -9961,7 +10067,7 @@ loc_00E38C:
   jsr Sub_00E3FD
   jsr Sub_00E3FD
   jsr Sub_00E3FD
-  lda $19
+  lda Powerup
   cmp #$02
   bne loc_00E3F8
   phy
@@ -10208,14 +10314,14 @@ loc_00E8D8:
   rep #$20
 .a16
 .i8
-  lda $94
+  lda PlayerX
   clc
   adc $26
-  sta $94
-  lda $96
+  sta PlayerX
+  lda PlayerY
   clc
   adc $28
-  sta $96
+  sta PlayerY
   sep #$20
 .a8
 .i8
@@ -10223,14 +10329,14 @@ loc_00E8D8:
   rep #$20
 .a16
 .i8
-  lda $94
+  lda PlayerX
   sec
   sbc $26
-  sta $94
-  lda $96
+  sta PlayerX
+  lda PlayerY
   sec
   sbc $28
-  sta $96
+  sta PlayerY
   sep #$20
 loc_00E918:
 .a8
@@ -10273,11 +10379,11 @@ loc_00E941:
   lda $1462
   clc
   adc #$00E8
-  cmp $94
+  cmp PlayerX
   beq loc_00E968
   bmi loc_00E968
   iny
-  lda $94
+  lda PlayerX
   sec
   sbc #$0008
   cmp $1462
@@ -10304,11 +10410,11 @@ loc_00E968:
 .i8
   sta $00
   sec
-  sbc $7B
+  sbc PlayerXSpeed
   eor Data_00E8AE,y
   bmi loc_00E996
   lda $00
-  sta $7B
+  sta PlayerXSpeed
   lda $144E
   sta $13DA
 loc_00E996:
@@ -10333,10 +10439,10 @@ loc_00E9AD:
   rep #$20
 .a16
 .i8
-  lda $94
+  lda PlayerX
   clc
   adc Data_00E8AD,y
-  sta $94
+  sta PlayerX
   sep #$20
 .a8
 .i8
@@ -10344,11 +10450,11 @@ loc_00E9AD:
   bmi loc_00E9D4
   lda #$03
   sta $13E5
-  lda $7B
+  lda PlayerXSpeed
   eor Data_00E8AD,y
   bpl loc_00E9D4
 loc_00E9D2:
-  stz $7B
+  stz PlayerXSpeed
 loc_00E9D4:
   lda $13F9
   cmp #$01
@@ -10364,12 +10470,12 @@ loc_00E9E2:
   bcc loc_00EA43
   lda $75
   bne loc_00EA05
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_00EA05
   lsr $8A
   bcc loc_00EA45
   jsr Sub_00FD42
-  stz $7D
+  stz PlayerYSpeed
 loc_00E9FE:
   lda #$01
   sta $75
@@ -10381,23 +10487,23 @@ loc_00EA05:
   lda $75
   beq loc_00EA45
   lda #$FC
-  cmp $7D
+  cmp PlayerYSpeed
   bmi loc_00EA15
-  sta $7D
+  sta PlayerYSpeed
 loc_00EA15:
   inc $13FA
-  lda $15
+  lda PadHeldA
   and #$88
   cmp #$88
   bne loc_00EA02
-  lda $17
+  lda PadHeldB
   bpl loc_00EA32
   lda $148F
   bne loc_00EA32
   inc a
   sta $140D
   lda #$04
-  sta $1DFC
+  sta SoundPort3
 loc_00EA32:
   lda $77
   and #$08
@@ -10406,7 +10512,7 @@ loc_00EA32:
   lda #$0B
   sta $72
   lda #$AA
-  sta $7D
+  sta PlayerYSpeed
 loc_00EA43:
   stz $75
 loc_00EA45:
@@ -10438,7 +10544,7 @@ Data_00EA61:
   .byte $9E,$9F,$A3,$A4,$A8,$A9,$AD,$AE,$B2,$B3
 
 Sub_00EA7B:
-  lda $96
+  lda PlayerY
   and #$0F
   sta $90
   lda $13E3
@@ -10447,7 +10553,7 @@ Sub_00EA7B:
 loc_00EA89:
   and #$01
   tay
-  lda $7B
+  lda PlayerXSpeed
   sec
   sbc Data_00EA59,y
   eor Data_00EA59,y
@@ -10468,10 +10574,10 @@ loc_00EA89:
   ora #$04
   sta $13E3
 loc_00EAB9:
-  lda $94
+  lda PlayerX
   and #$F0
   ora #$08
-  sta $94
+  sta PlayerX
   rts
 
 loc_00EAC2:
@@ -10481,7 +10587,7 @@ loc_00EAC2:
   ldx #$66
 loc_00EAC9:
   jsr Sub_00EF88
-  lda $19
+  lda Powerup
   bne loc_00EAD4
   inx
   inx
@@ -10502,32 +10608,32 @@ Sub_00EAE2:
   tay
 loc_00EAE8:
   lda Data_00EA5B,y
-  sta $7B
+  sta PlayerXSpeed
   tya
   asl a
   tay
   rep #$20
 .a16
 .i8
-  lda $94
+  lda PlayerX
   clc
   adc Data_00EA5D,y
-  sta $94
+  sta PlayerX
   lda #$0008
-  ldy $19
+  ldy Powerup
   beq loc_00EB04
   lda #$0010
 loc_00EB04:
   clc
-  adc $96
-  sta $96
+  adc PlayerY
+  sta PlayerY
   sep #$20
 .a8
 .i8
   lda #$24
   sta $72
   lda #$E0
-  sta $7D
+  sta PlayerYSpeed
 loc_00EB13:
   stz $13E3
 loc_00EB16:
@@ -10535,7 +10641,7 @@ loc_00EB16:
 
 loc_00EB17:
   ldx #$00
-  lda $19
+  lda Powerup
   beq loc_00EB23
   lda $73
   bne loc_00EB23
@@ -10548,7 +10654,7 @@ loc_00EB23:
   adc #$30
   tax
 loc_00EB2D:
-  lda $94
+  lda PlayerX
   and #$0F
   tay
   clc
@@ -10597,7 +10703,7 @@ loc_00EB7A:
 loc_00EB7D:
   cpy #$9C
   bne loc_00EB88
-  lda $1931
+  lda Tileset
   cmp #$01
   beq loc_00EBA6
 loc_00EB88:
@@ -10612,7 +10718,7 @@ loc_00EB88:
   cpy #$27
   bne loc_00EBC1
 loc_00EB9D:
-  lda $19
+  lda Powerup
   bne loc_00EBC4
 loc_00EBA1:
   jsr Sub_00F3E3
@@ -10620,14 +10726,14 @@ loc_00EBA1:
 loc_00EBA6:
   lda $8F
   bne loc_00EBC4
-  lda $16
+  lda PadPressedA
   and #$08
   beq loc_00EBC4
   lda #$0F
-  sta $1DFC
+  sta SoundPort3
   jsr Sub_00D213
   lda #$0D
-  sta $71
+  sta PlayerState
   jsr Sub_00F5CD
   bra loc_00EBC4
 loc_00EBC1:
@@ -10669,7 +10775,7 @@ loc_00EBFF:
   lda #$03
   sta $13E5
   ldy $93
-  lda $94
+  lda PlayerX
   and #$0F
   cmp Data_00E8B1,y
   beq loc_00EC2A
@@ -10691,7 +10797,7 @@ loc_00EC2A:
   bne loc_00EC51
   lda #$02
   jsr Sub_00F262
-  ldy $7D
+  ldy PlayerYSpeed
   bpl loc_00EC43
   lda $1693
   cmp #$21
@@ -10783,28 +10889,28 @@ loc_00ECAF:
   and #$FC
   ora #$09
   sta $77
-  stz $7B
+  stz PlayerXSpeed
   bra loc_00ECDB
 loc_00ECC8:
   ldy $72
   beq loc_00ECD7
   eor #$FF
   clc
-  adc $96
-  sta $96
+  adc PlayerY
+  sta PlayerY
   bcc loc_00ECD7
   inc $97
 loc_00ECD7:
   lda #$08
   tsb $77
 loc_00ECDB:
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_00ECEA
-  stz $7D
-  lda $1DF9
+  stz PlayerYSpeed
+  lda SoundPort0
   bne loc_00ECEA
   inc a
-  sta $1DF9
+  sta SoundPort0
 loc_00ECEA:
   jsr Sub_00F3ED
   bne loc_00ECF2
@@ -10841,7 +10947,7 @@ loc_00ED09:
   adc #$10
   sta $90
 loc_00ED26:
-  lda $1931
+  lda Tileset
   cmp #$03
   beq loc_00ED31
   cmp #$0E
@@ -10914,9 +11020,9 @@ loc_00ED93:
   cpy #$6E
   bcs Sub_00EDBD
 loc_00ED97:
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_00EDD9
-  lda $1931
+  lda Tileset
   cmp #$03
   beq loc_00EDA6
   cmp #$0E
@@ -10938,7 +11044,7 @@ loc_00EDB1:
 Sub_00EDBD:
   lda $1471
   beq loc_00EDCD
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_00EDCD
   stz $8E
   ldy #$20
@@ -10956,7 +11062,7 @@ loc_00EDD9:
 
 loc_00EDDA:
   ldy $1693
-  lda $1931
+  lda Tileset
   cmp #$02
   beq loc_00EDE8
   cmp #$08
@@ -10979,7 +11085,7 @@ loc_00EDF7:
   bne loc_00EE18
   ldx $8F
   beq loc_00EE23
-  ldx $19
+  ldx Powerup
   beq loc_00EE23
   ldx $140D
   beq loc_00EE23
@@ -10995,7 +11101,7 @@ loc_00EE1F:
 loc_00EE23:
   ldy #$20
 loc_00EE25:
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_00EE2F
   lda $8D
   cmp #$02
@@ -11034,17 +11140,17 @@ loc_00EE4A:
   jsr Sub_00F9E5
   ply
   lda #$0C
-  sta $1DFB
+  sta MusicPort
   lda #$FF
   sta $0DDA
   lda #$08
   sta $1493
 loc_00EE71:
   inc $13EF
-  lda $96
+  lda PlayerY
   sec
   sbc $91
-  sta $96
+  sta PlayerY
   lda $97
   sbc $90
   sta $97
@@ -11054,11 +11160,11 @@ Sub_00EE81:
   bne loc_00EE8F
   ldx $13ED
   beq loc_00EEA5
-  ldx $7B
+  ldx PlayerXSpeed
   beq loc_00EEA2
 loc_00EE8F:
   sta $13EE
-  lda $15
+  lda PadHeldA
   and #$04
   beq loc_00EEA5
   lda $148F
@@ -11072,14 +11178,14 @@ loc_00EEA5:
   stx $13E1
   cpy #$1C
   bcs loc_00EED8
-  lda $7B
+  lda PlayerXSpeed
   beq loc_00EED1
   lda Data_00E4DD,y
   beq loc_00EED1
-  eor $7B
+  eor PlayerXSpeed
   bpl loc_00EED1
   stx $13E5
-  lda $7B
+  lda PlayerXSpeed
   bpl loc_00EEC6
   eor #$FF
   inc a
@@ -11091,7 +11197,7 @@ loc_00EEC6:
 loc_00EECF:
   ldy #$20
 loc_00EED1:
-  lda $7D
+  lda PlayerYSpeed
   cmp Data_00E47A,y
   bcc loc_00EEDB
 loc_00EED8:
@@ -11113,8 +11219,8 @@ loc_00EEF0:
   eor #$FFFF
   inc a
   clc
-  adc $94
-  sta $94
+  adc PlayerX
+  sta PlayerX
   sep #$20
 .a8
 .i8
@@ -11122,7 +11228,7 @@ loc_00EEF0:
   clc
   adc #$28
 loc_00EF00:
-  sta $7D
+  sta PlayerYSpeed
   tax
   bpl loc_00EF08
   inc $13EF
@@ -11144,7 +11250,7 @@ loc_00EF08:
   beq loc_00EF35
   jsl f:Sub_0286BF
   lda #$25
-  sta $1DFC
+  sta SoundPort3
 loc_00EF35:
   stz $1697
   rts
@@ -11154,7 +11260,7 @@ loc_00EF39:
   stz $1407
   cpy #$05
   bcs loc_00EF4E
-  lda $19
+  lda Powerup
   cmp #$02
   bne loc_00EF4D
   sec
@@ -11167,7 +11273,7 @@ loc_00EF4E:
   beq loc_00EF5B
   jsl f:Sub_0294CA
   lda #$09
-  sta $1DFC
+  sta SoundPort3
 loc_00EF5B:
   rts
 
@@ -11185,20 +11291,20 @@ Sub_00EF5C:
   tax
 
 Sub_00EF6D:
-  lda $13
+  lda FrameCounter
   and #$03
   bne loc_00EF87
   rep #$20
 .a16
 .i8
-  lda $94
+  lda PlayerX
   clc
   adc Data_00E8B3,x
-  sta $94
-  lda $96
+  sta PlayerX
+  lda PlayerY
   clc
   adc Data_00E8BF,x
-  sta $96
+  sta PlayerY
   sep #$20
 loc_00EF87:
 .a8
@@ -11245,15 +11351,15 @@ loc_00EFBB:
   lda $187A
   beq loc_00EFD5
   lda #$08
-  sta $1DFC
+  sta SoundPort3
   lda #$80
-  sta $7D
+  sta PlayerYSpeed
   sta $1406
   pla
   pla
   jmp loc_00EDD5
 loc_00EFD5:
-  lda $7B
+  lda PlayerXSpeed
   sec
   sbc Data_00EA59,x
   eor Data_00EA59,x
@@ -11326,7 +11432,7 @@ Sub_00F0C7:
   cmp #$5C
   bcs loc_00F0E0
   xba
-  lda $1931
+  lda Tileset
   cmp #$05
   beq loc_00F0F4
   cmp #$0D
@@ -11342,7 +11448,7 @@ loc_00F0E4:
   bcs Sub_00F100
 loc_00F0EC:
   xba
-  lda $1931
+  lda Tileset
   cmp #$01
   bne loc_00F0FF
 loc_00F0F4:
@@ -11350,7 +11456,7 @@ loc_00F0F4:
   lda #$01
   pha
   plb
-  jsl f:Sub_00F557
+  jsl f:HurtPlayer
   plb
   rtl
 
@@ -11364,7 +11470,7 @@ Sub_00F100:
   bcc Sub_00F11F
   xba
   phx
-  ldx $1931
+  ldx Tileset
   lda f:Data_00A5C3,x
   plx
   and #$03
@@ -11413,7 +11519,7 @@ loc_00F15A:
   bcc loc_00F170
   cmp #$03
   beq loc_00F169
-  ldy $19
+  ldy Powerup
   bne loc_00F170
   lda #$01
   bra loc_00F170
@@ -11435,7 +11541,7 @@ loc_00F17A:
   trb $98
   cpy #$06
   bne loc_00F18C
-  ldy $1931
+  ldy Tileset
   cpy #$04
   beq loc_00F199
 loc_00F18C:
@@ -11486,11 +11592,11 @@ loc_00F1C6:
   lda #$02
 loc_00F1D0:
   eor #$03
-  and $13
+  and FrameCounter
   bne loc_00F1C0
 loc_00F1D6:
   lda #$2A
-  sta $1DFC
+  sta SoundPort3
   phy
   stz $05
   phb
@@ -11520,7 +11626,7 @@ loc_00F201:
 Sub_00F207:
   cpy #$2E
   bne loc_00F22B
-  bit $16
+  bit PadPressedA
   bvc loc_00F22B
   lda $148F
   ora $187A
@@ -11590,13 +11696,13 @@ Sub_00F269:
   beq loc_00F280
   jsr Sub_00C9CB
 loc_00F280:
-  lda $19
+  lda Powerup
   bne loc_00F288
   lda #$01
-  sta $19
+  sta Powerup
 loc_00F288:
   lda #$05
-  sta $1DF9
+  sta SoundPort0
   rts
 
 loc_00F28E:
@@ -11660,7 +11766,7 @@ loc_00F2DF:
   plx
 loc_00F2F8:
   lda #$1C
-  sta $1DF9
+  sta SoundPort0
   lda #$01
   jsl f:Sub_05AEE7
   ldy #$18
@@ -11696,11 +11802,11 @@ Sub_00F32A:
   jsl f:Sub_02AD4F
   pla
   sta $16E1,y
-  lda $94
+  lda PlayerX
   sta $16ED,y
   lda $95
   sta $16F3,y
-  lda $96
+  lda PlayerY
   sta $16E7,y
   lda $97
   sta $16F9,y
@@ -11712,12 +11818,12 @@ Sub_00F32A:
 
 
 Sub_00F352:
-  lda $13BF
+  lda LevelIndex
   lsr a
   lsr a
   lsr a
   tay
-  lda $13BF
+  lda LevelIndex
   and #$07
   tax
   lda f:Data_05AF12,x
@@ -11733,7 +11839,7 @@ Sub_00F364:
 loc_00F36F:
   phx
   tax
-  lda $94
+  lda PlayerX
   txy
   beq loc_00F379
   eor #$FF
@@ -11775,10 +11881,10 @@ loc_00F3A8:
   ldy #$06
 loc_00F3AA:
   sta $88
-  lda $15
+  lda PadHeldA
   and Data_00F385,x
   beq loc_00F3DE
-  sta $9D
+  sta FreezeSprites
   and #$01
   sta $76
   stx $89
@@ -11796,10 +11902,10 @@ loc_00F3AA:
 loc_00F3D0:
   inx
   stx $1419
-  sty $71
+  sty PlayerState
   jsr Sub_00F5CD
   lda #$04
-  sta $1DF9
+  sta SoundPort0
 loc_00F3DE:
   plx
 loc_00F3DF:
@@ -11809,7 +11915,7 @@ loc_00F3E2:
 
 
 Sub_00F3E3:
-  lda $94
+  lda PlayerX
   clc
   adc #$04
   and #$0F
@@ -11823,11 +11929,11 @@ Sub_00F3ED:
   rep #$20
 .a16
 .i8
-  lda $94
+  lda PlayerX
   clc
   adc Data_00E7D0,x
   sta $9A
-  lda $96
+  lda PlayerY
   clc
   adc Data_00E83C,x
   sta $98
@@ -11864,7 +11970,7 @@ loc_00F412:
   and #$F0
   sta $00
   ldx $9B
-  cpx $5D
+  cpx LevelScreens
   bcs loc_00F440
   lda $9A
   lsr a
@@ -11890,7 +11996,7 @@ loc_00F446:
   cmp #$02
   bcs loc_00F487
   ldx $99
-  cpx $5D
+  cpx LevelScreens
   bcs loc_00F487
   lda $98
   and #$F0
@@ -12035,10 +12141,10 @@ Sub_00F535:
 .i8
   lda #$FF80
   clc
-  adc $1C
-  cmp $96
+  adc Layer1Y
+  cmp PlayerY
   bmi loc_00F543
-  sta $96
+  sta PlayerY
 loc_00F543:
   sep #$20
 .a8
@@ -12055,8 +12161,8 @@ loc_00F556:
   rts
 
 
-Sub_00F557:
-  lda $71
+HurtPlayer:
+  lda PlayerState
   bne loc_00F5C8
   lda $1497
   ora $1490
@@ -12071,14 +12177,14 @@ Sub_00F557:
   jsr Sub_00EAE2
   plb
 loc_00F575:
-  lda $19
-  beq Sub_00F5A6
+  lda Powerup
+  beq KillPlayer
   cmp #$02
   bne loc_00F593
   lda $1407
   beq loc_00F593
   ldy #$0F
-  sty $1DF9
+  sty SoundPort0
   lda #$01
   sta $140D
   lda #$30
@@ -12086,30 +12192,30 @@ loc_00F575:
   bra loc_00F5C2
 loc_00F593:
   ldy #$04
-  sty $1DF9
+  sty SoundPort0
   jsl f:Sub_028008
   lda #$01
-  sta $71
-  stz $19
+  sta PlayerState
+  stz Powerup
   lda #$2F
   bra loc_00F5BD
 
-Sub_00F5A6:
+KillPlayer:
   lda #$90
-  sta $7D
+  sta PlayerYSpeed
 
 Sub_00F5AA:
   lda #$09
-  sta $1DFB
+  sta MusicPort
   lda #$FF
   sta $0DDA
   lda #$09
-  sta $71
+  sta PlayerState
   stz $140D
   lda #$30
 loc_00F5BD:
   sta $1496
-  sta $9D
+  sta FreezeSprites
 loc_00F5C2:
   stz $1407
   stz $188A
@@ -12118,13 +12224,13 @@ loc_00F5C8:
 
 
 Sub_00F5C9:
-  jsl f:Sub_00F5A6
+  jsl f:KillPlayer
 
 Sub_00F5CD:
-  stz $15
-  stz $16
-  stz $17
-  stz $18
+  stz PadHeldA
+  stz PadPressedA
+  stz PadHeldB
+  stz PadPressedB
   rts
 
 
@@ -12226,13 +12332,13 @@ Sub_00F67B:
   adc #$0018
   sta $142E
   lda $1462
-  sta $1A
+  sta Layer1X
   lda $1464
-  sta $1C
+  sta Layer1Y
   lda $1466
-  sta $1E
+  sta Layer2X
   lda $1468
-  sta $20
+  sta Layer2Y
   lda $5B
   lsr a
   bcc loc_00F6AD
@@ -12243,9 +12349,9 @@ loc_00F6AD:
   ldy $1411
   beq loc_00F6FA
   ldy #$02
-  lda $94
+  lda PlayerX
   sec
-  sbc $1A
+  sbc Layer1X
   sta $00
   cmp $142A
   bpl loc_00F6C8
@@ -12262,11 +12368,11 @@ loc_00F6C8:
   jsr Sub_00F84B
   lda $02
   clc
-  adc $1A
+  adc Layer1X
   bpl loc_00F6E6
   lda #$0000
 loc_00F6E6:
-  sta $1A
+  sta Layer1X
   lda $5E
   dec a
   xba
@@ -12274,9 +12380,9 @@ loc_00F6E6:
   bpl loc_00F6F4
   lda #$0080
 loc_00F6F4:
-  cmp $1A
+  cmp Layer1X
   bpl loc_00F6FA
-  sta $1A
+  sta Layer1X
 loc_00F6FA:
   bra loc_00F73D
 loc_00F6FC:
@@ -12288,9 +12394,9 @@ loc_00F6FC:
   ldy $1411
   beq loc_00F73D
   ldy #$00
-  lda $94
+  lda PlayerX
   sec
-  sbc $1A
+  sbc Layer1X
   sta $00
   cmp $142A
   bmi loc_00F71B
@@ -12304,7 +12410,7 @@ loc_00F71B:
   jsr Sub_00F84B
   lda $02
   clc
-  adc $1A
+  adc Layer1X
   bpl loc_00F733
   lda #$0000
 loc_00F733:
@@ -12312,20 +12418,20 @@ loc_00F733:
   bmi loc_00F73B
   lda #$0100
 loc_00F73B:
-  sta $1A
+  sta Layer1X
 loc_00F73D:
   ldy $1413
   beq loc_00F74A
-  lda $1A
+  lda Layer1X
   dey
   beq loc_00F748
   lsr a
 loc_00F748:
-  sta $1E
+  sta Layer2X
 loc_00F74A:
   ldy $1414
   beq loc_00F762
-  lda $1C
+  lda Layer1Y
   dey
   beq loc_00F75C
   lsr a
@@ -12338,30 +12444,30 @@ loc_00F74A:
 loc_00F75C:
   clc
   adc $1417
-  sta $20
+  sta Layer2Y
 loc_00F762:
   sep #$20
 .a8
 .i8
-  lda $1A
+  lda Layer1X
   sec
   sbc $1462
   sta $17BD
-  lda $1C
+  lda Layer1Y
   sec
   sbc $1464
   sta $17BC
-  lda $1E
+  lda Layer2X
   sec
   sbc $1466
   sta $17BF
-  lda $20
+  lda Layer2Y
   sec
   sbc $1468
   sta $17BE
   ldx #$07
 loc_00F78A:
-  lda $1A,x
+  lda Layer1X,x
   sta $1462,x
   dex
   bpl loc_00F78A
@@ -12379,9 +12485,9 @@ Sub_00F794:
 loc_00F79A:
   sta $04
   ldy #$00
-  lda $96
+  lda PlayerY
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $00
   cmp #$0070
   bmi loc_00F7AC
@@ -12462,16 +12568,16 @@ loc_00F823:
   lda Data_00F647,y
 loc_00F832:
   clc
-  adc $1C
+  adc Layer1Y
   cmp Data_00F64D,y
   bpl loc_00F83D
   lda Data_00F64D,y
 loc_00F83D:
-  sta $1C
+  sta Layer1Y
   lda $04
-  cmp $1C
+  cmp Layer1Y
   bpl loc_00F84A
-  sta $1C
+  sta Layer1Y
   stz $13F1
 loc_00F84A:
   rts
@@ -12526,22 +12632,22 @@ Sub_00F892:
   asl a
   tax
   phx
-  ldy $7D
+  ldy PlayerYSpeed
   bpl loc_00F8BE
   rep #$20
 .a16
 .i8
-  lda $96
+  lda PlayerY
   cmp Data_00F888,x
   bpl loc_00F8BE
   lda Data_00F888,x
-  sta $96
+  sta PlayerY
   sep #$20
 .a8
 .i8
-  stz $7D
+  stz PlayerYSpeed
   lda #$01
-  sta $1DF9
+  sta SoundPort0
 loc_00F8BE:
 .a16
 .i8
@@ -12559,14 +12665,14 @@ loc_00F8BE:
   lda $1617
   and #$00FF
   inc a
-  cmp $94
+  cmp PlayerX
   beq loc_00F8EA
   bmi loc_00F8EA
   lda $153D
   and #$00FF
   sta $00
   iny
-  lda $94
+  lda PlayerX
   clc
   adc #$000F
   cmp $00
@@ -12579,7 +12685,7 @@ loc_00F8ED:
 
 loc_00F8EE:
   ldy #$00
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_00F8F7
   jmp loc_00F937
 loc_00F8F7:
@@ -12635,11 +12741,11 @@ Sub_00F948:
   rep #$20
 .a16
 .i8
-  lda $94
+  lda PlayerX
   clc
   adc #$0008
   sta $14B4
-  lda $96
+  lda PlayerY
   clc
   adc #$0020
   sta $14B6
@@ -12677,21 +12783,29 @@ Sub_00F969:
   and #$00FF
   sec
   sbc #$0008
-  sta $94
+  sta PlayerX
   lda $14BA
   and #$00FF
   sec
   sbc #$0020
-  sta $96
+  sta PlayerY
   sep #$20
 .a8
 .i8
   rts
 
-; 00F995: no direct reference found
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$A2,$0B,$9E,$C8,$14
-  .byte $CA,$10,$FA,$6B
+
+  .res 27,$FF  ; free space
+
+; UNREACHABLE. Zero all twelve sprite status slots.
+Dead_ClearAllSprites:
+  ldx #$0B
+loc_00F9B2:
+  stz SpriteStatus,x
+  dex
+  bpl loc_00F9B2
+  rtl
+
 
 Sub_00F9B9:
   ldy #$D2
@@ -12728,22 +12842,22 @@ Sub_00F9E5:
   sta $1887
   ldy #$02
   lda #$60
-  sta a:$009E,y
+  sta a:SpriteID,y
   lda #$08
-  sta $14C8,y
+  sta SpriteStatus,y
   lda $9A
   and #$F0
-  sta a:$00E4,y
+  sta a:SpriteXLow,y
   lda $9B
-  sta $14E0,y
+  sta SpriteXHigh,y
   lda $98
   and #$F0
   clc
   adc #$10
-  sta a:$00D8,y
+  sta a:SpriteYLow,y
   lda $99
   adc #$00
-  sta $14D4,y
+  sta SpriteYHigh,y
   phx
   tyx
   jsl f:Sub_07F7D2
@@ -12760,7 +12874,7 @@ Sub_00FA20:
   stz $18DD
   ldy #$0B
 loc_00FA2E:
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$08
   bcc loc_00FA6E
   cmp #$0B
@@ -12770,7 +12884,7 @@ loc_00FA2E:
   plx
   bra loc_00FA6E
 loc_00FA40:
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$7B
   beq loc_00FA4F
   lda $15A0,y
@@ -12783,21 +12897,21 @@ loc_00FA4F:
   lda #$10
   sta $1540,y
   lda #$06
-  sta $14C8,y
+  sta SpriteStatus,y
   bra loc_00FA6E
 loc_00FA62:
   lda $190F,y
   and #$02
   bne loc_00FA6E
   lda #$00
-  sta $14C8,y
+  sta SpriteStatus,y
 loc_00FA6E:
   dey
   bpl loc_00FA2E
   ldy #$07
   lda #$00
 loc_00FA75:
-  sta $170B,y
+  sta ExtendedSpriteID,y
   dey
   bpl loc_00FA75
   rtl
@@ -12811,7 +12925,7 @@ Data_00FA98:
   .byte $FF,$74,$75,$76,$77
 
 Sub_00FA9D:
-  ldx $19
+  ldx Powerup
   lda $1490
   beq loc_00FAA6
   ldx #$04
@@ -12820,7 +12934,7 @@ loc_00FAA6:
   beq loc_00FAAD
   ldx #$05
 loc_00FAAD:
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$2F
   beq loc_00FACA
   cmp #$3E
@@ -12863,7 +12977,7 @@ loc_00FAEE:
   bcs loc_00FAF2
   lda #$78
 loc_00FAF2:
-  sta a:$009E,y
+  sta a:SpriteID,y
   cmp #$76
   bne loc_00FAFC
   inc $13CB
@@ -12873,15 +12987,15 @@ loc_00FAFC:
   lda $0F
   sta $1594,y
   lda #$0C
-  sta $14C8,y
+  sta SpriteStatus,y
   lda #$D0
-  sta a:$00AA,y
+  sta a:SpriteYSpeed,y
   lda #$05
-  sta a:$00B6,y
+  sta a:SpriteXSpeed,y
   lda #$20
   sta $154C,y
   lda #$0C
-  sta $1DF9
+  sta SoundPort0
   ldx #$03
 loc_00FB21:
   lda $17C0,x
@@ -12893,9 +13007,9 @@ loc_00FB21:
 loc_00FB2A:
   lda #$01
   sta $17C0,x
-  lda a:$00D8,y
+  lda a:SpriteYLow,y
   sta $17C4,x
-  lda a:$00E4,y
+  lda a:SpriteXLow,y
   sta $17C8,x
   lda #$1B
   sta $17CC,x
@@ -12921,17 +13035,17 @@ Sub_00FB51:
   dey
 loc_00FB59:
   clc
-  adc $E4,x
-  sta $E4,x
+  adc SpriteXLow,x
+  sta SpriteXLow,x
   tya
-  adc $14E0,x
-  sta $14E0,x
+  adc SpriteXHigh,x
+  sta SpriteXHigh,x
   lda $1540,x
   beq loc_00FB8D
   cmp #$01
   bne loc_00FB72
   lda #$D0
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_00FB72:
   phx
   lda #$04
@@ -12950,9 +13064,9 @@ loc_00FB72:
 loc_00FB8D:
   inc $1570,x
   jsl f:Sub_01801A
-  inc $AA,x
-  inc $AA,x
-  lda $AA,x
+  inc SpriteYSpeed,x
+  inc SpriteYSpeed,x
+  lda SpriteYSpeed,x
   cmp #$20
   bmi loc_00FBBB
   jsl f:Sub_05AF01
@@ -12966,22 +13080,61 @@ loc_00FBAB:
   clc
   adc #$02
   sta $18DD
-  stz $14C8,x
+  stz SpriteStatus,x
 loc_00FBBB:
   jsl f:Sub_01C64D
   rts
 
-; 00FBC0: no direct reference found
-  .byte $A0,$0B,$B9,$C8,$14,$C9,$08,$D0,$47,$B9,$9E,$00,$C9,$35,$D0,$40
-  .byte $A9,$01,$8D,$C1,$0D,$9C,$1E,$14,$B9,$F6,$15,$29,$F1,$09,$0A,$99
-  .byte $F6,$15,$AD,$7A,$18,$D0,$28,$A5,$1A,$38,$E9,$10,$99,$E4,$00,$A5
-  .byte $1B,$E9,$00,$99,$E0,$14,$A5,$96,$99,$D8,$00,$A5,$97,$99,$D4,$14
-  .byte $A9,$03,$99,$C2,$00,$A9,$00,$99,$7C,$15,$A9,$10,$99,$B6,$00,$6B
-  .byte $88,$10,$AF,$9C,$C1,$0D,$6B
+
+; UNREACHABLE. Find a Yoshi sprite and place it at the left edge of the screen, level with the player.
+Dead_YoshiFetch:
+  ldy #$0B
+loc_00FBC2:
+  lda SpriteStatus,y
+  cmp #$08
+  bne loc_00FC10
+  lda a:SpriteID,y
+  cmp #$35
+  bne loc_00FC10
+  lda #$01
+  sta HasYoshi
+  stz $141E
+  lda $15F6,y
+  and #$F1
+  ora #$0A
+  sta $15F6,y
+  lda $187A
+  bne loc_00FC0F
+  lda Layer1X
+  sec
+  sbc #$10
+  sta a:SpriteXLow,y
+  lda $1B
+  sbc #$00
+  sta SpriteXHigh,y
+  lda PlayerY
+  sta a:SpriteYLow,y
+  lda $97
+  sta SpriteYHigh,y
+  lda #$03
+  sta a:SpriteState,y
+  lda #$00
+  sta $157C,y
+  lda #$10
+  sta a:SpriteXSpeed,y
+loc_00FC0F:
+  rtl
+
+loc_00FC10:
+  dey
+  bpl loc_00FBC2
+  stz HasYoshi
+  rtl
+
 
 Sub_00FC17:
   lda #$02
-  sta $1DFA
+  sta SoundPort1
   ldx #$00
   lda $1B94
   bne loc_00FC35
@@ -12989,28 +13142,28 @@ Sub_00FC17:
   lda $1692
   cmp #$0A
   beq loc_00FC35
-  jsl f:Sub_02A9FE
+  jsl f:FindFreeSpriteSlot_L
   tyx
   bpl loc_00FC35
   ldx #$03
 loc_00FC35:
   lda #$08
-  sta $14C8,x
+  sta SpriteStatus,x
   lda #$35
-  sta $9E,x
-  lda $94
-  sta $E4,x
+  sta SpriteID,x
+  lda PlayerX
+  sta SpriteXLow,x
   lda $95
-  sta $14E0,x
-  lda $96
+  sta SpriteXHigh,x
+  lda PlayerY
   sec
   sbc #$10
-  sta $96
-  sta $D8,x
+  sta PlayerY
+  sta SpriteYLow,x
   lda $97
   sbc #$00
   sta $97
-  sta $14D4,x
+  sta SpriteYHigh,x
   jsl f:Sub_07F7D2
   lda #$04
   sta $1FE2,x
@@ -13022,7 +13175,7 @@ loc_00FC35:
   sta $15F6,x
 loc_00FC72:
   inc $187A
-  inc $C2,x
+  inc SpriteState,x
   lda $76
   eor #$01
   sta $157C,x
@@ -13036,7 +13189,7 @@ loc_00FC72:
 Sub_00FC89:
   ldx #$0B
 loc_00FC8B:
-  stz $14C8,x
+  stz SpriteStatus,x
   dex
   bpl loc_00FC8B
   rts
@@ -13044,29 +13197,29 @@ loc_00FC8B:
 
 Sub_00FC92:
   lda #$A0
-  sta $E4,x
+  sta SpriteXLow,x
   lda #$00
-  sta $14E0,x
+  sta SpriteXHigh,x
   lda #$00
-  sta $D8,x
+  sta SpriteYLow,x
   lda #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   rtl
 
 loc_00FCA5:
   ldy #$3F
-  lda $15
+  lda PadHeldA
   and #$83
   bne loc_00FCAF
   ldy #$7F
 loc_00FCAF:
   tya
-  and $14
-  ora $9D
+  and EffectFrame
+  ora FreezeSprites
   bne loc_00FCC0
   ldx #$07
 loc_00FCB8:
-  lda $170B,x
+  lda ExtendedSpriteID,x
   beq loc_00FCC3
   dex
   bpl loc_00FCB8
@@ -13078,16 +13231,16 @@ Data_00FCC1:
   .byte $02,$0A
 loc_00FCC3:
   lda #$12
-  sta $170B,x
+  sta ExtendedSpriteID,x
   ldy $76
-  lda $94
+  lda PlayerX
   clc
   adc Data_00FCC1,y
   sta $171F,x
   lda $95
   adc #$00
   sta $1733,x
-  lda $19
+  lda Powerup
   beq loc_00FCE4
   lda #$04
   ldy $73
@@ -13096,7 +13249,7 @@ loc_00FCE4:
   lda #$0C
 loc_00FCE6:
   clc
-  adc $96
+  adc PlayerY
   sta $1715,x
   lda $97
   adc #$00
@@ -13156,7 +13309,7 @@ Sub_00FD42:
   beq loc_00FD50
   ldy #$0B
 loc_00FD48:
-  lda $17F0,y
+  lda MinorSpriteID,y
   beq loc_00FD51
   dey
   bpl loc_00FD48
@@ -13165,7 +13318,7 @@ loc_00FD50:
 loc_00FD51:
   phx
   ldx #$00
-  lda $19
+  lda Powerup
   beq loc_00FD59
   inx
 loc_00FD59:
@@ -13174,7 +13327,7 @@ loc_00FD59:
   inx
   inx
 loc_00FD60:
-  lda $96
+  lda PlayerY
   clc
   adc Data_00FD3A,x
   php
@@ -13188,27 +13341,27 @@ loc_00FD60:
   adc Data_00FD3E,x
   sta $1814,y
   plx
-  lda $94
+  lda PlayerX
   sta $1808,y
   lda $95
   sta $18EA,y
   lda #$07
-  sta $17F0,y
+  sta MinorSpriteID,y
   lda #$00
   sta $1850,y
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_00FDAA
-  stz $7D
+  stz PlayerYSpeed
   ldy $72
   beq loc_00FD9B
-  stz $7B
+  stz PlayerXSpeed
 loc_00FD9B:
   ldy #$03
-  lda $19
+  lda Powerup
   bne loc_00FDA2
   dey
 loc_00FDA2:
-  lda $170B,y
+  lda ExtendedSpriteID,y
   beq loc_00FDB3
 loc_00FDA7:
   dey
@@ -13224,20 +13377,20 @@ Data_00FDAF:
   .byte $00,$04,$0A,$07
 loc_00FDB3:
   lda #$12
-  sta $170B,y
+  sta ExtendedSpriteID,y
   tya
   asl a
   asl a
   asl a
   adc #$F7
   sta $1765,y
-  lda $96
+  lda PlayerY
   adc Data_00FDAB,y
   sta $1715,y
   lda $97
   adc #$00
   sta $1729,y
-  lda $94
+  lda PlayerX
   adc Data_00FDAF,y
   sta $171F,y
   lda $95
@@ -13248,17 +13401,17 @@ loc_00FDB3:
   jmp loc_00FDA7
 
 Sub_00FDE7:
-  lda $13
+  lda FrameCounter
   and #$03
   ora $72
   ora $7F
   ora $81
-  ora $9D
+  ora FreezeSprites
   bne loc_00FE0E
-  lda $15
+  lda PadHeldA
   and #$04
   beq loc_00FE04
-  lda $7B
+  lda PlayerXSpeed
   clc
   adc #$08
   cmp #$10
@@ -13276,10 +13429,10 @@ loc_00FE0E:
 loc_00FE0F:
   lda #$03
   sta $17C0,y
-  lda $94
+  lda PlayerX
   adc #$04
   sta $17C8,y
-  lda $96
+  lda PlayerY
   adc #$1A
   phx
   ldx $187A
@@ -13308,7 +13461,7 @@ Data_00FE3F:
 Sub_00FE45:
   ldx #$09
 loc_00FE47:
-  lda $170B,x
+  lda ExtendedSpriteID,x
   beq loc_00FE52
   dex
   cpx #$07
@@ -13317,11 +13470,11 @@ loc_00FE47:
 
 loc_00FE52:
   lda #$06
-  sta $1DFC
+  sta SoundPort3
   lda #$0A
   sta $149C
   lda #$05
-  sta $170B,x
+  sta ExtendedSpriteID,x
   lda #$30
   sta $173D,x
   ldy $76
@@ -13336,14 +13489,14 @@ loc_00FE52:
   iny
   iny
 loc_00FE7C:
-  lda $94
+  lda PlayerX
   clc
   adc Data_00FE33,y
   sta $171F,x
   lda $95
   adc Data_00FE39,y
   sta $1733,x
-  lda $96
+  lda PlayerY
   clc
   adc Data_00FE3F,y
   sta $1715,x
@@ -13366,8 +13519,8 @@ Sub_00FEA4:
 loc_00FEB1:
   xba
   clc
-  adc $94
-  sta $94
+  adc PlayerX
+  sta PlayerX
   lda $17BB
   and #$FF00
   bpl loc_00FEC2
@@ -13377,8 +13530,8 @@ loc_00FEC2:
   eor #$FFFF
   inc a
   clc
-  adc $96
-  sta $96
+  adc PlayerY
+  sta PlayerY
   sep #$20
 .a8
 .i8
@@ -13386,14 +13539,14 @@ loc_00FEC2:
 
 
 Sub_00FECF:
-  lda $14E0,x
+  lda SpriteXHigh,x
   xba
-  lda $E4,x
+  lda SpriteXLow,x
   rep #$20
 .a16
 .i8
   sec
-  sbc $1A
+  sbc Layer1X
   sta $00
   lda #$0030
   sec
@@ -13402,14 +13555,14 @@ Sub_00FECF:
   sep #$20
 .a8
 .i8
-  lda $14D4,x
+  lda SpriteYHigh,x
   xba
-  lda $D8,x
+  lda SpriteYLow,x
   rep #$20
 .a16
 .i8
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $00
   lda #$0100
   sec
@@ -13422,9 +13575,9 @@ Sub_00FECF:
 
 
 Sub_00FEFE:
-  lda $14E0,x
+  lda SpriteXHigh,x
   xba
-  lda $E4,x
+  lda SpriteXLow,x
   rep #$20
 .a16
 .i8
@@ -13439,9 +13592,9 @@ loc_00FF13:
   sep #$20
 .a8
 .i8
-  lda $14D4,x
+  lda SpriteYHigh,x
   xba
-  lda $D8,x
+  lda SpriteYLow,x
   rep #$20
 .a16
 .i8

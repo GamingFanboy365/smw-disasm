@@ -24,6 +24,19 @@ def scan(v):
                 (U['std'] if num < 0x2e else U['ts'])[num if num < 0x2e else (ts, num)].add(n); o += 3
         q = pc(0x05ec00 + 2*n); o = pc(0x070000 | r[q] | r[q+1] << 8) + 1
         while r[o] != 0xff: U['sprite'][r[o+2]].add(n); o += 3
+    # entrance scenes and Chocolate Island 2 rooms are reached through other tables
+    for st, en, k, lab in assets.find(r):
+        if not lab.startswith(('Entrance', 'Dynamic')): continue
+        o = st
+        if k == 'sprites':
+            o += 1
+            while r[o] != 0xff: U['sprite'][r[o+2]].add(-1); o += 3
+        else:
+            ts = r[o+4] & 15; o += 5
+            while r[o] != 0xff:
+                num = (r[o] & 0x60) >> 1 | r[o+1] >> 4
+                if num == 0: U['ext'][r[o+2]].add(-1); o += 4 if r[o+2] == 0 else 3; continue
+                (U['std'] if num < 0x2e else U['ts'])[num if num < 0x2e else (ts, num)].add(-1); o += 3
     return r, dummy, live, ptr, U
 if __name__ == '__main__':
     v = (sys.argv[1:] or ['U'])[0]; r, dummy, live, ptr, U = scan(v)

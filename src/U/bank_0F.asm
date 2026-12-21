@@ -13,7 +13,8 @@ SPC_Samples_0F8054:
 SPC_Start_0FEF78:
   .incbin "baserom.sfc",$7EF78,4  ; sound
 ; 0FEF7C: no direct reference found
-  .byte $18,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00
+  .byte $18
+
+  .res 19,$00  ; free space
 
   .res 4208,$FF  ; free space

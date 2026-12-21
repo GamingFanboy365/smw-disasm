@@ -90,7 +90,7 @@ Sub_01804A:
 Sub_01804E:
   lda $1588,x
   beq loc_018072
-  lda $13
+  lda FrameCounter
   and #$03
   ora $86
   bne loc_018072
@@ -114,10 +114,10 @@ loc_018072:
 loc_018073:
   lda #$03
   sta $17C0,y
-  lda $E4,x
+  lda SpriteXLow,x
   adc $00
   sta $17C8,y
-  lda $D8,x
+  lda SpriteYLow,x
   adc $01
   sta $17C4,y
   lda #$13
@@ -173,9 +173,9 @@ Sub_0180D2:
   lda f:Data_07F000,x
   plx
   sta $15EA,x
-  lda $14C8,x
+  lda SpriteStatus,x
   beq loc_018126
-  lda $9D
+  lda FreezeSprites
   bne loc_018126
   lda $1540,x
   beq loc_0180F6
@@ -209,268 +209,276 @@ loc_018126:
 
 
 Sub_018127:
-  lda $14C8,x
-  beq loc_018151
+  lda SpriteStatus,x
+  beq SpriteStatus_00
   cmp #$08
   bne loc_018133
   jmp Sub_0185C3
 loc_018133:
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
-JumpTable_018137:
-  .word .loword(loc_018151)
-  .word .loword(loc_018172)
-  .word .loword(loc_019AAE)
-  .word .loword(loc_019AF0)
-  .word .loword(loc_019A5E)
-  .word .loword(loc_019A87)
-  .word .loword(loc_01816D)
-  .word .loword(loc_018156)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_019548)
-  .word .loword(loc_01991F)
-  .word .loword(loc_019F7D)
-  .word .loword(loc_018157)
-loc_018151:
+SpriteStatusTable:
+  .word .loword(SpriteStatus_00)
+  .word .loword(SpriteStatus_01)
+  .word .loword(SpriteStatus_02)
+  .word .loword(SpriteStatus_03)
+  .word .loword(SpriteStatus_04)
+  .word .loword(SpriteStatus_05)
+  .word .loword(SpriteStatus_06)
+  .word .loword(SpriteStatus_07)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteStatus_09)
+  .word .loword(SpriteStatus_0A)
+  .word .loword(SpriteStatus_0B)
+  .word .loword(SpriteStatus_0C)
+
+SpriteStatus_00:
   lda #$FF
   sta $161A,x
-loc_018156:
+
+SpriteStatus_07:
   rts
 
-loc_018157:
+
+SpriteStatus_0C:
   jsr Sub_0185C3
   jsr Sub_01AC3D
   jsr Sub_019032
-  dec $AA,x
-  dec $AA,x
+  dec SpriteYSpeed,x
+  dec SpriteYSpeed,x
   jsr Sub_01800E
   beq loc_01816C
   jsr Sub_019A10
 loc_01816C:
   rts
 
-loc_01816D:
+
+SpriteStatus_06:
   jsl f:Sub_00FBCE
   rts
 
-loc_018172:
-  lda #$08
-  sta $14C8,x
-  lda $9E,x
-  jsl f:Sub_0086DF
 
-JumpTable_01817D:
-  .word .loword(loc_018575)
-  .word .loword(loc_018575)
-  .word .loword(loc_018575)
-  .word .loword(loc_018575)
-  .word .loword(loc_018575)
-  .word .loword(loc_018575)
-  .word .loword(loc_018575)
-  .word .loword(loc_018575)
-  .word .loword(loc_018575)
-  .word .loword(loc_01856E)
-  .word .loword(loc_018575)
-  .word .loword(loc_018575)
-  .word .loword(loc_018575)
-  .word .loword(loc_01855D)
-  .word .loword(loc_01E1C6)
-  .word .loword(loc_018575)
-  .word .loword(loc_018575)
-  .word .loword(loc_018575)
-  .word .loword(loc_01F875)
-  .word .loword(loc_018575)
-  .word .loword(loc_018575)
-  .word .loword(loc_01B018)
-  .word .loword(loc_01B012)
-  .word .loword(loc_01B01B)
-  .word .loword(loc_01B01B)
-  .word .loword(loc_0183DA)
-  .word .loword(loc_0185B0)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0184DD)
-  .word .loword(loc_018575)
-  .word .loword(loc_01846B)
-  .word .loword(loc_01BDBF)
-  .word .loword(loc_018583)
-  .word .loword(Sub_01857C)
-  .word .loword(loc_01B94F)
-  .word .loword(loc_01B94F)
-  .word .loword(loc_01B945)
-  .word .loword(loc_01B945)
-  .word .loword(loc_01AE9D)
-  .word .loword(loc_01AEA9)
-  .word .loword(loc_01F884)
-  .word .loword(loc_01CD3D)
-  .word .loword(loc_01859A)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_018339)
-  .word .loword(loc_018435)
-  .word .loword(loc_0183F2)
-  .word .loword(loc_0185C2)
-  .word .loword(Sub_01857C)
-  .word .loword(Sub_01857C)
-  .word .loword(Sub_01857C)
-  .word .loword(loc_01E05E)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0183E0)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_01F884)
-  .word .loword(loc_01F87C)
-  .word .loword(loc_01F87C)
-  .word .loword(Sub_01841B)
-  .word .loword(Sub_01841B)
-  .word .loword(loc_018404)
-  .word .loword(loc_018431)
-  .word .loword(loc_01844E)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_01843D)
-  .word .loword(loc_01843D)
-  .word .loword(loc_01843D)
-  .word .loword(loc_01843D)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_018508)
-  .word .loword(loc_0183EE)
-  .word .loword(loc_0183EE)
-  .word .loword(loc_018381)
-  .word .loword(loc_0183EE)
-  .word .loword(loc_0185B0)
-  .word .loword(Sub_0183A4)
-  .word .loword(loc_0184CE)
-  .word .loword(loc_0184CE)
-  .word .loword(loc_0185B0)
-  .word .loword(loc_0185B0)
-  .word .loword(Sub_01857C)
-  .word .loword(loc_018890)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_01BA8E)
-  .word .loword(loc_01B265)
-  .word .loword(loc_01B264)
-  .word .loword(loc_01B265)
-  .word .loword(loc_01B264)
-  .word .loword(loc_01B26E)
-  .word .loword(loc_01B26E)
-  .word .loword(loc_01B23D)
-  .word .loword(loc_01B232)
-  .word .loword(loc_01B23D)
-  .word .loword(loc_01B235)
-  .word .loword(loc_01C754)
-  .word .loword(loc_01AE97)
-  .word .loword(loc_0187D9)
-  .word .loword(loc_01D71F)
-  .word .loword(loc_01D6E0)
-  .word .loword(loc_01D6D2)
-  .word .loword(loc_01D6FB)
-  .word .loword(loc_01D6FB)
-  .word .loword(loc_01D6FB)
-  .word .loword(loc_01D6FB)
-  .word .loword(loc_01D6D1)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_01843D)
-  .word .loword(loc_01843E)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_018558)
-  .word .loword(loc_018558)
-  .word .loword(loc_01854B)
-  .word .loword(loc_018528)
-  .word .loword(loc_018528)
-  .word .loword(loc_01852E)
-  .word .loword(loc_01858B)
-  .word .loword(loc_01858B)
-  .word .loword(loc_01858B)
-  .word .loword(loc_01858B)
-  .word .loword(loc_01858B)
-  .word .loword(loc_018583)
-  .word .loword(loc_018583)
-  .word .loword(loc_01C07C)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_018435)
-  .word .loword(loc_01843B)
-  .word .loword(loc_01DDBA)
-  .word .loword(loc_01AD60)
-  .word .loword(loc_01AD60)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_018829)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_01886F)
-  .word .loword(loc_01843D)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0183DA)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0183B5)
-  .word .loword(Sub_01857C)
-  .word .loword(loc_018869)
-  .word .loword(loc_018504)
-  .word .loword(loc_018504)
-  .word .loword(loc_018500)
-  .word .loword(loc_0184E9)
-  .word .loword(loc_018869)
-  .word .loword(loc_0184FC)
-  .word .loword(loc_0184ED)
-  .word .loword(loc_0183EE)
-  .word .loword(loc_018373)
-  .word .loword(loc_0187A7)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_018564)
-  .word .loword(loc_018396)
-  .word .loword(loc_018387)
-  .word .loword(loc_01836E)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_01839A)
-  .word .loword(loc_01B21D)
-  .word .loword(loc_01840B)
-  .word .loword(loc_01840B)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_018789)
-  .word .loword(loc_01858E)
-  .word .loword(Sub_01857C)
-  .word .loword(loc_01835B)
-  .word .loword(loc_01836B)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_01834E)
-  .word .loword(loc_0184D6)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_018584)
-  .word .loword(Sub_01857C)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_01834E)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_018326)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_018314)
-  .word .loword(loc_01837D)
-  .word .loword(loc_0185C2)
-  .word .loword(Sub_01857C)
-  .word .loword(loc_01830F)
-  .word .loword(loc_0184CE)
-  .word .loword(Sub_01857C)
-  .word .loword(Sub_01857C)
-  .word .loword(loc_0185C2)
-  .word .loword(Sub_01857C)
-  .word .loword(loc_018313)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_0185C2)
-loc_01830F:
-  inc $D8,x
-  inc $D8,x
-loc_018313:
+SpriteStatus_01:
+  lda #$08
+  sta SpriteStatus,x
+  lda SpriteID,x
+  jsl f:JumpThroughTable16
+
+SpriteInitTable:
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_09)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_0D)
+  .word .loword(SpriteInit_0E)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_12)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_15)
+  .word .loword(SpriteInit_16)
+  .word .loword(SpriteInit_17)
+  .word .loword(SpriteInit_17)
+  .word .loword(SpriteInit_19)
+  .word .loword(SpriteInit_1A)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_1C)
+  .word .loword(SpriteInit_00)
+  .word .loword(SpriteInit_1E)
+  .word .loword(SpriteInit_1F)
+  .word .loword(SpriteInit_20)
+  .word .loword(SpriteInit_21)
+  .word .loword(SpriteInit_22)
+  .word .loword(SpriteInit_22)
+  .word .loword(SpriteInit_24)
+  .word .loword(SpriteInit_24)
+  .word .loword(SpriteInit_26)
+  .word .loword(SpriteInit_27)
+  .word .loword(SpriteInit_28)
+  .word .loword(SpriteInit_29)
+  .word .loword(SpriteInit_2A)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_2C)
+  .word .loword(SpriteInit_2D)
+  .word .loword(SpriteInit_2E)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_21)
+  .word .loword(SpriteInit_21)
+  .word .loword(SpriteInit_21)
+  .word .loword(SpriteInit_33)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_35)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_28)
+  .word .loword(SpriteInit_38)
+  .word .loword(SpriteInit_38)
+  .word .loword(SpriteInit_3A)
+  .word .loword(SpriteInit_3A)
+  .word .loword(SpriteInit_3C)
+  .word .loword(SpriteInit_3D)
+  .word .loword(SpriteInit_3E)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_41)
+  .word .loword(SpriteInit_41)
+  .word .loword(SpriteInit_41)
+  .word .loword(SpriteInit_41)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_46)
+  .word .loword(SpriteInit_47)
+  .word .loword(SpriteInit_47)
+  .word .loword(SpriteInit_49)
+  .word .loword(SpriteInit_47)
+  .word .loword(SpriteInit_1A)
+  .word .loword(SpriteInit_4C)
+  .word .loword(SpriteInit_4D)
+  .word .loword(SpriteInit_4D)
+  .word .loword(SpriteInit_1A)
+  .word .loword(SpriteInit_1A)
+  .word .loword(SpriteInit_21)
+  .word .loword(SpriteInit_52)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_54)
+  .word .loword(SpriteInit_55)
+  .word .loword(SpriteInit_56)
+  .word .loword(SpriteInit_55)
+  .word .loword(SpriteInit_56)
+  .word .loword(SpriteInit_59)
+  .word .loword(SpriteInit_59)
+  .word .loword(SpriteInit_5B)
+  .word .loword(SpriteInit_5C)
+  .word .loword(SpriteInit_5B)
+  .word .loword(SpriteInit_5E)
+  .word .loword(SpriteInit_5F)
+  .word .loword(SpriteInit_60)
+  .word .loword(SpriteInit_61)
+  .word .loword(SpriteInit_62)
+  .word .loword(SpriteInit_63)
+  .word .loword(SpriteInit_64)
+  .word .loword(SpriteInit_65)
+  .word .loword(SpriteInit_65)
+  .word .loword(SpriteInit_65)
+  .word .loword(SpriteInit_65)
+  .word .loword(SpriteInit_69)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_41)
+  .word .loword(SpriteInit_6C)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_6E)
+  .word .loword(SpriteInit_6E)
+  .word .loword(SpriteInit_70)
+  .word .loword(SpriteInit_71)
+  .word .loword(SpriteInit_71)
+  .word .loword(SpriteInit_73)
+  .word .loword(SpriteInit_74)
+  .word .loword(SpriteInit_74)
+  .word .loword(SpriteInit_74)
+  .word .loword(SpriteInit_74)
+  .word .loword(SpriteInit_74)
+  .word .loword(SpriteInit_20)
+  .word .loword(SpriteInit_20)
+  .word .loword(SpriteInit_7B)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_2D)
+  .word .loword(SpriteInit_81)
+  .word .loword(SpriteInit_82)
+  .word .loword(SpriteInit_83)
+  .word .loword(SpriteInit_83)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_86)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_88)
+  .word .loword(SpriteInit_41)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_19)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_8F)
+  .word .loword(SpriteInit_21)
+  .word .loword(SpriteInit_91)
+  .word .loword(SpriteInit_92)
+  .word .loword(SpriteInit_92)
+  .word .loword(SpriteInit_94)
+  .word .loword(SpriteInit_95)
+  .word .loword(SpriteInit_91)
+  .word .loword(SpriteInit_97)
+  .word .loword(SpriteInit_98)
+  .word .loword(SpriteInit_47)
+  .word .loword(SpriteInit_9A)
+  .word .loword(SpriteInit_9B)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_9D)
+  .word .loword(SpriteInit_9E)
+  .word .loword(SpriteInit_9F)
+  .word .loword(SpriteInit_A0)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_A3)
+  .word .loword(SpriteInit_A4)
+  .word .loword(SpriteInit_A5)
+  .word .loword(SpriteInit_A5)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_A9)
+  .word .loword(SpriteInit_AA)
+  .word .loword(SpriteInit_21)
+  .word .loword(SpriteInit_AC)
+  .word .loword(SpriteInit_AD)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_B0)
+  .word .loword(SpriteInit_B1)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_B3)
+  .word .loword(SpriteInit_21)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_B0)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_BA)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_BC)
+  .word .loword(SpriteInit_BD)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_21)
+  .word .loword(SpriteInit_C0)
+  .word .loword(SpriteInit_4D)
+  .word .loword(SpriteInit_21)
+  .word .loword(SpriteInit_21)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteInit_21)
+  .word .loword(SpriteInit_C6)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteStatus_08)
+
+SpriteInit_C0:
+  inc SpriteYLow,x
+  inc SpriteYLow,x
+
+SpriteInit_C6:
   rts
 
-loc_018314:
+
+SpriteInit_BC:
   inc $157C,x
-  jsr Sub_0183A4
-  sty $C2,x
+  jsr SpriteInit_4C
+  sty SpriteState,x
   cpy #$02
   bne loc_018325
   lda #$01
@@ -478,9 +486,10 @@ loc_018314:
 loc_018325:
   rts
 
-loc_018326:
+
+SpriteInit_BA:
   ldy #$3F
-  lda $E4,x
+  lda SpriteXLow,x
   and #$10
   bne loc_018330
   ldy #$FF
@@ -492,8 +501,9 @@ loc_018330:
 
 Data_018335:
   .byte $09,$07,$05,$07
-loc_018339:
-  lda $E4,x
+
+SpriteInit_2C:
+  lda SpriteXLow,x
   lsr a
   lsr a
   lsr a
@@ -508,60 +518,70 @@ loc_018339:
 
 Data_01834C:
   .byte $10,$F0
-loc_01834E:
-  jsr Sub_01857C
+
+SpriteInit_B0:
+  jsr SpriteInit_21
   lda Data_01834C,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda #$F0
-  sta $AA,x
+  sta SpriteYSpeed,x
   rts
 
-loc_01835B:
-  lda $D8,x
+
+SpriteInit_AC:
+  lda SpriteYLow,x
   sec
   sbc #$40
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   sbc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   rts
 
-loc_01836B:
-  jmp loc_0184CE
-loc_01836E:
+
+SpriteInit_AD:
+  jmp SpriteInit_4D
+
+SpriteInit_A0:
   jsl f:Sub_03A0F1
   rts
 
-loc_018373:
+
+SpriteInit_9A:
   lda #$03
-  sta $C2,x
+  sta SpriteState,x
   lda #$70
 loc_018379:
   sta $1540,x
   rts
 
-loc_01837D:
+
+SpriteInit_BD:
   lda #$04
   bra loc_018379
-loc_018381:
+
+SpriteInit_49:
   lda #$40
   sta $1534,x
   rts
 
-loc_018387:
+
+SpriteInit_9F:
   jsr Sub_01AD3C
   tya
   bne loc_018390
   jmp Sub_01AC8C
 loc_018390:
   lda #$09
-  sta $1DFC
+  sta SoundPort3
   rts
 
-loc_018396:
+
+SpriteInit_9E:
   lda #$38
   bra loc_01839C
-loc_01839A:
+
+SpriteInit_A3:
   lda #$30
 loc_01839C:
   sta $187B,x
@@ -571,8 +591,8 @@ loc_01839C:
 Data_0183A0:
   .byte $15,$0F,$00,$04
 
-Sub_0183A4:
-  lda $E4,x
+SpriteInit_4C:
+  lda SpriteXLow,x
   lsr a
   lsr a
   lsr a
@@ -580,45 +600,49 @@ Sub_0183A4:
   and #$03
   tay
   lda Data_0183A0,y
-  sta $C2,x
+  sta SpriteState,x
   rts
 
 
 Data_0183B3:
   .byte $80,$40
-loc_0183B5:
-  lda $D8,x
+
+SpriteInit_8F:
+  lda SpriteYLow,x
   sta $1534,x
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $151C,x
-  lda $E4,x
+  lda SpriteXLow,x
   and #$10
   lsr a
   lsr a
   lsr a
   lsr a
   tay
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc Data_0183B3,y
-  sta $C2,x
-  lda $14E0,x
+  sta SpriteState,x
+  lda SpriteXHigh,x
   adc #$00
   sta $1602,x
   rts
 
-loc_0183DA:
+
+SpriteInit_19:
   lda #$28
   sta $1564,x
   rts
 
-loc_0183E0:
+
+SpriteInit_35:
   dec $160E,x
   inc $157C,x
-  lda $0DC1
-  beq loc_0183EE
-  stz $14C8,x
-loc_0183EE:
+  lda HasYoshi
+  beq SpriteInit_47
+  stz SpriteStatus,x
+
+SpriteInit_47:
   rts
 
 
@@ -627,7 +651,8 @@ Data_0183EF:
 
 Data_0183F0:
   .byte $00,$08
-loc_0183F2:
+
+SpriteInit_2E:
   jsr Sub_01AD3C
   tya
   eor #$01
@@ -638,24 +663,26 @@ loc_0183F2:
   jsr Sub_01841D
   stz $164A,x
   bra loc_01840E
-loc_018404:
-  inc $D8,x
-  bne loc_01840B
-  inc $14D4,x
-loc_01840B:
-  jsr Sub_01841B
+
+SpriteInit_3C:
+  inc SpriteYLow,x
+  bne SpriteInit_A5
+  inc SpriteYHigh,x
+
+SpriteInit_A5:
+  jsr SpriteInit_3A
 loc_01840E:
   lda $151C,x
   eor #$10
   sta $151C,x
   lsr a
   lsr a
-  sta $C2,x
+  sta SpriteState,x
   rts
 
 
-Sub_01841B:
-  lda $E4,x
+SpriteInit_3A:
+  lda SpriteXLow,x
 
 Sub_01841D:
   ldy #$00
@@ -665,35 +692,41 @@ Sub_01841D:
   iny
 loc_018427:
   lda Data_0183EF,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda Data_0183F0,y
-  sta $AA,x
-loc_018431:
+  sta SpriteYSpeed,x
+
+SpriteInit_3D:
   inc $164A,x
   rts
 
-loc_018435:
+
+SpriteInit_2D:
   lda #$09
-  sta $14C8,x
+  sta SpriteStatus,x
   rts
 
-loc_01843B:
-  inc $C2,x
-loc_01843D:
+
+SpriteInit_81:
+  inc SpriteState,x
+
+SpriteInit_41:
   rts
 
-loc_01843E:
-  lda $E4,x
+
+SpriteInit_6C:
+  lda SpriteXLow,x
   sec
   sbc #$08
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   sbc #$00
-  sta $14E0,x
+  sta SpriteXHigh,x
   rts
 
-loc_01844E:
-  lda $E4,x
+
+SpriteInit_3E:
+  lda SpriteXLow,x
   lsr a
   lsr a
   lsr a
@@ -704,7 +737,7 @@ loc_01844E:
   lda Data_018466,y
   sta $15F6,x
   lda #$09
-  sta $14C8,x
+  sta SpriteStatus,x
   rts
 
 
@@ -712,15 +745,16 @@ Data_018466:
   .byte $06,$02
 loc_018468:
   jmp Sub_01AC8C
-loc_01846B:
+
+SpriteInit_1E:
   ldy #$09
 loc_01846D:
   cpy $15E9
   beq loc_018484
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$08
   bne loc_018484
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$87
   beq loc_018468
   cmp #$1E
@@ -731,53 +765,58 @@ loc_018484:
   stz $18C0
   stz $18BF
   stz $18B9
-  lda $D8,x
+  lda SpriteYLow,x
   sta $18C3
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $18C4
-  jsl f:Sub_02A9E4
-  bmi loc_0184CE
+  jsl f:FindFreeSpriteSlot_L
+  bmi SpriteInit_4D
   sty $18E1
   lda #$87
-  sta a:$009E,y
+  sta a:SpriteID,y
   lda #$08
-  sta $14C8,y
-  lda $E4,x
-  sta a:$00E4,y
-  lda $14E0,x
-  sta $14E0,y
-  lda $D8,x
-  sta a:$00D8,y
-  lda $14D4,x
-  sta $14D4,y
+  sta SpriteStatus,y
+  lda SpriteXLow,x
+  sta a:SpriteXLow,y
+  lda SpriteXHigh,x
+  sta SpriteXHigh,y
+  lda SpriteYLow,x
+  sta a:SpriteYLow,y
+  lda SpriteYHigh,x
+  sta SpriteYHigh,y
   phx
   tyx
   jsl f:Sub_07F7D2
   plx
   stz $18E0
-loc_0184CE:
-  lda $E4,x
+
+SpriteInit_4D:
+  lda SpriteXLow,x
   and #$10
   sta $151C,x
   rts
 
-loc_0184D6:
+
+SpriteInit_B1:
   lda #$FF
   sta $1909
-  bra loc_0184CE
-loc_0184DD:
+  bra SpriteInit_4D
+
+SpriteInit_1C:
   jsr Sub_01AD3C
   tya
-  sta $C2,x
+  sta SpriteState,x
   lda #$10
   sta $1540,x
   rts
 
-loc_0184E9:
+
+SpriteInit_95:
   lda #$08
   bra loc_01851A
-loc_0184ED:
-  lda $E4,x
+
+SpriteInit_98:
+  lda SpriteXLow,x
   and #$30
   lsr a
   lsr a
@@ -786,19 +825,23 @@ loc_0184ED:
   sta $187B,x
   lda #$0A
   bra loc_01851A
-loc_0184FC:
+
+SpriteInit_97:
   lda #$09
   bra loc_01851A
-loc_018500:
+
+SpriteInit_94:
   lda #$0B
   bra loc_01851A
-loc_018504:
+
+SpriteInit_92:
   lda #$05
   bra loc_01851A
-loc_018508:
+
+SpriteInit_46:
   lda #$30
   sta $1540,x
-  lda $E4,x
+  lda SpriteXLow,x
   and #$10
   lsr a
   lsr a
@@ -807,8 +850,8 @@ loc_018508:
   sta $157C,x
   lda #$04
 loc_01851A:
-  sta $C2,x
-  jsr Sub_01857C
+  sta SpriteState,x
+  jsr SpriteInit_21
   lda Data_018526,y
   sta $151C,x
   rts
@@ -816,13 +859,15 @@ loc_01851A:
 
 Data_018526:
   .byte $00,$04
-loc_018528:
+
+SpriteInit_71:
   lda #$28
-  sta $AA,x
-  bra Sub_01857C
-loc_01852E:
-  jsr Sub_01857C
-  lda $E4,x
+  sta SpriteYSpeed,x
+  bra SpriteInit_21
+
+SpriteInit_73:
+  jsr SpriteInit_21
+  lda SpriteXLow,x
   and #$10
   beq loc_018547
   lda #$10
@@ -837,452 +882,507 @@ loc_018547:
   inc $1534,x
   rts
 
-loc_01854B:
+
+SpriteInit_70:
   lda #$1F
   ldy $187A
   bne loc_018554
   lda #$07
 loc_018554:
-  sta $C2,x
-  bra Sub_01857C
-loc_018558:
+  sta SpriteState,x
+  bra SpriteInit_21
+
+SpriteInit_6E:
   lda #$04
   sta $151C,x
-loc_01855D:
+
+SpriteInit_0D:
   lda #$FF
   sta $1540,x
-  bra Sub_01857C
-loc_018564:
-  jsr Sub_0183A4
-  sty $C2,x
+  bra SpriteInit_21
+
+SpriteInit_9D:
+  jsr SpriteInit_4C
+  sty SpriteState,x
   dec $1534,x
-  bra Sub_01857C
-loc_01856E:
-  lda $D8,x
+  bra SpriteInit_21
+
+SpriteInit_09:
+  lda SpriteYLow,x
   and #$10
   sta $160E,x
-loc_018575:
-  jsl f:Sub_01AD05
+
+SpriteInit_00:
+  jsl f:Random
   sta $1570,x
 
-Sub_01857C:
+SpriteInit_21:
   jsr Sub_01AD3C
   tya
   sta $157C,x
-loc_018583:
+
+SpriteInit_20:
   rts
 
-loc_018584:
+
+SpriteInit_B3:
   lda #$17
-  sta $1DFC
-  bra Sub_01857C
-loc_01858B:
-  inc $C2,x
+  sta SoundPort3
+  bra SpriteInit_21
+
+SpriteInit_74:
+  inc SpriteState,x
   rts
 
-loc_01858E:
-  jsl f:Sub_01AD05
+
+SpriteInit_AA:
+  jsl f:Random
   and #$1F
   sta $1540,x
-  jmp Sub_01857C
-loc_01859A:
+  jmp SpriteInit_21
+
+SpriteInit_2A:
   asl $15F6,x
   sec
   ror $15F6,x
-  lda $D8,x
+  lda SpriteYLow,x
   sec
   sbc #$10
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   sbc #$00
-  sta $14D4,x
-loc_0185B0:
-  lda $E4,x
+  sta SpriteYHigh,x
+
+SpriteInit_1A:
+  lda SpriteXLow,x
   clc
   adc #$08
-  sta $E4,x
-  dec $D8,x
-  lda $D8,x
+  sta SpriteXLow,x
+  dec SpriteYLow,x
+  lda SpriteYLow,x
   cmp #$FF
-  bne loc_0185C2
-  dec $14D4,x
-loc_0185C2:
+  bne SpriteStatus_08
+  dec SpriteYHigh,x
+
+SpriteStatus_08:
   rts
 
 
 Sub_0185C3:
   stz $1491
-  lda $9E,x
-  jsl f:Sub_0086DF
+  lda SpriteID,x
+  jsl f:JumpThroughTable16
 
-JumpTable_0185CC:
-  .word .loword(loc_018904)
-  .word .loword(loc_018904)
-  .word .loword(loc_018904)
-  .word .loword(loc_018904)
-  .word .loword(loc_018AFC)
-  .word .loword(loc_018AFC)
-  .word .loword(loc_018AFC)
-  .word .loword(loc_018AFC)
-  .word .loword(loc_018C4D)
-  .word .loword(loc_018C4D)
-  .word .loword(loc_018CC3)
-  .word .loword(loc_018CBE)
-  .word .loword(loc_018AFC)
-  .word .loword(loc_018AE5)
-  .word .loword(loc_01E1D6)
-  .word .loword(loc_018AFC)
-  .word .loword(loc_018D2E)
-  .word .loword(loc_018AFC)
-  .word .loword(loc_01F87B)
-  .word .loword(loc_018AFC)
-  .word .loword(loc_018C18)
-  .word .loword(loc_01B03A)
-  .word .loword(loc_01B03A)
-  .word .loword(loc_01B199)
-  .word .loword(loc_01B1BB)
-  .word .loword(loc_01E75B)
-  .word .loword(loc_018E76)
-  .word .loword(loc_01878E)
-  .word .loword(loc_018FE7)
-  .word .loword(loc_018F0D)
-  .word .loword(loc_018F97)
-  .word .loword(loc_01BDDD)
-  .word .loword(loc_01BC3F)
-  .word .loword(Sub_01C35D)
-  .word .loword(loc_01B986)
-  .word .loword(loc_01B986)
-  .word .loword(loc_01B986)
-  .word .loword(loc_01B986)
-  .word .loword(loc_01AEAA)
-  .word .loword(loc_01AFA6)
-  .word .loword(loc_01F8D5)
-  .word .loword(loc_01FAC1)
-  .word .loword(loc_018E76)
-  .word .loword(loc_0187B6)
-  .word .loword(loc_01F764)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_01885E)
-  .word .loword(loc_01E623)
-  .word .loword(loc_01E42B)
-  .word .loword(loc_01E42B)
-  .word .loword(loc_01E42B)
-  .word .loword(loc_01E0A1)
-  .word .loword(loc_01D45C)
-  .word .loword(loc_01EBCA)
-  .word .loword(loc_01E41F)
-  .word .loword(loc_01F8DC)
-  .word .loword(loc_01F890)
-  .word .loword(loc_01F890)
-  .word .loword(loc_01885E)
-  .word .loword(loc_01885E)
-  .word .loword(loc_01885E)
-  .word .loword(loc_018853)
-  .word .loword(loc_01E75B)
-  .word .loword(loc_01D509)
-  .word .loword(loc_01D509)
-  .word .loword(loc_018885)
-  .word .loword(loc_018885)
-  .word .loword(loc_018885)
-  .word .loword(loc_018838)
-  .word .loword(loc_0187CA)
-  .word .loword(loc_018806)
-  .word .loword(loc_01880B)
-  .word .loword(loc_018810)
-  .word .loword(loc_018815)
-  .word .loword(loc_018763)
-  .word .loword(loc_018801)
-  .word .loword(loc_0187CF)
-  .word .loword(loc_01E2CF)
-  .word .loword(loc_01E2CF)
-  .word .loword(loc_0187BB)
-  .word .loword(loc_0187BB)
-  .word .loword(loc_01878E)
-  .word .loword(loc_018893)
-  .word .loword(loc_0185C2)
-  .word .loword(loc_01BAD4)
-  .word .loword(loc_01B273)
-  .word .loword(loc_01B273)
-  .word .loword(loc_01B273)
-  .word .loword(loc_01B273)
-  .word .loword(loc_01B6AC)
-  .word .loword(loc_01B6E1)
-  .word .loword(loc_01B56A)
-  .word .loword(loc_01B56A)
-  .word .loword(loc_01B56A)
-  .word .loword(loc_01B53D)
-  .word .loword(loc_01C77D)
-  .word .loword(loc_01AE98)
-  .word .loword(loc_0187DE)
-  .word .loword(Sub_01D758)
-  .word .loword(Sub_01D758)
-  .word .loword(loc_01D727)
-  .word .loword(loc_01D727)
-  .word .loword(loc_01D727)
-  .word .loword(loc_01D748)
-  .word .loword(Sub_01D758)
-  .word .loword(loc_01D6D1)
-  .word .loword(loc_018833)
-  .word .loword(loc_018848)
-  .word .loword(loc_018848)
-  .word .loword(loc_01875E)
-  .word .loword(loc_01875E)
-  .word .loword(loc_01875E)
-  .word .loword(loc_0187ED)
-  .word .loword(loc_0187F2)
-  .word .loword(loc_0187F7)
-  .word .loword(loc_0187FC)
-  .word .loword(Sub_01C35D)
-  .word .loword(loc_01C353)
-  .word .loword(Sub_01C35D)
-  .word .loword(loc_01C6F7)
-  .word .loword(Sub_01C35D)
-  .word .loword(loc_01C18A)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01C09F)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01C1F9)
-  .word .loword(loc_01C1F9)
-  .word .loword(loc_01C1F9)
-  .word .loword(loc_01C1F9)
-  .word .loword(loc_01C31E)
-  .word .loword(loc_01DE38)
-  .word .loword(loc_01AD75)
-  .word .loword(loc_01AD75)
-  .word .loword(loc_01AD60)
-  .word .loword(loc_01882E)
-  .word .loword(loc_01E7A4)
-  .word .loword(loc_01887A)
-  .word .loword(loc_01883D)
-  .word .loword(loc_01881A)
-  .word .loword(loc_01881F)
-  .word .loword(loc_018824)
-  .word .loword(loc_0187E3)
-  .word .loword(loc_0187E8)
-  .word .loword(loc_0187D4)
-  .word .loword(loc_0187C0)
-  .word .loword(loc_01886A)
-  .word .loword(loc_01886A)
-  .word .loword(loc_01886A)
-  .word .loword(loc_01886A)
-  .word .loword(loc_01886A)
-  .word .loword(loc_01886A)
-  .word .loword(loc_01886A)
-  .word .loword(loc_01886A)
-  .word .loword(loc_0187AC)
-  .word .loword(loc_0187B1)
-  .word .loword(loc_01879D)
-  .word .loword(loc_0187A2)
-  .word .loword(loc_018798)
-  .word .loword(loc_018793)
-  .word .loword(loc_018793)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_018793)
-  .word .loword(loc_01B560)
-  .word .loword(loc_01885E)
-  .word .loword(loc_01885E)
-  .word .loword(loc_01FA58)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01F8DC)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01DB6A)
-  .word .loword(loc_01E0A1)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-  .word .loword(loc_01878E)
-loc_01875E:
+SpriteMainTable:
+  .word .loword(SpriteMain_00)
+  .word .loword(SpriteMain_00)
+  .word .loword(SpriteMain_00)
+  .word .loword(SpriteMain_00)
+  .word .loword(SpriteMain_04)
+  .word .loword(SpriteMain_04)
+  .word .loword(SpriteMain_04)
+  .word .loword(SpriteMain_04)
+  .word .loword(SpriteMain_08)
+  .word .loword(SpriteMain_08)
+  .word .loword(SpriteMain_0A)
+  .word .loword(SpriteMain_0B)
+  .word .loword(SpriteMain_04)
+  .word .loword(SpriteMain_0D)
+  .word .loword(SpriteMain_0E)
+  .word .loword(SpriteMain_04)
+  .word .loword(SpriteMain_10)
+  .word .loword(SpriteMain_04)
+  .word .loword(SpriteMain_12)
+  .word .loword(SpriteMain_04)
+  .word .loword(SpriteMain_14)
+  .word .loword(SpriteMain_15)
+  .word .loword(SpriteMain_15)
+  .word .loword(SpriteMain_17)
+  .word .loword(SpriteMain_18)
+  .word .loword(SpriteMain_19)
+  .word .loword(SpriteMain_1A)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1C)
+  .word .loword(SpriteMain_1D)
+  .word .loword(SpriteMain_1E)
+  .word .loword(SpriteMain_1F)
+  .word .loword(SpriteMain_20)
+  .word .loword(SpriteMain_21)
+  .word .loword(SpriteMain_22)
+  .word .loword(SpriteMain_22)
+  .word .loword(SpriteMain_22)
+  .word .loword(SpriteMain_22)
+  .word .loword(SpriteMain_26)
+  .word .loword(SpriteMain_27)
+  .word .loword(SpriteMain_28)
+  .word .loword(SpriteMain_29)
+  .word .loword(SpriteMain_1A)
+  .word .loword(SpriteMain_2B)
+  .word .loword(SpriteMain_2C)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteMain_2E)
+  .word .loword(SpriteMain_2F)
+  .word .loword(SpriteMain_30)
+  .word .loword(SpriteMain_30)
+  .word .loword(SpriteMain_30)
+  .word .loword(SpriteMain_33)
+  .word .loword(SpriteMain_34)
+  .word .loword(SpriteMain_35)
+  .word .loword(SpriteMain_36)
+  .word .loword(SpriteMain_37)
+  .word .loword(SpriteMain_38)
+  .word .loword(SpriteMain_38)
+  .word .loword(SpriteMain_2E)
+  .word .loword(SpriteMain_2E)
+  .word .loword(SpriteMain_2E)
+  .word .loword(SpriteMain_3D)
+  .word .loword(SpriteMain_19)
+  .word .loword(SpriteMain_3F)
+  .word .loword(SpriteMain_3F)
+  .word .loword(SpriteMain_41)
+  .word .loword(SpriteMain_41)
+  .word .loword(SpriteMain_41)
+  .word .loword(SpriteMain_44)
+  .word .loword(SpriteMain_45)
+  .word .loword(SpriteMain_46)
+  .word .loword(SpriteMain_47)
+  .word .loword(SpriteMain_48)
+  .word .loword(SpriteMain_49)
+  .word .loword(SpriteMain_4A)
+  .word .loword(SpriteMain_4B)
+  .word .loword(SpriteMain_4C)
+  .word .loword(SpriteMain_4D)
+  .word .loword(SpriteMain_4D)
+  .word .loword(SpriteMain_4F)
+  .word .loword(SpriteMain_4F)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_52)
+  .word .loword(SpriteStatus_08)
+  .word .loword(SpriteMain_54)
+  .word .loword(SpriteMain_55)
+  .word .loword(SpriteMain_55)
+  .word .loword(SpriteMain_55)
+  .word .loword(SpriteMain_55)
+  .word .loword(SpriteMain_59)
+  .word .loword(SpriteMain_5A)
+  .word .loword(SpriteMain_5B)
+  .word .loword(SpriteMain_5B)
+  .word .loword(SpriteMain_5B)
+  .word .loword(SpriteMain_5E)
+  .word .loword(SpriteMain_5F)
+  .word .loword(SpriteMain_60)
+  .word .loword(SpriteMain_61)
+  .word .loword(SpriteMain_62)
+  .word .loword(SpriteMain_62)
+  .word .loword(SpriteMain_64)
+  .word .loword(SpriteMain_64)
+  .word .loword(SpriteMain_64)
+  .word .loword(SpriteMain_67)
+  .word .loword(SpriteMain_62)
+  .word .loword(SpriteInit_69)
+  .word .loword(SpriteMain_6A)
+  .word .loword(SpriteMain_6B)
+  .word .loword(SpriteMain_6B)
+  .word .loword(SpriteMain_6D)
+  .word .loword(SpriteMain_6D)
+  .word .loword(SpriteMain_6D)
+  .word .loword(SpriteMain_70)
+  .word .loword(SpriteMain_71)
+  .word .loword(SpriteMain_72)
+  .word .loword(SpriteMain_73)
+  .word .loword(SpriteMain_21)
+  .word .loword(SpriteMain_75)
+  .word .loword(SpriteMain_21)
+  .word .loword(SpriteMain_77)
+  .word .loword(SpriteMain_21)
+  .word .loword(SpriteMain_79)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_7B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_7D)
+  .word .loword(SpriteMain_7D)
+  .word .loword(SpriteMain_7D)
+  .word .loword(SpriteMain_7D)
+  .word .loword(SpriteMain_81)
+  .word .loword(SpriteMain_82)
+  .word .loword(SpriteMain_83)
+  .word .loword(SpriteMain_83)
+  .word .loword(SpriteInit_83)
+  .word .loword(SpriteMain_86)
+  .word .loword(SpriteMain_87)
+  .word .loword(SpriteMain_88)
+  .word .loword(SpriteMain_89)
+  .word .loword(SpriteMain_8A)
+  .word .loword(SpriteMain_8B)
+  .word .loword(SpriteMain_8C)
+  .word .loword(SpriteMain_8D)
+  .word .loword(SpriteMain_8E)
+  .word .loword(SpriteMain_8F)
+  .word .loword(SpriteMain_90)
+  .word .loword(SpriteMain_91)
+  .word .loword(SpriteMain_91)
+  .word .loword(SpriteMain_91)
+  .word .loword(SpriteMain_91)
+  .word .loword(SpriteMain_91)
+  .word .loword(SpriteMain_91)
+  .word .loword(SpriteMain_91)
+  .word .loword(SpriteMain_91)
+  .word .loword(SpriteMain_99)
+  .word .loword(SpriteMain_9A)
+  .word .loword(SpriteMain_9B)
+  .word .loword(SpriteMain_9C)
+  .word .loword(SpriteMain_9D)
+  .word .loword(SpriteMain_9E)
+  .word .loword(SpriteMain_9E)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_9E)
+  .word .loword(SpriteMain_A4)
+  .word .loword(SpriteMain_2E)
+  .word .loword(SpriteMain_2E)
+  .word .loword(SpriteMain_A7)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_37)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_B4)
+  .word .loword(SpriteMain_33)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+  .word .loword(SpriteMain_1B)
+
+SpriteMain_6D:
   jsl f:Sub_039C34
   rts
 
-loc_018763:
+
+SpriteMain_4A:
   jsr Sub_019F19
-  lda $9D
+  lda FreezeSprites
   bne loc_018788
-  lda $13
+  lda FrameCounter
   and #$1F
-  ora $9D
+  ora FreezeSprites
   jsr Sub_01B159
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   bcc loc_018788
-  stz $14C8,x
+  stz SpriteStatus,x
   lda #$FF
   sta $1493
   sta $0DDA
   lda #$0B
-  sta $1DFB
+  sta MusicPort
 loc_018788:
   rts
 
-loc_018789:
+
+SpriteInit_A9:
   jsl f:Sub_039872
   rts
 
-loc_01878E:
+
+SpriteMain_1B:
   jsl f:Sub_03A118
   rts
 
-loc_018793:
+
+SpriteMain_9E:
   jsl f:Sub_02D617
   rts
 
-loc_018798:
+
+SpriteMain_9D:
   jsl f:Sub_02D8AD
   rts
 
-loc_01879D:
+
+SpriteMain_9B:
   jsl f:Sub_02DA52
   rts
 
-loc_0187A2:
+
+SpriteMain_9C:
   jsl f:Sub_02DB4C
   rts
 
-loc_0187A7:
+
+SpriteInit_9B:
   jsl f:Sub_02DA59
   rts
 
-loc_0187AC:
+
+SpriteMain_99:
   jsl f:Sub_02DF8B
   rts
 
-loc_0187B1:
+
+SpriteMain_9A:
   jsl f:Sub_02DCAF
   rts
 
-loc_0187B6:
+
+SpriteMain_2B:
   jsl f:Sub_02DEA8
   rts
 
-loc_0187BB:
+
+SpriteMain_4F:
   jsl f:Sub_02E0C5
   rts
 
-loc_0187C0:
+
+SpriteMain_90:
   jsl f:Sub_02E303
   rts
 
-; 0187C5: no direct reference found
-  .byte $22,$AF,$DC,$02,$60
-loc_0187CA:
+
+; UNREACHABLE.
+Dead_0187C5:
+  jsl f:Sub_02DCAF
+  rts
+
+
+SpriteMain_45:
   jsl f:Sub_02E215
   rts
 
-loc_0187CF:
+
+SpriteMain_4C:
   jsl f:Sub_02E417
   rts
 
-loc_0187D4:
+
+SpriteMain_8F:
   jsl f:Sub_02E495
   rts
 
-loc_0187D9:
+
+SpriteInit_61:
   jsl f:Sub_02ED82
   rts
 
-loc_0187DE:
+
+SpriteMain_61:
   jsl f:Sub_02EDD0
   rts
 
-loc_0187E3:
+
+SpriteMain_8D:
   jsl f:Sub_02F588
   rts
 
-loc_0187E8:
+
+SpriteMain_8E:
   jsl f:Sub_02EAD2
   rts
 
-loc_0187ED:
+
+SpriteMain_70:
   jsl f:Sub_02B636
   rts
 
-loc_0187F2:
+
+SpriteMain_71:
   jsl f:Sub_02EB27
   rts
 
-loc_0187F7:
+
+SpriteMain_72:
   jsl f:Sub_02EB27
   rts
 
-loc_0187FC:
+
+SpriteMain_73:
   jsl f:Sub_02EB27
   rts
 
-loc_018801:
+
+SpriteMain_4B:
   jsl f:Sub_02E935
   rts
 
-loc_018806:
+
+SpriteMain_46:
   jsl f:Sub_02C1F5
   rts
 
-loc_01880B:
+
+SpriteMain_47:
   jsl f:Sub_02E71F
   rts
 
-loc_018810:
+
+SpriteMain_48:
   jsl f:Sub_02E7B5
   rts
 
-loc_018815:
+
+SpriteMain_49:
   jsl f:Sub_02E82D
   rts
 
-loc_01881A:
+
+SpriteMain_8A:
   jsl f:Sub_02F30F
   rts
 
-loc_01881F:
+
+SpriteMain_8B:
   jsl f:Sub_02F42C
   rts
 
-loc_018824:
+
+SpriteMain_8C:
   jsl f:Sub_02F4CD
   rts
 
-loc_018829:
+
+SpriteInit_86:
   jsl f:Sub_02EFF2
   rts
 
-loc_01882E:
+
+SpriteMain_86:
   jsl f:Sub_02F029
   rts
 
-loc_018833:
+
+SpriteMain_6A:
   jsl f:Sub_02EEA9
   rts
 
-loc_018838:
+
+SpriteMain_44:
   jsl f:Sub_02B882
   rts
 
-loc_01883D:
+
+SpriteMain_89:
   phb
   lda #$02
   pha
@@ -1291,7 +1391,8 @@ loc_01883D:
   plb
   rts
 
-loc_018848:
+
+SpriteMain_6B:
   phb
   lda #$02
   pha
@@ -1300,7 +1401,8 @@ loc_018848:
   plb
   rts
 
-loc_018853:
+
+SpriteMain_3D:
   phb
   lda #$02
   pha
@@ -1309,7 +1411,8 @@ loc_018853:
   plb
   rts
 
-loc_01885E:
+
+SpriteMain_2E:
   phb
   lda #$02
   pha
@@ -1318,14 +1421,17 @@ loc_01885E:
   plb
   rts
 
-loc_018869:
+
+SpriteInit_91:
   rts
 
-loc_01886A:
+
+SpriteMain_91:
   jsl f:Sub_02C1F5
   rts
 
-loc_01886F:
+
+SpriteInit_88:
   phb
   lda #$02
   pha
@@ -1334,7 +1440,8 @@ loc_01886F:
   plb
   rts
 
-loc_01887A:
+
+SpriteMain_88:
   phb
   lda #$02
   pha
@@ -1343,7 +1450,8 @@ loc_01887A:
   plb
   rts
 
-loc_018885:
+
+SpriteMain_41:
   phb
   lda #$02
   pha
@@ -1352,23 +1460,25 @@ loc_018885:
   plb
   rts
 
-loc_018890:
-  dec $D8,x
+
+SpriteInit_52:
+  dec SpriteYLow,x
   rts
 
-loc_018893:
+
+SpriteMain_52:
   jsl f:Sub_02E5B4
   rts
 
 
 Sub_018898:
   txa
-  eor $13
+  eor FrameCounter
   and #$03
   bne loc_0188AB
   ldy #$09
 loc_0188A1:
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$0A
   beq loc_0188AC
 loc_0188A8:
@@ -1378,18 +1488,18 @@ loc_0188AB:
   rts
 
 loc_0188AC:
-  lda a:$00E4,y
+  lda a:SpriteXLow,y
   sec
   sbc #$1A
   sta $00
-  lda $14E0,y
+  lda SpriteXHigh,y
   sbc #$00
   sta $08
   lda #$44
   sta $02
-  lda a:$00D8,y
+  lda a:SpriteYLow,y
   sta $01
-  lda $14D4,y
+  lda SpriteYHigh,y
   sta $09
   lda #$10
   sta $03
@@ -1402,7 +1512,7 @@ loc_0188AC:
   cmp $157C,x
   beq loc_0188EB
   lda #$C0
-  sta $AA,x
+  sta SpriteYSpeed,x
   stz $163E,x
 loc_0188EB:
   rts
@@ -1414,14 +1524,15 @@ Data_0188EC:
 Data_0188F0:
   .byte $00,$02,$03,$0D,$40,$42,$43,$45,$50,$50,$50,$5C,$DD,$05,$00,$20
   .byte $20,$00,$00,$00
-loc_018904:
-  lda $9D
+
+SpriteMain_00:
+  lda FreezeSprites
   beq loc_018952
 loc_018908:
   lda $163E,x
   cmp #$80
   bcc loc_01891F
-  lda $9D
+  lda FreezeSprites
   bne loc_01891F
 loc_018913:
   jsr Sub_018E5F
@@ -1432,24 +1543,24 @@ loc_018913:
 loc_01891F:
   jsr Sub_018931
   jsr Sub_019032
-  stz $B6,x
+  stz SpriteXSpeed,x
   jsr Sub_01800E
   beq loc_01892E
-  stz $AA,x
+  stz SpriteYSpeed,x
 loc_01892E:
   jmp loc_018B03
 
 Sub_018931:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$02
   bne loc_01893C
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   bra loc_018951
 loc_01893C:
   asl $167A,x
   sec
   ror $167A,x
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   bcc loc_01894B
   jsr Sub_01B131
 loc_01894B:
@@ -1463,24 +1574,24 @@ loc_018952:
   beq loc_0189B4
   cmp #$80
   bne loc_01896B
-  jsr Sub_01857C
-  lda $9E,x
+  jsr SpriteInit_21
+  lda SpriteID,x
   cmp #$02
   beq loc_018968
   lda #$E0
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_018968:
   stz $163E,x
 loc_01896B:
   cmp #$01
   bne loc_018908
   ldy $160E,x
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$09
   bne loc_018908
-  lda $E4,x
+  lda SpriteXLow,x
   sec
-  sbc a:$00E4,y
+  sbc a:SpriteXLow,y
   clc
   adc #$12
   cmp #$24
@@ -1490,24 +1601,24 @@ loc_01896B:
   ldy $157C,x
   lda Data_01A6E3,y
   ldy $160E,x
-  sta a:$00B6,y
+  sta a:SpriteXSpeed,y
   lda #$0A
-  sta $14C8,y
+  sta SpriteStatus,y
   lda $1540,y
-  sta a:$00C2,y
+  sta a:SpriteState,y
   lda #$08
   sta $1564,y
   lda $167A,y
   and #$10
   beq loc_0189B4
   lda #$E0
-  sta a:$00AA,y
+  sta a:SpriteYSpeed,y
 loc_0189B4:
   lda $1528,x
   beq loc_018A15
   jsr Sub_018008
   beq loc_0189C0
-  stz $B6,x
+  stz SpriteXSpeed,x
 loc_0189C0:
   jsr Sub_01800E
   beq loc_0189E6
@@ -1519,7 +1630,7 @@ loc_0189CB:
   lsr a
 loc_0189CE:
   sta $00
-  lda $B6,x
+  lda SpriteXSpeed,x
   cmp #$02
   bcc loc_0189FD
   bpl loc_0189DE
@@ -1530,13 +1641,13 @@ loc_0189CE:
 loc_0189DE:
   sec
   sbc $00
-  sta $B6,x
+  sta SpriteXSpeed,x
   jsr Sub_01804E
 loc_0189E6:
   stz $1570,x
   jsr Sub_018B43
   lda #$E6
-  ldy $9E,x
+  ldy SpriteID,x
   cpy #$02
   beq loc_0189F6
   lda #$86
@@ -1549,7 +1660,7 @@ loc_0189FD:
   jsr Sub_01800E
   beq loc_018A0F
   lda #$FF
-  ldy $9E,x
+  ldy SpriteID,x
   cpy #$02
   bne loc_018A0C
   lda #$A0
@@ -1562,7 +1673,7 @@ loc_018A15:
   lda $1534,x
   beq loc_018A88
   ldy $160E,x
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$0A
   beq loc_018A29
   stz $1534,x
@@ -1572,8 +1683,8 @@ loc_018A29:
   jsr Sub_018008
   beq loc_018A38
   lda #$00
-  sta a:$00B6,y
-  sta $B6,x
+  sta a:SpriteXSpeed,y
+  sta SpriteXSpeed,x
 loc_018A38:
   jsr Sub_01800E
   beq loc_018A62
@@ -1585,7 +1696,7 @@ loc_018A43:
   lsr a
 loc_018A46:
   sta $00
-  lda a:$00B6,y
+  lda a:SpriteXSpeed,y
   cmp #$02
   bcc loc_018A69
   bpl loc_018A57
@@ -1596,8 +1707,8 @@ loc_018A46:
 loc_018A57:
   sec
   sbc $00
-  sta a:$00B6,y
-  sta $B6,x
+  sta a:SpriteXSpeed,y
+  sta SpriteXSpeed,x
   jsr Sub_01804E
 loc_018A62:
   stz $1570,x
@@ -1606,11 +1717,11 @@ loc_018A62:
 
 loc_018A69:
   lda #$00
-  sta $B6,x
-  sta a:$00B6,y
+  sta SpriteXSpeed,x
+  sta a:SpriteXSpeed,y
   stz $1534,x
   lda #$09
-  sta $14C8,y
+  sta SpriteStatus,y
   phx
   tyx
   jsr Sub_01AA17
@@ -1621,9 +1732,9 @@ loc_018A69:
 loc_018A87:
   plx
 loc_018A88:
-  lda $C2,x
+  lda SpriteState,x
   beq loc_018A9B
-  dec $C2,x
+  dec SpriteState,x
   cmp #$08
   lda #$04
 loc_018A92:
@@ -1637,12 +1748,12 @@ loc_018A9B:
   cmp #$01
   bne loc_018B0A
   ldy $1594,x
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$08
   bcc loc_018AD9
-  lda a:$00AA,y
+  lda a:SpriteYSpeed,y
   bmi loc_018AD9
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$21
   beq loc_018AD9
   jsl f:Sub_03B69F
@@ -1656,7 +1767,7 @@ loc_018A9B:
   ldy $1594,x
   lda #$10
   sta $1558,y
-  lda $9E,x
+  lda SpriteID,x
   sta $160E,y
 loc_018AD9:
   rts
@@ -1670,21 +1781,23 @@ loc_018ADA:
   plb
   rts
 
-loc_018AE5:
+
+SpriteMain_0D:
   lda $1534,x
   bne loc_018ADA
   lda $1540,x
-  bne loc_018AFC
+  bne SpriteMain_04
   lda #$09
-  sta $14C8,x
+  sta SpriteStatus,x
   lda #$40
   sta $1540,x
   jmp Sub_019F19
-loc_018AFC:
-  lda $9D
+
+SpriteMain_04:
+  lda FreezeSprites
   beq loc_018B0A
 loc_018B00:
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
 loc_018B03:
   jsr Sub_01A419
   jsr Sub_018BC3
@@ -1693,7 +1806,7 @@ loc_018B03:
 loc_018B0A:
   jsr Sub_01800E
   beq loc_018B2E
-  ldy $9E,x
+  ldy SpriteID,x
   lda Data_0188F0,y
   lsr a
   ldy $157C,x
@@ -1709,7 +1822,7 @@ loc_018B1C:
   clc
   adc $15B8,x
 loc_018B2C:
-  sta $B6,x
+  sta SpriteXSpeed,x
 loc_018B2E:
   ldy $157C,x
   tya
@@ -1717,11 +1830,11 @@ loc_018B2E:
   and $1588,x
   and #$03
   beq loc_018B3C
-  stz $B6,x
+  stz SpriteXSpeed,x
 loc_018B3C:
   jsr Sub_018014
   beq Sub_018B43
-  stz $AA,x
+  stz SpriteYSpeed,x
 
 Sub_018B43:
   jsr Sub_01AC3D
@@ -1731,7 +1844,7 @@ Sub_018B43:
   beq loc_018B84
   jsr Sub_019A10
   stz $151C,x
-  ldy $9E,x
+  ldy SpriteID,x
   lda Data_0188F0,y
   pha
   and #$04
@@ -1741,7 +1854,7 @@ Sub_018B43:
   bne loc_018B7A
   lda $157C,x
   pha
-  jsr Sub_01857C
+  jsr SpriteInit_21
   pla
   cmp $157C,x
   beq loc_018B7A
@@ -1755,7 +1868,7 @@ loc_018B7A:
 loc_018B82:
   bra loc_018BB0
 loc_018B84:
-  ldy $9E,x
+  ldy SpriteID,x
   lda Data_0188F0,y
   bpl loc_018B90
   jsr Sub_018E5F
@@ -1780,7 +1893,7 @@ loc_018BB0:
   jsr Sub_018931
   bra loc_018BBD
 loc_018BBA:
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
 loc_018BBD:
   jsr Sub_01A419
   jsr Sub_019089
@@ -1800,7 +1913,7 @@ loc_018BD8:
   eor $157C,x
   sta $157C,x
 loc_018BDE:
-  ldy $9E,x
+  ldy SpriteID,x
   lda Data_0188F0,y
   and #$40
   bne loc_018BEC
@@ -1809,20 +1922,20 @@ loc_018BDE:
 loc_018BEC:
   lda $1602,x
   lsr a
-  lda $D8,x
+  lda SpriteYLow,x
   pha
   sbc #$0F
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   pha
   sbc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   jsr Sub_019D73
   pla
-  sta $14D4,x
+  sta SpriteYHigh,x
   pla
-  sta $D8,x
-  lda $9E,x
+  sta SpriteYLow,x
+  lda SpriteID,x
   cmp #$08
   bcc loc_018C13
   jsr Sub_019E34
@@ -1831,21 +1944,22 @@ loc_018C13:
   sta $157C,x
   rts
 
-loc_018C18:
-  lda $9D
+
+SpriteMain_14:
+  lda FreezeSprites
   bne loc_018C44
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
   bne loc_018C44
   jsr Sub_018E5F
   jsr Sub_019032
-  dec $AA,x
+  dec SpriteYSpeed,x
   jsr Sub_01800E
   beq loc_018C3E
   lda #$13
-  sta $9E,x
+  sta SpriteID,x
   jsl f:Sub_07F7D2
-  jsr Sub_01857C
+  jsr SpriteInit_21
   jsr Sub_0197E1
 loc_018C3E:
   jsr Sub_019089
@@ -1856,8 +1970,9 @@ loc_018C44:
   jsr Sub_019CFF
   rts
 
-loc_018C4D:
-  lda $9D
+
+SpriteMain_08:
+  lda FreezeSprites
   bne Sub_018CB7
   ldy $157C,x
   lda Data_0188EC,y
@@ -1868,15 +1983,15 @@ loc_018C4D:
   clc
   adc $15B8,x
 loc_018C64:
-  sta $B6,x
+  sta SpriteXSpeed,x
   tya
   inc a
   and $1588,x
   and #$03
   beq loc_018C71
-  stz $B6,x
+  stz SpriteXSpeed,x
 loc_018C71:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$08
   bne loc_018C8C
   jsr Sub_01ABD8
@@ -1886,17 +2001,17 @@ loc_018C71:
   beq loc_018C85
   ldy #$04
 loc_018C85:
-  sty $AA,x
+  sty SpriteYSpeed,x
   jsr Sub_01ABE4
   bra loc_018C91
 loc_018C8C:
   jsr Sub_019032
-  dec $AA,x
+  dec SpriteYSpeed,x
 loc_018C91:
   jsr Sub_018FC1
   jsr Sub_018014
   beq loc_018C9B
-  stz $AA,x
+  stz SpriteYSpeed,x
 loc_018C9B:
   jsr Sub_01800E
   beq loc_018CAE
@@ -1906,7 +2021,7 @@ loc_018C9B:
   bne loc_018CAC
   lda #$B0
 loc_018CAC:
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_018CAE:
   jsr Sub_019089
   jsr Sub_018E5F
@@ -1920,13 +2035,15 @@ Data_018CBA:
 
 Data_018CBC:
   .byte $F0,$10
-loc_018CBE:
+
+SpriteMain_0B:
   jsr Sub_01AC37
   bra loc_018CC6
-loc_018CC3:
+
+SpriteMain_0A:
   jsr Sub_01AC3D
 loc_018CC6:
-  lda $9D
+  lda FreezeSprites
   bne loc_018D2A
   lda $157C,x
   pha
@@ -1938,7 +2055,7 @@ loc_018CC6:
   sta $15AC,x
 loc_018CDC:
   jsr Sub_018E5F
-  lda $9E,x
+  lda SpriteID,x
   cmp #$0A
   bne loc_018CEA
   jsr Sub_01ABE4
@@ -1950,24 +2067,24 @@ loc_018CEA:
   beq loc_018CF5
   ldy #$04
 loc_018CF5:
-  sty $AA,x
+  sty SpriteYSpeed,x
   jsr Sub_01ABE4
   jsr Sub_01ABD8
 loc_018CFD:
   lda $1540,x
   bne loc_018D27
-  inc $C2,x
-  lda $C2,x
+  inc SpriteState,x
+  lda SpriteState,x
   and #$03
   bne loc_018D27
   lda $151C,x
   and #$01
   tay
-  lda $B6,x
+  lda SpriteXSpeed,x
   clc
   adc Data_018CBA,y
-  sta $AA,x
-  sta $B6,x
+  sta SpriteYSpeed,x
+  sta SpriteXSpeed,x
   cmp Data_018CBC,y
   bne loc_018D27
   inc $151C,x
@@ -1979,9 +2096,10 @@ loc_018D2A:
   jsr Sub_018CB7
   rts
 
-loc_018D2E:
+
+SpriteMain_10:
   jsr Sub_01AC3D
-  lda $9D
+  lda FreezeSprites
   beq loc_018D39
   jsr Sub_018DAC
   rts
@@ -1989,18 +2107,18 @@ loc_018D2E:
 loc_018D39:
   jsr Sub_018DBB
   jsr Sub_019032
-  dec $AA,x
-  lda $C2,x
+  dec SpriteYSpeed,x
+  lda SpriteState,x
   lsr a
   lsr a
   lsr a
   and #$01
   sta $1602,x
   jsr Sub_018DAC
-  inc $C2,x
+  inc SpriteState,x
   lda $151C,x
   bne loc_018D5F
-  lda $AA,x
+  lda SpriteYSpeed,x
   bpl loc_018D5F
   inc $1570,x
   inc $1570,x
@@ -2008,14 +2126,14 @@ loc_018D5F:
   inc $1570,x
   jsr Sub_018014
   beq loc_018D69
-  stz $AA,x
+  stz SpriteYSpeed,x
 loc_018D69:
   jsr Sub_01800E
   beq loc_018DA5
-  lda $C2,x
+  lda SpriteState,x
   and #$3F
   bne loc_018D77
-  jsr Sub_01857C
+  jsr SpriteInit_21
 loc_018D77:
   jsr Sub_019A10
   lda $151C,x
@@ -2030,13 +2148,13 @@ loc_018D82:
   cmp #$04
   bne loc_018DA3
   stz $151C,x
-  jsl f:Sub_01AD05
+  jsl f:Random
   and #$3F
   ora #$50
   sta $1540,x
   ldy #$D0
 loc_018DA3:
-  sty $AA,x
+  sty SpriteYSpeed,x
 loc_018DA5:
   jsr Sub_019089
   jsr Sub_018FC1
@@ -2057,7 +2175,7 @@ Sub_018DBB:
   bne loc_018DC4
   lda #$08
 loc_018DC4:
-  sta $B6,x
+  sta SpriteXSpeed,x
   rts
 
 
@@ -2162,7 +2280,8 @@ Data_018E6E:
 
 Data_018E72:
   .byte $20,$30,$20,$30
-loc_018E76:
+
+SpriteMain_1A:
   lda $1594,x
   bne loc_018E9A
   lda $64
@@ -2182,32 +2301,32 @@ loc_018E87:
   sta $64
 loc_018E9A:
   jsr Sub_01AC3D
-  lda $9D
+  lda FreezeSprites
   bne loc_018EC7
   jsr Sub_018E5F
   lda $1594,x
   bne loc_018EAC
   jsr Sub_018FC1
 loc_018EAC:
-  lda $C2,x
+  lda SpriteState,x
   and #$03
   tay
   lda $1540,x
   beq loc_018EC8
   lda Data_018E6E,y
-  ldy $9E,x
+  ldy SpriteID,x
   cpy #$2A
   bne loc_018EC2
   eor #$FF
   inc a
 loc_018EC2:
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01ABE4
 loc_018EC7:
   rts
 
 loc_018EC8:
-  lda $C2,x
+  lda SpriteState,x
   and #$03
   sta $00
   bne loc_018EE1
@@ -2224,7 +2343,7 @@ loc_018EE1:
   ldy $00
   lda Data_018E72,y
   sta $1540,x
-  inc $C2,x
+  inc SpriteState,x
 loc_018EEE:
   rts
 
@@ -2232,7 +2351,7 @@ loc_018EEE:
 Sub_018EEF:
   ldy #$07
 loc_018EF1:
-  lda $170B,y
+  lda ExtendedSpriteID,y
   beq loc_018F07
   dey
   bpl loc_018EF1
@@ -2250,18 +2369,19 @@ loc_018F07:
   bne loc_018F06
   rts
 
-loc_018F0D:
-  lda $9D
+
+SpriteMain_1D:
+  lda FreezeSprites
   bne loc_018F49
   inc $1602,x
   jsr Sub_018E5F
   jsr Sub_019032
-  dec $AA,x
+  dec SpriteYSpeed,x
   jsr Sub_018DBB
-  asl $B6,x
+  asl SpriteXSpeed,x
   jsr Sub_01800E
   beq loc_018F43
-  stz $B6,x
+  stz SpriteXSpeed,x
   jsr Sub_019A10
   lda $1540,x
   beq loc_018F38
@@ -2270,13 +2390,13 @@ loc_018F0D:
   jsr Sub_018F50
   bra loc_018F43
 loc_018F38:
-  jsl f:Sub_01AD05
+  jsl f:Random
   and #$1F
   ora #$20
   sta $1540,x
 loc_018F43:
   jsr Sub_019089
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
 loc_018F49:
   jsr Sub_01AC3D
   jsr Sub_019F19
@@ -2284,40 +2404,41 @@ loc_018F49:
 
 
 Sub_018F50:
-  jsl f:Sub_01AD05
+  jsl f:Random
   and #$0F
   ora #$D0
-  sta $AA,x
+  sta SpriteYSpeed,x
   lda $148D
   and #$03
   bne loc_018F64
-  jsr Sub_01857C
+  jsr SpriteInit_21
 loc_018F64:
   jsr Sub_0180CB
   bne loc_018F96
   jsr Sub_018EEF
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc #$04
   sta $171F,y
-  lda $14E0,x
+  lda SpriteXHigh,x
   adc #$00
   sta $1733,y
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc #$08
   sta $1715,y
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc #$00
   sta $1729,y
   lda #$03
-  sta $170B,y
+  sta ExtendedSpriteID,y
   lda #$FF
   sta $176F,y
 loc_018F96:
   rts
 
-loc_018F97:
+
+SpriteMain_1E:
   ldy #$00
   lda $1558,x
   beq loc_018FA0
@@ -2340,7 +2461,7 @@ loc_018FB8:
 
 Sub_018FC1:
   jsr Sub_01A419
-  jmp Sub_01A7F0
+  jmp PlayerSpriteContact
 
 Data_018FC7:
   .byte $42,$02,$03,$83,$03,$43,$03,$43
@@ -2353,32 +2474,33 @@ Data_018FD7:
 
 Data_018FDF:
   .byte $00,$00,$E0,$20,$E8,$18,$18,$E8
-loc_018FE7:
+
+SpriteMain_1C:
   lda #$01
   sta $157C,x
-  lda $9D
+  lda FreezeSprites
   bne loc_019014
-  ldy $C2,x
+  ldy SpriteState,x
   lda Data_018FC7,y
   sta $15F6,x
   lda Data_018FCF,y
   sta $1602,x
   lda Data_018FD7,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda Data_018FDF,y
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01ABD8
   jsr Sub_01ABE4
   jsr Sub_019140
   jsr Sub_018FC1
 loc_019014:
   jsr Sub_01AC3D
-  lda $D8,x
+  lda SpriteYLow,x
   sec
-  sbc $1C
+  sbc Layer1Y
   cmp #$F0
   bcc loc_019023
-  stz $14C8,x
+  stz SpriteStatus,x
 loc_019023:
   lda $1540,x
   beq loc_01902B
@@ -2398,30 +2520,30 @@ Sub_019032:
   lda $164A,x
   beq loc_019049
   iny
-  lda $AA,x
+  lda SpriteYSpeed,x
   bpl loc_019049
   cmp #$E8
   bcs loc_019049
   lda #$E8
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_019049:
-  lda $AA,x
+  lda SpriteYSpeed,x
   clc
   adc Data_019030,y
-  sta $AA,x
+  sta SpriteYSpeed,x
   bmi loc_01905D
   cmp Data_01902E,y
   bcc loc_01905D
   lda Data_01902E,y
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01905D:
-  lda $B6,x
+  lda SpriteXSpeed,x
   pha
   ldy $164A,x
   beq loc_019076
   asl a
-  ror $B6,x
-  lda $B6,x
+  ror SpriteXSpeed,x
+  lda SpriteXSpeed,x
   pha
   sta $00
   asl a
@@ -2429,11 +2551,11 @@ loc_01905D:
   pla
   clc
   adc $00
-  sta $B6,x
+  sta SpriteXSpeed,x
 loc_019076:
   jsr Sub_01ABD8
   pla
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda $15DC,x
   bne loc_019085
   jsr Sub_019140
@@ -2462,10 +2584,10 @@ Sub_019098:
   sta $15AC,x
 
 Sub_0190A2:
-  lda $B6,x
+  lda SpriteXSpeed,x
   eor #$FF
   inc a
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda $157C,x
   eor #$01
   sta $157C,x
@@ -2518,35 +2640,35 @@ Sub_019140:
   lda $5B
   bpl loc_0191BE
   inc $185E
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc $26
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   adc $27
-  sta $14E0,x
-  lda $D8,x
+  sta SpriteXHigh,x
+  lda SpriteYLow,x
   clc
   adc $28
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   adc $29
-  sta $14D4,x
+  sta SpriteYHigh,x
   jsr Sub_01921D
-  lda $E4,x
+  lda SpriteXLow,x
   sec
   sbc $26
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   sbc $27
-  sta $14E0,x
-  lda $D8,x
+  sta SpriteXHigh,x
+  lda SpriteYLow,x
   sec
   sbc $28
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   sbc $29
-  sta $14D4,x
+  sta SpriteYHigh,x
   lda $1588,x
   bpl loc_0191BE
   and #$03
@@ -2559,11 +2681,11 @@ Sub_019140:
   dey
 loc_0191B2:
   clc
-  adc $E4,x
-  sta $E4,x
+  adc SpriteXLow,x
+  sta SpriteXLow,x
   tya
-  adc $14E0,x
-  sta $14E0,x
+  adc SpriteXHigh,x
+  sta SpriteXHigh,x
 loc_0191BE:
   lda $190F,x
   bpl loc_0191ED
@@ -2573,14 +2695,14 @@ loc_0191BE:
   tay
   lda $15D0,x
   bne loc_0191ED
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc loc_01927B+20,y
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   adc Data_019291,y
-  sta $14E0,x
-  lda $B6,x
+  sta SpriteXHigh,x
+  lda SpriteXSpeed,x
   bne loc_0191ED
   lda $1588,x
   and #$FC
@@ -2594,9 +2716,9 @@ loc_0191ED:
   and #$40
   ora $1FE2,x
   bne loc_01921C
-  lda a:$00D8,x
+  lda a:SpriteYLow,x
   sec
-  sbc a:$001C
+  sbc a:Layer1Y
   cmp #$D2
   bcs loc_01921C
   tya
@@ -2638,7 +2760,7 @@ loc_019246:
   cpy #$04
   bne loc_019264
   pha
-  lda $9E,x
+  lda SpriteID,x
   cmp #$35
   beq loc_01925E
   lda $167A,x
@@ -2664,10 +2786,10 @@ loc_01927B:
   jsr Sub_0192D5
   lda $190F,x
   bpl loc_019294
-  lda $B6,x
+  lda SpriteXSpeed,x
   ora $15AC,x
   bne loc_019294
-  lda $13
+  lda FrameCounter
   jsr Sub_01929A
   rts
 
@@ -2677,7 +2799,7 @@ loc_01927B:
 Data_019291:
   .byte $04,$FF,$00
 loc_019294:
-  lda $B6,x
+  lda SpriteXSpeed,x
   beq loc_0192CC
   asl a
   rol a
@@ -2718,7 +2840,7 @@ Data_0192D3:
 
 Sub_0192D5:
   ldy #$02
-  lda $AA,x
+  lda SpriteYSpeed,x
   bpl loc_0192DC
   iny
 loc_0192DC:
@@ -2757,13 +2879,13 @@ loc_01931C:
   bcc loc_019347
   cmp #$5C
   bcs loc_019347
-  ldy $1931
+  ldy Tileset
   cpy #$0E
   beq loc_01932F
   cpy #$03
   bne loc_019347
 loc_01932F:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$35
   beq Sub_01933C
   lda $167A,x
@@ -2772,7 +2894,7 @@ loc_01932F:
 
 Sub_01933C:
   lda #$05
-  sta $14C8,x
+  sta SpriteStatus,x
   lda #$40
   sta $1558,x
   rts
@@ -2807,9 +2929,9 @@ loc_019369:
   cmp #$FC
   bne loc_019390
 loc_019381:
-  eor $B6,x
+  eor SpriteXSpeed,x
   bpl loc_01938C
-  lda $B6,x
+  lda SpriteXSpeed,x
   beq loc_01938C
   jsr Sub_019098
 loc_01938C:
@@ -2821,20 +2943,20 @@ loc_019392:
   and #$0F
   cmp #$05
   bcs loc_0193BB
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$02
   beq loc_0193BB
   cmp #$05
   beq loc_0193BB
   cmp #$0B
   beq loc_0193BB
-  lda $D8,x
+  lda SpriteYLow,x
   sec
   sbc #$01
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   sbc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   jsr Sub_0192D5
 loc_0193BB:
   rts
@@ -2848,7 +2970,7 @@ loc_0193C4:
   lda $1686,x
   and #$04
   bne loc_019420
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$02
   beq loc_019430
   cmp #$05
@@ -2861,12 +2983,12 @@ loc_0193C4:
   cpy #$0D
   bne loc_019411
 loc_0193E5:
-  lda $13
+  lda FrameCounter
   and #$03
   bne loc_019411
   jsr Sub_018008
   bne loc_019411
-  lda $1931
+  lda Tileset
   cmp #$02
   beq loc_0193FB
   cmp #$08
@@ -2876,21 +2998,21 @@ loc_0193FB:
   sec
   sbc #$0C
   tay
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc Data_0192D1,y
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   adc Data_0192D3,y
-  sta $14E0,x
+  sta SpriteXHigh,x
 loc_019411:
   lda $15D0,x
   bne loc_019420
-  lda $D8,x
+  lda SpriteYLow,x
   and #$F0
   clc
   adc $1694
-  sta $D8,x
+  sta SpriteYLow,x
 loc_019420:
   jsr Sub_019441
   lda $185E
@@ -2934,23 +3056,23 @@ Sub_019459:
   inc a
   and $5B
   beq loc_0194CB
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc Data_0190F7,y
   sta $0C
   and #$F0
   sta $00
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc #$00
-  cmp $5D
+  cmp LevelScreens
   bcs loc_0194C0
   sta $0D
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc Data_0190BA,y
   sta $0A
   sta $01
-  lda $14E0,x
+  lda SpriteXHigh,x
   adc #$00
   cmp #$02
   bcs loc_0194C0
@@ -2989,13 +3111,13 @@ loc_0194C0:
   rts
 
 loc_0194CB:
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc Data_0190F7,y
   sta $0C
   and #$F0
   sta $00
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc #$00
   sta $0D
   rep #$20
@@ -3007,16 +3129,16 @@ loc_0194CB:
 .a8
 .i8
   bcs loc_0194C0
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc Data_0190BA,y
   sta $0A
   sta $01
-  lda $14E0,x
+  lda SpriteXHigh,x
   adc #$00
   sta $0B
   bmi loc_0194C0
-  cmp $5D
+  cmp LevelScreens
   bcs loc_0194C0
   lda $01
   lsr a
@@ -3055,11 +3177,12 @@ Sub_01952F:
   cmp #$00
   rts
 
-loc_019548:
-  lda $9E,x
+
+SpriteStatus_09:
+  lda SpriteID,x
   cmp #$2C
   bne loc_019560
-  lda $C2,x
+  lda SpriteState,x
   beq loc_019576
 loc_019552:
   lda $64
@@ -3078,13 +3201,13 @@ loc_019560:
   beq loc_01956E
   cmp #$7D
   bne loc_019576
-  stz $AA,x
+  stz SpriteYSpeed,x
 loc_01956E:
   lda #$08
-  sta $14C8,x
+  sta SpriteStatus,x
   jmp Sub_01A193
 loc_019576:
-  lda $9D
+  lda FreezeSprites
   beq loc_01957D
   jmp loc_019601
 loc_01957D:
@@ -3093,7 +3216,7 @@ loc_01957D:
   jsr Sub_01800E
   beq loc_0195A4
   jsr Sub_0197E1
-  lda $9E,x
+  lda SpriteID,x
   cmp #$16
   beq loc_019595
   cmp #$15
@@ -3104,26 +3227,26 @@ loc_019598:
   cmp #$2C
   bne loc_0195A4
   lda #$F0
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsl f:Sub_01F74C
 loc_0195A4:
   jsr Sub_018014
   beq loc_0195E7
   lda #$10
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_018008
   bne loc_0195E7
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc #$08
   sta $9A
-  lda $14E0,x
+  lda SpriteXHigh,x
   adc #$00
   sta $9B
-  lda $D8,x
+  lda SpriteYLow,x
   and #$F0
   sta $98
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $99
   lda $1588,x
   and #$20
@@ -3141,17 +3264,17 @@ loc_0195A4:
 loc_0195E7:
   jsr Sub_018008
   beq loc_0195FE
-  lda $9E,x
+  lda SpriteID,x
   cmp #$0D
   bcc loc_0195F5
   jsr Sub_0199AA
 loc_0195F5:
-  lda $B6,x
+  lda SpriteXSpeed,x
   asl a
   php
-  ror $B6,x
+  ror SpriteXSpeed,x
   plp
-  ror $B6,x
+  ror SpriteXSpeed,x
 loc_0195FE:
   jsr Sub_018FC1
 loc_019601:
@@ -3167,20 +3290,20 @@ Data_019628:
   .byte $00,$00,$00,$00,$00,$01,$02,$03
 
 Sub_019630:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$0D
   bne loc_019668
   lda $1540,x
   cmp #$01
   bne loc_01965A
   lda #$09
-  sta $1DFC
+  sta SoundPort3
   lda #$01
   sta $1534,x
   lda #$40
   sta $1540,x
   lda #$08
-  sta $14C8,x
+  sta SpriteStatus,x
   lda $1686,x
   and #$F7
   sta $1686,x
@@ -3199,7 +3322,7 @@ loc_019667:
 loc_019668:
   lda $1540,x
   ora $1558,x
-  sta $C2,x
+  sta SpriteState,x
   lda $1558,x
   beq loc_0196A8
   cmp #$01
@@ -3208,7 +3331,7 @@ loc_019668:
   lda $15D0,y
   bne loc_0196A8
   jsl f:Sub_07F78B
-  jsr Sub_01857C
+  jsr SpriteInit_21
   asl $15F6,x
   lsr $15F6,x
   ldy $160E,x
@@ -3221,7 +3344,7 @@ loc_019668:
   sta $166E,x
   lda #$0A
 loc_0196A4:
-  sta $14C8,x
+  sta SpriteStatus,x
 loc_0196A7:
   rts
 
@@ -3233,7 +3356,7 @@ loc_0196A8:
   cmp #$01
   bne loc_0196E3
 loc_0196B5:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$11
   beq loc_0196D7
   cmp #$2E
@@ -3254,13 +3377,13 @@ loc_0196D6:
 
 loc_0196D7:
   lda #$08
-  sta $14C8,x
+  sta SpriteStatus,x
   asl $15F6,x
   lsr $15F6,x
   rts
 
 loc_0196E3:
-  lda $13
+  lda FrameCounter
   and #$01
   bne loc_0196EC
   inc $1540,x
@@ -3268,25 +3391,25 @@ loc_0196EC:
   rts
 
 loc_0196ED:
-  jsl f:Sub_02A9E4
+  jsl f:FindFreeSpriteSlot_L
   bmi loc_0196D6
   lda #$08
-  sta $14C8,y
-  lda $9E,x
+  sta SpriteStatus,y
+  lda SpriteID,x
   tax
   lda Data_019628,x
-  sta a:$009E,y
+  sta a:SpriteID,y
   tyx
   jsl f:Sub_07F7D2
   ldx $15E9
-  lda $E4,x
-  sta a:$00E4,y
-  lda $14E0,x
-  sta $14E0,y
-  lda $D8,x
-  sta a:$00D8,y
-  lda $14D4,x
-  sta $14D4,y
+  lda SpriteXLow,x
+  sta a:SpriteXLow,y
+  lda SpriteXHigh,x
+  sta SpriteXHigh,y
+  lda SpriteYLow,x
+  sta a:SpriteYLow,y
+  lda SpriteYHigh,x
+  sta SpriteYHigh,y
   lda #$00
   sta $157C,y
   lda #$10
@@ -3298,7 +3421,7 @@ loc_0196ED:
   cmp #$01
   beq loc_019753
   lda #$D0
-  sta a:$00AA,y
+  sta a:SpriteYSpeed,y
   phy
   jsr Sub_01AD3C
   tya
@@ -3308,7 +3431,7 @@ loc_0196ED:
   phx
   tax
   lda Data_0188EC,x
-  sta a:$00B6,y
+  sta a:SpriteXSpeed,y
   plx
   rts
 
@@ -3318,7 +3441,7 @@ loc_019753:
   lda Data_0197B9,y
   sty $00
   ply
-  sta a:$00B6,y
+  sta a:SpriteXSpeed,y
   lda $00
   eor #$01
   sta $157C,y
@@ -3326,12 +3449,12 @@ loc_019753:
   lda #$10
   sta $154C,y
   sta $1528,y
-  lda $9E,x
+  lda SpriteID,x
   cmp #$07
   bne loc_019781
   ldy #$08
 loc_019779:
-  lda $14C8,y
+  lda SpriteStatus,y
   beq loc_019782
   dey
   bpl loc_019779
@@ -3340,23 +3463,23 @@ loc_019781:
 
 loc_019782:
   lda #$08
-  sta $14C8,y
+  sta SpriteStatus,y
   lda #$21
-  sta a:$009E,y
-  lda $E4,x
-  sta a:$00E4,y
-  lda $14E0,x
-  sta $14E0,y
-  lda $D8,x
-  sta a:$00D8,y
-  lda $14D4,x
-  sta $14D4,y
+  sta a:SpriteID,y
+  lda SpriteXLow,x
+  sta a:SpriteXLow,y
+  lda SpriteXHigh,x
+  sta SpriteXHigh,y
+  lda SpriteYLow,x
+  sta a:SpriteYLow,y
+  lda SpriteYHigh,x
+  sta SpriteYHigh,y
   phx
   tyx
   jsl f:Sub_07F7D2
   plx
   lda #$D0
-  sta a:$00AA,y
+  sta a:SpriteYSpeed,y
   lda $01
   sta $157C,y
   lda #$20
@@ -3373,7 +3496,7 @@ Data_0197BB:
   .byte $DC,$D8,$D4,$D0,$CC,$C8
 
 Sub_0197E1:
-  lda $B6,x
+  lda SpriteXSpeed,x
   php
   bpl loc_0197E9
   jsr Sub_01804A
@@ -3383,15 +3506,15 @@ loc_0197E9:
   bpl loc_0197F0
   jsr Sub_01804A
 loc_0197F0:
-  sta $B6,x
-  lda $AA,x
+  sta SpriteXSpeed,x
+  lda SpriteYSpeed,x
   pha
   jsr Sub_019A10
   pla
   lsr a
   lsr a
   tay
-  lda $9E,x
+  lda SpriteID,x
   cmp #$0F
   bne loc_019807
   tya
@@ -3402,7 +3525,7 @@ loc_019807:
   lda Data_0197BB,y
   ldy $1588,x
   bmi loc_019811
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_019811:
   rts
 
@@ -3444,7 +3567,7 @@ loc_01984E:
   bcs loc_019859
   sta $0308,y
 loc_019859:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$11
   beq loc_0198B2
   jsr Sub_0180CB
@@ -3471,7 +3594,7 @@ loc_01986E:
   sta $0305,y
   phy
   ldy #$64
-  lda $14
+  lda EffectFrame
   and #$F8
   bne loc_019896
   ldy #$4D
@@ -3496,7 +3619,7 @@ loc_0198B2:
 ; 0198B3: no direct reference found
   .byte $E0,$20
 loc_0198B5:
-  lda $9D
+  lda FreezeSprites
   beq loc_0198BC
   jmp loc_019A36
 loc_0198BC:
@@ -3504,22 +3627,22 @@ loc_0198BC:
   lda $151C,x
   and #$1F
   bne loc_0198C9
-  jsr Sub_01857C
+  jsr SpriteInit_21
 loc_0198C9:
-  lda $B6,x
+  lda SpriteXSpeed,x
   ldy $157C,x
   cpy #$00
   bne loc_0198DC
   cmp #$20
   bpl loc_0198E4
-  inc $B6,x
-  inc $B6,x
+  inc SpriteXSpeed,x
+  inc SpriteXSpeed,x
   bra loc_0198E4
 loc_0198DC:
   cmp #$E0
   bmi loc_0198E4
-  dec $B6,x
-  dec $B6,x
+  dec SpriteXSpeed,x
+  dec SpriteXSpeed,x
 loc_0198E4:
   jsr Sub_018008
   beq loc_0198F6
@@ -3529,19 +3652,19 @@ loc_0198E4:
   and #$03
   tay
   lda loc_0198B2,y
-  sta $B6,x
+  sta SpriteXSpeed,x
 loc_0198F6:
   jsr Sub_01800E
   beq loc_019902
   jsr Sub_019A10
   lda #$10
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_019902:
   jsr Sub_018014
   beq loc_019909
-  stz $AA,x
+  stz SpriteYSpeed,x
 loc_019909:
-  lda $13
+  lda FrameCounter
   and #$01
   bne loc_019919
   lda $15F6,x
@@ -3553,7 +3676,8 @@ loc_019919:
   jmp loc_019998
 ; 01991C: no direct reference found
   .byte $F0,$EE,$EC
-loc_01991F:
+
+SpriteStatus_0A:
   lda $187B,x
   beq loc_019927
   jmp loc_0198B5
@@ -3566,7 +3690,7 @@ loc_019927:
 loc_019934:
   lda $1528,x
   bne loc_019945
-  lda $B6,x
+  lda SpriteXSpeed,x
   clc
   adc #$20
   cmp #$40
@@ -3574,7 +3698,7 @@ loc_019934:
   jsr Sub_01AA17
 loc_019945:
   stz $1528,x
-  lda $9D
+  lda FreezeSprites
   ora $163E,x
   beq loc_019952
   jmp loc_01999B
@@ -3590,17 +3714,17 @@ loc_019952:
   bne loc_019975
   cmp $15B8,x
   beq loc_019975
-  eor $B6,x
+  eor SpriteXSpeed,x
   bmi loc_019975
   lda #$F8
-  sta $AA,x
+  sta SpriteYSpeed,x
   bra loc_019981
 loc_019975:
   jsr Sub_01800E
   beq loc_019990
   jsr Sub_019A10
   lda #$10
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_019981:
   lda $1860
   cmp #$B5
@@ -3609,7 +3733,7 @@ loc_019981:
   bne loc_019990
 loc_01998C:
   lda #$B8
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_019990:
   jsr Sub_018008
   beq loc_019998
@@ -3618,7 +3742,7 @@ loc_019998:
   jsr Sub_018FC1
 loc_01999B:
   jsr Sub_01AC3D
-  lda $9E,x
+  lda SpriteID,x
   cmp #$53
   beq loc_0199A7
   jmp loc_019A36
@@ -3627,13 +3751,13 @@ loc_0199A7:
 
 Sub_0199AA:
   lda #$01
-  sta $1DF9
+  sta SoundPort0
   jsr Sub_0190A2
   lda $15A0,x
   bne loc_0199DE
-  lda $E4,x
+  lda SpriteXLow,x
   sec
-  sbc $1A
+  sbc Layer1X
   clc
   adc #$14
   cmp #$1C
@@ -3651,7 +3775,7 @@ Sub_0199AA:
   lda #$05
   sta $1FE2,x
 loc_0199DE:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$53
   bne loc_0199E7
   jsr Sub_0199E8
@@ -3660,19 +3784,19 @@ loc_0199E7:
 
 
 Sub_0199E8:
-  stz $14C8,x
+  stz SpriteStatus,x
   ldy #$FF
 
 Sub_0199ED:
   jsr Sub_0180CB
   bne loc_019A0F
-  lda $E4,x
+  lda SpriteXLow,x
   sta $9A
-  lda $14E0,x
+  lda SpriteXHigh,x
   sta $9B
-  lda $D8,x
+  lda SpriteYLow,x
   sta $98
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $99
   phb
   lda #$02
@@ -3694,13 +3818,13 @@ Sub_019A10:
 loc_019A1C:
   lda #$18
 loc_019A1E:
-  sta $AA,x
+  sta SpriteYSpeed,x
   rts
 
 
 Sub_019A21:
   lda #$00
-  ldy $B6,x
+  ldy SpriteXSpeed,x
   beq loc_019A2D
   bpl loc_019A2A
   inc a
@@ -3716,9 +3840,9 @@ Data_019A2E:
 Data_019A32:
   .byte $00,$00,$00,$40
 loc_019A36:
-  lda $C2,x
+  lda SpriteState,x
   sta $1558,x
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
   and #$03
@@ -3737,7 +3861,8 @@ loc_019A36:
 
 Data_019A5A:
   .byte $64,$62,$60,$62
-loc_019A5E:
+
+SpriteStatus_04:
   lda $1540,x
   beq loc_019A83
   jsr Sub_019F19
@@ -3761,28 +3886,30 @@ loc_019A83:
   jsr Sub_01AC8C
   rts
 
-loc_019A87:
+
+SpriteStatus_05:
   lda $1558,x
   beq loc_019A83
   lda #$04
-  sta $AA,x
+  sta SpriteYSpeed,x
   asl $190F,x
   lsr $190F,x
-  lda $B6,x
+  lda SpriteXSpeed,x
   beq loc_019AA9
   bpl loc_019AA0
-  inc $B6,x
+  inc SpriteXSpeed,x
   bra loc_019AA9
 loc_019AA0:
-  dec $B6,x
+  dec SpriteXSpeed,x
   jsr Sub_018008
   beq loc_019AA9
-  stz $B6,x
+  stz SpriteXSpeed,x
 loc_019AA9:
   lda #$01
   sta $1632,x
-loc_019AAE:
-  lda $9E,x
+
+SpriteStatus_02:
+  lda SpriteID,x
   cmp #$86
   bne loc_019AB7
   jmp Sub_0185C3
@@ -3808,13 +3935,13 @@ loc_019AD0:
 
 Sub_019AD7:
   lda #$04
-  sta $14C8,x
+  sta SpriteStatus,x
   lda #$1F
   sta $1540,x
   rts
 
 loc_019AE2:
-  lda $9D
+  lda FreezeSprites
   bne loc_019AE9
   jsr Sub_019032
 loc_019AE9:
@@ -3822,12 +3949,13 @@ loc_019AE9:
   jsr Sub_019B1F
   rts
 
-loc_019AF0:
-  lda $9D
+
+SpriteStatus_03:
+  lda FreezeSprites
   bne loc_019B0A
   lda $1540,x
   bne loc_019AFD
-  stz $14C8,x
+  stz SpriteStatus,x
   rts
 
 loc_019AFD:
@@ -3835,9 +3963,9 @@ loc_019AFD:
   jsr Sub_01800E
   beq loc_019B0A
   jsr Sub_019A10
-  stz $B6,x
+  stz SpriteXSpeed,x
 loc_019B0A:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$6F
   bne loc_019B1C
   jsr Sub_019F19
@@ -3862,7 +3990,7 @@ loc_019B29:
   lda $1662,x
   and #$40
   bne loc_019B6B
-  lda $9E,x
+  lda SpriteID,x
   cmp #$1E
   beq loc_019B49
   cmp #$4B
@@ -3965,7 +4093,7 @@ Sub_019D01:
   clc
   adc $01
   sta $01
-  ldy $9E,x
+  ldy SpriteID,x
   lda $1602,x
   asl a
   asl a
@@ -4035,14 +4163,14 @@ loc_019D7C:
   lda $157C,x
   sta $02
   tya
-  ldy $9E,x
+  ldy SpriteID,x
   cpy #$0F
   bcs loc_019D8D
   adc #$04
 loc_019D8D:
   tay
   phy
-  ldy $9E,x
+  ldy SpriteID,x
   lda $1602,x
   asl a
   clc
@@ -4094,7 +4222,7 @@ Sub_019DE5:
   adc #$08
   tay
   phy
-  ldy $9E,x
+  ldy SpriteID,x
   lda $1602,x
   asl a
   clc
@@ -4145,11 +4273,11 @@ Sub_019E41:
 Sub_019E43:
   lda $186C,x
   bne loc_019EA0
-  lda $E4,x
+  lda SpriteXLow,x
   sta $00
-  lda $14E0,x
+  lda SpriteXHigh,x
   sta $04
-  lda $D8,x
+  lda SpriteYLow,x
   sta $01
   ldy $15EA,x
   phx
@@ -4166,14 +4294,14 @@ Sub_019E43:
   pha
   lda $00
   sec
-  sbc $1A
+  sbc Layer1X
   sta $0300,y
   pla
   sbc $1B
   bne loc_019E9F
   lda $01
   sec
-  sbc $1C
+  sbc Layer1Y
   clc
   adc Data_019E24,x
   sta $0301,y
@@ -4195,24 +4323,24 @@ loc_019EA0:
 
 
 Sub_019EA1:
-  lda $D8,x
+  lda SpriteYLow,x
   pha
   clc
   adc #$02
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   pha
   adc #$00
-  sta $14D4,x
-  lda $E4,x
+  sta SpriteYHigh,x
+  lda SpriteXLow,x
   pha
   sec
   sbc #$02
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   pha
   sbc #$00
-  sta $14E0,x
+  sta SpriteXHigh,x
   lda $15EA,x
   pha
   clc
@@ -4228,13 +4356,13 @@ Sub_019EA1:
   and #$01
   tay
   jsr Sub_019E41
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc #$04
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   adc #$00
-  sta $14E0,x
+  sta SpriteXHigh,x
   lda $15EA,x
   clc
   adc #$04
@@ -4246,13 +4374,13 @@ Sub_019EA1:
   pla
   sta $15EA,x
   pla
-  sta $14E0,x
+  sta SpriteXHigh,x
   pla
-  sta $E4,x
+  sta SpriteXLow,x
   pla
-  sta $14D4,x
+  sta SpriteYHigh,x
   pla
-  sta $D8,x
+  sta SpriteYLow,x
   rts
 
 
@@ -4266,7 +4394,7 @@ loc_019F1B:
   jsr Sub_01A371
   lda $157C,x
   sta $02
-  ldy $9E,x
+  ldy SpriteID,x
   lda $1602,x
   clc
   adc Data_019C8B,y
@@ -4314,7 +4442,8 @@ Data_019F75:
 
 Data_019F77:
   .byte $C9,$37,$C2,$3E,$00,$10
-loc_019F7D:
+
+SpriteStatus_0B:
   jsr Sub_019FA7
   lda $13DD
   bne loc_019F8F
@@ -4342,10 +4471,10 @@ Data_019FA5:
   .byte $FC,$04
 
 Sub_019FA7:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$7D
   bne loc_019FEC
-  lda $13
+  lda FrameCounter
   and #$03
   bne loc_019FCA
   dec $1891
@@ -4360,7 +4489,7 @@ Sub_019FA7:
 loc_019FC7:
   sty $13F3
 loc_019FCA:
-  lda $71
+  lda PlayerState
   cmp #$01
   bcc loc_019FD6
 loc_019FD0:
@@ -4381,20 +4510,20 @@ loc_019FD6:
 
 loc_019FEC:
   jsr Sub_019140
-  lda $71
+  lda PlayerState
   cmp #$01
   bcc loc_01A000
   lda $1419
   bne loc_01A000
   lda #$09
-  sta $14C8,x
+  sta SpriteStatus,x
   rts
 
 loc_01A000:
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
   beq loc_01A020
-  lda $9D
+  lda FreezeSprites
   beq loc_01A00E
   jmp Sub_01A0BD
 loc_01A00E:
@@ -4402,7 +4531,7 @@ loc_01A00E:
   jsr Sub_01A419
   lda $1419
   bne loc_01A01D
-  bit $15
+  bit PadHeldA
   bvc loc_01A021
 loc_01A01D:
   jsr Sub_01A0BD
@@ -4412,28 +4541,28 @@ loc_01A020:
 loc_01A021:
   stz $1626,x
   ldy #$00
-  lda $9E,x
+  lda SpriteID,x
   cmp #$0F
   bne loc_01A032
   lda $72
   bne loc_01A032
   ldy #$EC
 loc_01A032:
-  sty $AA,x
+  sty SpriteYSpeed,x
   lda #$09
-  sta $14C8,x
-  lda $15
+  sta SpriteStatus,x
+  lda PadHeldA
   and #$08
   bne loc_01A074
-  lda $9E,x
+  lda SpriteID,x
   cmp #$15
   bcs loc_01A04D
-  lda $15
+  lda PadHeldA
   and #$04
   beq loc_01A085
   bra loc_01A053
 loc_01A04D:
-  lda $15
+  lda PadHeldA
   and #$03
   bne loc_01A085
 loc_01A053:
@@ -4441,32 +4570,32 @@ loc_01A053:
   lda $D1
   clc
   adc Data_019F73,y
-  sta $E4,x
+  sta SpriteXLow,x
   lda $D2
   adc Data_019F75,y
-  sta $14E0,x
+  sta SpriteXHigh,x
   jsr Sub_01AD3C
   lda Data_019FA5,y
   clc
-  adc $7B
-  sta $B6,x
-  stz $AA,x
+  adc PlayerXSpeed
+  sta SpriteXSpeed,x
+  stz SpriteYSpeed,x
   bra loc_01A0B2
 loc_01A074:
   jsl f:Sub_01AB7B
   lda #$90
-  sta $AA,x
-  lda $7B
-  sta $B6,x
+  sta SpriteYSpeed,x
+  lda PlayerXSpeed
+  sta SpriteXSpeed,x
   asl a
-  ror $B6,x
+  ror SpriteXSpeed,x
   bra loc_01A0B2
 loc_01A085:
   jsl f:Sub_01AB7B
   lda $1540,x
-  sta $C2,x
+  sta SpriteState,x
   lda #$0A
-  sta $14C8,x
+  sta SpriteStatus,x
   ldy $76
   lda $187A
   beq loc_01A09C
@@ -4474,16 +4603,16 @@ loc_01A085:
   iny
 loc_01A09C:
   lda Data_019F77,y
-  sta $B6,x
-  eor $7B
+  sta SpriteXSpeed,x
+  eor PlayerXSpeed
   bmi loc_01A0B2
-  lda $7B
+  lda PlayerXSpeed
   sta $00
   asl $00
   ror a
   clc
   adc Data_019F77,y
-  sta $B6,x
+  sta SpriteXSpeed,x
 loc_01A0B2:
   lda #$10
   sta $154C,x
@@ -4524,11 +4653,11 @@ loc_01A0E2:
   beq loc_01A0EE
   ldy #$3D
 loc_01A0EE:
-  lda a:$0094,y
+  lda a:PlayerX,y
   sta $00
   lda a:$0095,y
   sta $01
-  lda a:$0096,y
+  lda a:PlayerY,y
   sta $02
   lda a:$0097,y
   sta $03
@@ -4536,14 +4665,14 @@ loc_01A0EE:
   lda $00
   clc
   adc Data_019F67,y
-  sta $E4,x
+  sta SpriteXLow,x
   lda $01
   adc Data_019F6D,y
-  sta $14E0,x
+  sta SpriteXHigh,x
   lda #$0D
   ldy $73
   bne loc_01A11D
-  ldy $19
+  ldy Powerup
   bne loc_01A11F
 loc_01A11D:
   lda #$0F
@@ -4554,17 +4683,17 @@ loc_01A11F:
 loc_01A126:
   clc
   adc $02
-  sta $D8,x
+  sta SpriteYLow,x
   lda $03
   adc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   lda #$01
   sta $148F
   sta $1470
   rts
 
 loc_01A13B:
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
   ldy $1540,x
@@ -4579,26 +4708,26 @@ loc_01A147:
   jsr Sub_01800E
   beq loc_01A159
   lda #$D8
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01A159:
   lda #$80
   jmp Sub_019F15
 loc_01A15E:
-  lda $1A
+  lda Layer1X
   pha
   lda $1540,x
   cmp #$30
   bcs loc_01A16E
   and #$01
-  eor $1A
-  sta $1A
+  eor Layer1X
+  sta Layer1X
 loc_01A16E:
   jsl f:Sub_03B307
   pla
-  sta $1A
+  sta Layer1X
 
 Sub_01A175:
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$0B
   bne loc_01A183
   lda $76
@@ -4620,7 +4749,7 @@ Sub_01A193:
   lda $167A,x
   and #$08
   beq loc_01A1DC
-  lda $9E,x
+  lda SpriteID,x
   cmp #$A2
   beq loc_01A15E
   cmp #$15
@@ -4710,20 +4839,20 @@ loc_01A22E:
 loc_01A235:
   jmp loc_01E6F0
 loc_01A238:
-  lda $9D
+  lda FreezeSprites
   bne loc_01A287
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc #$08
   sta $00
-  lda $14E0,x
+  lda SpriteXHigh,x
   adc #$00
   sta $08
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc #$08
   sta $01
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc #$00
   sta $09
   jsl f:Sub_02B9FA
@@ -4732,16 +4861,16 @@ loc_01A238:
   bne loc_01A28A
   dec a
   sta $160E,x
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$09
   bne loc_01A279
   jsr Sub_01800E
   beq loc_01A279
   lda #$F0
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01A279:
   ldy #$00
-  lda $14
+  lda EffectFrame
   and #$18
   bne loc_01A283
   ldy #$03
@@ -4758,15 +4887,15 @@ loc_01A28A:
 loc_01A294:
   ldy $160E,x
   lda #$00
-  sta $14C8,y
+  sta SpriteStatus,y
   lda #$06
-  sta $1DF9
+  sta SoundPort0
   lda $160E,y
   bne loc_01A300
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$81
   bne loc_01A2B9
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
   lsr a
@@ -4783,17 +4912,17 @@ loc_01A2C1:
   stz $18AC
   stz $141E
   lda #$35
-  sta a:$009E,x
+  sta a:SpriteID,x
   lda #$08
-  sta $14C8,x
+  sta SpriteStatus,x
   lda #$1F
-  sta $1DFC
-  lda $D8,x
+  sta SoundPort3
+  lda SpriteYLow,x
   sbc #$10
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   sbc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   lda $15F6,x
   pha
   jsl f:Sub_07F7D2
@@ -4840,18 +4969,18 @@ loc_01A316:
 loc_01A33A:
   ldy $160E,x
   clc
-  adc $E4,x
-  sta a:$00E4,y
-  lda $14E0,x
+  adc SpriteXLow,x
+  sta a:SpriteXLow,y
+  lda SpriteXHigh,x
   adc $01
-  sta $14E0,y
-  lda $D8,x
+  sta SpriteXHigh,y
+  lda SpriteYLow,x
   sec
   sbc #$02
-  sta a:$00D8,y
-  lda $14D4,x
+  sta a:SpriteYLow,y
+  lda SpriteYHigh,x
   sbc #$00
-  sta $14D4,y
+  sta SpriteYHigh,y
 loc_01A35B:
   jsr Sub_01A175
   jsr Sub_019F19
@@ -4871,21 +5000,21 @@ Data_01A36F:
 Sub_01A371:
   stz $186C,x
   stz $15A0,x
-  lda $E4,x
-  cmp $1A
-  lda $14E0,x
+  lda SpriteXLow,x
+  cmp Layer1X
+  lda SpriteXHigh,x
   sbc $1B
   beq loc_01A385
   inc $15A0,x
 loc_01A385:
-  lda $14E0,x
+  lda SpriteXHigh,x
   xba
-  lda $E4,x
+  lda SpriteXLow,x
   rep #$20
 .a16
 .i8
   sec
-  sbc $1A
+  sbc Layer1X
   clc
   adc #$0040
   cmp #$0180
@@ -4897,7 +5026,7 @@ loc_01A385:
   sta $15C4,x
   bne loc_01A3D7
   ldy #$00
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$09
   beq loc_01A3B2
   lda $190F,x
@@ -4905,14 +5034,14 @@ loc_01A385:
   beq loc_01A3B2
   iny
 loc_01A3B2:
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc Data_01A36D,y
   php
-  cmp $1C
+  cmp Layer1Y
   rol $00
   plp
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc #$00
   lsr $00
   sbc $1D
@@ -4929,13 +5058,13 @@ loc_01A3D7:
   pla
 loc_01A3D9:
   ldy $15EA,x
-  lda $E4,x
+  lda SpriteXLow,x
   sec
-  sbc $1A
+  sbc Layer1X
   sta $00
-  lda $D8,x
+  lda SpriteYLow,x
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $01
   rts
 
@@ -4980,12 +5109,12 @@ Sub_01A419:
   txa
   beq loc_01A416
   tay
-  eor $13
+  eor FrameCounter
   lsr a
   bcc loc_01A416
   dex
 loc_01A423:
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
   bcs loc_01A42D
   jmp loc_01A4BC
@@ -5000,13 +5129,13 @@ loc_01A42D:
   eor $1632,y
   bne loc_01A4BC
   stx $1695
-  lda $E4,x
+  lda SpriteXLow,x
   sta $00
-  lda $14E0,x
+  lda SpriteXHigh,x
   sta $01
-  lda a:$00E4,y
+  lda a:SpriteXLow,y
   sta $02
-  lda $14E0,y
+  lda SpriteXHigh,y
   sta $03
   rep #$20
 .a16
@@ -5027,11 +5156,11 @@ loc_01A42D:
   beq loc_01A478
   iny
 loc_01A478:
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc Data_01A417,y
   sta $00
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc #$00
   sta $01
   ldy $15E9
@@ -5041,11 +5170,11 @@ loc_01A478:
   beq loc_01A494
   inx
 loc_01A494:
-  lda a:$00D8,y
+  lda a:SpriteYLow,y
   clc
   adc Data_01A417,x
   sta $02
-  lda $14D4,y
+  lda SpriteYHigh,y
   adc #$00
   sta $03
   ldx $1695
@@ -5073,7 +5202,7 @@ loc_01A4C2:
 
 
 Sub_01A4C6:
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$08
   beq loc_01A4DA
   cmp #$09
@@ -5085,7 +5214,7 @@ Sub_01A4C6:
   rts
 
 loc_01A4DA:
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
   beq loc_01A549
   cmp #$09
@@ -5100,12 +5229,12 @@ loc_01A4EE:
   lda $1588,y
   and #$04
   bne loc_01A4FE
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$0F
   beq loc_01A540
   bra loc_01A512
 loc_01A4FE:
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
   beq loc_01A54C
   cmp #$09
@@ -5117,7 +5246,7 @@ loc_01A4FE:
   rts
 
 loc_01A512:
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
   beq loc_01A53A
   cmp #$09
@@ -5129,7 +5258,7 @@ loc_01A512:
   rts
 
 loc_01A526:
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
   beq loc_01A540
   cmp #$09
@@ -5166,23 +5295,23 @@ loc_01A54C:
   ora $1558,y
   bne loc_01A5CF
 loc_01A561:
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$09
   bne loc_01A579
   jsr Sub_01800E
   bne loc_01A579
-  lda $9E,x
+  lda SpriteID,x
   cmp #$0F
   bne loc_01A576
   jmp loc_01A691
 loc_01A576:
   jmp loc_01A5D0
 loc_01A579:
-  lda $E4,x
+  lda SpriteXLow,x
   sec
-  sbc a:$00E4,y
-  lda $14E0,x
-  sbc $14E0,y
+  sbc a:SpriteXLow,y
+  lda SpriteXHigh,x
+  sbc SpriteXHigh,y
   rol a
   and #$01
   sta $00
@@ -5221,13 +5350,13 @@ loc_01A5CF:
   rts
 
 loc_01A5D0:
-  lda a:$009E,y
+  lda a:SpriteID,y
   sec
   sbc #$83
   cmp #$02
   bcs loc_01A5E6
   jsr Sub_019098
-  stz $AA,x
+  stz SpriteYSpeed,x
 
 Sub_01A5DF:
   phx
@@ -5241,28 +5370,28 @@ loc_01A5E6:
   ldy $1695
   jsr Sub_01A788
   lda #$02
-  sta $14C8,y
+  sta SpriteStatus,y
   phx
   tyx
   jsl f:Sub_01AB7E
   plx
-  lda $B6,x
+  lda SpriteXSpeed,x
   asl a
   lda #$10
 loc_01A600:
   bcc loc_01A604
   lda #$F0
 loc_01A604:
-  sta a:$00B6,y
+  sta a:SpriteXSpeed,y
   lda #$D0
-  sta a:$00AA,y
+  sta a:SpriteYSpeed,y
   phy
   inc $1626,x
   ldy $1626,x
   cpy #$08
   bcs loc_01A61D
   lda loc_01A624+5,y
-  sta $1DF9
+  sta SoundPort0
 loc_01A61D:
   tya
   cmp #$08
@@ -5276,7 +5405,7 @@ loc_01A624:
 ; 01A62A: no direct reference found
   .byte $13,$14,$15,$16,$17,$18,$19
 loc_01A631:
-  lda $9E,x
+  lda SpriteID,x
   sec
   sbc #$83
   cmp #$02
@@ -5286,7 +5415,7 @@ loc_01A631:
   jsr Sub_019098
   plx
   lda #$00
-  sta a:$00AA,y
+  sta a:SpriteYSpeed,y
   jsr Sub_01B4E9
   rts
 
@@ -5306,7 +5435,7 @@ loc_01A656:
   cpx #$08
   bcs loc_01A66B
   lda loc_01A624+5,x
-  sta $1DF9
+  sta SoundPort0
 loc_01A66B:
   txa
   cmp #$08
@@ -5316,35 +5445,35 @@ loc_01A672:
   plx
   jsl f:Sub_02ACE5
   lda #$02
-  sta $14C8,x
+  sta SpriteStatus,x
   jsl f:Sub_01AB7E
-  lda a:$00B6,y
+  lda a:SpriteXSpeed,y
   asl a
   lda #$10
 loc_01A686:
   bcc loc_01A68A
   lda #$F0
 loc_01A68A:
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda #$D0
-  sta $AA,x
+  sta SpriteYSpeed,x
   rts
 
 loc_01A691:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$83
   beq loc_01A6A6
   cmp #$84
   beq loc_01A6A6
   lda #$02
-  sta $14C8,x
+  sta SpriteStatus,x
   lda #$D0
-  sta $AA,x
+  sta SpriteYSpeed,x
   bra loc_01A6A9
 loc_01A6A6:
   jsr Sub_01B4E9
 loc_01A6A9:
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$80
   beq loc_01A6C7
   cmp #$83
@@ -5352,9 +5481,9 @@ loc_01A6A9:
   cmp #$84
   beq loc_01A6C4
   lda #$02
-  sta $14C8,y
+  sta SpriteStatus,y
   lda #$D0
-  sta a:$00AA,y
+  sta a:SpriteYSpeed,y
   bra loc_01A6C7
 loc_01A6C4:
   jsr Sub_01A5DF
@@ -5362,17 +5491,17 @@ loc_01A6C7:
   jsl f:Sub_01AB7B
   lda #$04
   jsl f:Sub_02ACE5
-  lda $B6,x
+  lda SpriteXSpeed,x
   asl a
   lda #$10
 loc_01A6D6:
   bcs loc_01A6DA
   lda #$F0
 loc_01A6DA:
-  sta $B6,x
+  sta SpriteXSpeed,x
   eor #$FF
   inc a
-  sta a:$00B6,y
+  sta a:SpriteXSpeed,y
   rts
 
 
@@ -5393,9 +5522,9 @@ Sub_01A6E5:
   ora $1558,x
   bne loc_01A739
   stz $02
-  lda $E4,x
+  lda SpriteXLow,x
   sec
-  sbc a:$00E4,y
+  sbc a:SpriteXLow,y
   bmi loc_01A70E
   inc $02
 loc_01A70E:
@@ -5406,7 +5535,7 @@ loc_01A70E:
   lda $157C,x
   cmp $02
   bne loc_01A739
-  lda $9E,x
+  lda SpriteID,x
   cmp #$02
   bne loc_01A73A
   lda #$20
@@ -5421,14 +5550,14 @@ loc_01A70E:
 
 Sub_01A734:
   lda #$03
-  sta $1DF9
+  sta SoundPort0
 loc_01A739:
   rts
 
 loc_01A73A:
   lda $1540,y
   bne loc_01A783
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$0F
   bcs loc_01A783
   lda $1588,y
@@ -5439,19 +5568,19 @@ loc_01A73A:
   and #$7F
   sta $15F6,y
   lda #$E0
-  sta a:$00AA,y
+  sta a:SpriteYSpeed,y
   lda #$20
   sta $1564,y
 
 Sub_01A761:
   lda #$20
-  sta $C2,x
+  sta SpriteState,x
   sta $1558,x
   rts
 
 loc_01A769:
   lda #$E0
-  sta $AA,x
+  sta SpriteYSpeed,x
   lda $164A,x
   cmp #$01
   lda #$18
@@ -5475,7 +5604,7 @@ Data_01A786:
   .byte $00,$FF
 
 Sub_01A788:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$02
   bne loc_01A7CE
   lda $187B,y
@@ -5490,16 +5619,16 @@ Sub_01A788:
   stz $163E,x
   tay
   sty $00
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc Data_01A784,y
   ldy $01
-  sta a:$00E4,y
-  lda $14E0,x
+  sta a:SpriteXLow,y
+  lda SpriteXHigh,x
   ldy $00
   adc Data_01A786,y
   ldy $01
-  sta $14E0,y
+  sta SpriteXHigh,y
   tya
   sta $160E,x
   lda #$01
@@ -5517,21 +5646,21 @@ Data_01A7D5:
   .byte $00,$01,$02,$03,$04,$05,$06,$07,$04,$04,$05,$05,$07,$00,$00,$0F
   .byte $0F,$0F,$0D
 
-Sub_01A7E8:
+PlayerSpriteContact_L:
   phb
   phk
   plb
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   plb
   rtl
 
 
-Sub_01A7F0:
+PlayerSpriteContact:
   lda $167A,x
   and #$20
   bne Sub_01A803
   txa
-  eor $13
+  eor FrameCounter
   and #$01
   ora $15A0,x
   beq Sub_01A803
@@ -5555,7 +5684,7 @@ Sub_01A803:
   bcs loc_01A801
 
 Sub_01A81B:
-  lda $71
+  lda PlayerState
   cmp #$01
   bcs loc_01A801
   lda #$00
@@ -5598,15 +5727,15 @@ loc_01A866:
   cpy #$08
   bcs loc_01A877
   lda loc_01A624+5,y
-  sta $1DF9
+  sta SoundPort0
 loc_01A877:
   lda #$02
-  sta $14C8,x
+  sta SpriteStatus,x
   lda #$D0
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01AD3C
   lda Data_01A845,y
-  sta $B6,x
+  sta SpriteXSpeed,x
 loc_01A888:
   clc
   rts
@@ -5617,7 +5746,7 @@ loc_01A88A:
   bne loc_01A8A1
   lda #$08
   sta $154C,x
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$09
   bne loc_01A8A3
   jsr Sub_01AA4E
@@ -5640,7 +5769,7 @@ loc_01A8A3:
   plp
   sbc $D4
   bmi loc_01A8F2
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_01A8CC
   lda $190F,x
   and #$10
@@ -5662,7 +5791,7 @@ loc_01A8D5:
 
 Sub_01A8E4:
   lda #$02
-  sta $1DF9
+  sta SoundPort0
   jsl f:Sub_01AA3F
   jsl f:Sub_01ABA5
   rts
@@ -5689,10 +5818,10 @@ loc_01A905:
   tya
   sta $157C,x
 loc_01A91D:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$53
   beq loc_01A927
-  jsl f:Sub_00F5A7
+  jsl f:HurtPlayer
 loc_01A927:
   rts
 
@@ -5703,7 +5832,7 @@ loc_01A928:
 loc_01A930:
   jsl f:Sub_01ABA5
   lda #$F8
-  sta $7D
+  sta PlayerYSpeed
   lda $187A
   beq loc_01A941
   jsl f:Sub_01AA3F
@@ -5712,7 +5841,7 @@ loc_01A941:
   jsl f:Sub_07FC3B
   jsr Sub_01AB52
   lda #$08
-  sta $1DF9
+  sta SoundPort0
   jmp loc_01A9FE
 loc_01A953:
   jsr Sub_01A8E4
@@ -5724,12 +5853,12 @@ loc_01A953:
   beq loc_01A966
   lda #$E8
 loc_01A966:
-  sta $7B
+  sta PlayerXSpeed
   rts
 
 loc_01A969:
   jsr Sub_01AB52
-  ldy $9E,x
+  ldy SpriteID,x
   lda $1686,x
   and #$40
   beq loc_01A9CA
@@ -5746,7 +5875,7 @@ loc_01A985:
   cpy #$6E
   bne loc_01A996
   lda #$02
-  sta $C2,x
+  sta SpriteState,x
   lda #$FF
   sta $1540,x
   lda #$6F
@@ -5761,7 +5890,7 @@ loc_01A996:
 loc_01A9A4:
   lda Data_01A7D5,y
 loc_01A9A7:
-  sta $9E,x
+  sta SpriteID,x
   lda $15F6,x
   and #$0E
   sta $0F
@@ -5770,8 +5899,8 @@ loc_01A9A7:
   and #$F1
   ora $0F
   sta $15F6,x
-  stz $AA,x
-  lda $9E,x
+  stz SpriteYSpeed,x
+  lda SpriteID,x
   cmp #$02
   bne loc_01A9C9
   inc $151C,x
@@ -5779,7 +5908,7 @@ loc_01A9C9:
   rts
 
 loc_01A9CA:
-  lda $9E,x
+  lda SpriteID,x
   sec
   sbc #$04
   cmp #$0D
@@ -5792,11 +5921,11 @@ loc_01A9D8:
   beq loc_01A9EE
 loc_01A9DF:
   lda #$03
-  sta $14C8,x
+  sta SpriteStatus,x
   lda #$20
   sta $1540,x
-  stz $B6,x
-  stz $AA,x
+  stz SpriteXSpeed,x
+  stz SpriteYSpeed,x
   rts
 
 loc_01A9EE:
@@ -5804,11 +5933,11 @@ loc_01A9EE:
   and #$80
   beq loc_01AA0D
   lda #$02
-  sta $14C8,x
-  stz $B6,x
-  stz $AA,x
+  sta SpriteStatus,x
+  stz SpriteXSpeed,x
+  stz SpriteYSpeed,x
 loc_01A9FE:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$1E
   bne loc_01AA0C
   ldy $18E1
@@ -5818,19 +5947,19 @@ loc_01AA0C:
   rts
 
 loc_01AA0D:
-  ldy $14C8,x
+  ldy SpriteStatus,x
   stz $1626,x
   cpy #$08
   beq loc_01AA20
 
 Sub_01AA17:
-  lda $C2,x
+  lda SpriteState,x
   bne loc_01AA20
   stz $1540,x
   bra loc_01AA39
 loc_01AA20:
   lda #$02
-  ldy $9E,x
+  ldy SpriteID,x
   cpy #$0F
   beq loc_01AA34
   cpy #$11
@@ -5845,7 +5974,7 @@ loc_01AA36:
   sta $1540,x
 loc_01AA39:
   lda #$09
-  sta $14C8,x
+  sta SpriteStatus,x
   rts
 
 
@@ -5853,11 +5982,11 @@ Sub_01AA3F:
   lda $74
   bne loc_01AA4D
   lda #$D0
-  bit $15
+  bit PadHeldA
   bpl loc_01AA4B
   lda #$A8
 loc_01AA4B:
-  sta $7D
+  sta PlayerYSpeed
 loc_01AA4D:
   rtl
 
@@ -5866,28 +5995,28 @@ Sub_01AA4E:
   lda $140D
   ora $187A
   beq loc_01AA64
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_01AA64
   lda $1656,x
   and #$10
   beq loc_01AA64
   jmp loc_01A930
 loc_01AA64:
-  lda $15
+  lda PadHeldA
   and #$40
   beq loc_01AA80
   lda $1470
   ora $187A
   bne loc_01AA80
   lda #$0B
-  sta $14C8,x
+  sta SpriteStatus,x
   inc $1470
   lda #$08
   sta $1498
   rts
 
 loc_01AA80:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$80
   beq loc_01AAC3
   cmp #$3E
@@ -5901,21 +6030,21 @@ loc_01AA80:
   cmp #$0F
   bne loc_01AAA0
   lda #$F0
-  sta $AA,x
+  sta SpriteYSpeed,x
   bra loc_01AAA3
 loc_01AAA0:
   jsr Sub_01AB52
 loc_01AAA3:
   jsr Sub_01A734
   lda $1540,x
-  sta $C2,x
+  sta SpriteState,x
   lda #$0A
-  sta $14C8,x
+  sta SpriteStatus,x
   lda #$10
   sta $154C,x
   jsr Sub_01AD3C
   lda Data_019F77,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   rts
 
 loc_01AABE:
@@ -5923,7 +6052,7 @@ loc_01AABE:
   bne loc_01AB38
 loc_01AAC3:
   stz $154C,x
-  lda $D8,x
+  lda SpriteYLow,x
   sec
   sbc $D3
   clc
@@ -5932,13 +6061,13 @@ loc_01AAC3:
   bcc Sub_01AB3D
   bpl loc_01AAD9
   lda #$10
-  sta $7D
+  sta PlayerYSpeed
   rts
 
 loc_01AAD9:
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_01AB38
-  stz $7D
+  stz PlayerYSpeed
   stz $72
   inc $1471
   lda #$1F
@@ -5947,24 +6076,24 @@ loc_01AAD9:
   lda #$2F
 loc_01AAED:
   sta $00
-  lda $D8,x
+  lda SpriteYLow,x
   sec
   sbc $00
-  sta $96
-  lda $14D4,x
+  sta PlayerY
+  lda SpriteYHigh,x
   sbc #$00
   sta $97
-  lda $9E,x
+  lda SpriteID,x
   cmp #$3E
   bne loc_01AB38
   asl $167A,x
   lsr $167A,x
   lda #$0B
-  sta $1DF9
+  sta SoundPort0
   lda $0DDA
   bmi loc_01AB18
   lda #$0E
-  sta $1DFB
+  sta MusicPort
 loc_01AB18:
   lda #$20
   sta $163E,x
@@ -5986,7 +6115,7 @@ Data_01AB39:
   .byte $01,$00,$FF,$FF
 
 Sub_01AB3D:
-  stz $7B
+  stz PlayerXSpeed
   jsr Sub_01AD3C
   tya
   asl a
@@ -5994,10 +6123,10 @@ Sub_01AB3D:
   rep #$20
 .a16
 .i8
-  lda $94
+  lda PlayerX
   clc
   adc Data_01AB39,y
-  sta $94
+  sta PlayerX
   sep #$20
 .a8
 .i8
@@ -6015,7 +6144,7 @@ Sub_01AB52:
   cpy #$08
   bcs loc_01AB69
   lda loc_01A624+5,y
-  sta $1DF9
+  sta SoundPort0
 loc_01AB69:
   tya
   cmp #$08
@@ -6046,9 +6175,9 @@ loc_01AB86:
 loc_01AB8F:
   lda #$02
   sta $17C0,y
-  lda $E4,x
+  lda SpriteXLow,x
   sta $17C8,y
-  lda $D8,x
+  lda SpriteYLow,x
   sta $17C4,y
   lda #$08
   sta $17CC,y
@@ -6071,7 +6200,7 @@ loc_01ABAD:
 loc_01ABB6:
   lda #$02
   sta $17C0,y
-  lda $94
+  lda PlayerX
   sta $17C8,y
   lda $187A
   cmp #$01
@@ -6081,7 +6210,7 @@ loc_01ABC7:
   lda #$1E
 loc_01ABCB:
   clc
-  adc $96
+  adc PlayerY
   sta $17C4,y
   lda #$08
   sta $17CC,y
@@ -6101,7 +6230,7 @@ Sub_01ABD8:
 
 
 Sub_01ABE4:
-  lda $AA,x
+  lda SpriteYSpeed,x
   beq loc_01AC15
   asl a
   asl a
@@ -6113,7 +6242,7 @@ Sub_01ABE4:
   php
   php
   ldy #$00
-  lda $AA,x
+  lda SpriteYSpeed,x
   lsr a
   lsr a
   lsr a
@@ -6125,11 +6254,11 @@ Sub_01ABE4:
 loc_01AC04:
   plp
   pha
-  adc $D8,x
-  sta $D8,x
+  adc SpriteYLow,x
+  sta SpriteYLow,x
   tya
-  adc $14D4,x
-  sta $14D4,x
+  adc SpriteYHigh,x
+  sta SpriteYHigh,x
   pla
   plp
   adc #$00
@@ -6173,32 +6302,32 @@ loc_01AC3F:
   lda $5B
   and #$01
   bne loc_01ACB1
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc #$50
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc #$00
   cmp #$02
   bpl Sub_01AC8C
   lda $167A,x
   and #$04
   bne loc_01ACB0
-  lda $13
+  lda FrameCounter
   and #$01
   ora $03
   sta $01
   tay
-  lda $1A
+  lda Layer1X
   clc
   adc Data_01AC1D,y
   rol $00
-  cmp $E4,x
+  cmp SpriteXLow,x
   php
   lda $1B
   lsr $00
   adc Data_01AC25,y
   plp
-  sbc $14E0,x
+  sbc SpriteXHigh,x
   sta $00
   lsr $01
   bcc loc_01AC88
@@ -6209,14 +6338,14 @@ loc_01AC88:
   bpl loc_01ACB0
 
 Sub_01AC8C:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$1F
   bne loc_01AC9A
   sta $18C1
   lda #$FF
   sta $18C0
 loc_01AC9A:
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
   bcc loc_01ACAD
   ldy $161A,x
@@ -6225,7 +6354,7 @@ loc_01AC9A:
   lda #$00
   sta $1938,y
 loc_01ACAD:
-  stz $14C8,x
+  stz SpriteStatus,x
 loc_01ACB0:
   rts
 
@@ -6233,38 +6362,38 @@ loc_01ACB1:
   lda $167A,x
   and #$04
   bne loc_01ACB0
-  lda $13
+  lda FrameCounter
   lsr a
   bcs loc_01ACB0
-  lda $E4,x
+  lda SpriteXLow,x
   cmp #$00
-  lda $14E0,x
+  lda SpriteXHigh,x
   sbc #$00
   cmp #$02
   bcs Sub_01AC8C
-  lda $13
+  lda FrameCounter
   lsr a
   and #$01
   sta $01
   tay
   beq loc_01ACDE
-  lda $9E,x
+  lda SpriteID,x
   cmp #$22
   beq loc_01ACB0
   cmp #$24
   beq loc_01ACB0
 loc_01ACDE:
-  lda $1C
+  lda Layer1Y
   clc
   adc Data_01AC19,y
   rol $00
-  cmp $D8,x
+  cmp SpriteYLow,x
   php
   lda a:$001D
   lsr $00
   adc Data_01AC1B,y
   plp
-  sbc $14D4,x
+  sbc SpriteYHigh,x
   sta $00
   ldy $01
   beq loc_01ACFF
@@ -6275,7 +6404,8 @@ loc_01ACFF:
   bpl loc_01ACB0
   bmi Sub_01AC8C
 
-Sub_01AD05:
+; Two pseudo-random bytes, returned through $148D and $148E.
+Random:
   phy
   ldy #$01
   jsl f:Sub_01AD13
@@ -6286,12 +6416,12 @@ Sub_01AD05:
 
 
 Sub_01AD13:
-  lda $148B
+  lda RandomState
   asl a
   asl a
   sec
-  adc $148B
-  sta $148B
+  adc RandomState
+  sta RandomState
   asl $148C
   lda #$20
   bit $148C
@@ -6304,7 +6434,7 @@ loc_01AD2F:
   inc $148C
 loc_01AD32:
   lda $148C
-  eor $148B
+  eor RandomState
   sta $148D,y
   rtl
 
@@ -6313,10 +6443,10 @@ Sub_01AD3C:
   ldy #$00
   lda $D1
   sec
-  sbc $E4,x
+  sbc SpriteXLow,x
   sta $0F
   lda $D2
-  sbc $14E0,x
+  sbc SpriteXHigh,x
   bpl loc_01AD4D
   iny
 loc_01AD4D:
@@ -6327,17 +6457,18 @@ Sub_01AD4E:
   ldy #$00
   lda $D3
   sec
-  sbc $D8,x
+  sbc SpriteYLow,x
   sta $0E
   lda $D4
-  sbc $14D4,x
+  sbc SpriteYHigh,x
   bpl loc_01AD5F
   iny
 loc_01AD5F:
   rts
 
-loc_01AD60:
-  lda $E4,x
+
+SpriteInit_83:
+  lda SpriteXLow,x
   lsr a
   lsr a
   lsr a
@@ -6356,7 +6487,8 @@ Data_01AD71:
 
 Data_01AD73:
   .byte $F0,$10
-loc_01AD75:
+
+SpriteMain_83:
   lda $163E,x
   beq loc_01AD87
   stz $15EA,x
@@ -6371,41 +6503,41 @@ loc_01AD87:
   dec a
   sta $0301,y
   stz $1528,x
-  lda $C2,x
+  lda SpriteState,x
   bne loc_01ADFF
   jsr Sub_019EA1
-  lda $9D
+  lda FreezeSprites
   bne loc_01ADFF
-  lda $13
+  lda FrameCounter
   and #$01
   bne loc_01ADBE
   lda $1594,x
   and #$01
   tay
-  lda $AA,x
+  lda SpriteYSpeed,x
   clc
   adc Data_01AD6F,y
-  sta $AA,x
+  sta SpriteYSpeed,x
   cmp Data_01AD71,y
   bne loc_01ADBE
   inc $1594,x
 loc_01ADBE:
   jsr Sub_01ABE4
-  lda $9E,x
+  lda SpriteID,x
   cmp #$83
   beq loc_01ADEF
   lda $1540,x
   bne loc_01ADED
-  lda $13
+  lda FrameCounter
   and #$03
   bne loc_01ADED
   lda $1534,x
   and #$01
   tay
-  lda $B6,x
+  lda SpriteXSpeed,x
   clc
   adc Data_01AD6F,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   cmp Data_01AD73,y
   bne loc_01ADED
   inc $1534,x
@@ -6415,7 +6547,7 @@ loc_01ADED:
   bra loc_01ADF3
 loc_01ADEF:
   lda #$F4
-  sta $B6,x
+  sta SpriteXSpeed,x
 loc_01ADF3:
   jsr Sub_01ABD8
   lda $1491
@@ -6428,25 +6560,25 @@ loc_01ADFF:
   lda $1558,x
   cmp #$08
   bne loc_01AE65
-  ldy $C2,x
+  ldy SpriteState,x
   cpy #$02
   beq loc_01AE65
   pha
-  inc $C2,x
+  inc SpriteState,x
   lda #$50
   sta $163E,x
-  lda $E4,x
+  lda SpriteXLow,x
   sta $9A
-  lda $14E0,x
+  lda SpriteXHigh,x
   sta $9B
-  lda $D8,x
+  lda SpriteYLow,x
   sta $98
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $99
   lda #$FF
   sta $161A,x
   ldy $151C,x
-  lda $19
+  lda Powerup
   bne loc_01AE3F
   iny
   iny
@@ -6465,11 +6597,11 @@ loc_01AE3F:
   ldy $185E
   lda #$01
   sta $1528,y
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$75
   bne loc_01AE63
   lda #$FF
-  sta a:$00C2,y
+  sta a:SpriteState,y
 loc_01AE63:
   plb
   pla
@@ -6483,7 +6615,7 @@ loc_01AE65:
   sec
   sbc $00
   sta $0301,y
-  lda $C2,x
+  lda SpriteState,x
   cmp #$01
   lda #$2A
 loc_01AE7E:
@@ -6499,34 +6631,39 @@ Data_01AE86:
 
 Data_01AE8F:
   .byte $06,$02,$04,$05,$06,$01,$01,$05
-loc_01AE97:
+
+SpriteInit_60:
   rts
 
-loc_01AE98:
+
+SpriteMain_60:
   jsl f:Sub_02CD2D
   rts
 
-loc_01AE9D:
-  lda $D8,x
+
+SpriteInit_26:
+  lda SpriteYLow,x
   sta $151C,x
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc #$08
-  sta $E4,x
-loc_01AEA9:
+  sta SpriteXLow,x
+
+SpriteInit_27:
   rts
 
-loc_01AEAA:
+
+SpriteMain_26:
   jsr Sub_01AF5B
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
-  bne loc_01AEA9
-  lda $9D
-  bne loc_01AEA9
+  bne SpriteInit_27
+  lda FreezeSprites
+  bne SpriteInit_27
   jsr Sub_01AC3D
-  jsr Sub_01A7F0
-  lda $C2,x
-  jsl f:Sub_0086DF
+  jsr PlayerSpriteContact
+  lda SpriteState,x
+  jsl f:JumpThroughTable16
 
 JumpTable_01AEC4:
   .word .loword(loc_01AECA)
@@ -6557,19 +6694,19 @@ loc_01AEEC:
 loc_01AEF5:
   lda #$02
   sta $1528,x
-  inc $C2,x
+  inc SpriteState,x
   lda #$00
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01AF00:
   rts
 
 loc_01AF01:
   jsr Sub_01ABE4
-  lda $AA,x
+  lda SpriteYSpeed,x
   cmp #$3E
   bcs loc_01AF0E
   adc #$04
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01AF0E:
   jsr Sub_019140
   jsr Sub_01800E
@@ -6578,10 +6715,10 @@ loc_01AF0E:
   lda #$18
   sta $1887
   lda #$09
-  sta $1DFC
+  sta SoundPort3
   lda #$40
   sta $1540,x
-  inc $C2,x
+  inc SpriteState,x
 loc_01AF2A:
   rts
 
@@ -6589,16 +6726,16 @@ loc_01AF2B:
   lda $1540,x
   bne loc_01AF46
   stz $1528,x
-  lda $D8,x
+  lda SpriteYLow,x
   cmp $151C,x
   bne loc_01AF3F
   lda #$00
-  sta $C2,x
+  sta SpriteState,x
   rts
 
 loc_01AF3F:
   lda #$F0
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01ABE4
 loc_01AF46:
   rts
@@ -6658,18 +6795,19 @@ loc_01AF96:
   plx
   lda #$04
   jmp Sub_01B385
-loc_01AFA6:
-  lda $14C8,x
+
+SpriteMain_27:
+  lda SpriteStatus,x
   cmp #$08
   bne loc_01B00D
-  lda $9D
+  lda FreezeSprites
   bne loc_01B00D
   jsr Sub_01AC3D
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   jsr Sub_01ABD8
   jsr Sub_01ABE4
   jsr Sub_019140
-  lda $AA,x
+  lda SpriteYSpeed,x
   bmi loc_01AFCA
   cmp #$40
   bcs loc_01AFCF
@@ -6681,54 +6819,57 @@ loc_01AFCA:
 loc_01AFCF:
   lda #$40
 loc_01AFD1:
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_018014
   beq loc_01AFDC
   lda #$10
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01AFDC:
   jsr Sub_01800E
   beq loc_01B00D
   jsr Sub_019A10
-  stz $B6,x
-  stz $AA,x
+  stz SpriteXSpeed,x
+  stz SpriteYSpeed,x
   lda $1540,x
   beq loc_01B003
   dec a
   bne loc_01B00D
   lda #$A0
-  sta $AA,x
-  inc $C2,x
-  lda $C2,x
+  sta SpriteYSpeed,x
+  inc SpriteState,x
+  lda SpriteState,x
   lsr a
   lda #$10
 loc_01AFFB:
   bcc loc_01AFFF
   lda #$F0
 loc_01AFFF:
-  sta $B6,x
+  sta SpriteXSpeed,x
   bra loc_01B00D
 loc_01B003:
   lda #$01
-  sta $1DF9
+  sta SoundPort0
   lda #$40
   sta $1540,x
 loc_01B00D:
   lda #$01
   jmp Sub_019CFF
-loc_01B012:
-  jsr Sub_01857C
+
+SpriteInit_16:
+  jsr SpriteInit_21
   inc $151C,x
-loc_01B018:
+
+SpriteInit_15:
   rts
 
 
 Data_01B019:
   .byte $10,$F0
-loc_01B01B:
+
+SpriteInit_17:
   jsr Sub_01AD3C
   lda Data_01B019,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   rts
 
 
@@ -6749,11 +6890,12 @@ Data_01B030:
 
 Data_01B038:
   .byte $03,$0C
-loc_01B03A:
-  lda $14C8,x
+
+SpriteMain_15:
+  lda SpriteStatus,x
   cmp #$08
   bne loc_01B045
-  lda $9D
+  lda FreezeSprites
   beq loc_01B048
 loc_01B045:
   jmp loc_01B111
@@ -6772,18 +6914,18 @@ loc_01B05B:
   beq loc_01B069
   jsl f:Sub_0284BC
 loc_01B069:
-  jsl f:Sub_01AD05
-  adc $13
+  jsl f:Random
+  adc FrameCounter
   and #$07
   tay
   lda Data_01B030,y
-  sta $B6,x
-  jsl f:Sub_01AD05
+  sta SpriteXSpeed,x
+  jsl f:Random
   lda $148E
   and #$03
   tay
   lda Data_01B02C,y
-  sta $AA,x
+  sta SpriteYSpeed,x
   lda $148D
   and #$40
   bne loc_01B095
@@ -6791,7 +6933,7 @@ loc_01B069:
   eor #$80
   sta $15F6,x
 loc_01B095:
-  jsl f:Sub_01AD05
+  jsl f:Random
   lda $148D
   and #$80
   bne loc_01B0A3
@@ -6816,9 +6958,9 @@ loc_01B0AE:
 loc_01B0CA:
   lda #$80
   sta $1540,x
-  inc $C2,x
+  inc SpriteState,x
 loc_01B0D1:
-  lda $C2,x
+  lda SpriteState,x
   and #$01
   tay
   lda $151C,x
@@ -6827,16 +6969,16 @@ loc_01B0D1:
   iny
 loc_01B0DD:
   lda Data_01B024,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda Data_01B026,y
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01ABD8
   and #$0C
   bne loc_01B0F1
   jsr Sub_01ABE4
 loc_01B0F1:
   jsr Sub_01A419
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   bcc loc_01B111
   lda $164A,x
   beq loc_01B10E
@@ -6844,7 +6986,7 @@ loc_01B0F1:
   bne loc_01B10E
   lda $187A
   bne loc_01B111
-  jsl f:Sub_00F5A7
+  jsl f:HurtPlayer
   bra loc_01B111
 loc_01B10E:
   jsr Sub_01B131
@@ -6869,14 +7011,14 @@ Sub_01B131:
   lda #$10
   sta $149A
   lda #$03
-  sta $1DF9
+  sta SoundPort0
   jsr Sub_01AD3C
   lda Data_01B02A,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda #$E0
-  sta $AA,x
+  sta SpriteYSpeed,x
   lda #$02
-  sta $14C8,x
+  sta SpriteStatus,x
   sty $76
   lda #$01
   jsl f:Sub_02ACE5
@@ -6884,14 +7026,14 @@ Sub_01B131:
 
 
 Sub_01B155:
-  lda $13
+  lda FrameCounter
   and #$03
 
 Sub_01B159:
   ora $186C,x
-  ora $9D
+  ora FreezeSprites
   bne loc_01B198
-  jsl f:Sub_01AD05
+  jsl f:Random
   and #$0F
   clc
   ldy #$00
@@ -6900,13 +7042,13 @@ Sub_01B159:
   dey
 loc_01B16E:
   clc
-  adc $E4,x
+  adc SpriteXLow,x
   sta $02
   tya
-  adc $14E0,x
+  adc SpriteXHigh,x
   pha
   lda $02
-  cmp $1A
+  cmp Layer1X
   pla
   sbc $1B
   bne loc_01B198
@@ -6914,61 +7056,63 @@ loc_01B16E:
   and #$0F
   clc
   adc #$FE
-  adc $D8,x
+  adc SpriteYLow,x
   sta $00
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc #$00
   sta $01
   jsl f:Sub_0285BA
 loc_01B198:
   rts
 
-loc_01B199:
+
+SpriteMain_17:
   jsr Sub_01B210
-  lda $9D
+  lda FreezeSprites
   bne loc_01B1B7
   jsr Sub_018E5F
   jsr Sub_01ABD8
   jsr Sub_01ABE4
   jsr Sub_019140
-  lda $AA,x
+  lda SpriteYSpeed,x
   cmp #$20
   bpl loc_01B1B5
   clc
   adc #$01
 loc_01B1B5:
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01B1B7:
   rts
 
 
 Data_01B1B8:
   .byte $D0,$D0,$B0
-loc_01B1BB:
-  lda $9D
+
+SpriteMain_18:
+  lda FreezeSprites
   bne Sub_01B210
   lda $164A,x
   sta $151C,x
   jsr Sub_019032
   lda $164A,x
   beq loc_01B1F1
-  lda $C2,x
+  lda SpriteState,x
   cmp #$03
   beq loc_01B1E5
-  inc $C2,x
+  inc SpriteState,x
   tay
   lda Data_01B1B8,y
-  sta $AA,x
+  sta SpriteYSpeed,x
   lda #$10
   sta $1540,x
   stz $164A,x
   bra loc_01B20D
 loc_01B1E5:
-  dec $AA,x
-  lda $13
+  dec SpriteYSpeed,x
+  lda FrameCounter
   and #$03
   bne loc_01B1EF
-  dec $AA,x
+  dec SpriteYSpeed,x
 loc_01B1EF:
   bra loc_01B20D
 loc_01B1F1:
@@ -6978,12 +7122,12 @@ loc_01B1F1:
   beq loc_01B20D
   lda #$10
   sta $1540,x
-  lda $C2,x
+  lda SpriteState,x
   cmp #$03
   bne loc_01B20D
-  stz $C2,x
+  stz SpriteState,x
   lda #$D0
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01B20D:
   jsr Sub_018E5F
 
@@ -6994,56 +7138,63 @@ Sub_01B210:
 
 Data_01B219:
   .byte $08,$F8,$10,$F0
-loc_01B21D:
-  jsr Sub_01857C
+
+SpriteInit_A4:
+  jsr SpriteInit_21
   ldy $157C,x
-  lda $E4,x
+  lda SpriteXLow,x
   and #$10
   beq loc_01B22B
   iny
   iny
 loc_01B22B:
   lda Data_01B219,y
-  sta $B6,x
-  bra loc_01B23D
-loc_01B232:
+  sta SpriteXSpeed,x
+  bra SpriteInit_5B
+
+SpriteInit_5C:
   inc $1602,x
-loc_01B235:
+
+SpriteInit_5E:
   lda $190E
-  bne loc_01B23D
-  inc $C2,x
+  bne SpriteInit_5B
+  inc SpriteState,x
   rts
 
-loc_01B23D:
+
+SpriteInit_5B:
   lda #$03
   sta $151C,x
 loc_01B242:
   jsr Sub_019140
   lda $164A,x
-  bne loc_01B264
+  bne SpriteInit_56
   dec $151C,x
   bmi loc_01B269
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc #$08
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   adc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   cmp #$02
-  bcs loc_01B264
+  bcs SpriteInit_56
   bra loc_01B242
-loc_01B264:
+
+SpriteInit_56:
   rts
 
-loc_01B265:
+
+SpriteInit_55:
   inc $1602,x
   rts
 
 loc_01B269:
   lda #$01
-  sta $14C8,x
-loc_01B26E:
+  sta SpriteStatus,x
+
+SpriteInit_59:
   rts
 
 
@@ -7052,36 +7203,37 @@ Data_01B26F:
 
 Data_01B271:
   .byte $F0,$10
-loc_01B273:
+
+SpriteMain_55:
   jsr Sub_01B2D8
-  lda $9D
+  lda FreezeSprites
   bne loc_01B2C9
   lda $1540,x
   bne loc_01B2AC
-  inc $C2,x
-  lda $C2,x
+  inc SpriteState,x
+  lda SpriteState,x
   and #$03
   bne loc_01B2AC
   lda $151C,x
   and #$01
   tay
-  lda $AA,x
+  lda SpriteYSpeed,x
   clc
   adc Data_01B26F,y
-  sta $AA,x
-  sta $B6,x
+  sta SpriteYSpeed,x
+  sta SpriteXSpeed,x
   cmp Data_01B271,y
   bne loc_01B2AC
   inc $151C,x
   lda #$18
-  ldy $9E,x
+  ldy SpriteID,x
   cpy #$55
   bne loc_01B2A9
   lda #$08
 loc_01B2A9:
   sta $1540,x
 loc_01B2AC:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$57
   bcs loc_01B2B7
   jsr Sub_01ABD8
@@ -7102,7 +7254,7 @@ Data_01B2CA:
   .byte $00,$01,$00,$01,$00,$00,$00,$00,$01,$01,$00,$00,$00,$00
 
 Sub_01B2D8:
-  lda $9E,x
+  lda SpriteID,x
   sec
   sbc #$55
   tay
@@ -7114,9 +7266,9 @@ Sub_01B2E6:
   jsr Sub_01A371
   lda $1602,x
   sta $01
-  lda $D8,x
+  lda SpriteYLow,x
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $0301,y
   sta $0305,y
   sta $0309,y
@@ -7126,9 +7278,9 @@ Sub_01B2E6:
   sta $0311,y
 loc_01B306:
   ldx $15E9
-  lda $E4,x
+  lda SpriteXLow,x
   sec
-  sbc $1A
+  sbc Layer1X
   sta $0300,y
   clc
   adc #$10
@@ -7195,16 +7347,16 @@ loc_01B39C:
   jsr Sub_01A371
   phy
   ldy #$00
-  lda $9E,x
+  lda SpriteID,x
   cmp #$5E
   bne loc_01B3A9
   iny
 loc_01B3A9:
   sty $00
   ply
-  lda $D8,x
+  lda SpriteYLow,x
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $0301,y
   sta $0309,y
   sta $0311,y
@@ -7233,7 +7385,7 @@ loc_01B3DF:
   ldx $15E9
   lda $15F6,x
   sta $03
-  lda $9E,x
+  lda SpriteID,x
   cmp #$5B
   lda #$00
 loc_01B3F2:
@@ -7241,9 +7393,9 @@ loc_01B3F2:
   lda #$09
 loc_01B3F6:
   pha
-  lda $E4,x
+  lda SpriteXLow,x
   sec
-  sbc $1A
+  sbc Layer1X
   plx
 loc_01B3FD:
   sta $0300,y
@@ -7274,7 +7426,7 @@ loc_01B418:
   ldy $15EA,x
   lda $00
   bne loc_01B44B
-  lda $9E,x
+  lda SpriteID,x
   cmp #$5B
   bcs loc_01B441
   lda #$85
@@ -7307,22 +7459,22 @@ Sub_01B456:
 Sub_01B45E:
   jsr Sub_01A803
   bcc loc_01B4B9
-  lda $D8,x
+  lda SpriteYLow,x
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $00
   lda $80
   clc
   adc #$18
   cmp $00
   bpl loc_01B4BB
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_01B4B9
   lda $77
   and #$08
   bne loc_01B4B9
   lda #$10
-  sta $7D
+  sta PlayerYSpeed
   lda #$01
   sta $1471
   lda #$1F
@@ -7331,11 +7483,11 @@ Sub_01B45E:
   lda #$2F
 loc_01B48F:
   sta $01
-  lda $D8,x
+  lda SpriteYLow,x
   sec
   sbc $01
-  sta $96
-  lda $14D4,x
+  sta PlayerY
+  lda SpriteYHigh,x
   sbc #$00
   sta $97
   lda $77
@@ -7347,8 +7499,8 @@ loc_01B48F:
   dey
 loc_01B4AD:
   clc
-  adc $94
-  sta $94
+  adc PlayerX
+  sta PlayerX
   tya
   adc $95
   sta $95
@@ -7367,7 +7519,7 @@ loc_01B4BB:
   lda #$00
   ldy $73
   bne loc_01B4CB
-  ldy $19
+  ldy Powerup
   bne loc_01B4CD
 loc_01B4CB:
   lda #$08
@@ -7380,25 +7532,25 @@ loc_01B4D4:
   adc $80
   cmp $00
   bcc loc_01B50C
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_01B4FE
   lda #$10
-  sta $7D
-  lda $9E,x
+  sta PlayerYSpeed
+  lda SpriteID,x
   cmp #$83
   bcc loc_01B4F9
 
 Sub_01B4E9:
   lda #$0F
   sta $1564,x
-  lda $C2,x
+  lda SpriteState,x
   bne loc_01B4F9
-  inc $C2,x
+  inc SpriteState,x
   lda #$10
   sta $1558,x
 loc_01B4F9:
   lda #$01
-  sta $1DF9
+  sta SoundPort0
 loc_01B4FE:
   clc
   rts
@@ -7411,7 +7563,7 @@ Data_01B506:
   .byte $00,$FF,$00,$FF,$00,$FF
 loc_01B50C:
   jsr Sub_01AD3C
-  lda $9E,x
+  lda SpriteID,x
   cmp #$A9
   beq loc_01B527
   cmp #$9C
@@ -7431,20 +7583,21 @@ loc_01B527:
 loc_01B529:
   lda Data_01B500,y
   clc
-  adc $E4,x
-  sta $94
+  adc SpriteXLow,x
+  sta PlayerX
   lda Data_01B506,y
-  adc $14E0,x
+  adc SpriteXHigh,x
   sta $95
-  stz $7B
+  stz PlayerXSpeed
   clc
   rts
 
-loc_01B53D:
-  lda $C2,x
-  beq loc_01B56A
+
+SpriteMain_5E:
+  lda SpriteState,x
+  beq SpriteMain_5B
   jsr Sub_01B2D8
-  lda $9D
+  lda FreezeSprites
   bne loc_01B55F
   jsr Sub_01ABD8
   lda $1491
@@ -7454,17 +7607,19 @@ loc_01B53D:
   lda #$01
   sta $1B9A
   lda #$08
-  sta $B6,x
+  sta SpriteXSpeed,x
 loc_01B55F:
   rts
 
-loc_01B560:
-  lda $14C8,x
+
+SpriteMain_A4:
+  lda SpriteStatus,x
   cmp #$08
-  beq loc_01B56A
+  beq SpriteMain_5B
   jmp loc_01B66D
-loc_01B56A:
-  lda $9D
+
+SpriteMain_5B:
+  lda FreezeSprites
   beq loc_01B571
   jmp loc_01B655
 loc_01B571:
@@ -7474,40 +7629,40 @@ loc_01B571:
   jsr Sub_01ABE4
 loc_01B57B:
   stz $1491
-  lda $9E,x
+  lda SpriteID,x
   cmp #$A4
   bne loc_01B587
   jsr Sub_01ABD8
 loc_01B587:
-  lda $AA,x
+  lda SpriteYSpeed,x
   cmp #$40
   bpl loc_01B58F
-  inc $AA,x
+  inc SpriteYSpeed,x
 loc_01B58F:
   lda $164A,x
   beq loc_01B5AD
   ldy #$F8
-  lda $9E,x
+  lda SpriteID,x
   cmp #$5D
   bcc loc_01B59E
   ldy #$FC
 loc_01B59E:
   sty $00
-  lda $AA,x
+  lda SpriteYSpeed,x
   bpl loc_01B5A8
   cmp $00
   bcc loc_01B5AD
 loc_01B5A8:
   sec
   sbc #$02
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01B5AD:
-  lda $7D
+  lda PlayerYSpeed
   pha
-  lda $9E,x
+  lda SpriteID,x
   cmp #$A4
   bne loc_01B5BC
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   clc
   bra loc_01B5BF
 loc_01B5BC:
@@ -7517,21 +7672,21 @@ loc_01B5BF:
   sta $00
   stz $185E
   bcc loc_01B5EE
-  lda $9E,x
+  lda SpriteID,x
   cmp #$5D
   bcc loc_01B5E1
   ldy #$03
-  lda $19
+  lda Powerup
   bne loc_01B5D4
   dey
 loc_01B5D4:
   sty $00
-  lda $AA,x
+  lda SpriteYSpeed,x
   cmp $00
   bpl loc_01B5E1
   clc
   adc #$02
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01B5E1:
   inc $185E
   lda $00
@@ -7539,7 +7694,7 @@ loc_01B5E1:
   bcc loc_01B5EE
   lsr a
   lsr a
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01B5EE:
   lda $185E
   cmp $151C,x
@@ -7547,25 +7702,25 @@ loc_01B5EE:
   beq loc_01B617
   lda $185E
   bne loc_01B617
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_01B617
   ldy #$08
-  lda $19
+  lda Powerup
   bne loc_01B60A
   ldy #$06
 loc_01B60A:
   sty $00
-  lda $AA,x
+  lda SpriteYSpeed,x
   cmp #$20
   bpl loc_01B617
   clc
   adc $00
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01B617:
   lda #$01
-  and $13
+  and FrameCounter
   bne loc_01B655
-  lda $AA,x
+  lda SpriteYSpeed,x
   beq loc_01B62B
   bpl loc_01B626
   clc
@@ -7573,33 +7728,33 @@ loc_01B617:
 loc_01B626:
   sec
   sbc #$01
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01B62B:
   ldy $185E
   beq loc_01B638
   ldy #$05
-  lda $19
+  lda Powerup
   bne loc_01B638
   ldy #$02
 loc_01B638:
   sty $00
-  lda $D8,x
+  lda SpriteYLow,x
   pha
   sec
   sbc $00
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   pha
   sbc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   jsr Sub_019140
   pla
-  sta $14D4,x
+  sta SpriteYHigh,x
   pla
-  sta $D8,x
+  sta SpriteYLow,x
 loc_01B655:
   jsr Sub_01AC3D
-  lda $9E,x
+  lda SpriteID,x
   cmp #$A4
   beq loc_01B66D
   jmp Sub_01B2D8
@@ -7625,7 +7780,7 @@ loc_01B673:
   clc
   adc Data_01B665,x
   sta $0301,y
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
   and #$04
@@ -7653,7 +7808,8 @@ Data_01B6A8:
 
 Data_01B6AA:
   .byte $40,$40
-loc_01B6AC:
+
+SpriteMain_59:
   jsr Sub_01AC3D
   jsr Sub_01B717
   jsr Sub_01B859
@@ -7662,14 +7818,14 @@ loc_01B6AC:
 
 
 Sub_01B6B9:
-  lda $C2,x
+  lda SpriteState,x
   and #$01
   tay
   lda $151C,x
   cmp Data_01B6A6,y
   beq loc_01B6D8
   lda $1540,x
-  ora $9D
+  ora FreezeSprites
   bne loc_01B6D7
   lda $151C,x
   clc
@@ -7681,10 +7837,11 @@ loc_01B6D7:
 loc_01B6D8:
   lda Data_01B6AA,y
   sta $1540,x
-  inc $C2,x
+  inc SpriteState,x
   rts
 
-loc_01B6E1:
+
+SpriteMain_5A:
   jsr Sub_01AC3D
   jsr Sub_01B717
   jsr Sub_01B859
@@ -7693,12 +7850,12 @@ loc_01B6E1:
 
 
 Sub_01B6EE:
-  ldy $C2,x
+  ldy SpriteState,x
   lda $151C,x
   cmp Data_01B6A6,y
   beq loc_01B70A
   lda $1540,x
-  ora $9D
+  ora FreezeSprites
   bne loc_01B709
   lda $151C,x
   clc
@@ -7710,9 +7867,9 @@ loc_01B709:
 loc_01B70A:
   lda Data_01B6AA,y
   sta $1540,x
-  lda $C2,x
+  lda SpriteState,x
   eor #$01
-  sta $C2,x
+  sta SpriteState,x
   rts
 
 
@@ -7722,7 +7879,7 @@ Sub_01B717:
   stz $01
   stz $02
   stz $03
-  lda $C2,x
+  lda SpriteState,x
   and #$02
   tay
   lda $151C,x
@@ -7730,9 +7887,9 @@ Sub_01B717:
   lsr a
   sta a:$0001,y
   ldy $15EA,x
-  lda $D8,x
+  lda SpriteYLow,x
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $0311,y
   pha
   pha
@@ -7752,9 +7909,9 @@ Sub_01B717:
   clc
   adc $03
   sta $0305,y
-  lda $E4,x
+  lda SpriteXLow,x
   sec
-  sbc $1A
+  sbc Layer1X
   sta $0310,y
   pha
   pha
@@ -7774,7 +7931,7 @@ Sub_01B717:
   clc
   adc $01
   sta $0304,y
-  lda $C2,x
+  lda SpriteState,x
   lsr a
   lsr a
   lda #$40
@@ -7816,19 +7973,19 @@ Sub_01B7C2:
   sty $0B
   sta $08
   ldy $15EA,x
-  lda $D8,x
+  lda SpriteYLow,x
   sta $00
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $06
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $01
-  lda $E4,x
+  lda SpriteXLow,x
   sta $02
   sec
-  sbc $1A
+  sbc Layer1X
   sta $07
-  lda $14E0,x
+  lda SpriteXHigh,x
   sta $03
 loc_01B7E5:
   tya
@@ -7901,7 +8058,7 @@ Sub_01B84B:
 .i8
   lda $04
   sec
-  sbc $1A
+  sbc Layer1X
   cmp #$0100
   sep #$20
 .a8
@@ -7914,14 +8071,14 @@ Sub_01B84B:
 Sub_01B859:
   lda $15C4,x
   bne loc_01B8B8
-  lda $71
+  lda PlayerState
   cmp #$01
   bcs loc_01B8B8
   jsr Sub_01B906
   bcc loc_01B8B8
-  lda $D8,x
+  lda SpriteYLow,x
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $02
   sec
   sbc $0D
@@ -7931,9 +8088,9 @@ Sub_01B859:
   adc #$18
   cmp $09
   bcs loc_01B8B9
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_01B8B8
-  stz $7D
+  stz PlayerYSpeed
   lda #$01
   sta $1471
   lda $0D
@@ -7945,11 +8102,11 @@ Sub_01B859:
   adc #$10
 loc_01B896:
   sta $00
-  lda $D8,x
+  lda SpriteYLow,x
   sec
   sbc $00
-  sta $96
-  lda $14D4,x
+  sta PlayerY
+  lda SpriteYHigh,x
   sbc #$00
   sta $97
   ldy #$00
@@ -7958,8 +8115,8 @@ loc_01B896:
   dey
 loc_01B8AE:
   clc
-  adc $94
-  sta $94
+  adc PlayerX
+  sta PlayerX
   tya
   adc $95
   sta $95
@@ -7974,7 +8131,7 @@ loc_01B8B9:
   lda #$FF
   ldy $73
   bne loc_01B8CA
-  ldy $19
+  ldy Powerup
   bne loc_01B8CC
 loc_01B8CA:
   lda #$08
@@ -7983,10 +8140,10 @@ loc_01B8CC:
   adc $80
   cmp $02
   bcc loc_01B8DC
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_01B8DB
   lda #$10
-  sta $7D
+  sta PlayerYSpeed
 loc_01B8DB:
   rts
 
@@ -7996,9 +8153,9 @@ loc_01B8DC:
   adc #$10
   sta $00
   ldy #$00
-  lda $E4,x
+  lda SpriteXLow,x
   sec
-  sbc $1A
+  sbc Layer1X
   cmp $7E
   bcc loc_01B8F6
   lda $00
@@ -8007,14 +8164,14 @@ loc_01B8DC:
   sta $00
   dey
 loc_01B8F6:
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc $00
-  sta $94
+  sta PlayerX
   tya
-  adc $14E0,x
+  adc SpriteXHigh,x
   sta $95
-  stz $7B
+  stz PlayerXSpeed
   rts
 
 
@@ -8023,11 +8180,11 @@ Sub_01B906:
   sta $0E
   lda $02
   sta $0D
-  lda $E4,x
+  lda SpriteXLow,x
   sec
   sbc $00
   sta $04
-  lda $14E0,x
+  lda SpriteXHigh,x
   sbc #$00
   sta $0A
   lda $00
@@ -8035,11 +8192,11 @@ Sub_01B906:
   clc
   adc #$10
   sta $06
-  lda $D8,x
+  lda SpriteYLow,x
   sec
   sbc $02
   sta $05
-  lda $14D4,x
+  lda SpriteYHigh,x
   sbc #$00
   sta $0B
   lda $02
@@ -8054,18 +8211,20 @@ Sub_01B906:
 
 Data_01B943:
   .byte $08,$F8
-loc_01B945:
+
+SpriteInit_24:
   jsr Sub_01AD3C
   lda Data_01B943,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   bra loc_01B957
-loc_01B94F:
-  inc $C2,x
-  inc $B6,x
+
+SpriteInit_22:
+  inc SpriteState,x
+  inc SpriteXSpeed,x
   lda #$F8
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01B957:
-  lda $E4,x
+  lda SpriteXLow,x
   ldy #$00
   and #$10
   bne loc_01B960
@@ -8076,8 +8235,8 @@ loc_01B960:
   lda $15F6,x
   and #$02
   bne loc_01B96F
-  asl $B6,x
-  asl $AA,x
+  asl SpriteXSpeed,x
+  asl SpriteYSpeed,x
 loc_01B96F:
   rts
 
@@ -8090,7 +8249,8 @@ Data_01B97A:
 
 Data_01B984:
   .byte $03,$0C
-loc_01B986:
+
+SpriteMain_22:
   lda $1540,x
   beq loc_01BA02
   cmp #$30
@@ -8098,7 +8258,7 @@ loc_01B986:
   cmp #$40
   bcc loc_01B9AA
   bne loc_01B9A7
-  ldy $9D
+  ldy FreezeSprites
   bne loc_01B9A7
   lda $1632,x
   eor #$01
@@ -8108,26 +8268,26 @@ loc_01B986:
 loc_01B9A7:
   jmp loc_01BA3E
 loc_01B9AA:
-  ldy $D8,x
+  ldy SpriteYLow,x
   phy
-  ldy $14D4,x
+  ldy SpriteYHigh,x
   phy
   ldy #$00
   cmp #$38
   bcc loc_01B9B8
   iny
 loc_01B9B8:
-  lda $C2,x
+  lda SpriteState,x
   beq loc_01B9D3
   iny
   iny
-  lda $D8,x
+  lda SpriteYLow,x
   sec
   sbc #$0C
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   sbc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   lda $1632,x
   beq loc_01B9D3
   iny
@@ -8153,16 +8313,16 @@ loc_01B9DD:
   pla
   sta $15F6,x
   pla
-  sta $14D4,x
+  sta SpriteYHigh,x
   pla
-  sta $D8,x
+  sta SpriteYLow,x
   rts
 
 loc_01BA02:
-  lda $9D
+  lda FreezeSprites
   bne loc_01BA5A
   jsr Sub_019140
-  ldy $C2,x
+  ldy SpriteState,x
   lda $1588,x
   and Data_01B984,y
   beq loc_01BA1B
@@ -8172,7 +8332,7 @@ loc_01BA13:
   bra loc_01BA3E
 loc_01BA1B:
   lda $185F
-  ldy $AA,x
+  ldy SpriteYSpeed,x
   beq loc_01BA2E
   bpl loc_01BA26
   bmi loc_01BA31
@@ -8192,18 +8352,18 @@ loc_01BA39:
   lda #$50
   sta $1540,x
 loc_01BA3E:
-  lda $9D
+  lda FreezeSprites
   bne loc_01BA5A
   inc $1570,x
   jsr Sub_019A21
-  lda $C2,x
+  lda SpriteState,x
   bne loc_01BA51
   jsr Sub_01ABD8
   bra loc_01BA54
 loc_01BA51:
   jsr Sub_01ABE4
 loc_01BA54:
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   jsr Sub_01AC3D
 loc_01BA5A:
   lda $157C,x
@@ -8232,20 +8392,21 @@ loc_01BA7B:
 
 
 Sub_01BA86:
-  lda $AA,x
+  lda SpriteYSpeed,x
   eor #$FF
   inc a
-  sta $AA,x
+  sta SpriteYSpeed,x
   rts
 
-loc_01BA8E:
-  lda $E4,x
+
+SpriteInit_54:
+  lda SpriteXLow,x
   clc
   adc #$08
-  sta $E4,x
-  lda $D8,x
+  sta SpriteXLow,x
+  lda SpriteYLow,x
   adc #$07
-  sta $D8,x
+  sta SpriteYLow,x
   rts
 
 ; 01BA9C: no direct reference found
@@ -8263,23 +8424,24 @@ Data_01BABE:
 loc_01BAD3:
   rts
 
-loc_01BAD4:
+
+SpriteMain_54:
   jsr Sub_01AC3D
   lda $154C,x
   cmp #$01
   bne loc_01BAFC
   lda #$0F
-  sta $1DF9
+  sta SoundPort0
   lda #$19
   jsl f:Sub_03C000
   lda #$1F
   sta $1540,x
   sta $149D
-  lda $94
+  lda PlayerX
   sec
   sbc #$10
   sec
-  sbc $E4,x
+  sbc SpriteXLow,x
   sta $1878
 loc_01BAFC:
   lda $1540,x
@@ -8314,13 +8476,13 @@ loc_01BB3A:
   sta $15EA,x
   sta $03
   tay
-  lda $E4,x
+  lda SpriteXLow,x
   sec
-  sbc $1A
+  sbc Layer1X
   sta $00
-  lda $D8,x
+  lda SpriteYLow,x
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $01
   lda $1540,x
   lsr a
@@ -8435,9 +8597,9 @@ loc_01BC23:
 
 
 Sub_01BC24:
-  lda $94
+  lda PlayerX
   sta $00
-  lda $96
+  lda PlayerY
   sta $01
   lda #$10
   sta $02
@@ -8451,37 +8613,38 @@ Sub_01BC24:
 
 Data_01BC3B:
   .byte $05,$07,$09,$0B
-loc_01BC3F:
-  lda $9D
+
+SpriteMain_20:
+  lda FreezeSprites
   beq loc_01BC46
   jmp loc_01BCC4
 loc_01BC46:
   jsr Sub_01B155
   jsr Sub_01ABE4
   jsr Sub_01ABD8
-  lda $AA,x
+  lda SpriteYSpeed,x
   pha
   lda #$FF
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_019140
   pla
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_018014
   beq loc_01BCC4
   lda $15A0,x
   bne loc_01BCC4
   lda #$01
-  sta $1DF9
-  stz $14C8,x
+  sta SoundPort0
+  stz SpriteStatus,x
   lda $185F
   sec
   sbc #$11
   cmp #$1D
   bcs loc_01BCC0
-  jsl f:Sub_01AD05
+  jsl f:Random
   adc $148E
-  adc $7B
-  adc $13
+  adc PlayerXSpeed
+  adc FrameCounter
   ldy #$78
   cmp #$35
   beq loc_01BC97
@@ -8493,20 +8656,20 @@ loc_01BC46:
   bcs loc_01BC97
   ldy #$07
 loc_01BC97:
-  sty $9E,x
+  sty SpriteID,x
   lda #$08
-  sta $14C8,x
+  sta SpriteStatus,x
   jsl f:Sub_07F7D2
   lda $9B
-  sta $14E0,x
+  sta SpriteXHigh,x
   lda $9A
   and #$F0
-  sta $E4,x
+  sta SpriteXLow,x
   lda $99
-  sta $14D4,x
+  sta SpriteYHigh,x
   lda $98
   and #$F0
-  sta $D8,x
+  sta SpriteYLow,x
   lda #$02
   sta $9C
   jsl f:Sub_00BEB1
@@ -8516,7 +8679,7 @@ loc_01BCC0:
 
 loc_01BCC4:
   jsr Sub_018FC1
-  lda $13
+  lda FrameCounter
   lsr a
   lsr a
   and #$03
@@ -8525,12 +8688,12 @@ loc_01BCC4:
   sta $15F6,x
   jsr Sub_01BCF7
   jsr Sub_01AC3D
-  lda $D8,x
+  lda SpriteYLow,x
   sec
-  sbc $1C
+  sbc Layer1Y
   cmp #$E0
   bcc loc_01BCE6
-  stz $14C8,x
+  stz SpriteStatus,x
 loc_01BCE6:
   rts
 
@@ -8540,7 +8703,7 @@ Data_01BCE7:
 
 Sub_01BCF7:
   jsr Sub_01A371
-  lda $14
+  lda EffectFrame
   lsr a
   and #$0F
   sta $03
@@ -8634,25 +8797,26 @@ loc_01BDA1:
 loc_01BDAA:
   lda #$01
   sta $17C0,y
-  lda $E4,x
+  lda SpriteXLow,x
   sta $17C8,y
-  lda $D8,x
+  lda SpriteYLow,x
   sta $17C4,y
   lda #$1B
   sta $17CC,y
   rts
 
-loc_01BDBF:
+
+SpriteInit_1F:
   ldy #$09
 loc_01BDC1:
   cpy $15E9
   beq loc_01BDD6
-  lda $14C8,y
+  lda SpriteStatus,y
   beq loc_01BDD6
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$1F
   bne loc_01BDD6
-  stz $14C8,x
+  stz SpriteStatus,x
   rts
 
 loc_01BDD6:
@@ -8661,16 +8825,17 @@ loc_01BDD6:
   stz $18BF
   rts
 
-loc_01BDDD:
+
+SpriteMain_1F:
   lda #$01
   sta $15D0,x
   lda $15A0,x
   beq loc_01BDE9
-  stz $C2,x
+  stz SpriteState,x
 loc_01BDE9:
-  lda $C2,x
+  lda SpriteState,x
   and #$03
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_01BDF1:
   .word .loword(loc_01BDF9)
@@ -8680,49 +8845,49 @@ JumpTable_01BDF1:
 loc_01BDF9:
   lda $18BF
   beq loc_01BE02
-  stz $14C8,x
+  stz SpriteStatus,x
   rts
 
 loc_01BE02:
-  lda $9D
+  lda FreezeSprites
   bne loc_01BE65
   ldy #$24
   sty $40
   lda $1540,x
   bne loc_01BE65
-  jsl f:Sub_01AD05
+  jsl f:Random
   cmp #$D1
   bcs loc_01BE65
   clc
-  adc $1C
+  adc Layer1Y
   and #$F0
-  sta $D8,x
+  sta SpriteYLow,x
   lda $1D
   adc #$00
-  sta $14D4,x
-  jsl f:Sub_01AD05
+  sta SpriteYHigh,x
+  jsl f:Random
   clc
-  adc $1A
+  adc Layer1X
   and #$F0
-  sta $E4,x
+  sta SpriteXLow,x
   lda $1B
   adc #$00
-  sta $14E0,x
+  sta SpriteXHigh,x
   jsr Sub_01AD3C
   lda $0F
   clc
   adc #$20
   cmp #$40
   bcc loc_01BE65
-  stz $AA,x
+  stz SpriteYSpeed,x
   lda #$01
-  sta $B6,x
+  sta SpriteXSpeed,x
   jsr Sub_019140
   jsr Sub_01800E
   beq loc_01BE65
   lda $1862
   bne loc_01BE65
-  inc $C2,x
+  inc SpriteState,x
   stz $1570,x
   jsr Sub_01BE89
   jsr Sub_01AD3C
@@ -8751,7 +8916,7 @@ loc_01BE75:
   sta $157C,x
   lda $1540,x
   bne loc_01BE8D
-  inc $C2,x
+  inc SpriteState,x
 
 Sub_01BE89:
   ldy #$34
@@ -8760,7 +8925,7 @@ loc_01BE8D:
   cmp #$40
   bne loc_01BE9D
   pha
-  lda $9D
+  lda FreezeSprites
   ora $15A0,x
   bne loc_01BE9C
   jsr Sub_01BF24
@@ -8804,16 +8969,16 @@ loc_01BED5:
   cmp #$04
   bcc loc_01BF1C
   ldy $157C,x
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc Data_01BE73,y
   sec
-  sbc $1A
+  sbc Layer1X
   ldy $15EA,x
   sta $0308,y
-  lda $D8,x
+  lda SpriteYLow,x
   sec
-  sbc $1C
+  sbc Layer1Y
   clc
   adc #$10
   sta $0309,y
@@ -8848,7 +9013,7 @@ loc_01BF1D:
 Sub_01BF24:
   ldy #$09
 loc_01BF26:
-  lda $14C8,y
+  lda SpriteStatus,y
   beq loc_01BF2F
   dey
   bpl loc_01BF26
@@ -8856,31 +9021,31 @@ loc_01BF26:
 
 loc_01BF2F:
   lda #$10
-  sta $1DF9
+  sta SoundPort0
   lda #$08
-  sta $14C8,y
+  sta SpriteStatus,y
   lda #$20
-  sta a:$009E,y
-  lda $E4,x
-  sta a:$00E4,y
-  lda $14E0,x
-  sta $14E0,y
-  lda $D8,x
+  sta a:SpriteID,y
+  lda SpriteXLow,x
+  sta a:SpriteXLow,y
+  lda SpriteXHigh,x
+  sta SpriteXHigh,y
+  lda SpriteYLow,x
   clc
   adc #$0A
-  sta a:$00D8,y
-  lda $14D4,x
+  sta a:SpriteYLow,y
+  lda SpriteYHigh,x
   adc #$00
-  sta $14D4,y
+  sta SpriteYHigh,y
   tyx
   jsl f:Sub_07F7D2
   lda #$20
   jsr Sub_01BF71
   ldx $15E9
   lda $00
-  sta a:$00AA,y
+  sta a:SpriteYSpeed,y
   lda $01
-  sta a:$00B6,y
+  sta a:SpriteXSpeed,y
   rts
 
 
@@ -8972,7 +9137,7 @@ Sub_01BFEA:
   lda $1570,x
   cmp #$00
   bne loc_01C008
-  inc $C2,x
+  inc SpriteState,x
   lda #$10
   sta $1540,x
   pla
@@ -8997,7 +9162,7 @@ Sub_01C00B:
 loc_01C023:
   cmp #$09
   bne loc_01C02F
-  inc $C2,x
+  inc SpriteState,x
   lda #$70
   sta $1540,x
   rts
@@ -9038,26 +9203,28 @@ loc_01C065:
 ; 01C069: no direct reference found
   .byte $20,$7C,$C0,$B5,$D8,$38,$E9,$4C,$95,$D8,$BD,$D4,$14,$E9,$00,$9D
   .byte $D4,$14,$60
-loc_01C07C:
-  lda $E4,x
+
+SpriteInit_7B:
+  lda SpriteXLow,x
   sec
   sbc #$08
-  sta $C2,x
-  lda $14E0,x
+  sta SpriteState,x
+  lda SpriteXHigh,x
   sbc #$00
   sta $151C,x
-  lda $D8,x
+  lda SpriteYLow,x
   sta $1528,x
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $187B,x
   and #$01
-  sta $14D4,x
+  sta SpriteYHigh,x
   sta $1534,x
   rts
 
-loc_01C09F:
+
+SpriteMain_7B:
   jsr Sub_01C134
-  lda $9D
+  lda FreezeSprites
   bne loc_01C0AB
   lda $1602,x
   beq loc_01C0AE
@@ -9078,16 +9245,16 @@ loc_01C0BB:
   and #$01
   tay
   lda Data_01C0AC,y
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01ABE4
-  lda $C2,x
+  lda SpriteState,x
   sta $00
   lda $151C,x
   sta $01
   rep #$20
 .a16
 .i8
-  lda $94
+  lda PlayerX
   sec
   sbc $00
   cmp #$0010
@@ -9096,7 +9263,7 @@ loc_01C0BB:
 .i8
   bcs loc_01C133
   lda $1528,x
-  cmp $96
+  cmp PlayerY
   lda $1534,x
   and #$01
   sbc $97
@@ -9106,21 +9273,21 @@ loc_01C0BB:
   lsr a
   sta $141C
   lda #$0C
-  sta $1DFB
+  sta MusicPort
   lda #$FF
   sta $0DDA
   lda #$FF
   sta $1493
   stz $1490
   inc $1602,x
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   bcc loc_01C12C
   lda #$09
-  sta $1DFC
+  sta SoundPort3
   inc $160E,x
   lda $1528,x
   sec
-  sbc $D8,x
+  sbc SpriteYLow,x
   sta $1594,x
   lda #$80
   sta $1540,x
@@ -9173,10 +9340,11 @@ loc_01C17C:
   rts
 
 loc_01C186:
-  stz $14C8,x
+  stz SpriteStatus,x
   rts
 
-loc_01C18A:
+
+SpriteMain_79:
   lda $64
   pha
   lda $1540,x
@@ -9187,7 +9355,7 @@ loc_01C18A:
 loc_01C198:
   jsr Sub_019F19
   ldy $15EA,x
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
   lsr a
@@ -9200,10 +9368,10 @@ loc_01C1AA:
   sta $0302,y
   pla
   sta $64
-  lda $9D
+  lda FreezeSprites
   bne loc_01C1F4
   lda #$F0
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01ABE4
   lda $1540,x
   cmp #$20
@@ -9211,22 +9379,22 @@ loc_01C1AA:
   jsr Sub_019140
   lda $1588,x
   bne loc_01C1CF
-  lda $14D4,x
+  lda SpriteYHigh,x
   bpl loc_01C1D2
 loc_01C1CF:
   jmp Sub_01AC8C
 loc_01C1D2:
-  lda $D8,x
+  lda SpriteYLow,x
   and #$0F
   cmp #$00
   bne loc_01C1F4
-  lda $E4,x
+  lda SpriteXLow,x
   sta $9A
-  lda $14E0,x
+  lda SpriteXHigh,x
   sta $9B
-  lda $D8,x
+  lda SpriteYLow,x
   sta $98
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $99
   lda #$03
   sta $9C
@@ -9240,13 +9408,14 @@ Data_01C1F5:
 
 Data_01C1F7:
   .byte $F0,$10
-loc_01C1F9:
-  lda $14C8,x
+
+SpriteMain_7D:
+  lda SpriteStatus,x
   cmp #$0C
   beq loc_01C25C
-  lda $9D
+  lda FreezeSprites
   bne loc_01C25C
-  lda $9E,x
+  lda SpriteID,x
   cmp #$7D
   bne loc_01C224
   lda $1540,x
@@ -9259,56 +9428,56 @@ loc_01C1F9:
   pla
   sta $64
   lda #$F8
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01ABE4
   rts
 
 loc_01C224:
-  lda $13
+  lda FrameCounter
   and #$01
   bne loc_01C240
   lda $151C,x
   and #$01
   tay
-  lda $AA,x
+  lda SpriteYSpeed,x
   clc
   adc Data_01C1F5,y
-  sta $AA,x
+  sta SpriteYSpeed,x
   cmp Data_01C1F7,y
   bne loc_01C240
   inc $151C,x
 loc_01C240:
   lda #$0C
-  sta $B6,x
+  sta SpriteXSpeed,x
   jsr Sub_01ABD8
-  lda $AA,x
+  lda SpriteYSpeed,x
   pha
   clc
   sec
   sbc #$02
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01ABE4
   pla
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01AC3D
   inc $1570,x
 loc_01C25C:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$7D
   bne loc_01C269
   lda #$01
   sta $157C,x
   bra loc_01C286
 loc_01C269:
-  lda $C2,x
+  lda SpriteState,x
   cmp #$02
   bne loc_01C283
-  lda $13
+  lda FrameCounter
   and #$03
   bne loc_01C278
   jsr Sub_01B155
 loc_01C278:
-  lda $14
+  lda EffectFrame
   lsr a
   and #$0E
   eor $15F6,x
@@ -9316,16 +9485,16 @@ loc_01C278:
 loc_01C283:
   jsr Sub_019EA1
 loc_01C286:
-  lda $C2,x
+  lda SpriteState,x
   beq loc_01C28E
   jsr Sub_01A371
   rts
 
 loc_01C28E:
   jsr Sub_01C624
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   bcc loc_01C2D9
-  lda $9E,x
+  lda SpriteID,x
   cmp #$7E
   bne loc_01C2AD
   jsr Sub_01C4FA
@@ -9342,13 +9511,13 @@ loc_01C2AD:
 loc_01C2B6:
   cmp #$80
   bne loc_01C2D5
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_01C2D9
   lda #$09
-  sta $14C8,x
+  sta SpriteStatus,x
   lda #$D0
-  sta $7D
-  stz $AA,x
+  sta PlayerYSpeed
+  stz SpriteYSpeed,x
   stz $1540,x
   lda $167A,x
   and #$7F
@@ -9364,14 +9533,14 @@ loc_01C2D9:
 loc_01C2DA:
   ldy #$0B
 loc_01C2DC:
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$0B
   bne loc_01C2EF
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$7D
   beq loc_01C2EF
   lda #$09
-  sta $14C8,y
+  sta SpriteStatus,y
 loc_01C2EF:
   dey
   bpl loc_01C2DC
@@ -9380,27 +9549,28 @@ loc_01C2EF:
   bne loc_01C2FB
   lda #$0B
 loc_01C2FB:
-  sta $14C8,x
-  lda $7D
-  sta $AA,x
-  lda $7B
-  sta $B6,x
+  sta SpriteStatus,x
+  lda PlayerYSpeed
+  sta SpriteYSpeed,x
+  lda PlayerXSpeed
+  sta SpriteXSpeed,x
   lda #$09
   sta $13F3
   lda #$FF
   sta $1891
   lda #$1E
-  sta $1DF9
+  sta SoundPort0
   rts
 
 loc_01C316:
-  stz $14C8,x
+  stz SpriteStatus,x
   rts
 
 
 Data_01C31A:
   .byte $74,$75,$77,$76
-loc_01C31E:
+
+SpriteMain_81:
   lda #$01
   sta $151C,x
   lda $15D0,x
@@ -9418,26 +9588,27 @@ loc_01C32E:
   and #$03
   tay
   lda Data_01C31A,y
-  sta $9E,x
+  sta SpriteID,x
   jsl f:Sub_07F78B
-  jsr Sub_01C35D
+  jsr SpriteMain_21
   lda #$81
-  sta $9E,x
+  sta SpriteID,x
   jsl f:Sub_07F78B
   rts
 
 
 Data_01C34F:
   .byte $02,$02,$04,$06
-loc_01C353:
-  lda $14
+
+SpriteMain_75:
+  lda EffectFrame
   and #$08
   lsr a
   lsr a
   lsr a
   sta $157C,x
 
-Sub_01C35D:
+SpriteMain_21:
   lda $160E,x
   beq loc_01C37B
   jsr Sub_019F19
@@ -9458,13 +9629,13 @@ loc_01C37B:
   jsr Sub_01C4B6
   lda $1534,x
   beq loc_01C399
-  lda $9D
+  lda FreezeSprites
   bne loc_01C391
   lda #$10
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01ABE4
 loc_01C391:
-  lda $14
+  lda EffectFrame
   and #$0C
   bne loc_01C3B5
   pla
@@ -9479,31 +9650,31 @@ loc_01C399:
   lda #$10
   sta $64
 loc_01C3AA:
-  lda $9D
+  lda FreezeSprites
   bne loc_01C3B5
   lda #$FC
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01ABE4
 loc_01C3B5:
   jmp loc_01C497
 loc_01C3B8:
-  lda $9D
+  lda FreezeSprites
   bne loc_01C3B5
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$0C
   beq loc_01C3B5
-  lda $9E,x
+  lda SpriteID,x
   cmp #$76
   bne loc_01C3C9
 loc_01C3C9:
   inc $1570,x
   jsr Sub_018DBB
-  lda $9E,x
+  lda SpriteID,x
   cmp #$75
   bne loc_01C3DC
   lda $151C,x
   bne loc_01C3DC
-  stz $B6,x
+  stz SpriteXSpeed,x
 loc_01C3DC:
   cmp #$76
   beq loc_01C3EB
@@ -9511,15 +9682,15 @@ loc_01C3DC:
   beq loc_01C3EB
   lda $151C,x
   bne loc_01C3EB
-  asl $B6,x
+  asl SpriteXSpeed,x
 loc_01C3EB:
-  lda $C2,x
+  lda SpriteState,x
   beq loc_01C3FD
   bmi loc_01C3FB
   jsr Sub_019140
   lda $1588,x
   bne loc_01C3FB
-  stz $C2,x
+  stz SpriteState,x
 loc_01C3FB:
   bra loc_01C441
 loc_01C3FD:
@@ -9529,14 +9700,14 @@ loc_01C3FD:
   bit $0D9B
   bvc loc_01C436
   stz $1588,x
-  stz $B6,x
-  lda $14D4,x
+  stz SpriteXSpeed,x
+  lda SpriteYHigh,x
   bne loc_01C428
-  lda $D8,x
+  lda SpriteYLow,x
   cmp #$A0
   bcc loc_01C428
   and #$F0
-  sta $D8,x
+  sta SpriteYLow,x
   lda $1588,x
   ora #$04
   sta $1588,x
@@ -9544,33 +9715,33 @@ loc_01C3FD:
 loc_01C428:
   jsr Sub_01ABD8
   jsr Sub_01ABE4
-  inc $AA,x
-  inc $AA,x
-  inc $AA,x
+  inc SpriteYSpeed,x
+  inc SpriteYSpeed,x
+  inc SpriteYSpeed,x
   bra loc_01C439
 loc_01C436:
   jsr Sub_019032
 loc_01C439:
-  lda $13
+  lda FrameCounter
   and #$03
   beq loc_01C441
-  dec $AA,x
+  dec SpriteYSpeed,x
 loc_01C441:
   jsr Sub_01AC3D
   jsr Sub_018014
   beq loc_01C44D
   lda #$00
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01C44D:
   jsr Sub_01800E
   bne loc_01C454
   bra loc_01C488
 loc_01C454:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$21
   bne loc_01C476
   jsr Sub_018DBB
-  lda $AA,x
+  lda SpriteYSpeed,x
   inc a
   pha
   jsr Sub_019A10
@@ -9581,22 +9752,22 @@ loc_01C454:
   bcs loc_01C474
   ldy $1588,x
   bmi loc_01C474
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01C474:
   bra loc_01C488
 loc_01C476:
   jsr Sub_019A10
   lda $151C,x
   bne loc_01C484
-  lda $9E,x
+  lda SpriteID,x
   cmp #$76
   bne loc_01C488
 loc_01C484:
   lda #$C8
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01C488:
   lda $1558,x
-  ora $C2,x
+  ora SpriteState,x
   bne loc_01C497
   jsr Sub_018008
   beq loc_01C497
@@ -9605,7 +9776,7 @@ loc_01C497:
   lda $1540,x
   cmp #$36
   bcs loc_01C4B2
-  lda $C2,x
+  lda SpriteState,x
   beq loc_01C4A6
   cmp #$FF
   bne loc_01C4AB
@@ -9629,7 +9800,7 @@ Sub_01C4B6:
   bcc loc_01C4B5
   lda $151C,x
   beq loc_01C4C4
-  lda $C2,x
+  lda SpriteState,x
   bne loc_01C504
 loc_01C4C4:
   lda $154C,x
@@ -9639,8 +9810,8 @@ Sub_01C4C9:
   lda $1540,x
   cmp #$18
   bcs loc_01C504
-  stz $14C8,x
-  lda $9E,x
+  stz SpriteStatus,x
+  lda SpriteID,x
   cmp #$21
   bne loc_01C542
   jsl f:Sub_05B34A
@@ -9672,9 +9843,9 @@ loc_01C504:
 loc_01C505:
   lda #$05
   sta $17C0,y
-  lda $E4,x
+  lda SpriteXLow,x
   sta $17C8,y
-  lda $D8,x
+  lda SpriteYLow,x
   sta $17C4,y
   lda #$10
   sta $17CC,y
@@ -9693,16 +9864,16 @@ loc_01C542:
   sbc #$74
   asl a
   asl a
-  ora $19
+  ora Powerup
   tay
   lda Data_01C51A,y
   beq loc_01C557
   sta $0DC2
   lda #$0B
-  sta $1DFC
+  sta SoundPort3
 loc_01C557:
   lda Data_01C52E,y
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_01C55E:
   .word .loword(loc_01C56B)
@@ -9715,10 +9886,10 @@ JumpTable_01C55E:
   .byte $60
 loc_01C56B:
   lda #$02
-  sta $71
+  sta PlayerState
   lda #$2F
   sta $1496,y
-  sta $9D
+  sta FreezeSprites
   jmp loc_01C579
 loc_01C579:
   lda #$04
@@ -9727,7 +9898,7 @@ loc_01C579:
   jsl f:Sub_02ACE5
 loc_01C584:
   lda #$0A
-  sta $1DF9
+  sta SoundPort0
   rts
 
 
@@ -9735,7 +9906,7 @@ Sub_01C58A:
   lda #$FF
   sta $1490
   lda #$0D
-  sta $1DFB
+  sta MusicPort
   asl $0DDA
   sec
   ror $0DDA
@@ -9746,13 +9917,13 @@ loc_01C59C:
   bra loc_01C579
 loc_01C5A2:
   lda #$02
-  sta $19
+  sta Powerup
   lda #$0D
-  sta $1DF9
+  sta SoundPort0
   lda #$04
   jsl f:Sub_02ACE5
   jsl f:Sub_01C5B8
-  inc $9D
+  inc FreezeSprites
   rts
 
 
@@ -9761,7 +9932,7 @@ Sub_01C5B8:
   ora $7F
   bne loc_01C5F5
   lda #$03
-  sta $71
+  sta PlayerState
   lda #$18
   sta $1496
   ldy #$03
@@ -9781,11 +9952,11 @@ loc_01C5DE:
   sta $17C0,y
   lda #$1B
   sta $17CC,y
-  lda $96
+  lda PlayerY
   clc
   adc #$08
   sta $17C4,y
-  lda $94
+  lda PlayerX
   sta $17C8,y
 loc_01C5F5:
   rtl
@@ -9793,11 +9964,11 @@ loc_01C5F5:
 loc_01C5F6:
   lda #$20
   sta $149B
-  sta $9D
+  sta FreezeSprites
   lda #$04
-  sta $71
+  sta PlayerState
   lda #$03
-  sta $19
+  sta Powerup
   jmp loc_01C579
 
 Sub_01C608:
@@ -9828,7 +9999,7 @@ Sub_01C624:
   sta $15EA,x
   tay
 loc_01C640:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$21
   bne loc_01C6AB
   jsl f:Sub_01C64B
@@ -9853,7 +10024,7 @@ Sub_01C64F:
   sta $0303,y
   txa
   clc
-  adc $14
+  adc EffectFrame
   lsr a
   lsr a
   and #$03
@@ -9890,7 +10061,7 @@ loc_01C6A4:
 loc_01C6AB:
   cmp #$76
   bne loc_01C6BC
-  lda $13
+  lda FrameCounter
   lsr a
   and #$03
   phy
@@ -9915,7 +10086,7 @@ loc_01C6D1:
   ora $15F6,x
   eor $0A
   sta $0303,y
-  lda $9E,x
+  lda SpriteID,x
   sec
   sbc #$74
   tax
@@ -9935,46 +10106,47 @@ Data_01C6F2:
 
 Data_01C6F4:
   .byte $0A,$F6,$08
-loc_01C6F7:
-  lda $9D
+
+SpriteMain_77:
+  lda FreezeSprites
   bne loc_01C74E
-  lda $C2,x
+  lda SpriteState,x
   beq loc_01C70B
   jsr Sub_019140
   lda $1588,x
   bne loc_01C709
-  stz $C2,x
+  stz SpriteState,x
 loc_01C709:
   bra loc_01C74B
 loc_01C70B:
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$0C
   beq loc_01C74E
   lda $154C,x
   beq loc_01C71F
   jsr Sub_01ABE4
-  inc $AA,x
+  inc SpriteYSpeed,x
   jmp loc_01C74B
 loc_01C71F:
   lda $1528,x
   and #$01
   tay
-  lda $B6,x
+  lda SpriteXSpeed,x
   clc
   adc Data_01C6F0,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   cmp Data_01C6F2,y
   bne loc_01C735
   inc $1528,x
 loc_01C735:
-  lda $B6,x
+  lda SpriteXSpeed,x
   bpl loc_01C73A
   iny
 loc_01C73A:
   lda Data_01C6F4,y
   clc
   adc #$06
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01AC3D
   jsr Sub_01ABD8
   jsr Sub_01ABE4
@@ -9983,32 +10155,34 @@ loc_01C74B:
 loc_01C74E:
   jsr Sub_01C4B6
   jmp Sub_01C624
-loc_01C754:
+
+SpriteInit_5F:
   lda #$80
   sta $151C,x
   lda #$01
   sta $1528,x
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc #$78
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   adc #$00
-  sta $14E0,x
-  lda $D8,x
+  sta SpriteXHigh,x
+  lda SpriteYLow,x
   clc
   adc #$68
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   adc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   rts
 
-loc_01C77D:
+
+SpriteMain_5F:
   jsr Sub_01AC33
-  lda $9D
+  lda FreezeSprites
   bne loc_01C79F
-  lda $13
+  lda FrameCounter
   and #$03
   ora $1602,x
   bne loc_01C79F
@@ -10044,20 +10218,20 @@ loc_01C79F:
   lda $14B8
   pha
   sec
-  sbc $C2,x
+  sbc SpriteState,x
   sta $1491
   pla
-  sta $C2,x
+  sta SpriteState,x
   ldy $15EA,x
   lda $14BA
   sec
-  sbc $1C
+  sbc Layer1Y
   sec
   sbc #$08
   sta $0301,y
   lda $14B8
   sec
-  sbc $1A
+  sbc Layer1X
   sec
   sbc #$08
   sta $0300,y
@@ -10114,14 +10288,14 @@ loc_01C839:
   iny
   lda $14B2
   sec
-  sbc $1C
+  sbc Layer1Y
   sec
   sbc #$08
   sta $0A
   sta $0301,y
   lda $14B0
   sec
-  sbc $1A
+  sbc Layer1X
   sec
   sbc #$08
   sta $0B
@@ -10191,13 +10365,13 @@ loc_01C8DF:
   iny
   lda $14BA
   sec
-  sbc $1C
+  sbc Layer1Y
   sec
   sbc #$10
   sta $0301,y
   lda $14B8
   sec
-  sbc $1A
+  sbc Layer1X
   clc
   adc Data_01C9C1,x
   sta $0300,y
@@ -10298,7 +10472,7 @@ loc_01C9A3:
   ldy $15EA,x
   lda #$F0
   sta $0305,y
-  lda $9D
+  lda FreezeSprites
   bne loc_01C9C0
   jsr Sub_01CD04
   jmp loc_01C9F6
@@ -10322,7 +10496,7 @@ Sub_01C9C9:
   adc #$0010
   sta $09
   sec
-  sbc $1C
+  sbc Layer1Y
   cmp #$0100
   pla
   sta $09
@@ -10359,7 +10533,7 @@ loc_01C9F6:
 .a16
 .i8
   sec
-  sbc $1A
+  sbc Layer1X
   clc
   adc #$0010
   cmp #$0120
@@ -10368,7 +10542,7 @@ loc_01C9F6:
 .i8
   rol a
   and #$01
-  ora $9D
+  ora FreezeSprites
   sta $15C4,x
   bne loc_01C9DF
   jsr Sub_01CAB0
@@ -10378,7 +10552,7 @@ loc_01C9F6:
   sta $160E,x
   lda $14BA
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $03
   sec
   sbc #$08
@@ -10388,9 +10562,9 @@ loc_01C9F6:
   adc #$18
   cmp $0E
   bcs loc_01CAAF
-  lda $7D
+  lda PlayerYSpeed
   bmi Sub_01C9EC
-  stz $7D
+  stz PlayerYSpeed
   lda #$03
   sta $1471
   sta $1602,x
@@ -10403,7 +10577,7 @@ loc_01CA4F:
   lda $14BA
   sec
   sbc $0F
-  sta $96
+  sta PlayerY
   lda $14BB
   sbc #$00
   sta $97
@@ -10416,14 +10590,14 @@ loc_01CA4F:
   dey
 loc_01CA6E:
   clc
-  adc $94
-  sta $94
+  adc PlayerX
+  sta PlayerX
   tya
   adc $95
   sta $95
 loc_01CA78:
   jsr Sub_01C9EC
-  lda $16
+  lda PadPressedA
   bmi loc_01CA83
   lda #$FF
   sta $78
@@ -10439,7 +10613,7 @@ loc_01CA83:
   beq loc_01CAA0
   eor Data_01C9E2,y
   bpl loc_01CAA0
-  lda $13
+  lda FrameCounter
   lsr a
   bcc loc_01CAAF
 loc_01CAA0:
@@ -10483,9 +10657,9 @@ Sub_01CADF:
   stz $14BF
   stz $14BD
   stz $14C0
-  lda $E4,x
+  lda SpriteXLow,x
   sta $14B4
-  lda $14E0,x
+  lda SpriteXHigh,x
   sta $14B5
   lda $14B4
   sec
@@ -10494,9 +10668,9 @@ Sub_01CADF:
   lda $14B5
   sbc $14BD
   sta $14B1
-  lda $D8,x
+  lda SpriteYLow,x
   sta $14B6
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $14B7
   lda $14B6
   sec
@@ -10827,32 +11001,33 @@ loc_01CD38:
   jsl f:Sub_03CC09
   rts
 
-loc_01CD3D:
-  lda $D8,x
+
+SpriteInit_29:
+  lda SpriteYLow,x
   lsr a
   lsr a
   lsr a
   lsr a
-  sta $C2,x
+  sta SpriteState,x
   cmp #$05
   bcc loc_01CD5C
   lda #$78
-  sta $E4,x
+  sta SpriteXLow,x
   lda #$40
-  sta $D8,x
+  sta SpriteYLow,x
   lda #$01
-  sta $14D4,x
+  sta SpriteYHigh,x
   lda #$80
   sta $1540,x
   rts
 
 loc_01CD5C:
   ldy #$90
-  sty $D8,x
+  sty SpriteYLow,x
   cmp #$03
   bcc loc_01CD6C
   jsl f:Sub_00FD17
-  jsr Sub_01857C
+  jsr SpriteInit_21
   rts
 
 loc_01CD6C:
@@ -10862,7 +11037,7 @@ loc_01CD6C:
   sta $38
   sta $39
   jsl f:Sub_03DD7D
-  ldy $C2,x
+  ldy SpriteState,x
   lda Data_01CDA0,y
   sta $187B,x
   cmp #$01
@@ -10870,10 +11045,10 @@ loc_01CD6C:
   cmp #$00
   bne loc_01CD8F
   lda #$70
-  sta $E4,x
+  sta SpriteXLow,x
 loc_01CD8F:
   lda #$01
-  sta $14E0,x
+  sta SpriteXHigh,x
   rts
 
 loc_01CD95:
@@ -10913,7 +11088,7 @@ loc_01CDB9:
   eor #$80
 loc_01CDD2:
   sta $00
-  ldy $C2,x
+  ldy SpriteState,x
   lda Data_01CDA7,y
   ldy $1602,x
   clc
@@ -10924,7 +11099,7 @@ loc_01CDE3:
   sta $1BA2
   jsl f:Sub_03DEDF
   jsr Sub_01CDB5
-  lda $9D
+  lda FreezeSprites
   bne loc_01CE4B
   jsr Sub_01D2B6
   jsr Sub_01D3BF
@@ -10945,7 +11120,7 @@ loc_01CDE3:
   sta $15AC,x
 loc_01CE19:
   lda $151C,x
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_01CE20:
   .word .loword(loc_01CE2C)
@@ -10961,12 +11136,12 @@ loc_01CE2C:
   stz $1411
   inc $18A8
   stz $18AA
-  inc $9D
+  inc FreezeSprites
   inc $151C,x
   rts
 
 loc_01CE42:
-  lda $1A
+  lda Layer1X
   cmp #$7E
   bcc loc_01CE4B
   inc $151C,x
@@ -10974,25 +11149,25 @@ loc_01CE4B:
   rts
 
 loc_01CE4C:
-  stz $7B
+  stz PlayerXSpeed
   jsr Sub_01ABE4
-  lda $AA,x
+  lda SpriteYSpeed,x
   cmp #$40
   bpl loc_01CE5A
   clc
   adc #$03
 loc_01CE5A:
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01D0CE
   bcc loc_01CE4B
   inc $151C,x
-  lda $C2,x
+  lda SpriteState,x
   cmp #$02
   bcc loc_01CE4B
   jmp loc_01CEB6
 loc_01CE6D:
-  lda $C2,x
-  jsl f:Sub_0086DF
+  lda SpriteState,x
+  jsl f:JumpThroughTable16
 
 JumpTable_01CE73:
   .word .loword(loc_01D124)
@@ -11000,7 +11175,7 @@ JumpTable_01CE73:
   .word .loword(loc_01CE79)
 loc_01CE79:
   lda $1528,x
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_01CE80:
   .word .loword(loc_01CE86)
@@ -11053,7 +11228,7 @@ loc_01CEC4:
   bne loc_01CEEA
   jsr Sub_01AD3C
   tya
-  cmp $14E0,x
+  cmp SpriteXHigh,x
   bne loc_01CEEA
   inc $1528,x
   lda Data_01CEC2,y
@@ -11063,20 +11238,20 @@ loc_01CEC4:
   lda #$60
   sta $1558,x
   lda #$D8
-  sta $AA,x
+  sta SpriteYSpeed,x
   rts
 
 loc_01CEEA:
   jsr Sub_01AD3C
-  lda $B6,x
+  lda SpriteXSpeed,x
   cmp Data_01CEBC,y
   beq loc_01CEFA
   clc
   adc Data_01D4F5,y
-  sta $B6,x
+  sta SpriteXSpeed,x
 loc_01CEFA:
   jsr Sub_01ABD8
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
   and #$03
@@ -11091,41 +11266,41 @@ loc_01CF0B:
   dec a
   bne loc_01CF1D
   lda $160E,x
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda #$08
-  sta $1DFC
+  sta SoundPort3
 loc_01CF1D:
-  lda $B6,x
+  lda SpriteXSpeed,x
   beq loc_01CF29
   bpl loc_01CF27
-  inc $B6,x
-  inc $B6,x
+  inc SpriteXSpeed,x
+  inc SpriteXSpeed,x
 loc_01CF27:
-  dec $B6,x
+  dec SpriteXSpeed,x
 loc_01CF29:
   rts
 
 loc_01CF2A:
   jsr Sub_01D0CE
   bcc loc_01CF3D
-  lda $AA,x
+  lda SpriteYSpeed,x
   bmi loc_01CF3D
-  stz $B6,x
-  stz $AA,x
+  stz SpriteXSpeed,x
+  stz SpriteYSpeed,x
   stz $1528,x
   jmp loc_01CEB6
 loc_01CF3D:
   jsr Sub_01ABD8
   jsr Sub_01ABE4
-  lda $13
+  lda FrameCounter
   lsr a
   bcs loc_01CF52
-  lda $AA,x
+  lda SpriteYSpeed,x
   bmi loc_01CF50
   cmp #$70
   bcs loc_01CF52
 loc_01CF50:
-  inc $AA,x
+  inc SpriteYSpeed,x
 loc_01CF52:
   lda $1558,x
   bne loc_01CF5D
@@ -11133,7 +11308,7 @@ loc_01CF52:
   ora $37
   beq loc_01CF75
 loc_01CF5D:
-  lda $B6,x
+  lda SpriteXSpeed,x
   asl a
   lda #$04
   ldy #$00
@@ -11151,7 +11326,7 @@ loc_01CF69:
   sta $37
 loc_01CF75:
   lda #$06
-  ldy $AA,x
+  ldy SpriteYSpeed,x
   bmi loc_01CF87
   cpy #$08
   bcc loc_01CF87
@@ -11165,7 +11340,7 @@ loc_01CF87:
 
 loc_01CF8B:
   jsr Sub_01ABE4
-  inc $AA,x
+  inc SpriteYSpeed,x
   jsr Sub_01D0CE
   lda $1540,x
   beq loc_01CFC5
@@ -11173,7 +11348,7 @@ loc_01CF8B:
   bcc loc_01CFAC
   beq loc_01CFD4
   ldy #$06
-  lda $14
+  lda EffectFrame
   and #$04
   beq loc_01CFA7
   iny
@@ -11201,7 +11376,7 @@ loc_01CFBF:
 loc_01CFC5:
   lda #$02
   sta $151C,x
-  lda $C2,x
+  lda SpriteState,x
   beq loc_01CFD3
   lda #$20
   sta $164A,x
@@ -11216,7 +11391,7 @@ loc_01CFD4:
 
 Sub_01CFDE:
   lda #$1F
-  sta $1DF9
+  sta SoundPort0
   lda #$04
   sta $151C,x
   lda #$13
@@ -11227,12 +11402,12 @@ loc_01CFED:
 loc_01CFEE:
   ldy $1540,x
   beq loc_01D00A
-  lda $D8,x
+  lda SpriteYLow,x
   sec
   sbc #$01
-  sta $D8,x
+  sta SpriteYLow,x
   bcs loc_01CFFF
-  dec $14D4,x
+  dec SpriteYHigh,x
 loc_01CFFF:
   dec $39
   tya
@@ -11260,17 +11435,17 @@ loc_01D01D:
   bne loc_01D040
   lda #$01
   sta $17C0
-  lda $E4,x
+  lda SpriteXLow,x
   sbc #$08
   sta $17C8
-  lda $D8,x
+  lda SpriteYLow,x
   adc #$08
   sta $17C4
   lda #$1B
   sta $17CC
 loc_01D040:
   lda #$D0
-  sta $D8,x
+  sta SpriteYLow,x
   jsl f:Sub_03DEDF
   inc $151C,x
   lda #$30
@@ -11284,8 +11459,8 @@ loc_01D051:
   inc $13C6
   dec $1493
   lda #$0B
-  sta $1DFB
-  stz $14C8,x
+  sta MusicPort
+  stz SpriteStatus,x
 loc_01D064:
   rts
 
@@ -11295,10 +11470,10 @@ Data_01D065:
 
 Sub_01D067:
   lda #$17
-  sta $1DFC
+  sta SoundPort3
   ldy #$04
 loc_01D06E:
-  lda $14C8,y
+  lda SpriteStatus,y
   beq loc_01D077
   dey
   bpl loc_01D06E
@@ -11306,30 +11481,30 @@ loc_01D06E:
 
 loc_01D077:
   lda #$08
-  sta $14C8,y
+  sta SpriteStatus,y
   lda #$34
-  sta a:$009E,y
-  lda $E4,x
+  sta a:SpriteID,y
+  lda SpriteXLow,x
   sta $00
-  lda $14E0,x
+  lda SpriteXHigh,x
   sta $01
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc #$03
-  sta a:$00D8,y
-  lda $14D4,x
+  sta a:SpriteYLow,y
+  lda SpriteYHigh,x
   adc #$00
-  sta $14D4,y
+  sta SpriteYHigh,y
   lda $157C,x
   phx
   tax
   lda $00
   clc
   adc Data_01D065,x
-  sta a:$00E4,y
+  sta a:SpriteXLow,y
   lda $01
   adc #$FF
-  sta $14E0,y
+  sta SpriteXHigh,y
   plx
   phx
   tyx
@@ -11340,7 +11515,7 @@ loc_01D077:
   sta $157C,y
   tax
   lda Data_01D0CC,x
-  sta a:$00B6,y
+  sta a:SpriteXSpeed,y
   lda #$30
   sta $1540,y
   plx
@@ -11351,19 +11526,19 @@ Data_01D0CC:
   .byte $20,$E0
 
 Sub_01D0CE:
-  lda $AA,x
+  lda SpriteYSpeed,x
   bmi loc_01D0EA
-  lda $14D4,x
+  lda SpriteYHigh,x
   bne loc_01D0EA
   lda $39
   lsr a
   tay
-  lda $D8,x
+  lda SpriteYLow,x
   cmp Sub_01D0CE+22,y
   bcc loc_01D0EA
   lda Sub_01D0CE+22,y
-  sta $D8,x
-  stz $AA,x
+  sta SpriteYLow,x
+  stz SpriteYSpeed,x
   rts
 
 loc_01D0EA:
@@ -11377,7 +11552,7 @@ loc_01D0EA:
   .byte $9F,$9F,$9F,$9F,$9F,$9F,$9F,$9F
 loc_01D124:
   lda $1528,x
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_01D12B:
   .word .loword(loc_01D154)
@@ -11395,7 +11570,7 @@ Data_01D14C:
 Data_01D150:
   .byte $00,$01,$02,$01
 loc_01D154:
-  lda $14
+  lda EffectFrame
   lsr a
   ldy $1626,x
   cpy #$02
@@ -11412,7 +11587,7 @@ loc_01D16C:
   sta $1602,x
   lda $164A,x
   beq loc_01D18A
-  ldy $E4,x
+  ldy SpriteXLow,x
   cpy #$50
   bcc loc_01D18A
   cpy #$80
@@ -11442,7 +11617,7 @@ loc_01D1A8:
   tya
   lsr a
   bcs loc_01D1C3
-  lda $E4,x
+  lda SpriteXLow,x
   cpy #$00
   bne loc_01D1BC
   cmp $1534,x
@@ -11461,9 +11636,9 @@ loc_01D1C3:
   iny
 loc_01D1CC:
   lda a:$0005,y
-  sta $E4,x
+  sta SpriteXLow,x
   ldy $1594,x
-  lda $D8,x
+  lda SpriteYLow,x
   cpy #$03
   beq loc_01D1E1
   cmp Data_01D14C,y
@@ -11483,9 +11658,9 @@ loc_01D1EF:
   adc $1594,x
   tay
   lda JumpTable_01D12B+5,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda Data_01D13C,y
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01ABD8
   jsr Sub_01ABE4
   lda $1594,x
@@ -11553,12 +11728,12 @@ loc_01D26C:
   lda #$06
   sta $1602,x
   jsr Sub_01ABE4
-  lda $AA,x
+  lda SpriteYSpeed,x
   cmp #$70
   bcs loc_01D27F
   clc
   adc #$04
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01D27F:
   lda $36
   ora $37
@@ -11582,7 +11757,7 @@ loc_01D294:
   sta $18BD
 loc_01D2A7:
   lda #$09
-  sta $1DFC
+  sta SoundPort3
   lda #$28
   sta $1540,x
   stz $36
@@ -11618,101 +11793,101 @@ loc_01D2CB:
   cmp #$06
   bcs loc_01D32C
 loc_01D2F1:
-  lda $96
+  lda PlayerY
   clc
   adc #$08
-  cmp $D8,x
+  cmp SpriteYLow,x
   bcs loc_01D32C
   lda $1594,x
   lsr a
   bcs loc_01D342
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_01D32B
   jsr Sub_01D35F
   lda #$D0
-  sta $7D
+  sta PlayerYSpeed
   lda #$02
-  sta $1DF9
+  sta SoundPort0
   lda $1602,x
   cmp #$1B
   bcc loc_01D387
 
 Sub_01D317:
   ldy #$20
-  lda $E4,x
+  lda SpriteXLow,x
   sec
   sbc #$08
-  cmp $94
+  cmp PlayerX
   bmi loc_01D324
   ldy #$E0
 loc_01D324:
-  sty $7B
+  sty PlayerXSpeed
 loc_01D326:
   rts
 
 loc_01D327:
-  jsl f:Sub_00F5A7
+  jsl f:HurtPlayer
 loc_01D32B:
   rts
 
 loc_01D32C:
   lda #$01
-  sta $1DF9
-  lda $7D
+  sta SoundPort0
+  lda PlayerYSpeed
   bpl loc_01D33A
   lda #$10
-  sta $7D
+  sta PlayerYSpeed
   rts
 
 loc_01D33A:
   jsr Sub_01D317
   lda #$D0
-  sta $7D
+  sta PlayerYSpeed
   rts
 
 loc_01D342:
   lda #$01
-  sta $1DF9
-  lda $7D
+  sta SoundPort0
+  lda PlayerYSpeed
   bpl loc_01D350
   lda #$20
-  sta $7D
+  sta PlayerYSpeed
   rts
 
 loc_01D350:
   ldy #$20
-  lda $E4,x
+  lda SpriteXLow,x
   bpl loc_01D358
   ldy #$E0
 loc_01D358:
-  sty $7B
+  sty PlayerXSpeed
   lda #$B0
-  sta $7D
+  sta PlayerYSpeed
   rts
 
 
 Sub_01D35F:
-  lda $E4,x
+  lda SpriteXLow,x
   pha
   sec
   sbc #$08
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   pha
   sbc #$00
-  sta $14E0,x
-  lda $D8,x
+  sta SpriteXHigh,x
+  lda SpriteYLow,x
   pha
   clc
   adc #$08
-  sta $D8,x
+  sta SpriteYLow,x
   jsl f:Sub_01ABA5
   pla
-  sta $D8,x
+  sta SpriteYLow,x
   pla
-  sta $14E0,x
+  sta SpriteXHigh,x
   pla
-  sta $E4,x
+  sta SpriteXLow,x
   rts
 
 loc_01D387:
@@ -11731,19 +11906,19 @@ loc_01D387:
   sbc Sub_01D0CE+22,x
   plx
   clc
-  adc $D8,x
-  sta $D8,x
-  lda $14D4,x
+  adc SpriteYLow,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   adc #$00
-  sta $14D4,x
-  stz $B6,x
-  stz $AA,x
+  sta SpriteYHigh,x
+  stz SpriteXSpeed,x
+  stz SpriteYSpeed,x
   lda #$80
   sta $1540,x
   lda #$03
   sta $151C,x
   lda #$28
-  sta $1DFC
+  sta SoundPort3
   rts
 
 
@@ -11754,7 +11929,7 @@ Sub_01D3BF:
   ldy #$0A
 loc_01D3C8:
   sty $1695
-  lda $170B,y
+  lda ExtendedSpriteID,y
   cmp #$05
   bne loc_01D413
   lda $171F,y
@@ -11774,11 +11949,11 @@ loc_01D3C8:
   jsl f:Sub_03B72B
   bcc loc_01D413
   lda #$01
-  sta $170B,y
+  sta ExtendedSpriteID,y
   lda #$0F
   sta $176F,y
   lda #$01
-  sta $1DF9
+  sta SoundPort0
   inc $1626,x
   lda $1626,x
   cmp #$0C
@@ -11793,11 +11968,11 @@ loc_01D418:
 
 
 Sub_01D419:
-  lda $E4,x
+  lda SpriteXLow,x
   sec
   sbc #$08
   sta $04
-  lda $14E0,x
+  lda SpriteXHigh,x
   sbc #$00
   sta $0A
   lda #$10
@@ -11812,9 +11987,9 @@ loc_01D436:
   adc #$0A
 loc_01D43A:
   clc
-  adc $D8,x
+  adc SpriteYLow,x
   sta $05
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc #$00
   sta $0B
   rts
@@ -11831,8 +12006,9 @@ Data_01D454:
 
 Data_01D458:
   .byte $45,$45,$05,$05
-loc_01D45C:
-  lda $9D
+
+SpriteMain_34:
+  lda FreezeSprites
   ora $13FB
   bne loc_01D495
   lda $1540,x
@@ -11842,14 +12018,14 @@ loc_01D45C:
   bne loc_01D476
   jsr Sub_018E5F
   jsr Sub_018E5F
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
 loc_01D476:
   jsr Sub_01ABD8
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc #$20
   sta $00
-  lda $14E0,x
+  lda SpriteXHigh,x
   adc #$00
   sta $01
   rep #$20
@@ -11861,7 +12037,7 @@ loc_01D476:
 .a8
 .i8
   bcc loc_01D495
-  stz $14C8,x
+  stz SpriteStatus,x
 loc_01D495:
   jsr Sub_01A371
   lda $1602,x
@@ -11890,7 +12066,7 @@ loc_01D4B6:
   clc
   adc Data_01D450,x
   sta $0300,y
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
   ror a
@@ -11927,29 +12103,30 @@ Data_01D4F7:
 
 Data_01D4F9:
   .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$0E,$0C,$0A,$08,$06,$04,$02,$00
-loc_01D509:
-  lda $14C8,x
+
+SpriteMain_3F:
+  lda SpriteStatus,x
   cmp #$08
   beq loc_01D513
   jmp loc_01D67F
 loc_01D513:
-  lda $9D
+  lda FreezeSprites
   bne loc_01D566
   lda $1540,x
   bne loc_01D566
-  lda $13
+  lda FrameCounter
   lsr a
   bcc loc_01D528
-  inc $D8,x
+  inc SpriteYLow,x
   bne loc_01D528
-  inc $14D4,x
+  inc SpriteYHigh,x
 loc_01D528:
   lda $151C,x
   bne loc_01D566
-  lda $13
+  lda FrameCounter
   lsr a
   bcc loc_01D548
-  lda $C2,x
+  lda SpriteState,x
   and #$01
   tay
   lda $1570,x
@@ -11958,12 +12135,12 @@ loc_01D528:
   sta $1570,x
   cmp Data_01D4F7,y
   bne loc_01D548
-  inc $C2,x
+  inc SpriteState,x
 loc_01D548:
-  lda $B6,x
+  lda SpriteXSpeed,x
   pha
   ldy $1570,x
-  lda $C2,x
+  lda SpriteState,x
   lsr a
   lda Data_01D4F9,y
   bcc loc_01D559
@@ -11971,11 +12148,11 @@ loc_01D548:
   inc a
 loc_01D559:
   clc
-  adc $B6,x
-  sta $B6,x
+  adc SpriteXSpeed,x
+  sta SpriteXSpeed,x
   jsr Sub_01ABD8
   pla
-  sta $B6,x
+  sta SpriteXSpeed,x
   bra loc_01D566
 loc_01D566:
   jsr Sub_01AC3D
@@ -12014,15 +12191,15 @@ loc_01D5C1:
   tay
 loc_01D5D5:
   sty $00
-  lda $D8,x
+  lda SpriteYLow,x
   pha
   clc
   adc $00
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   pha
   adc #$FF
-  sta $14D4,x
+  sta SpriteYHigh,x
   lda $15F6,x
   pha
   and #$F1
@@ -12041,15 +12218,15 @@ loc_01D5D5:
   adc #$04
   sta $15EA,x
   ldy $1570,x
-  lda $E4,x
+  lda SpriteXLow,x
   pha
   clc
   adc Data_01D58C,y
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   pha
   adc Data_01D59C,y
-  sta $14E0,x
+  sta SpriteXHigh,x
   stz $00
   lda Data_01D5AC,y
   sec
@@ -12058,11 +12235,11 @@ loc_01D5D5:
   dec $00
 loc_01D635:
   clc
-  adc $D8,x
-  sta $D8,x
-  lda $14D4,x
+  adc SpriteYLow,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   adc $00
-  sta $14D4,x
+  sta SpriteYHigh,x
   lda $1602,x
   sec
   sbc #$0C
@@ -12084,22 +12261,22 @@ loc_01D65B:
   beq loc_01D6A1
   dec a
   bne loc_01D68F
-  stz $AA,x
+  stz SpriteYSpeed,x
   pla
   pla
   pla
-  sta $14D4,x
+  sta SpriteYHigh,x
   pla
-  sta $D8,x
+  sta SpriteYLow,x
   lda #$80
   sta $1540,x
 loc_01D67F:
-  lda $9E,x
+  lda SpriteID,x
   sec
   sbc #$3F
   tay
   lda Data_01D5BC,y
-  sta $9E,x
+  sta SpriteID,x
   jsl f:Sub_07F78B
   rts
 
@@ -12110,11 +12287,11 @@ loc_01D68F:
   jsr Sub_019A10
 loc_01D69A:
   jsr Sub_01ABE4
-  inc $AA,x
+  inc SpriteYSpeed,x
   bra loc_01D6C3
 loc_01D6A1:
   txa
-  eor $13
+  eor FrameCounter
   lsr a
   bcc loc_01D6C3
   jsr Sub_019140
@@ -12131,25 +12308,28 @@ loc_01D6B9:
   sta $1540,x
 loc_01D6C3:
   pla
-  sta $14E0,x
+  sta SpriteXHigh,x
   pla
-  sta $E4,x
+  sta SpriteXLow,x
   pla
-  sta $14D4,x
+  sta SpriteYHigh,x
   pla
-  sta $D8,x
-loc_01D6D1:
+  sta SpriteYLow,x
+
+SpriteInit_69:
   rts
 
-loc_01D6D2:
+
+SpriteInit_64:
   cpx #$06
   bcc loc_01D6EE
   lda $1692
   beq loc_01D6EE
   inc $1662,x
   bra loc_01D6EE
-loc_01D6E0:
-  lda $E4,x
+
+SpriteInit_63:
+  lda SpriteXLow,x
   and #$10
   eor #$10
   sta $1602,x
@@ -12157,32 +12337,34 @@ loc_01D6E0:
   inc $1662,x
 loc_01D6EE:
   inc $1540,x
-  jsr Sub_01D758
-  jsr Sub_01D758
+  jsr SpriteMain_62
+  jsr SpriteMain_62
   inc $1626,x
 loc_01D6FA:
   rts
 
-loc_01D6FB:
+
+SpriteInit_65:
   inc $187B,x
-  lda $E4,x
+  lda SpriteXLow,x
   and #$10
   bne loc_01D715
-  lda $E4,x
+  lda SpriteXLow,x
   sec
   sbc #$40
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   sbc #$01
-  sta $14E0,x
-  bra loc_01D71F
+  sta SpriteXHigh,x
+  bra SpriteInit_62
 loc_01D715:
   inc $157C,x
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc #$0F
-  sta $E4,x
-loc_01D71F:
+  sta SpriteXLow,x
+
+SpriteInit_62:
   lda #$02
   sta $1540,x
   rts
@@ -12190,15 +12372,16 @@ loc_01D71F:
 
 Data_01D725:
   .byte $F8,$00
-loc_01D727:
+
+SpriteMain_64:
   txa
   asl a
   asl a
-  eor $14
+  eor EffectFrame
   sta $02
   and #$07
-  ora $9D
-  bne loc_01D748
+  ora FreezeSprites
+  bne SpriteMain_67
   lda $02
   lsr a
   lsr a
@@ -12210,28 +12393,29 @@ loc_01D727:
   lda #$F2
   sta $01
   jsr Sub_018063
-loc_01D748:
-  lda $13
+
+SpriteMain_67:
+  lda FrameCounter
   and #$07
   ora $1626,x
-  ora $9D
-  bne Sub_01D758
+  ora FreezeSprites
+  bne SpriteMain_62
   lda #$04
-  sta $1DFA
+  sta SoundPort1
 
-Sub_01D758:
+SpriteMain_62:
   jmp loc_01D9B5
 
 Sub_01D75B:
   jsr Sub_01AC37
   lda $1540,x
   bne loc_01D76A
-  lda $9D
+  lda FreezeSprites
   ora $1626,x
   bne loc_01D6FA
 loc_01D76A:
-  lda $C2,x
-  jsl f:Sub_0086DF
+  lda SpriteState,x
+  jsl f:JumpThroughTable16
 
 JumpTable_01D770:
   .word .loword(Sub_01D802)
@@ -12239,7 +12423,7 @@ JumpTable_01D770:
   .word .loword(loc_01DB52)
 
 Sub_01D776:
-  lda $9D
+  lda FreezeSprites
   bne loc_01D79F
   lda $157C,x
   bne loc_01D7A0
@@ -12248,7 +12432,7 @@ Sub_01D776:
   inc $1534,x
   lda $187B,x
   beq loc_01D795
-  lda $13
+  lda FrameCounter
   lsr a
   bcc loc_01D795
   inc $1534,x
@@ -12256,7 +12440,7 @@ loc_01D795:
   lda $1534,x
   cmp $1570,x
   bcc loc_01D79F
-  stz $C2,x
+  stz SpriteState,x
 loc_01D79F:
   rts
 
@@ -12268,13 +12452,13 @@ loc_01D7A0:
   beq loc_01D7BB
   lda $187B,x
   beq loc_01D7BD
-  lda $13
+  lda FrameCounter
   lsr a
   bcc loc_01D7BD
   dec $1570,x
   bne loc_01D7BD
 loc_01D7BB:
-  stz $C2,x
+  stz SpriteState,x
 loc_01D7BD:
   rts
 
@@ -12298,16 +12482,16 @@ Sub_01D7BE:
   lsr a
   lsr a
   sta $07
-  lda $D8,x
+  lda SpriteYLow,x
   and #$F0
   clc
   adc $07
-  sta $D8,x
-  lda $E4,x
+  sta SpriteYLow,x
+  lda SpriteXLow,x
   and #$F0
   clc
   adc $06
-  sta $E4,x
+  sta SpriteXLow,x
   rts
 
 
@@ -12329,18 +12513,18 @@ Sub_01D802:
   ldy #$03
 loc_01D804:
   sty $1695
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc Data_01D7EF,y
   sta $02
-  lda $14E0,x
+  lda SpriteXHigh,x
   adc Data_01D7F3,y
   sta $03
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc Data_01D7F7,y
   sta $00
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc Data_01D7FB,y
   sta $01
   lda $1540,x
@@ -12348,14 +12532,14 @@ loc_01D804:
   lda $00
   and #$F0
   sta $04
-  lda $D8,x
+  lda SpriteYLow,x
   and #$F0
   cmp $04
   bne loc_01D848
   lda $02
   and #$F0
   sta $05
-  lda $E4,x
+  lda SpriteXLow,x
   and #$F0
   cmp $05
   beq loc_01D86F
@@ -12383,11 +12567,11 @@ loc_01D86F:
   ldy $1695
   dey
   bpl loc_01D804
-  lda $C2,x
+  lda SpriteState,x
   cmp #$02
   beq loc_01D8A2
   lda #$02
-  sta $C2,x
+  sta SpriteState,x
   ldy $160E,x
   lda $157C,x
   beq loc_01D88C
@@ -12402,11 +12586,11 @@ loc_01D88C:
 loc_01D892:
   phy
   asl a
-  sta $AA,x
+  sta SpriteYSpeed,x
   ply
   lda Data_01DD5F,y
   asl a
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda #$10
   sta $1540,x
 loc_01D8A2:
@@ -12424,22 +12608,22 @@ loc_01D8AD:
   ldy $160E,x
   bra loc_01D8D6
 loc_01D8B2:
-  lda $D8,x
+  lda SpriteYLow,x
   sta $08
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $09
-  lda $E4,x
+  lda SpriteXLow,x
   sta $0A
-  lda $14E0,x
+  lda SpriteXHigh,x
   sta $0B
   lda $00
-  sta $D8,x
+  sta SpriteYLow,x
   lda $01
-  sta $14D4,x
+  sta SpriteYHigh,x
   lda $02
-  sta $E4,x
+  sta SpriteXLow,x
   lda $03
-  sta $14E0,x
+  sta SpriteXHigh,x
 loc_01D8D6:
   phb
   lda #$07
@@ -12461,56 +12645,56 @@ loc_01D8D6:
   lda Data_01DCFF,y
   beq loc_01D90D
   tay
-  lda $D8,x
+  lda SpriteYLow,x
   cpy #$01
   bne loc_01D90B
   eor #$0F
 loc_01D90B:
   bra loc_01D90F
 loc_01D90D:
-  lda $E4,x
+  lda SpriteXLow,x
 loc_01D90F:
   and #$0F
   cmp #$0A
   bcc loc_01D91E
-  lda $C2,x
+  lda SpriteState,x
   cmp #$02
   beq loc_01D91E
   inc $157C,x
 loc_01D91E:
-  lda $D8,x
+  lda SpriteYLow,x
   sta $0C
-  lda $E4,x
+  lda SpriteXLow,x
   sta $0D
   jsr Sub_01D776
   lda $0C
   sec
-  sbc $D8,x
+  sbc SpriteYLow,x
   clc
   adc #$08
   cmp #$10
   bcs loc_01D946
   lda $0D
   sec
-  sbc $E4,x
+  sbc SpriteXLow,x
   clc
   adc #$08
   cmp #$10
   bcs loc_01D946
 loc_01D941:
   lda #$01
-  sta $C2,x
+  sta SpriteState,x
   rts
 
 loc_01D946:
   lda $08
-  sta $D8,x
+  sta SpriteYLow,x
   lda $09
-  sta $14D4,x
+  sta SpriteYHigh,x
   lda $0A
-  sta $E4,x
+  sta SpriteXLow,x
   lda $0B
-  sta $14E0,x
+  sta SpriteXHigh,x
   jmp loc_01D86F
 
 Sub_01D95B:
@@ -12565,7 +12749,7 @@ loc_01D997:
   rts
 
 loc_01D9B5:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$64
   beq loc_01D9E1
   cmp #$65
@@ -12579,10 +12763,10 @@ loc_01D9C8:
   bne loc_01D9D4
   jsr Sub_01DC19
 loc_01D9CF:
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   bra loc_01D9DB
 loc_01D9D4:
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   jsl f:Sub_03C263
 loc_01D9DB:
   jmp Sub_01D75B
@@ -12590,20 +12774,20 @@ loc_01D9DE:
   jmp loc_01DAB0
 loc_01D9E1:
   jsr Sub_01DC62
-  lda $E4,x
+  lda SpriteXLow,x
   pha
-  lda $D8,x
+  lda SpriteYLow,x
   pha
   jsr Sub_01D75B
   pla
   sec
-  sbc $D8,x
+  sbc SpriteYLow,x
   eor #$FF
   inc a
   sta $185E
   pla
   sec
-  sbc $E4,x
+  sbc SpriteXLow,x
   eor #$FF
   inc a
   sta $18B6
@@ -12621,7 +12805,7 @@ loc_01DA17:
   rts
 
 loc_01DA18:
-  lda $14C8,x
+  lda SpriteStatus,x
   beq loc_01DA45
   lda $1470
   ora $187A
@@ -12632,15 +12816,15 @@ loc_01DA18:
   bne loc_01DA9D
   lda $18BE
   bne loc_01DA3D
-  lda $15
+  lda PadHeldA
   and #$08
   beq loc_01DA9D
   sta $18BE
 loc_01DA3D:
-  bit $16
+  bit PadPressedA
   bpl loc_01DA4D
   lda #$B0
-  sta $7D
+  sta PlayerYSpeed
 loc_01DA45:
   stz $18BE
   lda #$10
@@ -12652,34 +12836,34 @@ loc_01DA4D:
   dey
 loc_01DA55:
   clc
-  adc $96
-  sta $96
+  adc PlayerY
+  sta PlayerY
   tya
   adc $97
   sta $97
-  lda $D8,x
+  lda SpriteYLow,x
   sta $00
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $01
   rep #$20
 .a16
 .i8
-  lda $96
+  lda PlayerY
   sec
   sbc $00
   cmp #$0000
   bpl loc_01DA76
-  inc $96
+  inc PlayerY
 loc_01DA76:
   sep #$20
 .a8
 .i8
   lda $18B6
   jsr Sub_01DA9E
-  lda $E4,x
+  lda SpriteXLow,x
   sec
   sbc #$08
-  cmp $94
+  cmp PlayerX
   beq loc_01DA92
   bpl loc_01DA8D
   lda #$FF
@@ -12704,8 +12888,8 @@ Sub_01DA9E:
   dey
 loc_01DAA5:
   clc
-  adc $94
-  sta $94
+  adc PlayerX
+  sta PlayerX
   tya
   adc $95
   sta $95
@@ -12718,39 +12902,39 @@ loc_01DAB0:
   ldy #$28
 loc_01DAB9:
   sty $00
-  lda $E4,x
+  lda SpriteXLow,x
   pha
   sec
   sbc $00
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   pha
   sbc #$00
-  sta $14E0,x
-  lda $D8,x
+  sta SpriteXHigh,x
+  lda SpriteYLow,x
   pha
   sec
   sbc #$08
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   pha
   sbc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   jsr Sub_01B2E6
   pla
-  sta $14D4,x
+  sta SpriteYHigh,x
   pla
-  sta $D8,x
+  sta SpriteYLow,x
   pla
-  sta $14E0,x
+  sta SpriteXHigh,x
   pla
-  sta $E4,x
-  lda $E4,x
+  sta SpriteXLow,x
+  lda SpriteXLow,x
   pha
   jsr Sub_01D75B
   pla
   sec
-  sbc $E4,x
+  sbc SpriteXLow,x
   ldy $1528,x
   phy
   eor #$FF
@@ -12762,24 +12946,24 @@ loc_01DAB9:
   ldy #$28
 loc_01DB0B:
   sty $00
-  lda $E4,x
+  lda SpriteXLow,x
   pha
   sec
   sbc $00
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   pha
   sbc #$00
-  sta $14E0,x
-  lda $D8,x
+  sta SpriteXHigh,x
+  lda SpriteYLow,x
   pha
   sec
   sbc #$08
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   pha
   sbc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   jsr Sub_01B45E
   bcc loc_01DB3F
   lda $1626,x
@@ -12788,24 +12972,24 @@ loc_01DB0B:
   stz $1540,x
 loc_01DB3F:
   pla
-  sta $14D4,x
+  sta SpriteYHigh,x
   pla
-  sta $D8,x
+  sta SpriteYLow,x
   pla
-  sta $14E0,x
+  sta SpriteXHigh,x
   pla
-  sta $E4,x
+  sta SpriteXLow,x
   pla
   sta $1528,x
   rts
 
 loc_01DB52:
-  lda $9D
+  lda FreezeSprites
   bne loc_01DB67
   jsr Sub_019032
   lda $1540,x
   bne loc_01DB67
-  lda $AA,x
+  lda SpriteYSpeed,x
   cmp #$20
   bmi loc_01DB67
   jsr Sub_01D802
@@ -12815,28 +12999,29 @@ loc_01DB67:
 
 Data_01DB68:
   .byte $18,$E8
-loc_01DB6A:
+
+SpriteMain_B4:
   jsr Sub_01DBB0
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
   bne loc_01DBA3
-  lda $9D
+  lda FreezeSprites
   bne loc_01DBA3
-  lda $13
+  lda FrameCounter
   and #$03
   bne loc_01DB83
   lda #$04
-  sta $1DFA
+  sta SoundPort1
 loc_01DB83:
   jsr Sub_01AC3D
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   ldy $157C,x
   lda Data_01DB68,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   jsr Sub_019032
   jsr Sub_01800E
   beq loc_01DB9B
-  stz $AA,x
+  stz SpriteYSpeed,x
 loc_01DB9B:
   jsr Sub_018008
   beq loc_01DBA3
@@ -12867,7 +13052,7 @@ loc_01DBB6:
   clc
   adc Data_01DBA8,x
   sta $0301,y
-  lda $14
+  lda EffectFrame
   and #$02
   ora #$6C
   sta $0302,y
@@ -12895,7 +13080,7 @@ Sub_01DBE2:
   sbc #$08
   sta $0301,y
   phx
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
   and #$01
@@ -12928,7 +13113,7 @@ loc_01DC1F:
   clc
   adc Data_01DC4D,x
   sta $0301,y
-  lda $14
+  lda EffectFrame
   and #$02
   ora #$6C
   sta $0302,y
@@ -12970,7 +13155,7 @@ Sub_01DC62:
   txa
   asl a
   asl a
-  eor $14
+  eor EffectFrame
   lsr a
   lsr a
   lsr a
@@ -13062,47 +13247,48 @@ Data_01DDA8:
 
 Data_01DDB0:
   .byte $18,$03,$00,$00,$01,$01,$02,$02,$03,$FF
-loc_01DDBA:
+
+SpriteInit_82:
   lda $1B94
   beq loc_01DDC3
-  stz $14C8,x
+  stz SpriteStatus,x
   rts
 
 loc_01DDC3:
   ldx #$09
 loc_01DDC5:
   lda #$08
-  sta $14C8,x
+  sta SpriteStatus,x
   lda #$82
-  sta a:$009E,x
+  sta a:SpriteID,x
   lda Data_01DD9E,x
-  sta $E4,x
+  sta SpriteXLow,x
   lda #$00
-  sta $14E0,x
+  sta SpriteXHigh,x
   lda Data_01DDA7,x
-  sta $D8,x
+  sta SpriteYLow,x
   asl a
   lda #$00
 loc_01DDE1:
   bcs loc_01DDE4
   inc a
 loc_01DDE4:
-  sta $14D4,x
+  sta SpriteYHigh,x
   jsl f:Sub_07F7D2
   lda Data_01DDB0,x
   sta $157C,x
   txa
   clc
-  adc $13
+  adc FrameCounter
   and #$07
   sta $1570,x
   dex
   bne loc_01DDC5
   stz $188F
   stz $1890
-  jsl f:Sub_01AD05
-  eor $13
-  adc $14
+  jsl f:Random
+  eor FrameCounter
+  adc EffectFrame
   and #$07
   tay
   lda Data_01DE2F,y
@@ -13128,14 +13314,15 @@ Data_01DE2B:
 
 Data_01DE2F:
   .byte $01,$01,$01,$04,$04,$04,$07,$07,$07
-loc_01DE38:
+
+SpriteMain_82:
   stz $15A0,x
   cpx #$01
   bne loc_01DE42
   jsr Sub_01E278
 loc_01DE42:
   jsr Sub_01DF27
-  lda $9D
+  lda FreezeSprites
   bne loc_01DE4E
   lda $188F
   beq loc_01DE4F
@@ -13143,9 +13330,9 @@ loc_01DE4E:
   rts
 
 loc_01DE4F:
-  lda $C2,x
+  lda SpriteState,x
   bne loc_01DE9A
-  lda $14
+  lda EffectFrame
   and #$03
   bne loc_01DE66
   inc $1570,x
@@ -13154,26 +13341,26 @@ loc_01DE4F:
   bne loc_01DE66
   stz $1570,x
 loc_01DE66:
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   bcc loc_01DE9A
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_01DE9A
   lda #$F4
-  ldy $19
+  ldy Powerup
   beq loc_01DE77
   lda #$FC
 loc_01DE77:
   clc
-  adc $D8,x
+  adc SpriteYLow,x
   sec
-  sbc $1C
+  sbc Layer1Y
   cmp $80
   bcs loc_01DE9A
   lda #$10
-  sta $7D
+  sta PlayerYSpeed
   lda #$0B
-  sta $1DF9
-  inc $C2,x
+  sta SoundPort0
+  inc SpriteState,x
   ldy $1570,x
   lda Data_01DE2F,y
   sta $1570,x
@@ -13182,17 +13369,17 @@ loc_01DE77:
 loc_01DE9A:
   ldy $157C,x
   bmi loc_01DEBD
-  lda $E4,x
+  lda SpriteXLow,x
   cmp Data_01DE27,y
   bne loc_01DEAD
-  lda $D8,x
+  lda SpriteYLow,x
   cmp Data_01DE2B,y
   beq loc_01DEBE
 loc_01DEAD:
   lda Data_01DE1F,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda Data_01DE23,y
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01ABD8
   jsr Sub_01ABE4
 loc_01DEBD:
@@ -13201,18 +13388,18 @@ loc_01DEBD:
 loc_01DEBE:
   ldy #$09
 loc_01DEC0:
-  lda a:$00C2,y
+  lda a:SpriteState,y
   beq loc_01DEE5
-  lda a:$00D8,y
+  lda a:SpriteYLow,y
   clc
   adc #$04
   and #$F8
-  sta a:$00D8,y
-  lda a:$00E4,y
+  sta a:SpriteYLow,y
+  lda a:SpriteXLow,y
   clc
   adc #$04
   and #$F8
-  sta a:$00E4,y
+  sta a:SpriteXLow,y
   dey
   bne loc_01DEC0
   inc $188F
@@ -13254,9 +13441,9 @@ Sub_01DF27:
   lda Data_01DF1E,y
   sta $00
   ldy $15EA,x
-  lda $E4,x
+  lda SpriteXLow,x
   sec
-  sbc $1A
+  sbc Layer1X
   sta $0310,y
   sta $0300,y
   sta $0308,y
@@ -13278,11 +13465,11 @@ loc_01DF5B:
   lsr a
 loc_01DF5C:
   php
-  lda $D8,x
+  lda SpriteYLow,x
   sec
   sbc $00
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $0311,y
   plp
   bcs loc_01DF7A
@@ -13358,10 +13545,10 @@ loc_01DFED:
   sta $03
   ldy #$09
 loc_01E008:
-  lda a:$00D8,y
+  lda a:SpriteYLow,y
   cmp $02
   bne loc_01E016
-  lda a:$00E4,y
+  lda a:SpriteXLow,y
   cmp $03
   beq loc_01E01B
 loc_01E016:
@@ -13399,22 +13586,23 @@ loc_01E043:
   sta $14AB
   iny
 loc_01E05A:
-  sty $1DFC
+  sty SoundPort3
   rts
 
-loc_01E05E:
-  lda $D8,x
+
+SpriteInit_33:
+  lda SpriteYLow,x
   sta $1528,x
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $151C,x
 loc_01E069:
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc #$10
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   adc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   jsr Sub_019140
   lda $164A,x
   beq loc_01E069
@@ -13430,7 +13618,8 @@ Data_01E089:
 
 Data_01E09F:
   .byte $70,$20
-loc_01E0A1:
+
+SpriteMain_33:
   stz $15D0,x
   lda $1540,x
   beq loc_01E0B5
@@ -13438,21 +13627,21 @@ loc_01E0A1:
   dec a
   bne loc_01E0B4
   lda #$27
-  sta $1DFC
+  sta SoundPort3
 loc_01E0B4:
   rts
 
 loc_01E0B5:
-  lda $9D
+  lda FreezeSprites
   beq loc_01E0BC
   jmp loc_01E13B
 loc_01E0BC:
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   jsr Sub_018E5F
   jsr Sub_018E5F
   lda $15F6,x
   and #$7F
-  ldy $AA,x
+  ldy SpriteYSpeed,x
   bmi loc_01E0D6
   inc $1602,x
   inc $1602,x
@@ -13462,19 +13651,19 @@ loc_01E0D6:
   jsr Sub_019140
   lda $164A,x
   beq loc_01E114
-  lda $AA,x
+  lda SpriteYSpeed,x
   bmi loc_01E114
-  jsl f:Sub_01AD05
+  jsl f:Random
   and #$3F
   adc #$60
   sta $1540,x
 
 Sub_01E0F0:
-  lda $D8,x
+  lda SpriteYLow,x
   sec
   sbc $1528,x
   sta $00
-  lda $14D4,x
+  lda SpriteYHigh,x
   sbc $151C,x
   lsr a
   ror $00
@@ -13488,39 +13677,39 @@ Sub_01E0F0:
   sta $1564,x
   lda #$80
 loc_01E111:
-  sta $AA,x
+  sta SpriteYSpeed,x
   rts
 
 loc_01E114:
   jsr Sub_01ABE4
-  lda $14
+  lda EffectFrame
   and #$07
-  ora $C2,x
+  ora SpriteState,x
   bne loc_01E123
   jsl f:Sub_0285DF
 loc_01E123:
   lda $1564,x
   bne loc_01E138
-  lda $AA,x
+  lda SpriteYSpeed,x
   bmi loc_01E133
-  ldy $C2,x
+  ldy SpriteState,x
   cmp Data_01E09F,y
   bcs loc_01E138
 loc_01E133:
   clc
   adc #$02
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01E138:
   jsr Sub_01AC3D
 loc_01E13B:
-  lda $C2,x
+  lda SpriteState,x
   beq loc_01E1A6
-  ldy $9D
+  ldy FreezeSprites
   bne loc_01E172
   lda $1588,x
   and #$04
   beq loc_01E15F
-  stz $AA,x
+  stz SpriteYSpeed,x
   lda $1558,x
   beq loc_01E158
   cmp #$01
@@ -13536,24 +13725,24 @@ loc_01E15F:
   asl a
   asl a
   clc
-  adc $13
+  adc FrameCounter
   ldy #$F0
   and #$04
   beq loc_01E16D
   ldy #$10
 loc_01E16D:
-  sty $B6,x
+  sty SpriteXSpeed,x
   jsr Sub_01ABD8
 loc_01E172:
-  lda $D8,x
+  lda SpriteYLow,x
   cmp #$F0
   bcc loc_01E17B
-  stz $14C8,x
+  stz SpriteStatus,x
 loc_01E17B:
   jsr Sub_019F19
   ldy $15EA,x
   phx
-  lda $14
+  lda EffectFrame
   and #$0C
   lsr a
   adc $15E9
@@ -13597,23 +13786,25 @@ loc_01E1A6:
 .i8
   rts
 
-loc_01E1C6:
-  lda $E4,x
+
+SpriteInit_0E:
+  lda SpriteXLow,x
   clc
   adc #$08
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   adc #$00
-  sta $14E0,x
+  sta SpriteXHigh,x
   rts
 
-loc_01E1D6:
+
+SpriteMain_0E:
   ldy #$0B
 loc_01E1D8:
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$08
   bcc loc_01E1E6
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$80
   beq loc_01E1E9
 loc_01E1E6:
@@ -13633,7 +13824,7 @@ loc_01E1FB:
   jsl f:Sub_03B664
   bra loc_01E20F
 loc_01E201:
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$0B
   bne loc_01E248
   phx
@@ -13649,16 +13840,16 @@ loc_01E20F:
   lda #$30
   sta $1434
   lda #$10
-  sta $1DFB
+  sta MusicPort
   inc $13FB
-  inc $9D
-  lda $14E0,x
+  inc FreezeSprites
+  lda SpriteXHigh,x
   sta $1437
-  lda $E4,x
+  lda SpriteXLow,x
   sta $1436
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $1439
-  lda $D8,x
+  lda SpriteYLow,x
   sta $1438
   lda #$30
   sta $154C,x
@@ -13686,7 +13877,7 @@ loc_01E248:
 
 
 Sub_01E278:
-  lda $13
+  lda FrameCounter
   and #$3F
   bne loc_01E289
   lda $1890
@@ -13702,7 +13893,7 @@ loc_01E289:
 Sub_01E28F:
   ldy #$07
 loc_01E291:
-  lda $1892,y
+  lda ClusterSpriteID,y
   beq loc_01E29A
   dey
   bpl loc_01E291
@@ -13710,7 +13901,7 @@ loc_01E291:
 
 loc_01E29A:
   lda #$01
-  sta $1892,y
+  sta ClusterSpriteID,y
   lda #$00
   sta $1E02,y
   lda #$01
@@ -13728,10 +13919,11 @@ loc_01E29A:
 ; 01E2BE: no direct reference found
   .byte $00,$00,$FF,$FF,$FF,$FF,$FF,$FD,$FF,$FF,$13,$14,$15,$16,$17,$18
   .byte $19
-loc_01E2CF:
+
+SpriteMain_4D:
   jsr Sub_01AC3D
-  lda $C2,x
-  jsl f:Sub_0086DF
+  lda SpriteState,x
+  jsl f:JumpThroughTable16
 
 JumpTable_01E2D8:
   .word .loword(loc_01E2E0)
@@ -13747,8 +13939,8 @@ loc_01E2E0:
   bcs loc_01E305
   lda $15A0,x
   bne loc_01E305
-  inc $C2,x
-  ldy $0DB3
+  inc SpriteState,x
+  ldy CurrentPlayer
   lda $1F11,y
   tay
   lda #$68
@@ -13765,34 +13957,34 @@ loc_01E309:
   lda $1540,x
   ora $15D0,x
   bne loc_01E343
-  inc $C2,x
+  inc SpriteState,x
   lda #$B0
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_0180CB
   bne loc_01E320
   tay
   jsr Sub_0199ED
 loc_01E320:
-  jsr Sub_01857C
-  lda $9E,x
+  jsr SpriteInit_21
+  lda SpriteID,x
   cmp #$4E
   bne loc_01E343
-  lda $E4,x
+  lda SpriteXLow,x
   sta $9A
-  lda $14E0,x
+  lda SpriteXHigh,x
   sta $9B
-  lda $D8,x
+  lda SpriteYLow,x
   sta $98
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $99
   lda #$08
   sta $9C
   jsl f:Sub_00BEB1
 loc_01E343:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$4D
   bne loc_01E363
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
   lsr a
@@ -13812,7 +14004,7 @@ Data_01E35F:
 Data_01E361:
   .byte $00,$05
 loc_01E363:
-  lda $14
+  lda EffectFrame
   asl a
   asl a
   and #$C0
@@ -13832,7 +14024,7 @@ loc_01E37F:
   sta $1602,x
   jsr Sub_01800E
   beq loc_01E38E
-  inc $C2,x
+  inc SpriteState,x
 loc_01E38E:
   rts
 
@@ -13848,20 +14040,20 @@ loc_01E393:
   bne loc_01E3C7
   jsr Sub_018E5F
   jsr Sub_018E5F
-  jsl f:Sub_01AD05
+  jsl f:Random
   and #$01
   bne loc_01E3C6
-  jsr Sub_01857C
-  lda $B6,x
+  jsr SpriteInit_21
+  lda SpriteXSpeed,x
   cmp Data_01E391,y
   beq loc_01E3C6
   clc
   adc Data_01EBB4,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   tya
   lsr a
   ror a
-  eor $B6,x
+  eor SpriteXSpeed,x
   bpl loc_01E3C6
   jsr Sub_01804E
   jsr Sub_018E5F
@@ -13875,13 +14067,13 @@ loc_01E3C7:
   jsr Sub_018E5F
   ldy $157C,x
   lda Data_01E38F,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda $1558,x
   bne loc_01E3E8
   lda #$50
   sta $1558,x
   lda #$D8
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01E3E8:
   rts
 
@@ -13902,7 +14094,7 @@ loc_01E3FB:
   jsr Sub_019F19
   pla
   sta $64
-  lda $9D
+  lda FreezeSprites
   bne loc_01E41C
   jsr Sub_018FC1
   jsr Sub_019032
@@ -13921,13 +14113,15 @@ loc_01E41C:
   pla
   rts
 
-loc_01E41F:
+
+SpriteMain_36:
   php
   sed
 ; 01E421: no direct reference found
   .byte $02,$03,$04,$04,$04,$04,$04,$04,$04,$04
-loc_01E42B:
-  lda $14C8,x
+
+SpriteMain_30:
+  lda SpriteStatus,x
   cmp #$08
   beq loc_01E43E
   asl $15F6,x
@@ -13945,7 +14139,7 @@ loc_01E43E:
   bne loc_01E453
   stz $1534,x
   phy
-  jsr Sub_01857C
+  jsr SpriteInit_21
   ply
 loc_01E453:
   lda #$48
@@ -13997,27 +14191,27 @@ loc_01E4AC:
   jsr Sub_019032
   jsr Sub_01800E
   beq loc_01E4BF
-  stz $AA,x
-  stz $B6,x
+  stz SpriteYSpeed,x
+  stz SpriteXSpeed,x
 loc_01E4BF:
   rts
 
 loc_01E4C0:
-  lda $9D
+  lda FreezeSprites
   ora $163E,x
   beq loc_01E4CA
   jmp loc_01E5B6
 loc_01E4CA:
   ldy $157C,x
-  lda loc_01E41F,y
+  lda SpriteMain_36,y
   eor $15B8,x
   asl a
-  lda loc_01E41F,y
+  lda SpriteMain_36,y
   bcc loc_01E4DD
   clc
   adc $15B8,x
 loc_01E4DD:
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda $1540,x
   bne loc_01E4ED
   tya
@@ -14026,15 +14220,15 @@ loc_01E4DD:
   and #$03
   beq loc_01E4EF
 loc_01E4ED:
-  stz $B6,x
+  stz SpriteXSpeed,x
 loc_01E4EF:
   jsr Sub_018014
   beq loc_01E4F6
-  stz $AA,x
+  stz SpriteYSpeed,x
 loc_01E4F6:
   jsr Sub_01AC3D
   jsr Sub_019032
-  lda $9E,x
+  lda SpriteID,x
   cmp #$31
   bne loc_01E51E
   lda $1540,x
@@ -14058,7 +14252,7 @@ loc_01E51E:
   beq loc_01E52D
   cmp #$32
   bne loc_01E542
-  lda $13BF
+  lda LevelIndex
   cmp #$31
   bne loc_01E542
 loc_01E52D:
@@ -14076,34 +14270,34 @@ loc_01E542:
   beq loc_01E563
   jsr Sub_019A10
   jsr Sub_018E5F
-  lda $9E,x
+  lda SpriteID,x
   cmp #$32
   bne loc_01E557
-  stz $C2,x
+  stz SpriteState,x
   bra loc_01E561
 loc_01E557:
   lda $1570,x
   and #$7F
   bne loc_01E561
-  jsr Sub_01857C
+  jsr SpriteInit_21
 loc_01E561:
   bra loc_01E57B
 loc_01E563:
   stz $1570,x
-  lda $9E,x
+  lda SpriteID,x
   cmp #$32
   bne loc_01E57B
-  lda $C2,x
+  lda SpriteState,x
   bne loc_01E57B
-  inc $C2,x
+  inc SpriteState,x
   jsr Sub_019098
   jsr Sub_01ABD8
   jsr Sub_01ABD8
 loc_01E57B:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$31
   bne loc_01E598
-  lda $13
+  lda FrameCounter
   lsr a
   bcc loc_01E589
   inc $1528,x
@@ -14119,7 +14313,7 @@ loc_01E598:
   beq loc_01E5A7
   cmp #$32
   bne loc_01E5B6
-  lda $13BF
+  lda LevelIndex
   cmp #$31
   bne loc_01E5B6
 loc_01E5A7:
@@ -14140,19 +14334,19 @@ loc_01E5BF:
 
 
 Sub_01E5C4:
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   bcc loc_01E610
   lda $D3
   clc
   adc #$14
-  cmp $D8,x
+  cmp SpriteYLow,x
   bpl loc_01E604
   lda $1697
   bne loc_01E5DB
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_01E604
 loc_01E5DB:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$31
   bne loc_01E5EB
   lda $1540,x
@@ -14164,7 +14358,7 @@ loc_01E5EB:
   jsr Sub_01AB52
   jsl f:Sub_01ABA5
   lda #$07
-  sta $1DF9
+  sta SoundPort0
   jsl f:Sub_01AA3F
   inc $1534,x
   lda #$FF
@@ -14172,10 +14366,10 @@ loc_01E5EB:
   rts
 
 loc_01E604:
-  jsl f:Sub_00F5A7
+  jsl f:HurtPlayer
   lda $1497
   bne loc_01E610
-  jsr Sub_01857C
+  jsr SpriteInit_21
 loc_01E610:
   rts
 
@@ -14185,8 +14379,9 @@ Data_01E611:
 
 Data_01E61A:
   .byte $1E,$1B,$18,$18,$18,$1A,$1C,$1D,$1E
-loc_01E623:
-  lda $9D
+
+SpriteMain_2F:
+  lda FreezeSprites
   beq loc_01E62A
   jmp loc_01E6F0
 loc_01E62A:
@@ -14199,16 +14394,16 @@ loc_01E638:
   jsr Sub_018008
   beq loc_01E649
   jsr Sub_019098
-  lda $B6,x
+  lda SpriteXSpeed,x
   asl a
   php
-  ror $B6,x
+  ror SpriteXSpeed,x
   plp
-  ror $B6,x
+  ror SpriteXSpeed,x
 loc_01E649:
   jsr Sub_018014
   beq loc_01E650
-  stz $AA,x
+  stz SpriteYSpeed,x
 loc_01E650:
   lda $1540,x
   beq loc_01E6B0
@@ -14224,15 +14419,15 @@ loc_01E664:
   sta $00
   lda Data_01E611,y
   sta $1602,x
-  lda $D8,x
+  lda SpriteYLow,x
   sec
   sbc $00
-  sta $96
-  lda $14D4,x
+  sta PlayerY
+  lda SpriteYHigh,x
   sbc #$00
   sta $97
   stz $72
-  stz $7B
+  stz PlayerXSpeed
   lda #$02
   sta $1471
   lda $1540,x
@@ -14240,13 +14435,13 @@ loc_01E664:
   bcs loc_01E6AE
   stz $1471
   ldy #$B0
-  lda $17
+  lda PadHeldB
   bpl loc_01E69A
   lda #$01
   sta $140D
   bra loc_01E69E
 loc_01E69A:
-  lda $15
+  lda PadHeldA
   bpl loc_01E6A7
 loc_01E69E:
   lda #$0B
@@ -14254,41 +14449,41 @@ loc_01E69E:
   ldy #$80
   sty $1406
 loc_01E6A7:
-  sty $7D
+  sty PlayerYSpeed
   lda #$08
-  sta $1DFC
+  sta SoundPort3
 loc_01E6AE:
   bra loc_01E6F0
 loc_01E6B0:
   jsr Sub_01A803
   bcc loc_01E6F0
   stz $154C,x
-  lda $D8,x
+  lda SpriteYLow,x
   sec
-  sbc $96
+  sbc PlayerY
   clc
   adc #$04
   cmp #$1C
   bcc loc_01E6CE
   bpl loc_01E6E7
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_01E6F0
-  stz $7D
+  stz PlayerYSpeed
   bra loc_01E6F0
 loc_01E6CE:
-  bit $15
+  bit PadHeldA
   bvc loc_01E6E2
   lda $1470
   ora $187A
   bne loc_01E6E2
   lda #$0B
-  sta $14C8,x
+  sta SpriteStatus,x
   stz $1602,x
 loc_01E6E2:
   jsr Sub_01AB3D
   bra loc_01E6F0
 loc_01E6E7:
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_01E6F0
   lda #$11
   sta $1540,x
@@ -14319,7 +14514,7 @@ Sub_01E700:
   sta $0301,y
   sta $0305,y
   phx
-  lda $9E,x
+  lda SpriteID,x
   tax
   lda #$FE
   cpx #$3E
@@ -14352,13 +14547,14 @@ loc_01E73A:
 loc_01E75A:
   rts
 
-loc_01E75B:
+
+SpriteMain_19:
   lda $1564,x
   cmp #$01
   bne loc_01E76E
   sta $1F11
   sta $1FB8
-  stz $14C8,x
+  stz SpriteStatus,x
   inc $1426
 loc_01E76E:
   rts
@@ -14374,15 +14570,16 @@ Data_01E77F:
 Data_01E793:
   .byte $0E,$0F,$10,$11,$12,$11,$10,$0F,$1A,$1B,$1C,$1D,$1E,$1D,$1C,$1B
   .byte $1A
-loc_01E7A4:
-  lda $9D
+
+SpriteMain_87:
+  lda FreezeSprites
   beq loc_01E7AB
 loc_01E7A8:
   jmp Sub_01E8CA
 loc_01E7AB:
   ldy $18E0
   beq loc_01E7C5
-  lda $14
+  lda EffectFrame
   and #$03
   bne loc_01E7C5
   lda $18E0
@@ -14396,7 +14593,7 @@ loc_01E7C5:
   beq loc_01E7DB
   dec a
   bne loc_01E7A8
-  stz $14C8,x
+  stz SpriteStatus,x
   lda #$FF
   sta $18C0
   lda #$1E
@@ -14406,10 +14603,10 @@ loc_01E7C5:
 loc_01E7DB:
   ldy #$09
 loc_01E7DD:
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$08
   bne loc_01E7F2
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$1E
   bne loc_01E7F2
   tya
@@ -14418,7 +14615,7 @@ loc_01E7DD:
 loc_01E7F2:
   dey
   bpl loc_01E7DD
-  lda $C2,x
+  lda SpriteState,x
   bne loc_01E840
   lda $151C,x
   beq loc_01E804
@@ -14429,9 +14626,9 @@ loc_01E804:
   bne loc_01E83D
   jsr Sub_01A803
   bcc loc_01E83D
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_01E83D
-  inc $C2,x
+  inc SpriteState,x
   lda #$11
   ldy $187A
   beq loc_01E81D
@@ -14439,19 +14636,19 @@ loc_01E804:
 loc_01E81D:
   clc
   adc $D3
-  sta $D8,x
+  sta SpriteYLow,x
   lda $D4
   adc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   lda $D1
-  sta $E4,x
+  sta SpriteXLow,x
   lda $D2
-  sta $14E0,x
+  sta SpriteXHigh,x
   lda #$10
-  sta $AA,x
+  sta SpriteYSpeed,x
   sta $151C,x
-  lda $7B
-  sta $B6,x
+  lda PlayerXSpeed
+  sta SpriteXSpeed,x
 loc_01E83D:
   jmp Sub_01E8CA
 loc_01E840:
@@ -14462,11 +14659,11 @@ loc_01E840:
   plb
   jsl f:Sub_02D214
   plb
-  lda $AA,x
+  lda SpriteYSpeed,x
   clc
   adc #$03
-  sta $7D
-  lda $14
+  sta PlayerYSpeed
+  lda EffectFrame
   lsr a
   lsr a
   lsr a
@@ -14480,34 +14677,34 @@ loc_01E840:
   tay
 loc_01E866:
   lda $D1
-  sta $E4,x
+  sta SpriteXLow,x
   lda $D2
-  sta $14E0,x
+  sta SpriteXHigh,x
   lda $D3
   clc
   adc Data_01E793,y
-  sta $D8,x
+  sta SpriteYLow,x
   lda $D4
   adc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   stz $72
   inc $1471
   inc $18C2
-  lda $16
+  lda PadPressedA
   and #$80
   beq loc_01E897
   lda #$C0
-  sta $7D
+  sta PlayerYSpeed
   lda #$10
   sta $154C,x
-  stz $C2,x
+  stz SpriteState,x
 loc_01E897:
   rts
 
 loc_01E898:
   phy
   jsr Sub_01E98D
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
   lsr a
@@ -14516,17 +14713,17 @@ loc_01E898:
   lda Data_01E793,y
   sta $00
   ply
-  lda $E4,x
-  sta a:$00E4,y
-  lda $14E0,x
-  sta $14E0,y
-  lda $D8,x
+  lda SpriteXLow,x
+  sta a:SpriteXLow,y
+  lda SpriteXHigh,x
+  sta SpriteXHigh,y
+  lda SpriteYLow,x
   sec
   sbc $00
-  sta a:$00D8,y
-  lda $14D4,x
+  sta a:SpriteYLow,y
+  lda SpriteYHigh,x
   sbc #$00
-  sta $14D4,y
+  sta SpriteYHigh,y
   lda #$10
   sta $154C,x
 
@@ -14539,7 +14736,7 @@ Sub_01E8CA:
   lda #$FC
   sta $0D
   lda #$00
-  ldy $C2,x
+  ldy SpriteState,x
   bne loc_01E8E2
   lda #$30
 loc_01E8E2:
@@ -14551,7 +14748,7 @@ loc_01E8E2:
   sta $14B0
   lda $01
   sta $14B2
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
   and #$0C
@@ -14634,7 +14831,7 @@ Data_01E98B:
   .byte $10,$F0
 
 Sub_01E98D:
-  lda $9D
+  lda FreezeSprites
   bne loc_01E984
   jsr Sub_01AD3C
   tya
@@ -14649,39 +14846,39 @@ Sub_01E98D:
   lda $160E,x
   tax
   jsr Sub_01AC3D
-  lda $14C8,x
+  lda SpriteStatus,x
   plx
   cmp #$00
   bne loc_01E9B8
-  stz $14C8,x
+  stz SpriteStatus,x
 loc_01E9B8:
   ply
   tya
   eor #$01
   tay
 loc_01E9BD:
-  lda $13
+  lda FrameCounter
   and #$01
   bne loc_01E9E6
-  lda $B6,x
+  lda SpriteXSpeed,x
   cmp Data_01E989,y
   beq loc_01E9D0
   clc
   adc Data_01EBB4,y
-  sta $B6,x
+  sta SpriteXSpeed,x
 loc_01E9D0:
   lda $1534,x
   and #$01
   tay
-  lda $AA,x
+  lda SpriteYSpeed,x
   clc
   adc Data_01EBB4,y
-  sta $AA,x
+  sta SpriteYSpeed,x
   cmp Data_01E98B,y
   bne loc_01E9E6
   inc $1534,x
 loc_01E9E6:
-  lda $B6,x
+  lda SpriteXSpeed,x
   pha
   ldy $18BF
   bne loc_01E9F9
@@ -14690,15 +14887,15 @@ loc_01E9E6:
   asl a
   asl a
   clc
-  adc $B6,x
-  sta $B6,x
+  adc SpriteXSpeed,x
+  sta SpriteXSpeed,x
 loc_01E9F9:
   jsr Sub_01ABD8
   pla
-  sta $B6,x
+  sta SpriteXSpeed,x
   jsr Sub_01ABE4
   ldy $160E,x
-  lda $13
+  lda FrameCounter
   and #$7F
   ora $151C,y
   bne loc_01EA16
@@ -14722,10 +14919,10 @@ Sub_01EA19:
 
 
 Sub_01EA21:
-  jsl f:Sub_02A9E4
+  jsl f:FindFreeSpriteSlot_L
   bmi loc_01EA6F
   lda #$08
-  sta $14C8,y
+  sta SpriteStatus,y
   lda $14AE
   cmp #$01
   lda #$14
@@ -14733,24 +14930,24 @@ loc_01EA33:
   bcc loc_01EA37
   lda #$21
 loc_01EA37:
-  sta a:$009E,y
-  lda $E4,x
-  sta a:$00E4,y
-  lda $14E0,x
-  sta $14E0,y
-  lda $D8,x
-  sta a:$00D8,y
-  lda $14D4,x
-  sta $14D4,y
+  sta a:SpriteID,y
+  lda SpriteXLow,x
+  sta a:SpriteXLow,y
+  lda SpriteXHigh,x
+  sta SpriteXHigh,y
+  lda SpriteYLow,x
+  sta a:SpriteYLow,y
+  lda SpriteYHigh,x
+  sta SpriteYHigh,y
   phx
   tyx
   jsl f:Sub_07F7D2
   lda #$D8
-  sta $AA,x
+  sta SpriteYSpeed,x
   jsr Sub_01AD3C
   lda Data_01EA17,y
-  sta $B6,x
-  lda $9E,x
+  sta SpriteXSpeed,x
+  lda SpriteID,x
   cmp #$21
   bne loc_01EA6D
   lda #$02
@@ -14789,14 +14986,14 @@ Sub_01EA8F:
   jmp loc_01EB48
 loc_01EA9A:
   stz $18DC
-  lda $C2,x
+  lda SpriteState,x
   cmp #$02
   bcc loc_01EAA7
   lda #$30
   bra loc_01EAB2
 loc_01EAA7:
   ldy #$00
-  lda $7B
+  lda PlayerXSpeed
   beq loc_01EADF
   bpl loc_01EAB2
   eor #$FF
@@ -14807,7 +15004,7 @@ loc_01EAB2:
   lsr a
   lsr a
   tay
-  lda $9D
+  lda FreezeSprites
   bne loc_01EAD0
   dec $1570,x
   bpl loc_01EAD0
@@ -14821,7 +15018,7 @@ loc_01EAD0:
   ldy $18AD
   lda Data_01EDEE,y
   tay
-  lda $C2,x
+  lda SpriteState,x
   cmp #$02
   bcs loc_01EB2E
   bra loc_01EAE2
@@ -14831,7 +15028,7 @@ loc_01EAE2:
   lda $72
   beq loc_01EAF0
   ldy #$02
-  lda $7D
+  lda PlayerYSpeed
   bpl loc_01EAF0
   ldy #$05
   bra loc_01EAF0
@@ -14845,7 +15042,7 @@ loc_01EAF7:
   lda $151C,x
   beq loc_01EB0C
   ldy #$07
-  lda $15
+  lda PadHeldA
   and #$08
   beq loc_01EB0A
   ldy #$06
@@ -14857,14 +15054,14 @@ loc_01EB0C:
   dec $18AF
   bra loc_01EB1C
 loc_01EB16:
-  lda $15
+  lda PadHeldA
   and #$04
   beq loc_01EB21
 loc_01EB1C:
   ldy #$04
   inc $18DC
 loc_01EB21:
-  lda $C2,x
+  lda SpriteState,x
   cmp #$01
   beq loc_01EB2E
   lda $151C,x
@@ -14876,7 +15073,7 @@ loc_01EB2E:
   lda $1419
   cmp #$01
   bne loc_01EB44
-  lda $13
+  lda FrameCounter
   and #$08
   lsr a
   lsr a
@@ -14887,25 +15084,25 @@ loc_01EB44:
   tya
   sta $1602,x
 loc_01EB48:
-  lda $C2,x
+  lda SpriteState,x
   cmp #$01
   bne loc_01EB97
   ldy $157C,x
-  lda $94
+  lda PlayerX
   clc
   adc Data_01EDF1,y
-  sta $E4,x
+  sta SpriteXLow,x
   lda $95
   adc Data_01EDF3,y
-  sta $14E0,x
+  sta SpriteXHigh,x
   ldy $1602,x
-  lda $96
+  lda PlayerY
   clc
   adc #$10
-  sta $D8,x
+  sta SpriteYLow,x
   lda $97
   adc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   lda Data_01EDE4,y
   sta $188B
   lda #$01
@@ -14916,7 +15113,7 @@ loc_01EB48:
 loc_01EB82:
   sta $187A
   lda #$01
-  sta $0DC1
+  sta HasYoshi
   lda $15F6,x
   sta $13C7
   lda $157C,x
@@ -14952,17 +15149,18 @@ Data_01EBC0:
 
 Data_01EBC2:
   .byte $0C,$0B,$0C,$0B,$0A,$0B,$0A,$0B
-loc_01EBCA:
+
+SpriteMain_35:
   stz $13FB
   lda $141E
   sta $1410
   stz $141E
   stz $18E7
   stz $191B
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
   beq loc_01EBE9
-  stz $0DC1
+  stz HasYoshi
   jmp Sub_01EE61
 loc_01EBE9:
   txa
@@ -14971,11 +15169,11 @@ loc_01EBE9:
   lda $187A
   bne loc_01EC04
   jsr Sub_01AC3D
-  lda $14C8,x
+  lda SpriteStatus,x
   bne loc_01EC04
   lda $1B95
   bne loc_01EC03
-  stz $0DC1
+  stz HasYoshi
 loc_01EC03:
   rts
 
@@ -14990,13 +15188,13 @@ loc_01EC0E:
   lda $18E8
   beq loc_01EC4C
   dec $18E8
-  sta $9D
+  sta FreezeSprites
   sta $13FB
   cmp #$01
   bne loc_01EC40
-  stz $9D
+  stz FreezeSprites
   stz $13FB
-  ldy $0DB3
+  ldy CurrentPlayer
   lda $1F11,y
   dec a
   ora $0EF8
@@ -15016,7 +15214,7 @@ loc_01EC40:
   rts
 
 loc_01EC4C:
-  lda $9D
+  lda FreezeSprites
   beq loc_01EC61
 
 Sub_01EC50:
@@ -15047,53 +15245,53 @@ loc_01EC6D:
   dec $18DE
   cmp #$01
   bne loc_01EC78
-  stz $9D
+  stz FreezeSprites
   bra loc_01EC6A
 loc_01EC78:
   inc $13FB
   jsr Sub_01EC50
-  sty $9D
+  sty FreezeSprites
   cmp #$02
   bne loc_01EC8A
-  jsl f:Sub_02A9E4
+  jsl f:FindFreeSpriteSlot_L
   bpl loc_01EC8B
 loc_01EC8A:
   rts
 
 loc_01EC8B:
   lda #$09
-  sta $14C8,y
+  sta SpriteStatus,y
   lda #$2C
-  sta a:$009E,y
+  sta a:SpriteID,y
   phy
   phy
   ldy $157C,x
   sty $0F
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc Data_01EC5D,y
   ply
-  sta a:$00E4,y
+  sta a:SpriteXLow,y
   ldy $157C,x
-  lda $14E0,x
+  lda SpriteXHigh,x
   adc Data_01EC5F,y
   ply
-  sta $14E0,y
-  lda $D8,x
+  sta SpriteXHigh,y
+  lda SpriteYLow,x
   clc
   adc #$08
-  sta a:$00D8,y
-  lda $14D4,x
+  sta a:SpriteYLow,y
+  lda SpriteYHigh,x
   adc #$00
-  sta $14D4,y
+  sta SpriteYHigh,y
   phx
   tyx
   jsl f:Sub_07F7D2
   ldy $0F
   lda Data_01EC5B,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   lda #$F0
-  sta $AA,x
+  sta SpriteYSpeed,x
   lda #$10
   sta $154C,x
   lda $18DA
@@ -15102,7 +15300,7 @@ loc_01EC8B:
   rts
 
 loc_01ECE1:
-  lda $C2,x
+  lda SpriteState,x
   cmp #$01
   bne loc_01ECEA
   jmp loc_01ED70
@@ -15111,12 +15309,12 @@ loc_01ECEA:
   jsr Sub_01800E
   beq loc_01ED01
   jsr Sub_019A10
-  lda $C2,x
+  lda SpriteState,x
   cmp #$02
   bcs loc_01ED01
-  stz $B6,x
+  stz SpriteXSpeed,x
   lda #$F0
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01ED01:
   jsr Sub_019A21
   jsr Sub_018008
@@ -15125,16 +15323,16 @@ loc_01ED01:
 loc_01ED0C:
   lda #$04
   clc
-  adc $E4,x
+  adc SpriteXLow,x
   sta $04
-  lda $14E0,x
+  lda SpriteXHigh,x
   adc #$00
   sta $0A
   lda #$13
   clc
-  adc $D8,x
+  adc SpriteYLow,x
   sta $05
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc #$00
   sta $0B
   lda #$08
@@ -15148,30 +15346,30 @@ loc_01ED0C:
   lda $1470
   ora $187A
   bne loc_01ED70
-  lda $7D
+  lda PlayerYSpeed
   bmi loc_01ED70
   ldy #$01
   jsr Sub_01EDCE
-  stz $7B
-  stz $7D
+  stz PlayerXSpeed
+  stz PlayerYSpeed
   lda #$0C
   sta $18AF
   lda #$01
-  sta $C2,x
+  sta SpriteState,x
   lda #$02
-  sta $1DFA
+  sta SoundPort1
   lda #$1F
-  sta $1DFC
+  sta SoundPort3
   jsl f:Sub_028BB0
   lda #$20
   sta $163E,x
   inc $1697
 loc_01ED70:
-  lda $C2,x
+  lda SpriteState,x
   cmp #$01
   bne loc_01EDCB
   jsr Sub_01F622
-  lda $15
+  lda PadHeldA
   and #$03
   beq loc_01ED95
   dec a
@@ -15186,28 +15384,28 @@ loc_01ED70:
 loc_01ED95:
   lda $13F3
   bne loc_01ED9E
-  bit $18
+  bit PadPressedB
   bpl loc_01EDCB
 loc_01ED9E:
   lda #$02
   sta $1FE2,x
-  stz $C2,x
+  stz SpriteState,x
   lda #$03
-  sta $1DFA
-  stz $0DC1
-  lda $7B
-  sta $B6,x
+  sta SoundPort1
+  stz HasYoshi
+  lda PlayerXSpeed
+  sta SpriteXSpeed,x
   lda #$A0
   ldy $72
   bne loc_01EDC1
   jsr Sub_01AD3C
   lda Data_01EBC0,y
-  sta $7B
+  sta PlayerXSpeed
   lda #$C0
 loc_01EDC1:
-  sta $7D
+  sta PlayerYSpeed
   stz $187A
-  stz $AA,x
+  stz SpriteYSpeed,x
   jsr Sub_01EDCC
 loc_01EDCB:
   rts
@@ -15217,12 +15415,12 @@ Sub_01EDCC:
   ldy #$00
 
 Sub_01EDCE:
-  lda $D8,x
+  lda SpriteYLow,x
   sec
   sbc Data_01EDE2,y
-  sta $96
+  sta PlayerY
   sta $D3
-  lda $14D4,x
+  lda SpriteYHigh,x
   sbc #$00
   sta $97
   sta $D4
@@ -15274,7 +15472,7 @@ Sub_01EE61:
   cpy #$08
   bne loc_01EE7D
   lda $1419
-  ora $9D
+  ora FreezeSprites
   bne loc_01EE7D
   lda $157C,x
   sta $76
@@ -15341,7 +15539,7 @@ loc_01EE8A:
   beq loc_01EF13
   lda $72
   bne loc_01EF00
-  lda $7B
+  lda PlayerXSpeed
   bpl loc_01EEF6
   eor #$FF
   inc a
@@ -15353,10 +15551,10 @@ loc_01EEFA:
   lda #$00
   bra loc_01EF13
 loc_01EF00:
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
-  ldy $7D
+  ldy PlayerYSpeed
   bmi loc_01EF0A
   lsr a
   lsr a
@@ -15364,7 +15562,7 @@ loc_01EF0A:
   and #$01
   bne loc_01EF13
   ldy #$21
-  sty $1DFC
+  sty SoundPort3
 loc_01EF13:
   jsl f:Sub_02BB23
 loc_01EF17:
@@ -15377,15 +15575,15 @@ Sub_01EF18:
   lda Data_01EDF9,y
   sta $1602,x
   sta $0F
-  lda $D8,x
+  lda SpriteYLow,x
   pha
   clc
   adc Data_01EE47,y
-  sta $D8,x
-  lda $14D4,x
+  sta SpriteYLow,x
+  lda SpriteYHigh,x
   pha
   adc #$00
-  sta $14D4,x
+  sta SpriteYHigh,x
   tya
   ldy $157C,x
   beq loc_01EF41
@@ -15393,15 +15591,15 @@ Sub_01EF18:
   adc #$0D
 loc_01EF41:
   tay
-  lda $E4,x
+  lda SpriteXLow,x
   pha
   clc
   adc Data_01EE13,y
-  sta $E4,x
-  lda $14E0,x
+  sta SpriteXLow,x
+  lda SpriteXHigh,x
   pha
   adc Data_01EE2D,y
-  sta $14E0,x
+  sta SpriteXHigh,x
   lda $15EA,x
   pha
   lda $15AC,x
@@ -15426,33 +15624,33 @@ loc_01EF66:
   adc #$04
   sta $15EA,x
   pla
-  sta $14E0,x
+  sta SpriteXHigh,x
   pla
-  sta $E4,x
+  sta SpriteXLow,x
   ldy $185E
   lda Data_01EE06,y
   sta $1602,x
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc #$10
-  sta $D8,x
+  sta SpriteYLow,x
   bcc loc_01EFA3
-  inc $14D4,x
+  inc SpriteYHigh,x
 loc_01EFA3:
   jsr Sub_019F19
   pla
-  sta $14D4,x
+  sta SpriteYHigh,x
   pla
-  sta $D8,x
+  sta SpriteYLow,x
   ldy $0E
   lda $0F
   bpl loc_01EFB8
   lda #$F0
   sta $0301,y
 loc_01EFB8:
-  lda $C2,x
+  lda SpriteState,x
   bne loc_01EFC6
-  lda $14
+  lda EffectFrame
   and #$30
   bne loc_01EFDB
   lda #$2A
@@ -15463,7 +15661,7 @@ loc_01EFC6:
   lda $151C,x
   ora $13C6
   bne loc_01EFDB
-  lda $14
+  lda EffectFrame
   and #$10
   beq loc_01EFFD
   bra loc_01EFF8
@@ -15495,7 +15693,7 @@ loc_01EFFD:
   beq loc_01F00F
   cpy #$26
   bcs loc_01F038
-  lda $14
+  lda EffectFrame
   and #$18
   bne loc_01F038
 loc_01F00F:
@@ -15547,13 +15745,13 @@ loc_01F05E:
 loc_01F060:
   jsr Sub_0180CB
   bne loc_01F0A0
-  lda $E4,x
+  lda SpriteXLow,x
   sec
-  sbc $1A
+  sbc Layer1X
   sta $00
-  lda $D8,x
+  lda SpriteYLow,x
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $01
   phx
   ldx $02
@@ -15582,7 +15780,7 @@ loc_01F0A1:
 
 
 Sub_01F0A2:
-  lda $C2,x
+  lda SpriteState,x
   cmp #$01
   bne loc_01F0AC
   jsl f:Sub_02D0D4
@@ -15599,7 +15797,7 @@ loc_01F0AC:
   sta $18AE
 loc_01F0C4:
   lda $1594,x
-  jsl f:Sub_0086DF
+  jsl f:JumpThroughTable16
 
 JumpTable_01F0CB:
   .word .loword(loc_01F14B)
@@ -15609,7 +15807,7 @@ JumpTable_01F0CB:
 
 Sub_01F0D3:
   lda #$06
-  sta $1DF9
+  sta SoundPort0
   jsl f:Sub_05B34A
   lda $18D6
   beq loc_01F12D
@@ -15627,16 +15825,16 @@ loc_01F0F9:
   cmp #$03
   bne loc_01F116
   lda #$29
-  sta $1DFC
-  lda $0F32
+  sta SoundPort3
+  lda TimerTens
   clc
   adc #$02
   cmp #$0A
   bcc loc_01F111
   sbc #$0A
-  inc $0F31
+  inc TimerHundreds
 loc_01F111:
-  sta $0F32
+  sta TimerTens
   bra loc_01F12D
 loc_01F116:
   inc $18D5
@@ -15674,7 +15872,7 @@ loc_01F155:
   lda $18AC
   beq loc_01F1A2
   ldy $160E,x
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$80
   bne loc_01F167
   inc $191C
@@ -15714,7 +15912,7 @@ loc_01F195:
   sta $18E7
   ply
 loc_01F1A2:
-  lda $14
+  lda EffectFrame
   and #$03
   bne loc_01F1C6
   lda $18AC
@@ -15723,7 +15921,7 @@ loc_01F1A2:
   bne loc_01F1C6
   ldy $160E,x
   lda #$00
-  sta $14C8,y
+  sta SpriteStatus,y
   dec a
   sta $160E,x
   lda #$1B
@@ -15743,10 +15941,10 @@ loc_01F1DE:
   rts
 
 loc_01F1DF:
-  lda $C2,x
+  lda SpriteState,x
   cmp #$01
   bne loc_01F1DE
-  bit $16
+  bit PadPressedA
   bvc loc_01F1DE
   lda $18AC
   bne loc_01F1F1
@@ -15757,22 +15955,22 @@ loc_01F1F1:
   phy
   phy
   ldy $157C,x
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc Data_01F305,y
   ply
-  sta a:$00E4,y
+  sta a:SpriteXLow,y
   ldy $157C,x
-  lda $14E0,x
+  lda SpriteXHigh,x
   adc Data_01F307,y
   ply
-  sta $14E0,y
-  lda $D8,x
-  sta a:$00D8,y
-  lda $14D4,x
-  sta $14D4,y
+  sta SpriteXHigh,y
+  lda SpriteYLow,x
+  sta a:SpriteYLow,y
+  lda SpriteYHigh,x
+  sta SpriteYHigh,y
   lda #$00
-  sta a:$00C2,y
+  sta a:SpriteState,y
   sta $15D0,y
   sta $1626,y
   lda $18DC
@@ -15782,7 +15980,7 @@ loc_01F230:
   bcc loc_01F234
   lda #$09
 loc_01F234:
-  sta $14C8,y
+  sta SpriteStatus,y
   phx
   lda $157C,x
   sta $157C,y
@@ -15792,9 +15990,9 @@ loc_01F234:
   inx
 loc_01F243:
   lda Data_01F301,x
-  sta a:$00B6,y
+  sta a:SpriteXSpeed,y
   lda #$00
-  sta a:$00AA,y
+  sta a:SpriteYSpeed,y
   plx
   lda #$10
   sta $1558,x
@@ -15802,7 +16000,7 @@ loc_01F243:
   sta $1594,x
   lda #$FF
   sta $160E,x
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$0D
   bcs loc_01F2DF
   lda $187B,y
@@ -15818,7 +16016,7 @@ loc_01F243:
 loc_01F27C:
   phx
   tyx
-  stz $14C8,x
+  stz SpriteStatus,x
   lda #$02
   sta $00
   jsr Sub_01F295
@@ -15826,21 +16024,21 @@ loc_01F27C:
   jsr Sub_01F295
   plx
   lda #$17
-  sta $1DFC
+  sta SoundPort3
   rts
 
 
 Sub_01F295:
   jsr Sub_018EEF
   lda #$11
-  sta $170B,y
-  lda $E4,x
+  sta ExtendedSpriteID,y
+  lda SpriteXLow,x
   sta $171F,y
-  lda $14E0,x
+  lda SpriteXHigh,x
   sta $1733,y
-  lda $D8,x
+  lda SpriteYLow,x
   sta $1715,y
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $1729,y
   lda #$00
   sta $1779,y
@@ -15870,15 +16068,15 @@ Data_01F2DC:
   .byte $00,$F8,$08
 loc_01F2DF:
   lda #$20
-  sta $1DF9
+  sta SoundPort0
   lda $1686,y
   and #$40
   beq loc_01F2FE
   phx
-  ldx a:$009E,y
+  ldx a:SpriteID,y
   lda f:Data_01A7D5,x
   plx
-  sta a:$009E,y
+  sta a:SpriteID,y
   phx
   tyx
   jsl f:Sub_07F78B
@@ -15901,7 +16099,7 @@ loc_01F309:
   lda #$12
   sta $14A3
   lda #$21
-  sta $1DFC
+  sta SoundPort3
   rts
 
 loc_01F314:
@@ -15939,40 +16137,40 @@ loc_01F344:
   and #$02
   beq loc_01F373
   lda #$07
-  sta $14C8,y
+  sta SpriteStatus,y
   lda #$FF
   sta $18AC
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$0D
   bcs loc_01F370
   phx
   tax
   lda Data_01A7D5,x
-  sta a:$009E,y
+  sta a:SpriteID,y
   plx
 loc_01F370:
   jmp loc_01F3FA
 loc_01F373:
   lda #$00
-  sta $14C8,y
+  sta SpriteStatus,y
   lda #$1B
   sta $1564,x
   lda #$FF
   sta $160E,x
   sty $00
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$9D
   bne loc_01F39F
-  lda a:$00C2,y
+  lda a:SpriteState,y
   cmp #$03
   bne loc_01F39F
   lda #$74
-  sta a:$009E,y
+  sta a:SpriteID,y
   lda $167A,y
   ora #$40
   sta $167A,y
 loc_01F39F:
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$81
   bne loc_01F3BA
   lda $187B,y
@@ -15986,7 +16184,7 @@ loc_01F39F:
   tay
   lda Data_01C31A,y
   ldy $00
-  sta a:$009E,y
+  sta a:SpriteID,y
 loc_01F3BA:
   pha
   ldy $00
@@ -15997,7 +16195,7 @@ loc_01F3BA:
   bcc loc_01F3DB
   phx
   tyx
-  stz $C2,x
+  stz SpriteState,x
   jsr Sub_01C4C9
   plx
   ldy $18DC
@@ -16010,14 +16208,14 @@ Data_01F3D9:
 loc_01F3DB:
   cmp #$7E
   bne loc_01F3F7
-  lda a:$00C2,y
+  lda a:SpriteState,y
   beq loc_01F3F7
   cmp #$02
   bne loc_01F3F1
   lda #$08
-  sta $71
+  sta PlayerState
   lda #$03
-  sta $1DFC
+  sta SoundPort3
 loc_01F3F1:
   jsr Sub_01F6CD
   jmp loc_01F321
@@ -16038,9 +16236,9 @@ Sub_01F3FE:
   lda Data_01F61A,y
   sta $185E
   clc
-  adc $D8,x
+  adc SpriteYLow,x
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $01
   lda $157C,x
   bne loc_01F424
@@ -16051,9 +16249,9 @@ Sub_01F3FE:
 loc_01F424:
   lda Data_01F60A,y
   sta $0D
-  lda $E4,x
+  lda SpriteXLow,x
   sec
-  sbc $1A
+  sbc Layer1X
   clc
   adc $0D
   sta $00
@@ -16162,14 +16360,14 @@ loc_01F4CC:
 loc_01F4D2:
   phy
   clc
-  adc $E4,x
+  adc SpriteXLow,x
   ldy $160E,x
-  sta a:$00E4,y
+  sta a:SpriteXLow,y
   ply
   tya
-  adc $14E0,x
+  adc SpriteXHigh,x
   ldy $160E,x
-  sta $14E0,y
+  sta SpriteXHigh,y
   lda #$FC
   sta $00
   lda $1662,y
@@ -16189,14 +16387,14 @@ loc_01F4FD:
   dec $01
 loc_01F509:
   clc
-  adc $D8,x
-  sta a:$00D8,y
-  lda $14D4,x
+  adc SpriteYLow,x
+  sta a:SpriteYLow,y
+  lda SpriteYHigh,x
   adc $01
-  sta $14D4,y
+  sta SpriteYHigh,y
   lda #$00
-  sta a:$00AA,y
-  sta a:$00B6,y
+  sta a:SpriteYSpeed,y
+  sta a:SpriteXSpeed,y
   inc a
   sta $15D0,y
   rts
@@ -16222,19 +16420,19 @@ loc_01F53A:
   dey
 loc_01F540:
   clc
-  adc $E4,x
+  adc SpriteXLow,x
   sta $00
   tya
-  adc $14E0,x
+  adc SpriteXHigh,x
   sta $08
   ply
   lda $185E
   clc
   adc #$02
   clc
-  adc $D8,x
+  adc SpriteYLow,x
   sta $01
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc #$00
   sta $09
   lda #$08
@@ -16248,7 +16446,7 @@ loc_01F568:
   beq loc_01F586
   lda $160E,x
   bpl loc_01F586
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$08
   bcc loc_01F586
   lda $1632,y
@@ -16274,44 +16472,44 @@ Sub_01F58E:
   lsr a
   bcc loc_01F5A7
   lda #$01
-  sta $1DF9
+  sta SoundPort0
   rts
 
 loc_01F5A7:
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$70
   bne loc_01F5FB
   sty $185E
   lda $01
   sec
-  sbc a:$00D8,y
+  sbc a:SpriteYLow,y
   clc
   adc #$00
   phx
   tyx
   jsl f:Sub_02B81C
   plx
-  jsl f:Sub_02A9E4
+  jsl f:FindFreeSpriteSlot_L
   bmi loc_01F609
   lda #$08
-  sta $14C8,y
+  sta SpriteStatus,y
   lda #$70
-  sta a:$009E,y
+  sta a:SpriteID,y
   lda $00
-  sta a:$00E4,y
+  sta a:SpriteXLow,y
   lda $08
-  sta $14E0,y
+  sta SpriteXHigh,y
   lda $01
-  sta a:$00D8,y
+  sta a:SpriteYLow,y
   lda $09
-  sta $14D4,y
+  sta SpriteYHigh,y
   phx
   tyx
   jsl f:Sub_07F7D2
   ldx $185E
-  lda $C2,x
+  lda SpriteState,x
   and $0D
-  sta a:$00C2,y
+  sta a:SpriteState,y
   lda #$01
   sta $1534,y
   plx
@@ -16334,13 +16532,13 @@ Data_01F61A:
 
 Sub_01F622:
   lda $163E,x
-  ora $9D
+  ora FreezeSprites
   bne loc_01F667
   ldy #$0B
 loc_01F62B:
   sty $1695
   tya
-  eor $13
+  eor FrameCounter
   and #$01
   bne loc_01F661
   tya
@@ -16348,11 +16546,11 @@ loc_01F62B:
   beq loc_01F661
   cpy $15E9
   beq loc_01F661
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$08
   bcc loc_01F661
-  lda a:$009E,y
-  lda $14C8,y
+  lda a:SpriteID,y
+  lda SpriteStatus,y
   cmp #$09
   beq loc_01F661
   lda $167A,y
@@ -16377,7 +16575,7 @@ Sub_01F668:
   jsl f:Sub_03B69F
   jsl f:Sub_03B72B
   bcc loc_01F667
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$9D
   beq loc_01F667
   cmp #$15
@@ -16403,26 +16601,26 @@ loc_01F69E:
   lda $164A,y
   beq loc_01F695
 loc_01F6A3:
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$BF
   bne loc_01F6B4
-  lda $96
+  lda PlayerY
   sec
-  sbc a:$00D8,y
+  sbc a:SpriteYLow,y
   cmp #$E8
   bmi loc_01F6DC
 loc_01F6B4:
-  lda a:$009E,y
+  lda a:SpriteID,y
   cmp #$7E
   bne loc_01F6DD
-  lda a:$00C2,y
+  lda a:SpriteState,y
   beq loc_01F6DC
   cmp #$02
   bne Sub_01F6CD
   lda #$08
-  sta $71
+  sta PlayerState
   lda #$03
-  sta $1DFC
+  sta SoundPort3
 
 Sub_01F6CD:
   lda #$40
@@ -16430,7 +16628,7 @@ Sub_01F6CD:
   lda #$02
   sta $141E
   lda #$00
-  sta $14C8,y
+  sta SpriteStatus,y
 loc_01F6DC:
   rts
 
@@ -16440,7 +16638,7 @@ loc_01F6DD:
   cmp #$4D
   bne loc_01F6EC
 loc_01F6E5:
-  lda a:$00C2,y
+  lda a:SpriteState,y
   cmp #$02
   bcc loc_01F6DC
 loc_01F6EC:
@@ -16449,14 +16647,14 @@ loc_01F6EC:
   adc #$0D
   cmp $01
   bmi loc_01F74B
-  lda $14C8,y
+  lda SpriteStatus,y
   cmp #$0A
   bne loc_01F70E
   phx
   tyx
   jsr Sub_01AD3C
   sty $00
-  lda $B6,x
+  lda SpriteXSpeed,x
   plx
   asl a
   rol a
@@ -16469,22 +16667,22 @@ loc_01F70E:
   lda #$10
   sta $163E,x
   lda #$03
-  sta $1DFA
+  sta SoundPort1
   lda #$13
-  sta $1DFC
+  sta SoundPort3
   lda #$02
-  sta $C2,x
+  sta SpriteState,x
   stz $187A
   lda #$C0
-  sta $7D
-  stz $7B
+  sta PlayerYSpeed
+  stz PlayerXSpeed
   jsr Sub_01AD3C
   lda Data_01EBBE,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   stz $1594,x
   stz $151C,x
   stz $18AE
-  stz $0DC1
+  stz HasYoshi
   lda #$30
   sta $1497
   jsr Sub_01EDCC
@@ -16494,13 +16692,13 @@ loc_01F74B:
 
 Sub_01F74C:
   lda #$08
-  sta $14C8,x
+  sta SpriteStatus,x
 
 Sub_01F751:
   lda #$20
   sta $1540,x
   lda #$0A
-  sta $1DFC
+  sta SoundPort3
   rtl
 
 
@@ -16509,7 +16707,8 @@ Data_01F75C:
 
 Data_01F760:
   .byte $62,$02,$02,$00
-loc_01F764:
+
+SpriteMain_2C:
   lda $187B,x
   beq loc_01F799
   jsr Sub_0180CB
@@ -16565,17 +16764,17 @@ loc_01F7C2:
 Sub_01F7C8:
   jsr Sub_0180CB
   bne loc_01F82C
-  lda $E4,x
+  lda SpriteXLow,x
   sta $00
-  lda $D8,x
+  lda SpriteYLow,x
   sta $02
-  lda $14D4,x
+  lda SpriteYHigh,x
   sta $03
   phx
   ldy #$03
   ldx #$0B
 loc_01F7DF:
-  lda $17F0,x
+  lda MinorSpriteID,x
   beq loc_01F7F4
 loc_01F7E4:
   dex
@@ -16588,7 +16787,7 @@ loc_01F7F1:
   ldx $185D
 loc_01F7F4:
   lda #$03
-  sta $17F0,x
+  sta MinorSpriteID,x
   lda $00
   clc
   adc Data_01F831,y
@@ -16632,13 +16831,13 @@ Data_01F839:
   .byte $FA,$06,$FD,$03
 loc_01F83D:
   lda $151C,x
-  sta $9E,x
+  sta SpriteID,x
   cmp #$35
   beq loc_01F86C
   cmp #$2D
   bne loc_01F867
   lda #$09
-  sta $14C8,x
+  sta SpriteStatus,x
   lda $15F6,x
   and #$0E
   pha
@@ -16660,18 +16859,22 @@ loc_01F86C:
   jmp loc_01A2C1
 ; 01F873: no direct reference found
   .byte $08,$F8
-loc_01F875:
-  jsr Sub_01857C
+
+SpriteInit_12:
+  jsr SpriteInit_21
   sta $1534,x
-loc_01F87B:
+
+SpriteMain_12:
   rts
 
-loc_01F87C:
+
+SpriteInit_38:
   jsr Sub_01AD3C
   lda Data_01F88C,y
-  sta $B6,x
-loc_01F884:
-  jsl f:Sub_01AD05
+  sta SpriteXSpeed,x
+
+SpriteInit_28:
+  jsl f:Random
   sta $1570,x
   rts
 
@@ -16681,26 +16884,27 @@ Data_01F88C:
 
 Data_01F88E:
   .byte $18,$E8
-loc_01F890:
-  lda $14C8,x
+
+SpriteMain_38:
+  lda SpriteStatus,x
   cmp #$08
   bne loc_01F8C9
-  lda $9D
+  lda FreezeSprites
   bne loc_01F8C9
   jsr Sub_01ABD8
-  lda $9E,x
+  lda SpriteID,x
   cmp #$39
   bne loc_01F8C0
-  lda $C2,x
+  lda SpriteState,x
   and #$01
   tay
-  lda $AA,x
+  lda SpriteYSpeed,x
   clc
   adc Data_01EBB4,y
-  sta $AA,x
+  sta SpriteYSpeed,x
   cmp Data_01F88E,y
   bne loc_01F8B8
-  inc $C2,x
+  inc SpriteState,x
 loc_01F8B8:
   jsr Sub_01ABE4
   jsr Sub_01AC2D
@@ -16708,7 +16912,7 @@ loc_01F8B8:
 loc_01F8C0:
   jsr Sub_01AC3D
 loc_01F8C3:
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   jsr Sub_018E5F
 loc_01F8C9:
   jsr Sub_019A21
@@ -16719,19 +16923,21 @@ Data_01F8CF:
 
 Data_01F8D1:
   .byte $01,$02,$02,$01
-loc_01F8D5:
+
+SpriteMain_28:
   jsr Sub_01AC37
   lda #$20
   bra loc_01F8E1
-loc_01F8DC:
+
+SpriteMain_37:
   jsr Sub_01AC3D
   lda #$10
 loc_01F8E1:
   sta $18B6
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
   bne loc_01F8EF
-  lda $9D
+  lda FreezeSprites
   beq loc_01F8F2
 loc_01F8EF:
   jmp loc_01F9CE
@@ -16741,7 +16947,7 @@ loc_01F8F2:
   bne loc_01F914
   lda #$20
   sta $1540,x
-  lda $C2,x
+  lda SpriteState,x
   beq loc_01F90C
   lda $0F
   clc
@@ -16749,10 +16955,10 @@ loc_01F8F2:
   cmp #$14
   bcc loc_01F92F
 loc_01F90C:
-  stz $C2,x
+  stz SpriteState,x
   cpy $76
   bne loc_01F914
-  inc $C2,x
+  inc SpriteState,x
 loc_01F914:
   lda $0F
   clc
@@ -16769,11 +16975,11 @@ loc_01F914:
   bra loc_01F971
 loc_01F92F:
   stz $1602,x
-  lda $C2,x
+  lda SpriteState,x
   beq loc_01F989
   lda #$03
   sta $1602,x
-  ldy $9E,x
+  ldy SpriteID,x
   cpy #$28
   beq loc_01F948
   lda #$00
@@ -16781,7 +16987,7 @@ loc_01F92F:
   beq loc_01F948
   inc a
 loc_01F948:
-  and $13
+  and FrameCounter
   bne loc_01F96F
   inc $1570,x
   lda $1570,x
@@ -16789,7 +16995,7 @@ loc_01F948:
   lda #$20
   sta $1558,x
 loc_01F959:
-  lda $B6,x
+  lda SpriteXSpeed,x
   beq loc_01F962
   bpl loc_01F961
   inc a
@@ -16797,8 +17003,8 @@ loc_01F959:
 loc_01F961:
   dec a
 loc_01F962:
-  sta $B6,x
-  lda $AA,x
+  sta SpriteXSpeed,x
+  lda SpriteYSpeed,x
   beq loc_01F96D
   bpl loc_01F96C
   inc a
@@ -16806,7 +17012,7 @@ loc_01F962:
 loc_01F96C:
   dec a
 loc_01F96D:
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01F96F:
   bra loc_01F9C8
 loc_01F971:
@@ -16826,16 +17032,16 @@ loc_01F97F:
   sta $1602,x
 loc_01F989:
   stz $1570,x
-  lda $13
+  lda FrameCounter
   and #$07
   bne loc_01F9C8
   jsr Sub_01AD3C
-  lda $B6,x
+  lda SpriteXSpeed,x
   cmp Data_01F8CF,y
   beq loc_01F9A2
   clc
   adc Data_01EBB4,y
-  sta $B6,x
+  sta SpriteXSpeed,x
 loc_01F9A2:
   lda $D3
   pha
@@ -16851,20 +17057,20 @@ loc_01F9A2:
   sta $D4
   pla
   sta $D3
-  lda $AA,x
+  lda SpriteYSpeed,x
   cmp Data_01F8CF,y
   beq loc_01F9C8
   clc
   adc Data_01EBB4,y
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01F9C8:
   jsr Sub_01ABD8
   jsr Sub_01ABE4
 loc_01F9CE:
-  lda $9E,x
+  lda SpriteID,x
   cmp #$AF
   bne loc_01FA3D
-  lda $B6,x
+  lda SpriteXSpeed,x
   bpl loc_01F9DB
   eor #$FF
   inc a
@@ -16893,11 +17099,11 @@ loc_01F9DB:
   iny
   bra loc_01FA15
 loc_01FA09:
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
   bne loc_01FA15
   phy
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
   ply
 loc_01FA15:
   tya
@@ -16923,10 +17129,10 @@ Data_01FA37:
 Data_01FA3A:
   .byte $0E,$02,$02
 loc_01FA3D:
-  lda $14C8,x
+  lda SpriteStatus,x
   cmp #$08
   bne loc_01FA47
-  jsr Sub_01A7F0
+  jsr PlayerSpriteContact
 loc_01FA47:
   jsl f:Sub_038398
   rts
@@ -16943,13 +17149,14 @@ Data_01FA52:
 
 Data_01FA56:
   .byte $10,$F0
-loc_01FA58:
+
+SpriteMain_A7:
   jsr Sub_019F19
   ldy $157C,x
   lda Data_01FA4C,y
   sta $00
   ldy $15EA,x
-  lda $14
+  lda EffectFrame
   lsr a
   lsr a
   and #$03
@@ -16961,27 +17168,27 @@ loc_01FA58:
   eor $00
   sta $0303,y
   plx
-  lda $9D
+  lda FreezeSprites
   bne loc_01FAB3
   ldy $157C,x
   lda Data_01FA56,y
-  sta $B6,x
+  sta SpriteXSpeed,x
   jsr Sub_01ABD8
   jsr Sub_01ABE4
-  lda $AA,x
+  lda SpriteYSpeed,x
   cmp #$40
   bpl loc_01FA9A
   clc
   adc #$04
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01FA9A:
   jsr Sub_01FF98
   bcc loc_01FAA3
   lda #$F0
-  sta $AA,x
+  sta SpriteYSpeed,x
 loc_01FAA3:
-  jsr Sub_01A7F0
-  lda $D8,x
+  jsr PlayerSpriteContact
+  lda SpriteYLow,x
   cmp #$44
   bcc loc_01FAB3
   cmp #$50
@@ -16992,9 +17199,10 @@ loc_01FAB3:
 
 ; 01FAB4: no direct reference found
   .byte $FF,$01,$00,$80,$60,$A0,$40,$D0,$D8,$C0,$C8,$0C,$F4
-loc_01FAC1:
-  lda $C2,x
-  jsl f:Sub_0086DF
+
+SpriteMain_29:
+  lda SpriteState,x
+  jsl f:JumpThroughTable16
 
 JumpTable_01FAC7:
   .word .loword(loc_01CDB9)
@@ -17013,7 +17221,7 @@ Data_01FADD:
 Data_01FAE5:
   .byte $00,$01,$02,$00,$01,$02,$00,$01,$02,$00,$01,$02,$00,$01,$02,$01
 loc_01FAF5:
-  lda $9D
+  lda FreezeSprites
   ora $154C,x
   bne loc_01FB1A
   jsr Sub_01AD3C
@@ -17040,14 +17248,14 @@ loc_01FB1A:
   lda #$FF
   sta $1493
   lda #$0B
-  sta $1DFB
-  stz $14C8,x
+  sta MusicPort
+  stz SpriteStatus,x
 loc_01FB35:
   rts
 
 loc_01FB36:
   jsl f:Sub_07F7A0
-  lda $9D
+  lda FreezeSprites
   beq loc_01FB41
   jmp loc_01FC08
 loc_01FB41:
@@ -17055,45 +17263,45 @@ loc_01FB41:
   beq loc_01FB7B
   jsr Sub_01ABD8
   jsr Sub_01ABE4
-  lda $AA,x
+  lda SpriteYSpeed,x
   cmp #$40
   bpl loc_01FB56
-  inc $AA,x
-  inc $AA,x
+  inc SpriteYSpeed,x
+  inc SpriteYSpeed,x
 loc_01FB56:
-  lda $D8,x
+  lda SpriteYLow,x
   cmp #$58
   bcc loc_01FB6E
   cmp #$80
   bcs loc_01FB6E
   lda #$20
-  sta $1DFC
+  sta SoundPort3
   lda #$50
   sta $163E,x
   jsl f:Sub_03A6C8
 loc_01FB6E:
-  lda $E4,x
+  lda SpriteXLow,x
   sta $14B8
-  lda $D8,x
+  lda SpriteYLow,x
   sta $14BA
   jmp loc_01FC0E
 loc_01FB7B:
   jsr Sub_01ABD8
-  lda $13
+  lda FrameCounter
   and #$1F
   ora $1564,x
   bne loc_01FB99
   lda $157C,x
   pha
-  jsr Sub_01857C
+  jsr SpriteInit_21
   pla
   cmp $157C,x
   beq loc_01FB99
   lda #$10
   sta $15AC,x
 loc_01FB99:
-  stz $AA,x
-  stz $B6,x
+  stz SpriteYSpeed,x
+  stz SpriteXSpeed,x
   lda $36
   bpl loc_01FBA4
   clc
@@ -17113,7 +17321,7 @@ loc_01FBA4:
   bne loc_01FBD9
   lda $37
   bne loc_01FBC9
-  lda $E4,x
+  lda SpriteXLow,x
   cmp #$78
   bcc loc_01FBC5
   lda #$FF
@@ -17123,7 +17331,7 @@ loc_01FBC5:
   bra loc_01FBEE
 loc_01FBC9:
   ldy $01
-  lda $E4,x
+  lda SpriteXLow,x
   cmp #$78
   bcs loc_01FBD5
   lda #$01
@@ -17146,9 +17354,9 @@ loc_01FBEC:
   asl a
   asl a
 loc_01FBEE:
-  sta $B6,x
+  sta SpriteXSpeed,x
   inc $1570,x
-  lda $B6,x
+  lda SpriteXSpeed,x
   beq loc_01FBFA
   inc $1570,x
 loc_01FBFA:
@@ -17189,7 +17397,7 @@ loc_01FC2A:
   pla
   cmp #$28
   bne loc_01FC46
-  lda $9D
+  lda FreezeSprites
   bne loc_01FC46
   jsr Sub_01FDA7
 loc_01FC46:
@@ -17214,21 +17422,21 @@ loc_01FC61:
 
 
 Sub_01FC62:
-  lda $71
+  lda PlayerState
   cmp #$01
   bcs loc_01FC61
   lda $160E,x
   bne loc_01FC61
-  lda $E4,x
+  lda SpriteXLow,x
   cmp #$20
   bcc loc_01FC77
   cmp #$D8
   bcc loc_01FC84
 loc_01FC77:
   lda $14B8
-  sta $E4,x
+  sta SpriteXLow,x
   lda $14BA
-  sta $D8,x
+  sta SpriteYLow,x
   inc $160E,x
 loc_01FC84:
   lda $14B8
@@ -17268,26 +17476,26 @@ loc_01FC84:
   lda $72
   beq loc_01FD05
   lda #$28
-  sta $1DFC
+  sta SoundPort3
   jsl f:Sub_01AA3F
-  lda $E4,x
+  lda SpriteXLow,x
   pha
-  lda $D8,x
+  lda SpriteYLow,x
   pha
   lda $14B8
   sec
   sbc #$08
-  sta $E4,x
+  sta SpriteXLow,x
   lda $14BA
   sec
   sbc #$10
-  sta $D8,x
+  sta SpriteYLow,x
   stz $15A0,x
   jsl f:Sub_01ABA5
   pla
-  sta $D8,x
+  sta SpriteYLow,x
   pla
-  sta $E4,x
+  sta SpriteXLow,x
   lda $154C,x
   bne loc_01FD09
   lda #$18
@@ -17295,7 +17503,7 @@ loc_01FC84:
   rts
 
 loc_01FD05:
-  jsl f:Sub_00F5A7
+  jsl f:HurtPlayer
 loc_01FD09:
   rts
 
@@ -17303,17 +17511,17 @@ loc_01FD0A:
   ldy #$0A
 loc_01FD0C:
   sty $1695
-  lda $170B,y
+  lda ExtendedSpriteID,y
   cmp #$05
   bne loc_01FD4A
   lda $171F,y
   sec
-  sbc $1A
+  sbc Layer1X
   sta $04
   stz $0A
   lda $1715,y
   sec
-  sbc $1C
+  sbc Layer1Y
   sta $05
   stz $0B
   lda #$08
@@ -17322,11 +17530,11 @@ loc_01FD0C:
   jsl f:Sub_03B72B
   bcc loc_01FD4A
   lda #$01
-  sta $170B,y
+  sta ExtendedSpriteID,y
   lda #$0F
   sta $176F,y
   lda #$01
-  sta $1DF9
+  sta SoundPort0
   lda #$10
   sta $154C,x
 loc_01FD4A:
@@ -17337,18 +17545,18 @@ loc_01FD4A:
 
 
 Sub_01FD50:
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc #$08
   sta $14B4
-  lda $14E0,x
+  lda SpriteXHigh,x
   adc #$00
   sta $14B5
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc #$2F
   sta $14B6
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc #$00
   sta $14B7
   rep #$20
@@ -17388,7 +17596,7 @@ Data_01FDA5:
 Sub_01FDA7:
   ldy #$05
 loc_01FDA9:
-  lda $14C8,y
+  lda SpriteStatus,y
   beq loc_01FDB2
   dey
   bpl loc_01FDA9
@@ -17396,11 +17604,11 @@ loc_01FDA9:
 
 loc_01FDB2:
   lda #$20
-  sta $1DF9
+  sta SoundPort0
   lda #$08
-  sta $14C8,y
+  sta SpriteStatus,y
   lda #$A7
-  sta a:$009E,y
+  sta a:SpriteID,y
   phx
   tyx
   jsl f:Sub_07F7D2
@@ -17413,16 +17621,16 @@ loc_01FDB2:
   sec
   sbc #$08
   adc Data_01FDA5,x
-  sta a:$00E4,y
+  sta a:SpriteXLow,y
   lda #$00
-  sta $14E0,y
+  sta SpriteXHigh,y
   lda $14BA
   sec
   sbc #$18
-  sta a:$00D8,y
+  sta a:SpriteYLow,y
   lda #$00
   sbc #$00
-  sta $14D4,y
+  sta SpriteYHigh,y
   plx
   rts
 
@@ -17455,7 +17663,7 @@ Data_01FEB7:
   .byte $00,$02,$00,$37,$3B
 
 Sub_01FEBC:
-  ldy $C2,x
+  ldy SpriteState,x
   lda Data_01FEB7,y
   sta $0D
   sty $05
@@ -17554,7 +17762,7 @@ Data_01FF57:
 
 Sub_01FF5B:
   phx
-  ldy $C2,x
+  ldy SpriteState,x
   lda Data_01FEB7,y
   sta $0D
   ldy #$70
@@ -17566,7 +17774,7 @@ Sub_01FF5B:
   clc
   adc #$60
   sta $0301,y
-  lda $14
+  lda EffectFrame
   lsr a
   and #$03
   tax
@@ -17587,18 +17795,18 @@ Sub_01FF5B:
 
 
 Sub_01FF98:
-  lda $E4,x
+  lda SpriteXLow,x
   clc
   adc #$08
   sta $14B4
-  lda $14E0,x
+  lda SpriteXHigh,x
   adc #$00
   sta $14B5
-  lda $D8,x
+  lda SpriteYLow,x
   clc
   adc #$0F
   sta $14B6
-  lda $14D4,x
+  lda SpriteYHigh,x
   adc #$00
   sta $14B7
   phx
@@ -17607,8 +17815,8 @@ Sub_01FF98:
   rts
 
 ; 01FFBF: no direct reference found
-  .byte $00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF
+  .byte $00
+
+  .res 32,$FF  ; free space
 
   .res 32,$00  ; free space

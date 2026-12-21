@@ -4,7 +4,15 @@
 .include "common.inc"
 .segment "BANK0D"
 ; 0D8000: no direct reference found
-  .incbin "baserom.sfc",$68000,8352
+  .incbin "baserom.sfc",$68000,3600
+
+  .res 456,$00  ; free space
+; 0D8FD8: no direct reference found
+  .incbin "baserom.sfc",$68FD8,2288
+
+  .res 56,$FF  ; free space
+; 0D9900: no direct reference found
+  .incbin "baserom.sfc",$69900,1952
 
   .res 96,$FF  ; free space
 
@@ -20,11 +28,11 @@ Sub_0DA106:
   sep #$30
   lda $59
   tax
-  jsl f:Sub_00868F
+  jsl f:JumpThroughTable24
 
-JumpTable_0DA10F:
-  .faraddr loc_0DA512
-  .faraddr loc_0DA53D
+ExtObjectTable:
+  .faraddr ExtObject_00
+  .faraddr ExtObject_01
   .faraddr $000000
   .faraddr $000000
   .faraddr $000000
@@ -39,246 +47,246 @@ JumpTable_0DA10F:
   .faraddr $000000
   .faraddr $000000
   .faraddr $000000
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA64D
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DA57B
-  .faraddr loc_0DB2C9
-  .faraddr loc_0DA656
-  .faraddr loc_0DA656
-  .faraddr loc_0DA673
-  .faraddr loc_0DA673
-  .faraddr loc_0DA68E
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DEABF
-  .faraddr loc_0DA7C0
-  .faraddr loc_0DC259
-  .faraddr loc_0DC259
-  .faraddr loc_0DCE67
-  .faraddr loc_0DCE67
-  .faraddr loc_0DCE67
-  .faraddr loc_0DCE67
-  .faraddr loc_0DCE94
-  .faraddr loc_0DCE94
-  .faraddr loc_0DCE94
-  .faraddr loc_0DCE94
-  .faraddr loc_0DCEC0
-  .faraddr loc_0DCEDA
-  .faraddr loc_0DE95F
-  .faraddr loc_0DE95F
-  .faraddr loc_0DE95F
-  .faraddr loc_0DE95F
-  .faraddr loc_0DE95F
-  .faraddr loc_0DE95F
-  .faraddr loc_0DE95F
-  .faraddr loc_0DE95F
-  .faraddr loc_0DE971
-  .faraddr loc_0DDA57
-  .faraddr loc_0DE9AA
-  .faraddr loc_0DE9AA
-  .faraddr loc_0DE9AA
-  .faraddr loc_0DE9ED
-  .faraddr loc_0DE9ED
-  .faraddr loc_0DEA3E
-  .faraddr loc_0DEA3E
-  .faraddr loc_0DB570
-  .faraddr loc_0DB570
-  .faraddr loc_0DB570
-  .faraddr loc_0DB570
-  .faraddr loc_0DB570
-  .faraddr loc_0DB570
-  .faraddr loc_0DB570
-  .faraddr loc_0DB570
-  .faraddr loc_0DCEA6
-  .faraddr loc_0DE0AE
-  .faraddr loc_0DE0AE
-  .faraddr loc_0DE0AE
-  .faraddr loc_0DE0AE
-  .faraddr loc_0DDA68
-  .faraddr loc_0DDA68
-  .faraddr loc_0DDA68
-  .faraddr loc_0DDA68
-  .faraddr loc_0DDA68
-  .faraddr loc_0DDA68
-  .faraddr loc_0DDA68
-  .faraddr loc_0DDA80
-  .faraddr loc_0DDA80
-  .faraddr loc_0DDA80
-  .faraddr loc_0DDAA2
-  .faraddr loc_0DEB6A
-  .faraddr loc_0DEC68
-  .faraddr loc_0DA71A
-  .faraddr loc_0DA75F
-  .faraddr loc_0DC2E9
-  .faraddr loc_0DEC33
-  .faraddr loc_0DA7E6
-  .faraddr loc_0DB58A
-  .faraddr loc_0DB6E2
-  .faraddr loc_0DB6E2
-  .faraddr loc_0DEC8E
-  .faraddr loc_0DEC8E
-  .faraddr loc_0DEC8E
-  .faraddr loc_0DEC8E
-  .faraddr loc_0DB582
-  .faraddr loc_0DECC0
-  .faraddr loc_0DC31E
-  .faraddr loc_0DA80C
-  .faraddr loc_0DA80C
-  .faraddr loc_0DA845
-  .faraddr loc_0DA845
-  .faraddr loc_0DA87C
-  .faraddr loc_0DA87C
-  .faraddr loc_0DEC5C
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
-  .faraddr loc_0DA6D0
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_17
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_10
+  .faraddr ExtObject_41
+  .faraddr ExtObject_42
+  .faraddr ExtObject_42
+  .faraddr ExtObject_44
+  .faraddr ExtObject_44
+  .faraddr ExtObject_46
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_49
+  .faraddr ExtObject_4A
+  .faraddr ExtObject_4B
+  .faraddr ExtObject_4B
+  .faraddr ExtObject_4D
+  .faraddr ExtObject_4D
+  .faraddr ExtObject_4D
+  .faraddr ExtObject_4D
+  .faraddr ExtObject_51
+  .faraddr ExtObject_51
+  .faraddr ExtObject_51
+  .faraddr ExtObject_51
+  .faraddr ExtObject_55
+  .faraddr ExtObject_56
+  .faraddr ExtObject_57
+  .faraddr ExtObject_57
+  .faraddr ExtObject_57
+  .faraddr ExtObject_57
+  .faraddr ExtObject_57
+  .faraddr ExtObject_57
+  .faraddr ExtObject_57
+  .faraddr ExtObject_57
+  .faraddr ExtObject_5F
+  .faraddr ExtObject_60
+  .faraddr ExtObject_61
+  .faraddr ExtObject_61
+  .faraddr ExtObject_61
+  .faraddr ExtObject_64
+  .faraddr ExtObject_64
+  .faraddr ExtObject_66
+  .faraddr ExtObject_66
+  .faraddr ExtObject_68
+  .faraddr ExtObject_68
+  .faraddr ExtObject_68
+  .faraddr ExtObject_68
+  .faraddr ExtObject_68
+  .faraddr ExtObject_68
+  .faraddr ExtObject_68
+  .faraddr ExtObject_68
+  .faraddr ExtObject_70
+  .faraddr ExtObject_71
+  .faraddr ExtObject_71
+  .faraddr ExtObject_71
+  .faraddr ExtObject_71
+  .faraddr ExtObject_75
+  .faraddr ExtObject_75
+  .faraddr ExtObject_75
+  .faraddr ExtObject_75
+  .faraddr ExtObject_75
+  .faraddr ExtObject_75
+  .faraddr ExtObject_75
+  .faraddr ExtObject_7C
+  .faraddr ExtObject_7C
+  .faraddr ExtObject_7C
+  .faraddr ExtObject_7F
+  .faraddr ExtObject_80
+  .faraddr ExtObject_81
+  .faraddr ExtObject_82
+  .faraddr ExtObject_83
+  .faraddr ExtObject_84
+  .faraddr ExtObject_85
+  .faraddr ExtObject_86
+  .faraddr ExtObject_87
+  .faraddr ExtObject_88
+  .faraddr ExtObject_88
+  .faraddr ExtObject_8A
+  .faraddr ExtObject_8A
+  .faraddr ExtObject_8A
+  .faraddr ExtObject_8A
+  .faraddr ExtObject_8E
+  .faraddr ExtObject_8F
+  .faraddr ExtObject_90
+  .faraddr ExtObject_91
+  .faraddr ExtObject_91
+  .faraddr ExtObject_93
+  .faraddr ExtObject_93
+  .faraddr ExtObject_95
+  .faraddr ExtObject_95
+  .faraddr ExtObject_97
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
+  .faraddr ExtObject_47
 
 Sub_0DA40F:
   sep #$30
@@ -288,31 +296,32 @@ Sub_0DA40F:
 
 Sub_0DA415:
   sep #$30
-  lda $1931
-  jsl f:Sub_00868F
+  lda Tileset
+  jsl f:JumpThroughTable24
 
-JumpTable_0DA41E:
-  .faraddr loc_0DA44B
-  .faraddr loc_0DC190
-  .faraddr loc_0DCD90
-  .faraddr loc_0DD990
-  .faraddr loc_0DE890
-  .faraddr loc_0DE890
-  .faraddr loc_0DCD90
-  .faraddr loc_0DA44B
-  .faraddr loc_0DCD90
-  .faraddr loc_0DD990
-  .faraddr loc_0DD990
-  .faraddr loc_0DD990
-  .faraddr loc_0DA44B
-  .faraddr loc_0DE890
-  .faraddr loc_0DD990
-loc_0DA44B:
+TilesetObjectsTable:
+  .faraddr TilesetObjects_00
+  .faraddr TilesetObjects_01
+  .faraddr TilesetObjects_02
+  .faraddr TilesetObjects_03
+  .faraddr TilesetObjects_04
+  .faraddr TilesetObjects_04
+  .faraddr TilesetObjects_02
+  .faraddr TilesetObjects_00
+  .faraddr TilesetObjects_02
+  .faraddr TilesetObjects_03
+  .faraddr TilesetObjects_03
+  .faraddr TilesetObjects_03
+  .faraddr TilesetObjects_00
+  .faraddr TilesetObjects_04
+  .faraddr TilesetObjects_03
+
+TilesetObjects_00:
   sep #$30
   ldx $5A
   dex
   txa
-  jsl f:Sub_00868F
+  jsl f:JumpThroughTable24
 
 JumpTable_0DA455:
   .faraddr loc_0DA8C2
@@ -378,15 +387,16 @@ JumpTable_0DA455:
   .faraddr loc_0DB6C2
   .faraddr loc_0DB704
   .faraddr loc_0DB5B6
-loc_0DA512:
+
+ExtObject_00:
   ldy #$00
-  lda [$65],y
+  lda [Layer1Ptr],y
   sta $5A
   iny
   tya
   clc
-  adc $65
-  sta $65
+  adc Layer1Ptr
+  sta Layer1Ptr
   lda $66
   adc #$00
   sta $66
@@ -403,7 +413,8 @@ loc_0DA512:
   sta $1B93
   rts
 
-loc_0DA53D:
+
+ExtObject_01:
   lda $0A
   and #$1F
   sta $1928
@@ -416,7 +427,8 @@ Data_0DA548:
   .byte $48,$36,$37,$11,$12,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C,$29,$1D
   .byte $1F,$20,$21,$22,$23,$25,$26,$27,$28,$2A,$DE,$E0,$E2,$E4,$EC,$ED
   .byte $2C,$25,$2D
-loc_0DA57B:
+
+ExtObject_10:
   txa
   sec
   sbc #$10
@@ -426,12 +438,12 @@ loc_0DA57F:
   bcc loc_0DA5B1
   cpx #$1D
   bcs loc_0DA5B1
-  lda $13BF
+  lda LevelIndex
   lsr a
   lsr a
   lsr a
   tay
-  lda $13BF
+  lda LevelIndex
   and #$07
   tax
   lda $00
@@ -535,7 +547,8 @@ loc_0DA648:
 loc_0DA64C:
   rts
 
-loc_0DA64D:
+
+ExtObject_17:
   lda #$32
   jmp loc_0DA57F
 
@@ -544,7 +557,8 @@ Data_0DA652:
 
 Data_0DA654:
   .byte $DA,$DC
-loc_0DA656:
+
+ExtObject_42:
   ldy $57
   txa
   sec
@@ -561,7 +575,8 @@ loc_0DA656:
 
 Data_0DA671:
   .byte $B4,$B5
-loc_0DA673:
+
+ExtObject_44:
   ldy $57
   txa
   sec
@@ -576,9 +591,10 @@ loc_0DA673:
   jsr Sub_0DAA07
   rts
 
-loc_0DA68E:
-  ldx $13BF
-  lda $1EA2,x
+
+ExtObject_46:
+  ldx LevelIndex
+  lda LevelFlags,x
   and #$40
   bne loc_0DA6AF
   lda $13CE
@@ -620,7 +636,8 @@ Data_0DA6CC:
 
 Data_0DA6CE:
   .byte $20,$28
-loc_0DA6D0:
+
+ExtObject_47:
   ldy $57
   txa
   sec
@@ -640,7 +657,8 @@ Data_0DA6ED:
   .byte $25,$25,$25,$4B,$4D,$4E,$25,$25,$25,$25,$25,$54,$49,$49,$5F,$63
   .byte $25,$25,$25,$25,$57,$49,$49,$52,$4A,$5D,$25,$25,$5A,$49,$49,$50
   .byte $51,$4A,$60,$25,$5A,$49,$49,$49,$53,$4A,$4A,$4A,$63
-loc_0DA71A:
+
+ExtObject_82:
   ldy $57
   lda #$08
   sta $00
@@ -668,7 +686,8 @@ loc_0DA72D:
 Data_0DA747:
   .byte $25,$25,$4B,$4C,$25,$25,$25,$54,$49,$5F,$63,$25,$25,$57,$49,$52
   .byte $4A,$5D,$5A,$49,$49,$49,$4F,$60
-loc_0DA75F:
+
+ExtObject_83:
   ldy $57
   lda #$05
   sta $00
@@ -717,7 +736,8 @@ loc_0DA7AB:
 
 Data_0DA7B0:
   .byte $10,$11,$11,$12,$13,$0B,$0B,$15,$13,$0B,$0B,$15,$16,$17,$17,$18
-loc_0DA7C0:
+
+ExtObject_4A:
   ldy $57
   ldx #$00
   jsr Sub_0DA6B0
@@ -739,7 +759,8 @@ loc_0DA7CB:
 
 Data_0DA7E2:
   .byte $66,$67,$68,$69
-loc_0DA7E6:
+
+ExtObject_86:
   ldy $57
   ldx #$00
   jsr Sub_0DA6B0
@@ -763,7 +784,8 @@ Data_0DA808:
 
 Data_0DA80A:
   .byte $E2,$E4
-loc_0DA80C:
+
+ExtObject_91:
   ldy $57
   txa
   sec
@@ -806,7 +828,8 @@ Data_0DA841:
 
 Data_0DA843:
   .byte $E6,$E0
-loc_0DA845:
+
+ExtObject_93:
   ldy $57
   txa
   sec
@@ -836,7 +859,8 @@ Data_0DA878:
 
 Data_0DA87A:
   .byte $F1,$F2
-loc_0DA87C:
+
+ExtObject_95:
   ldy $57
   txa
   sec
@@ -1255,7 +1279,7 @@ loc_0DAB41:
   sbc #$0A
   jmp loc_0DAB41
 loc_0DAB4B:
-  jsl f:Sub_00868F
+  jsl f:JumpThroughTable24
 
 JumpTable_0DAB4F:
   .faraddr loc_0DAB6D
@@ -2286,13 +2310,14 @@ loc_0DB2BA:
 loc_0DB2C8:
   rts
 
-loc_0DB2C9:
-  lda $13BF
+
+ExtObject_41:
+  lda LevelIndex
   lsr a
   lsr a
   lsr a
   tay
-  lda $13BF
+  lda LevelIndex
   and #$07
   tax
   lda $1F2F,y
@@ -2683,7 +2708,8 @@ loc_0DB55A:
 
 Data_0DB568:
   .byte $91,$92,$96,$97,$9A,$9B,$9F,$A0
-loc_0DB570:
+
+ExtObject_68:
   ldy $57
   lda $59
   sec
@@ -2694,7 +2720,8 @@ loc_0DB570:
   sta [$6B],y
   rts
 
-loc_0DB582:
+
+ExtObject_8E:
   ldx #$01
 loc_0DB584:
   bne loc_0DB58C
@@ -2704,7 +2731,8 @@ Data_0DB586:
 
 Data_0DB588:
   .byte $6A,$6B
-loc_0DB58A:
+
+ExtObject_87:
   ldx #$00
 loc_0DB58C:
   ldy $57
@@ -2879,7 +2907,8 @@ loc_0DB6D1:
 
 Data_0DB6E0:
   .byte $C1,$C2
-loc_0DB6E2:
+
+ExtObject_88:
   ldy $57
   lda $59
   sec
@@ -3470,14 +3499,60 @@ loc_0DBB5A:
 loc_0DBB64:
   ldx #$0E
   jmp loc_0DA8C2
-; 0DBB69: no direct reference found
-  .incbin "baserom.sfc",$6BB69,1575
-loc_0DC190:
+
+  .res 151,$FF  ; free space
+; 0DBC00: no direct reference found
+  .byte $F4,$09,$F7,$09,$F5,$09,$FC,$09,$F5,$49,$FC,$09,$F5,$09,$FD,$09
+  .byte $F5,$49,$FD,$09,$F6,$09,$F8,$09,$F7,$09,$F7,$89,$FE,$49,$FF,$89
+  .byte $FE,$89,$FF,$09,$FF,$89,$FE,$49,$FE,$09,$FF,$09,$F8,$09,$F8,$89
+  .byte $F7,$09,$F9,$09,$FE,$09,$FA,$09,$FF,$49,$FA,$09,$FE,$09,$FA,$49
+  .byte $FE,$C9,$FA,$09,$F8,$09,$FB,$09,$F4,$29,$F7,$29,$F5,$29,$FC,$29
+  .byte $F5,$69,$FC,$29,$F5,$29,$FD,$29,$F7,$29,$F7,$A9,$FE,$69,$FF,$A9
+  .byte $FE,$A9,$FF,$29,$FF,$A9,$FE,$69,$F7,$29,$F9,$29,$FE,$29,$FA,$29
+  .byte $FF,$69,$FA,$29,$FE,$29,$FA,$69,$C8,$29,$CA,$29,$C7,$29,$C9,$29
+  .byte $71,$09,$73,$09,$FA,$08,$FA,$08,$FA,$08,$FA,$08,$FA,$08,$FA,$08
+  .byte $FA,$08,$FA,$08,$70,$29,$72,$29,$D3,$99,$D3,$19,$D4,$99,$D4,$19
+  .byte $B1,$81,$A1,$81,$B2,$81,$A2,$81,$B3,$81,$A3,$81,$B4,$81,$A4,$81
+  .byte $F8,$00,$F8,$00,$AC,$01,$BC,$01,$AB,$41,$BB,$41,$F8,$00,$F8,$00
+  .byte $F8,$00,$F8,$00,$AB,$01,$BB,$01,$AF,$01,$BF,$01,$F8,$00,$F8,$00
+  .byte $A1,$01,$B1,$01,$A2,$01,$B2,$01,$A3,$01,$B3,$01,$A4,$01,$B4,$01
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$8A,$1D,$8A,$1D,$F8,$1C,$F8,$1C
+  .byte $F8,$1C,$F8,$1C,$8A,$5D,$8A,$5D,$8B,$1D,$F8,$1C,$8B,$1D,$F8,$1C
+  .byte $F8,$1C,$8B,$9D,$F8,$1C,$8B,$9D,$A5,$0D,$B5,$0D,$A6,$0D,$B6,$0D
+  .byte $A7,$0D,$B7,$0D,$A8,$0D,$B8,$0D,$A9,$0D,$B9,$0D,$AA,$0D,$BA,$0D
+  .byte $A0,$0D,$9A,$0D,$F3,$0D,$9B,$0D,$EB,$0D,$ED,$0D,$EC,$0D,$DD,$0D
+  .byte $EC,$4D,$DD,$4D,$EB,$4D,$ED,$4D,$DD,$4D,$DD,$4D,$DD,$0D,$EF,$0D
+  .byte $DD,$4D,$EF,$4D,$DD,$0D,$DD,$0D,$DD,$4D,$EE,$0D,$DD,$0D,$EE,$4D
+  .byte $7E,$0D,$7E,$0D,$21,$0C,$21,$0C,$22,$0C,$22,$0C,$7F,$0D,$7F,$0D
+
+  .res 776,$00  ; free space
+; 0DC068: no direct reference found
+  .byte $46,$10,$46,$90,$46,$50,$46,$D0,$4A,$10,$4A,$90,$4A,$50,$4A,$D0
+  .byte $C3,$15,$D3,$19,$C4,$15,$D4,$19
+
+  .res 56,$00  ; free space
+; 0DC0B8: no direct reference found
+  .byte $C5,$01,$D5,$01,$C6,$01,$D6,$01,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$FA,$19,$FD,$19,$FB,$19,$FE,$19
+  .byte $FC,$19,$FF,$19,$FC,$19,$FF,$19,$FB,$59,$FE,$59,$FA,$59,$FD,$59
+  .byte $85,$19,$96,$19,$87,$19,$97,$19,$96,$99,$85,$99,$97,$99,$87,$99
+  .byte $88,$19,$98,$19,$89,$19,$99,$19,$89,$59,$99,$59,$88,$59,$98,$59
+  .byte $F4,$09,$F7,$09,$F5,$09,$FC,$09,$F5,$49,$FC,$09,$F5,$09,$FD,$09
+  .byte $F5,$49,$FD,$09,$F6,$09,$F8,$09,$F7,$09,$F7,$89,$FE,$49,$FF,$89
+  .byte $FE,$89,$FF,$09,$FF,$89,$FE,$49,$FE,$09,$FF,$09,$F8,$09,$F8,$89
+  .byte $F7,$09,$F9,$09,$FE,$09,$FA,$09,$FF,$49,$FA,$09,$FE,$09,$FA,$49
+  .byte $FE,$C9,$FA,$09,$F8,$09,$FB,$09,$AD,$01,$BD,$01,$8D,$01,$9D,$01
+  .byte $8E,$01,$9E,$01,$8F,$01,$9F,$01,$8C,$01,$9C,$01,$8D,$01,$9D,$01
+  .byte $8E,$01,$9E,$01,$AE,$01,$BE,$01,$26,$14,$36,$14,$26,$54,$36,$54
+  .byte $26,$18,$36,$18,$26,$58,$36,$58,$26,$1C,$36,$1C,$26,$5C,$36,$5C
+  .byte $27,$1C,$37,$1C,$27,$5C,$37,$5C
+
+TilesetObjects_01:
   sep #$30
   ldx $5A
   dex
   txa
-  jsl f:Sub_00868F
+  jsl f:JumpThroughTable24
 
 JumpTable_0DC19A:
   .faraddr loc_0DA8C2
@@ -3546,7 +3621,8 @@ JumpTable_0DC19A:
 
 Data_0DC257:
   .byte $07,$08
-loc_0DC259:
+
+ExtObject_4B:
   ldy $57
   lda $59
   sec
@@ -3567,7 +3643,8 @@ Data_0DC26B:
   .byte $81,$25,$76,$77,$78,$82,$82,$82,$82,$7C,$25,$79,$7A,$7B,$83,$84
   .byte $84,$85,$80,$25,$73,$74,$75,$83,$84,$84,$85,$7C,$25,$76,$77,$78
   .byte $83,$84,$84,$85,$7E,$25,$79,$7A,$7B,$83,$84,$84,$85,$80
-loc_0DC2E9:
+
+ExtObject_84:
   ldy $57
   ldx #$00
 loc_0DC2ED:
@@ -3596,7 +3673,8 @@ loc_0DC2FE:
 
 Data_0DC318:
   .byte $98,$99,$9A,$9B,$9C,$9C
-loc_0DC31E:
+
+ExtObject_90:
   ldy $57
   ldx #$00
   lda #$01
@@ -3620,7 +3698,7 @@ loc_0DC341:
   lda $59
   and #$02
   lsr a
-  jsl f:Sub_00868F
+  jsl f:JumpThroughTable24
 
 JumpTable_0DC34A:
   .faraddr loc_0DC358
@@ -4012,14 +4090,63 @@ loc_0DC606:
   sta [$6B],y
   rts
 
-; 0DC620: no direct reference found
-  .incbin "baserom.sfc",$6C620,1904
-loc_0DCD90:
+
+  .res 480,$FF  ; free space
+; 0DC800: no direct reference found
+  .byte $C5,$09,$C5,$09,$85,$09,$C6,$89,$C6,$09,$85,$89,$85,$09,$C6,$89
+  .byte $C6,$09,$85,$89,$C5,$49,$C5,$49,$C1,$1D,$D1,$1D,$C2,$1D,$F8,$1C
+  .byte $C2,$5D,$F8,$1C,$C1,$5D,$D1,$5D,$D1,$9D,$C1,$9D,$F8,$1C,$C2,$9D
+  .byte $F8,$1C,$C2,$DD,$D1,$DD,$C1,$DD,$F8,$1C,$DC,$1D,$CD,$1D,$DD,$1D
+  .byte $CE,$1D,$F8,$1C,$CF,$1D,$F8,$1C,$E0,$1D,$F0,$1D,$F8,$1C,$F8,$1C
+  .byte $F8,$1C,$F8,$1C,$E0,$5D,$F0,$5D,$CF,$5D,$F8,$1C,$CE,$5D,$F8,$1C
+  .byte $CD,$5D,$DD,$5D,$F8,$1C,$DC,$5D,$DC,$9D,$F8,$1C,$DD,$9D,$CD,$9D
+  .byte $F8,$1C,$CE,$9D,$F8,$1C,$CF,$9D,$F0,$9D,$E0,$9D,$F8,$1C,$F8,$1C
+  .byte $F8,$1C,$F8,$1C,$F0,$DD,$E0,$DD,$F8,$1C,$CF,$DD,$F8,$1C,$CE,$DD
+  .byte $DD,$DD,$CD,$DD,$DC,$DD,$F8,$1C,$F8,$1C,$CC,$1D,$CC,$1D,$F8,$1C
+  .byte $CC,$5D,$F8,$1C,$F8,$1C,$CC,$5D,$F8,$1C,$F8,$1C,$E1,$1D,$F1,$1D
+  .byte $E1,$5D,$F1,$5D,$F8,$1C,$F8,$1C,$E1,$1D,$F1,$1D,$F8,$1C,$F8,$1C
+  .byte $F8,$1C,$F8,$1C,$E1,$5D,$F1,$5D,$F8,$1C,$F2,$1D,$F8,$1C,$F3,$1D
+  .byte $F2,$1D,$F8,$1C,$F3,$1D,$F8,$1C,$F3,$5D,$F8,$1C,$F2,$5D,$F8,$1C
+  .byte $F8,$1C,$F3,$5D,$F8,$1C,$F2,$5D,$DE,$1D,$DE,$1D,$F8,$1C,$F8,$1C
+  .byte $F8,$1C,$F8,$1C,$DE,$5D,$DE,$5D,$DF,$1D,$F8,$1C,$DF,$1D,$F8,$1C
+  .byte $F8,$1C,$DF,$9D,$F8,$1C,$DF,$9D,$F8,$1C,$7C,$1C,$7C,$1C,$F8,$1C
+  .byte $7D,$08,$F8,$1C,$F8,$1C,$7D,$08,$F8,$1C,$4C,$1C,$F8,$1C,$4D,$1C
+  .byte $4D,$DC,$F8,$1C,$4C,$DC,$F8,$1C,$F8,$1C,$F8,$1C,$4C,$1C,$4D,$DC
+  .byte $4D,$1C,$4C,$DC,$F8,$1C,$F8,$1C,$C3,$35,$D3,$35,$C4,$35,$D4,$35
+  .byte $C4,$75,$D4,$75,$C3,$75,$D3,$75,$C3,$2D,$D3,$2D,$C4,$2D,$D4,$2D
+  .byte $C4,$6D,$D4,$6D,$C3,$6D,$D3,$6D,$C3,$39,$D3,$39,$C4,$39,$D4,$39
+  .byte $C4,$79,$D4,$79,$C3,$79,$D3,$79,$C3,$3D,$D3,$3D,$C4,$3D,$D4,$3D
+  .byte $C4,$7D,$D4,$7D,$C3,$7D,$D3,$7D,$C5,$09,$C5,$09,$C5,$49,$C5,$49
+  .byte $F8,$08,$53,$09,$F8,$08,$55,$09
+
+  .res 736,$00  ; free space
+; 0DCC68: no direct reference found
+  .byte $80,$15,$91,$15,$D6,$15,$D6,$95,$D6,$15,$D6,$95,$D6,$15,$D6,$95
+  .byte $D6,$15,$D6,$95,$80,$55,$91,$55,$D5,$15,$C7,$15,$D6,$15,$D6,$95
+  .byte $D6,$15,$D6,$95,$D5,$55,$C7,$55,$4E,$08,$F8,$1C,$4E,$08,$F8,$1C
+  .byte $4E,$48,$F8,$1C,$4E,$48,$F8,$1C,$56,$09,$58,$09,$57,$09,$5A,$09
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $F4,$19,$F6,$19,$F5,$19,$F7,$19,$F8,$19,$F8,$19,$F9,$19,$F9,$19
+  .byte $F6,$99,$F4,$99,$F7,$99,$F5,$99,$FA,$19,$FD,$19,$FB,$19,$FE,$19
+  .byte $FC,$19,$FF,$19,$FC,$19,$FF,$19,$FB,$59,$FE,$59,$FA,$59,$FD,$59
+  .byte $CA,$19,$DA,$19,$CB,$19,$DB,$19,$CB,$19,$DB,$19,$CB,$19,$DB,$19
+  .byte $CB,$19,$DB,$19,$CA,$59,$DA,$59,$C8,$19,$D8,$19,$C9,$19,$D9,$19
+  .byte $D8,$19,$D8,$19,$D9,$19,$D9,$19,$D8,$19,$C8,$99,$D9,$19,$C9,$99
+  .byte $E2,$11,$D7,$11,$E3,$11,$F9,$1C,$E4,$11,$F9,$1C,$E5,$11,$EA,$11
+  .byte $D7,$11,$D7,$11,$E6,$11,$E7,$11,$E6,$51,$E7,$51,$EA,$11,$EA,$11
+  .byte $E9,$11,$E9,$91,$F9,$1C,$F9,$1C,$F9,$1C,$F9,$1C,$EA,$11,$E8,$11
+  .byte $D7,$11,$D7,$11,$F9,$1C,$F9,$1C,$F9,$1C,$F9,$1C,$E8,$91,$EA,$11
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$20,$14,$20,$14,$21,$14,$21,$14
+  .byte $22,$14,$22,$14,$23,$14,$23,$14,$26,$14,$36,$14,$26,$54,$36,$54
+  .byte $26,$18,$36,$18,$26,$58,$36,$58,$26,$1C,$36,$1C,$26,$5C,$36,$5C
+  .byte $27,$1C,$37,$1C,$27,$5C,$37,$5C
+
+TilesetObjects_02:
   sep #$30
   ldx $5A
   dex
   txa
-  jsl f:Sub_00868F
+  jsl f:JumpThroughTable24
 
 JumpTable_0DCD9A:
   .faraddr loc_0DA8C2
@@ -4088,7 +4215,8 @@ JumpTable_0DCD9A:
 
 Data_0DCE57:
   .byte $7A,$7B,$7C,$25,$7E,$7F,$25,$7D,$82,$25,$80,$81,$25,$83,$84,$85
-loc_0DCE67:
+
+ExtObject_4D:
   ldy $57
   lda $59
   sec
@@ -4115,7 +4243,8 @@ loc_0DCE74:
 
 Data_0DCE90:
   .byte $76,$77,$78,$79
-loc_0DCE94:
+
+ExtObject_51:
   ldy $57
   lda $59
   sec
@@ -4126,7 +4255,8 @@ loc_0DCE94:
   sta [$6B],y
   rts
 
-loc_0DCEA6:
+
+ExtObject_70:
   ldy $57
   lda $59
   sec
@@ -4143,7 +4273,8 @@ loc_0DCEA6:
 
 Data_0DCEBE:
   .byte $96,$97
-loc_0DCEC0:
+
+ExtObject_55:
   ldy $57
   lda $59
   ldx #$00
@@ -4160,7 +4291,8 @@ loc_0DCEC6:
 
 Data_0DCED8:
   .byte $98,$99
-loc_0DCEDA:
+
+ExtObject_56:
   ldy $57
   lda $59
   ldx #$00
@@ -4244,7 +4376,7 @@ loc_0DCF53:
   lda $59
   and #$0F
   tax
-  jsl f:Sub_00868F
+  jsl f:JumpThroughTable24
 
 JumpTable_0DCF5C:
   .faraddr loc_0DCF6E
@@ -4429,7 +4561,7 @@ loc_0DD070:
   lsr a
   lsr a
   lsr a
-  jsl f:Sub_00868F
+  jsl f:JumpThroughTable24
 
 JumpTable_0DD07A:
   .faraddr loc_0DD080
@@ -4730,14 +4862,43 @@ loc_0DD267:
   bne loc_0DD25D
   rts
 
-; 0DD282: no direct reference found
-  .incbin "baserom.sfc",$6D282,1806
-loc_0DD990:
+
+  .res 382,$FF  ; free space
+; 0DD400: no direct reference found
+  .byte $F0,$B5,$F0,$35,$F1,$B5,$F1,$35,$F1,$B5,$F1,$35,$F1,$B5,$F1,$35
+  .byte $F1,$B5,$F1,$35,$F2,$B5,$F2,$35,$CF,$3D,$F8,$1C,$CF,$3D,$F8,$1C
+  .byte $CB,$35,$D7,$35,$CC,$35,$D8,$35,$CD,$35,$D9,$35,$CC,$35,$D8,$35
+  .byte $CD,$35,$D9,$35,$CE,$35,$DA,$35,$D7,$B5,$CB,$B5,$D8,$B5,$CC,$B5
+  .byte $D9,$B5,$CD,$B5,$D8,$B5,$CC,$B5,$D9,$B5,$CD,$B5,$DA,$B5,$CE,$B5
+  .byte $E3,$B5,$E3,$35,$F1,$B5,$F1,$35,$F1,$B5,$F1,$35,$E3,$B5,$E3,$35
+  .byte $F0,$B5,$F0,$35,$E3,$B5,$E3,$35,$E3,$B5,$E3,$35,$F2,$B5,$F2,$35
+  .byte $E6,$39,$E8,$39,$D2,$B5,$C2,$B5,$D1,$B5,$C1,$B5,$D2,$B5,$C2,$B5
+  .byte $D1,$B5,$C1,$B5,$E7,$39,$E9,$39,$E8,$B9,$E6,$B9,$C2,$35,$D2,$35
+  .byte $C1,$35,$D1,$35,$C2,$35,$D2,$35,$C1,$35,$D1,$35,$E9,$B9,$E7,$B9
+
+  .res 1048,$00  ; free space
+; 0DD8B8: no direct reference found
+  .byte $F4,$11,$F6,$11,$F5,$11,$F7,$11,$F8,$11,$F8,$11,$F9,$11,$F9,$11
+  .byte $F6,$91,$F4,$91,$F7,$91,$F5,$91,$FA,$11,$FD,$11,$FB,$11,$FE,$11
+  .byte $FC,$11,$FF,$11,$FC,$11,$FF,$11,$FB,$51,$FE,$51,$FA,$51,$FD,$51
+  .byte $4A,$2C,$FB,$2C,$4B,$2C,$FB,$2C,$4A,$2C,$FB,$2C,$48,$2C,$49,$2C
+  .byte $FB,$2C,$FB,$2C,$49,$2C,$49,$2C,$C7,$29,$DB,$39,$C8,$29,$DC,$39
+  .byte $C7,$29,$DC,$39,$C8,$29,$DC,$39,$C7,$29,$DC,$39,$C8,$29,$DF,$39
+  .byte $DE,$09,$B0,$09,$C8,$09,$CA,$09,$C7,$09,$B0,$09,$C8,$09,$CA,$09
+  .byte $C8,$09,$CA,$09,$C8,$09,$CA,$09,$F0,$B5,$F0,$35,$F1,$B5,$F1,$35
+  .byte $F1,$B5,$F1,$35,$F1,$B5,$F1,$35,$F1,$B5,$F1,$35,$F2,$B5,$F2,$35
+  .byte $92,$89,$94,$89,$93,$89,$95,$89,$E0,$11,$E3,$11,$E1,$11,$C3,$11
+  .byte $FA,$1C,$C4,$11,$E2,$11,$FA,$1C,$FA,$1C,$E2,$D1,$D3,$11,$FA,$1C
+  .byte $D4,$11,$FA,$1C,$FA,$1C,$E2,$91,$26,$14,$36,$14,$26,$54,$36,$54
+  .byte $26,$18,$36,$18,$26,$58,$36,$58,$26,$1C,$36,$1C,$26,$5C,$36,$5C
+  .byte $27,$1C,$37,$1C,$27,$5C,$37,$5C
+
+TilesetObjects_03:
   sep #$30
   ldx $5A
   dex
   txa
-  jsl f:Sub_00868F
+  jsl f:JumpThroughTable24
 
 JumpTable_0DD99A:
   .faraddr loc_0DA8C2
@@ -4803,7 +4964,8 @@ JumpTable_0DD99A:
   .faraddr loc_0DDCEA
   .faraddr loc_0DDD2E
   .faraddr loc_0DDD5C
-loc_0DDA57:
+
+ExtObject_60:
   ldy $57
   jsr Sub_0DAA07
   lda #$FE
@@ -4813,7 +4975,8 @@ loc_0DDA57:
 
 Data_0DDA61:
   .byte $7D,$7E,$7F,$80,$81,$82,$83
-loc_0DDA68:
+
+ExtObject_75:
   ldy $57
   lda $59
   sec
@@ -4830,7 +4993,8 @@ Data_0DDA7A:
 
 Data_0DDA7D:
   .byte $84,$85,$86
-loc_0DDA80:
+
+ExtObject_7C:
   ldy $57
   lda $59
   sec
@@ -4848,7 +5012,8 @@ loc_0DDA80:
 
 Data_0DDA9E:
   .byte $66,$67,$68,$69
-loc_0DDAA2:
+
+ExtObject_7F:
   ldy $57
   ldx #$00
   jsr Sub_0DA6B0
@@ -4899,7 +5064,7 @@ loc_0DDAE8:
 loc_0DDAF2:
   lda $59
   and #$03
-  jsl f:Sub_00868F
+  jsl f:JumpThroughTable24
 
 JumpTable_0DDAFA:
   .faraddr loc_0DDB06
@@ -5285,7 +5450,7 @@ loc_0DDD87:
   lsr a
   lsr a
   and #$01
-  jsl f:Sub_00868F
+  jsl f:JumpThroughTable24
 
 JumpTable_0DDD93:
   .faraddr loc_0DDD99
@@ -5669,7 +5834,8 @@ Data_0DE05E:
 
 Data_0DE0AA:
   .byte $00,$13,$26,$39
-loc_0DE0AE:
+
+ExtObject_71:
   ldy $57
   lda $59
   sec
@@ -5781,14 +5947,17 @@ loc_0DE182:
 loc_0DE185:
   rts
 
-; 0DE186: no direct reference found
-  .incbin "baserom.sfc",$6E186,1802
-loc_0DE890:
+
+  .res 378,$FF  ; free space
+; 0DE300: no direct reference found
+  .incbin "baserom.sfc",$6E300,1424
+
+TilesetObjects_04:
   sep #$30
   ldx $5A
   dex
   txa
-  jsl f:Sub_00868F
+  jsl f:JumpThroughTable24
 
 JumpTable_0DE89A:
   .faraddr loc_0DA8C2
@@ -5857,7 +6026,8 @@ JumpTable_0DE89A:
 
 Data_0DE957:
   .byte $73,$74,$75,$76,$93,$94,$95,$96
-loc_0DE95F:
+
+ExtObject_57:
   ldy $57
   lda $59
   sec
@@ -5868,7 +6038,8 @@ loc_0DE95F:
   sta [$6B],y
   rts
 
-loc_0DE971:
+
+ExtObject_5F:
   lda #$03
   sta $00
   ldy #$00
@@ -5891,7 +6062,8 @@ loc_0DE977:
 Data_0DE98F:
   .byte $97,$98,$99,$9A,$9B,$9C,$9D,$9E,$9F,$86,$87,$25,$25,$86,$87,$25
   .byte $25,$86,$25,$84,$85,$84,$85,$25,$85,$25,$25
-loc_0DE9AA:
+
+ExtObject_61:
   ldy $57
   lda $59
   sec
@@ -5925,7 +6097,8 @@ loc_0DE9C3:
 
 Data_0DE9E1:
   .byte $8C,$8D,$25,$8E,$90,$91,$8F,$25,$FC,$FD,$FE,$FF
-loc_0DE9ED:
+
+ExtObject_64:
   lda $59
   sec
   sbc #$64
@@ -5957,7 +6130,8 @@ loc_0DEA00:
 Data_0DEA1E:
   .byte $25,$25,$7A,$7B,$25,$7C,$7D,$25,$7C,$7D,$25,$25,$7D,$25,$25,$25
   .byte $7E,$7F,$25,$25,$25,$80,$81,$25,$25,$25,$80,$81,$25,$25,$25,$80
-loc_0DEA3E:
+
+ExtObject_66:
   ldy $57
   lda $59
   sec
@@ -5993,7 +6167,8 @@ Data_0DEA71:
   .byte $A4,$A7,$A8,$A4,$A5,$A5,$A5,$A5,$A5,$A4,$B4,$B4,$B4,$B4,$B4,$A4
   .byte $AC,$B2,$AD,$B4,$B4,$A4,$B0,$B3,$B1,$B4,$B4,$A4,$C1,$C2,$C6,$B4
   .byte $B4,$A4,$C1,$C2,$C6,$A5,$A5,$A4,$C1,$C2,$C6,$A7,$A8,$A4
-loc_0DEABF:
+
+ExtObject_49:
   ldy $57
   ldx #$00
 loc_0DEAC3:
@@ -6022,7 +6197,8 @@ Data_0DEADE:
   .byte $B2,$AD,$BF,$AC,$A4,$A7,$AE,$AF,$C0,$AE,$B3,$AF,$AB,$AE,$A4,$BF
   .byte $B0,$B1,$A6,$C1,$C2,$C3,$A6,$B0,$A4,$A5,$A5,$A5,$A5,$C1,$C2,$C3
   .byte $C4,$C4,$A4,$B4,$B4,$B4,$B4,$C1,$C2,$C3,$C5,$C5
-loc_0DEB6A:
+
+ExtObject_80:
   ldy $57
   ldx #$00
 loc_0DEB6E:
@@ -6056,7 +6232,8 @@ Data_0DEB93:
   .byte $25,$25,$DE,$DD,$25,$25,$DD,$25,$25,$DD,$25,$CB,$CC,$25,$25,$25
   .byte $25,$DF,$E0,$E1,$25,$25,$DD,$25,$25,$DD,$25,$E2,$E3,$E4,$25,$25
   .byte $E5,$E5,$E6,$DD,$E5,$E5,$DD,$E5,$E5,$DD,$E5,$E7,$E8,$E9,$E5,$E5
-loc_0DEC33:
+
+ExtObject_85:
   ldy $57
   ldx #$00
 loc_0DEC37:
@@ -6078,7 +6255,8 @@ loc_0DEC3B:
   bne loc_0DEC37
   rts
 
-loc_0DEC5C:
+
+ExtObject_97:
   ldy $57
   jsr Sub_0DAA07
   lda #$10
@@ -6088,7 +6266,8 @@ loc_0DEC5C:
 
 Data_0DEC66:
   .byte $C9,$CA
-loc_0DEC68:
+
+ExtObject_81:
   ldy $57
   ldx #$00
 loc_0DEC6C:
@@ -6104,7 +6283,8 @@ loc_0DEC6C:
 
 Data_0DEC7E:
   .byte $EC,$ED,$EE,$EF,$F0,$F1,$F2,$F3,$F4,$F5,$F6,$F7,$F8,$F9,$FA,$FB
-loc_0DEC8E:
+
+ExtObject_8A:
   ldy $57
   lda $59
   sec
@@ -6135,7 +6315,8 @@ loc_0DECA9:
 loc_0DECBF:
   rts
 
-loc_0DECC0:
+
+ExtObject_8F:
   ldx #$08
   jmp loc_0DE9F5
 
@@ -6716,7 +6897,9 @@ loc_0DF07A:
   bpl loc_0DF07A
   rts
 
-; 0DF089: no direct reference found
-  .incbin "baserom.sfc",$6F089,3169
+
+  .res 631,$FF  ; free space
+; 0DF300: no direct reference found
+  .incbin "baserom.sfc",$6F300,2538
 
   .res 790,$FF  ; free space

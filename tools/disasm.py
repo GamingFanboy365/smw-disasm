@@ -28,10 +28,35 @@ class Source:
         s.v = v; s.rom = load(v); s.t = Trace(s.rom); s.assets = assets.find(s.rom)
         s.alt = load(TREES[v]) if TREES[v] and have(TREES[v]) else None
         s.eq = equates(); s.lab = {}; s.note = {}
-        if ref: code, data, s.diff = pair(ref.t, s.t); mp = {**data, **code}
-        else: mp = None
+        mp = None
+        if ref: code, data, s.diff = pair(ref.live, s.t); mp = {**data, **code}
+        s.live = s.t; live = set(s.t.owner); s.dead = {}
+        # decode code that nothing reaches, starting from the list in config/dead_code.txt
+        for ln in cfg('dead_code.txt'):
+            p = ln.split(None, 2); u = int(p[0], 16); a = u
+            if ref:
+                q = u - 1; t = ref.live     # anchor: last live instruction before it
+                while q not in t.owner and u - q < 64: q -= 1
+                q = t.owner.get(q); a = None
+                if q in code: 
+                    c = code[q] + u - q
+                    if s.rom[pc(c):pc(c)+4] == ref.rom[pc(u):pc(u)+4]: a = c
+            if a: s.dead[a] = (p[1], p[2] if len(p) > 2 else '')
+        s.t = Trace(s.rom, extra=[(a, 1, 1) for a in s.dead])
+        s.deadbytes = set(s.t.owner) - live
+        for a, (n, c) in s.dead.items():
+            if a in live: s.lab[a] = n.replace('Dead_', 'Debug_'); s.note[a] = 'Reachable in this version, unlike the retail releases.'
+            else: s.lab[a] = n; s.note[a] = ('UNREACHABLE. ' + c).strip()
+        for ln in cfg('tables.txt'):
+            a, pre = ln.split()[:2]; a = int(a, 16); a = a if mp is None else mp.get(a)
+            T = s.t.tables.get(a)
+            if not T: continue
+            s.lab[a] = pre + 'Table'
+            for i in range(T['n']):
+                g = s.t.tent(a, T, i)
+                if g in s.t.ins: s.lab.setdefault(g, f'{pre}_{i:02X}')
         for a, (n, c) in names().items():
-            b = a if mp is None else mp.get(a)
+            b = a if mp is None else mp.get(a, a if a >= 0x05e000 and a < 0x060000 else None)
             if b is not None: s.lab[b] = n; s.note[b] = c
         s.layout()
 
@@ -61,6 +86,12 @@ class Source:
         s.refs = set()
         for o in refs:
             if s.kind[o] in (0,): s.refs.add(o); s.lab.setdefault(snes(o), f'Data_{snes(o):06X}')
+        import re
+        for m in re.finditer(rb'\xff{16,}|\x00{48,}', rom):
+            for i in range(m.start(), m.end()):
+                if s.kind[i] == 0: s.kind[i] = 3
+        for o in s.refs: 
+            while o < 0x80000 and s.kind[o] == 3: s.kind[o] = 0; o += 1
         o = 0
         while o < 0x80000:
             if s.kind[o]: o += 1; continue

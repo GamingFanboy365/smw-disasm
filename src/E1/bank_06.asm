@@ -223,9 +223,9 @@ Level10B_Layer1:
 Level1C6_Layer1:
   .incbin "baserom.sfc",$3256D,76  ; level
 ; 06A5B9: no direct reference found
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF
+
+  .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
 
@@ -345,110 +345,143 @@ Level0C6_Layer1:
 ; 06C964: no direct reference found
   .byte $00,$09,$00,$00,$10,$00,$00,$00,$40,$20,$00,$00,$0E,$85,$00,$00
   .byte $A8,$4A,$00,$00,$25,$40,$00,$00,$11,$91,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$BF,$FF,$FF,$BB,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$05,$01,$00,$00
-  .byte $08,$00,$00,$00,$28,$00,$00,$00,$62,$20,$00,$00,$8E,$C5,$00,$00
-  .byte $90,$00,$00,$00,$11,$91,$00,$00,$50,$11,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FD,$FF,$FF,$FF,$3F,$FF,$FF,$FF,$FB,$F7,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$8F,$05,$00,$00
-  .byte $48,$0A,$00,$00,$01,$40,$00,$00,$00,$04,$00,$00,$16,$E1,$00,$00
-  .byte $30,$82,$00,$00,$50,$81,$00,$00,$50,$C1,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$05,$00,$02,$00
-  .byte $00,$20,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00,$8D,$C5,$00,$00
-  .byte $A0,$40,$00,$00,$70,$41,$00,$00,$50,$D0,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$6E,$01,$00,$00
-  .byte $00,$02,$00,$00,$21,$00,$00,$00,$00,$00,$00,$00,$08,$A2,$00,$00
-  .byte $B0,$0A,$00,$00,$64,$50,$00,$00,$00,$51,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$7F,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$1C,$04,$00,$00
-  .byte $10,$10,$00,$00,$00,$00,$00,$00,$80,$00,$00,$00,$00,$F1,$00,$00
-  .byte $20,$42,$00,$00,$34,$D1,$00,$00,$40,$C0,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$BF,$FF,$FF,$FF,$F7,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$26,$01,$00,$00
-  .byte $A0,$00,$00,$00,$00,$00,$00,$00,$10,$54,$00,$00,$8F,$06,$00,$00
-  .byte $B0,$42,$00,$00,$40,$51,$00,$00,$50,$11,$00,$00,$FF,$BF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$04,$00,$00,$00
-  .byte $40,$24,$00,$00,$00,$20,$00,$00,$20,$42,$00,$00,$19,$C2,$00,$00
-  .byte $08,$00,$00,$00,$11,$90,$00,$00,$51,$51,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$23,$06,$00,$00
-  .byte $80,$00,$00,$00,$00,$0E,$00,$00,$22,$00,$00,$00,$1C,$31,$00,$00
-  .byte $B0,$42,$00,$00,$21,$C1,$00,$00,$00,$11,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$A3,$05,$00,$00
-  .byte $08,$0B,$00,$00,$10,$00,$00,$00,$30,$12,$00,$00,$14,$B4,$00,$00
-  .byte $28,$02,$00,$00,$21,$00,$00,$00,$51,$D0,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FA,$FF,$FF,$FF,$FF,$FE,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$A1,$02,$00,$00
-  .byte $08,$00,$00,$00,$12,$20,$00,$00,$20,$10,$00,$00,$9C,$E6,$00,$00
-  .byte $B0,$0A,$00,$00,$21,$81,$00,$00,$51,$50,$00,$02,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$08,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00
-  .byte $10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FB,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$10
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00
-  .byte $00,$00,$04,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$80,$00,$00,$00
-  .byte $00,$00,$40,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$04,$08
-  .byte $00,$00,$00,$80,$00,$00,$90,$00,$00,$00,$81,$03,$00,$00,$01,$40
-  .byte $00,$00,$C1,$02,$00,$00,$20,$43,$00,$00,$09,$12
+  .byte $FF,$BF,$FF,$FF,$BB
+
+  .res 23,$FF  ; free space
+; 06C9A0: no direct reference found
+  .byte $05,$01,$00,$00,$08,$00,$00,$00,$28,$00,$00,$00,$62,$20,$00,$00
+  .byte $8E,$C5,$00,$00,$90,$00,$00,$00,$11,$91,$00,$00,$50,$11,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FD,$FF,$FF,$FF,$3F,$FF,$FF,$FF,$FB,$F7
+
+  .res 18,$FF  ; free space
+; 06C9E0: no direct reference found
+  .byte $8F,$05,$00,$00,$48,$0A,$00,$00,$01,$40,$00,$00,$00,$04,$00,$00
+  .byte $16,$E1,$00,$00,$30,$82,$00,$00,$50,$81,$00,$00,$50,$C1,$00,$00
+
+  .res 32,$FF  ; free space
+; 06CA20: no direct reference found
+  .byte $05,$00,$02,$00,$00,$20,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+  .byte $8D,$C5,$00,$00,$A0,$40,$00,$00,$70,$41,$00,$00,$50,$D0,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7
+
+  .res 18,$FF  ; free space
+; 06CA60: no direct reference found
+  .byte $6E,$01,$00,$00,$00,$02,$00,$00,$21,$00,$00,$00,$00,$00,$00,$00
+  .byte $08,$A2,$00,$00,$B0,$0A,$00,$00,$64,$50,$00,$00,$00,$51,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$7F
+
+  .res 18,$FF  ; free space
+; 06CAA0: no direct reference found
+  .byte $1C,$04,$00,$00,$10,$10,$00,$00,$00,$00,$00,$00,$80,$00,$00,$00
+  .byte $00,$F1,$00,$00,$20,$42,$00,$00,$34,$D1,$00,$00,$40,$C0,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$BF,$FF,$FF,$FF,$F7
+
+  .res 19,$FF  ; free space
+; 06CAE0: no direct reference found
+  .byte $26,$01,$00,$00,$A0,$00,$00,$00,$00,$00,$00,$00,$10,$54,$00,$00
+  .byte $8F,$06,$00,$00,$B0,$42,$00,$00,$40,$51,$00,$00,$50,$11,$00,$00
+  .byte $FF,$BF
+
+  .res 30,$FF  ; free space
+; 06CB20: no direct reference found
+  .byte $04,$00,$00,$00,$40,$24,$00,$00,$00,$20,$00,$00,$20,$42,$00,$00
+  .byte $19,$C2,$00,$00,$08,$00,$00,$00,$11,$90,$00,$00,$51,$51,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7
+
+  .res 19,$FF  ; free space
+; 06CB60: no direct reference found
+  .byte $23,$06,$00,$00,$80,$00,$00,$00,$00,$0E,$00,$00,$22,$00,$00,$00
+  .byte $1C,$31,$00,$00,$B0,$42,$00,$00,$21,$C1,$00,$00,$00,$11,$00,$00
+
+  .res 32,$FF  ; free space
+; 06CBA0: no direct reference found
+  .byte $A3,$05,$00,$00,$08,$0B,$00,$00,$10,$00,$00,$00,$30,$12,$00,$00
+  .byte $14,$B4,$00,$00,$28,$02,$00,$00,$21,$00,$00,$00,$51,$D0,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FA,$FF,$FF,$FF,$FF,$FE
+
+  .res 22,$FF  ; free space
+; 06CBE0: no direct reference found
+  .byte $A1,$02,$00,$00,$08,$00,$00,$00,$12,$20,$00,$00,$20,$10,$00,$00
+  .byte $9C,$E6,$00,$00,$B0,$0A,$00,$00,$21,$81,$00,$00,$51,$50,$00,$02
+
+  .res 32,$FF  ; free space
+; 06CC20: no direct reference found
+  .byte $00,$08
+
+  .res 30,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06CC60: no direct reference found
+  .byte $00,$00,$00,$00,$10
+
+  .res 27,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 18,$FF  ; free space
+; 06CD12: no direct reference found
+  .byte $FB,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06CDA0: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$80
+
+  .res 18,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06CDE0: no direct reference found
+  .byte $00,$00,$00,$10
+
+  .res 28,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06CF20: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$04
+
+  .res 25,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06CFA0: no direct reference found
+  .byte $80,$00,$00,$00,$00,$00,$40
+
+  .res 25,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06CFE0: no direct reference found
+  .byte $00,$00,$04,$08,$00,$00,$00,$80,$00,$00,$90,$00,$00,$00,$81,$03
+  .byte $00,$00,$01,$40,$00,$00,$C1,$02,$00,$00,$20,$43,$00,$00,$09,$12
 
 Level00C_Layer1:
   .incbin "baserom.sfc",$35000,220  ; level
@@ -582,176 +615,227 @@ Level1EE_Layer1:
 Level1C0_Layer1:
   .incbin "baserom.sfc",$37511,40  ; level
 ; 06F539: no direct reference found
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$20,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00
+
+  .res 32,$FF  ; free space
+; 06F560: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20
+
+  .res 18,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06F6A0: no direct reference found
+  .byte $02
+
+  .res 31,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06F6E0: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$10
+
+  .res 23,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06F760: no direct reference found
+  .byte $00,$20
+
+  .res 30,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06F7A0: no direct reference found
+  .byte $00,$01,$00,$00,$00,$00,$00,$08
+
+  .res 24,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06F7E0: no direct reference found
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FE,$FF,$FF,$FF,$BF,$FF,$FF,$FF,$FF,$7F
+
+  .res 18,$FF  ; free space
+; 06F820: no direct reference found
+  .byte $63,$01,$00,$00,$00,$18,$00,$00,$00,$10,$00,$00,$00,$00,$00,$00
+  .byte $05,$23,$00,$00,$38,$02,$00,$00,$20,$D1,$00,$00,$00,$D1,$00,$00
+
+  .res 32,$FF  ; free space
+; 06F860: no direct reference found
+  .byte $16,$00,$00,$00,$00,$21,$00,$00,$01,$40,$00,$00,$00,$00,$00,$00
+  .byte $8A,$00,$00,$02,$18,$82,$00,$00,$05,$01,$00,$00,$11,$81,$00,$00
+
+  .res 32,$FF  ; free space
+; 06F8A0: no direct reference found
+  .byte $8D,$00,$00,$00,$08,$01,$00,$00,$01,$18,$00,$00,$10,$03,$00,$00
+  .byte $84,$12,$00,$00,$30,$88,$00,$00,$21,$50,$00,$00,$41,$41,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$7F,$FF,$FF,$FF,$F7
+
+  .res 18,$FF  ; free space
+; 06F8E0: no direct reference found
+  .byte $45,$00,$00,$00,$48,$22,$00,$00,$19,$20,$00,$00,$C0,$04,$00,$00
+  .byte $8E,$82,$00,$00,$18,$8A,$00,$00,$14,$50,$00,$00,$41,$D1,$00,$00
+
+  .res 32,$FF  ; free space
+; 06F920: no direct reference found
+  .byte $2C,$03,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00,$00
+  .byte $8B,$00,$00,$00,$A0,$8A,$00,$00,$60,$D1,$00,$00,$50,$51,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FB,$FF,$FF,$FF,$FF,$FE
+
+  .res 22,$FF  ; free space
+; 06F960: no direct reference found
+  .byte $86,$01,$00,$00,$A8,$00,$00,$00,$28,$00,$00,$00,$92,$00,$00,$00
+  .byte $01,$C5,$00,$00,$20,$40,$00,$80,$20,$40,$00,$00,$50,$40,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FB,$FF,$FF,$FF,$F7,$F7
+
+  .res 18,$FF  ; free space
+; 06F9A0: no direct reference found
+  .byte $0D,$00,$00,$00,$08,$00,$00,$00,$00,$04,$00,$00,$80,$10,$00,$00
+  .byte $12,$C7,$00,$00,$98,$CA,$00,$00,$01,$10,$00,$00,$50,$11,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FE,$FF,$FF,$FB,$7F
+
+  .res 18,$FF  ; free space
+; 06F9E0: no direct reference found
+  .byte $10,$03,$00,$00,$68,$00,$00,$00,$10,$10,$00,$00,$02,$20,$00,$00
+  .byte $9F,$63,$00,$00,$00,$4A,$00,$00,$74,$51,$00,$00,$50,$80,$00,$00
+
+  .res 32,$FF  ; free space
+; 06FA20: no direct reference found
+  .byte $1F,$00,$00,$00,$08,$10,$00,$00,$00,$06,$00,$00,$00,$00,$00,$00
+  .byte $07,$17,$00,$00,$18,$8A,$00,$00,$30,$90,$00,$00,$50,$51,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$BF,$FF,$FF,$FF,$FF,$FF,$FF,$F7
+
+  .res 19,$FF  ; free space
+; 06FA60: no direct reference found
+  .byte $0D,$00,$00,$00,$00,$00,$00,$00,$23,$08,$00,$00,$40,$20,$00,$00
+  .byte $0A,$D3,$00,$00,$88,$08,$00,$00,$40,$41,$00,$00,$11,$91,$00,$00
+
+  .res 32,$FF  ; free space
+; 06FAA0: no direct reference found
+  .byte $89,$04,$00,$00,$10,$24,$00,$00,$20,$00,$00,$00,$00,$50,$00,$00
+  .byte $93,$00,$00,$00,$08,$88,$00,$00,$00,$C0,$00,$00,$50,$91,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7
+
+  .res 18,$FF  ; free space
+; 06FAE0: no direct reference found
+  .byte $81,$00,$00,$00,$A0,$08,$00,$00,$28,$10,$00,$00,$50,$11,$00,$00
+  .byte $08,$A1,$00,$00,$18,$00,$00,$00,$10,$10,$00,$00,$51,$00,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$7F,$FF,$FF,$F7,$7F
+
+  .res 18,$FF  ; free space
+; 06FB20: no direct reference found
+  .byte $91,$05,$00,$00,$00,$0A,$00,$00,$00,$02,$00,$00,$00,$00,$00,$00
+  .byte $89,$95,$00,$00,$18,$40,$00,$00,$70,$00,$00,$00,$50,$40,$00,$00
+
+  .res 32,$FF  ; free space
+; 06FB60: no direct reference found
+  .byte $89,$02,$00,$00,$30,$08,$00,$00,$08,$02,$00,$00,$00,$01,$00,$00
+  .byte $00,$C0,$00,$00,$A8,$C8,$00,$00,$11,$81,$00,$00,$11,$00,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FB
+
+  .res 23,$FF  ; free space
+; 06FBA0: no direct reference found
+  .byte $96,$01,$00,$00,$20,$33,$00,$00,$30,$50,$00,$00,$30,$00,$00,$00
+  .byte $81,$44,$00,$00,$A0,$08,$00,$00,$50,$00,$00,$00,$01,$41,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FB
+
+  .res 27,$FF  ; free space
+; 06FBE0: no direct reference found
+  .byte $55,$02,$00,$00,$00,$1A,$00,$00,$20,$08,$00,$00,$20,$00,$00,$00
+  .byte $00,$41,$00,$00,$98,$48,$00,$00,$41,$10,$00,$00,$00,$90,$10,$00
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06FCE0: no direct reference found
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06FDA0: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$02,$08
+
+  .res 23,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06FDE0: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$80
+
+  .res 24,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06FE20: no direct reference found
+  .byte $00,$02
+
+  .res 30,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06FEA0: no direct reference found
+  .byte $00,$80
+
+  .res 30,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06FEE0: no direct reference found
+  .byte $00,$00,$00,$00,$00,$00,$00,$05
+
+  .res 24,$00  ; free space
+
+  .res 32,$FF  ; free space
+
+  .res 32,$00  ; free space
+
+  .res 32,$FF  ; free space
+; 06FF60: no direct reference found
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$02,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$10
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$20,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$01,$00,$00,$00,$00,$00,$08,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FE,$FF,$FF,$FF,$BF
-  .byte $FF,$FF,$FF,$FF,$7F,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$63,$01,$00,$00,$00,$18,$00,$00,$00
-  .byte $10,$00,$00,$00,$00,$00,$00,$05,$23,$00,$00,$38,$02,$00,$00,$20
-  .byte $D1,$00,$00,$00,$D1,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$16,$00,$00,$00,$00,$21,$00,$00,$01
-  .byte $40,$00,$00,$00,$00,$00,$00,$8A,$00,$00,$02,$18,$82,$00,$00,$05
-  .byte $01,$00,$00,$11,$81,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$8D,$00,$00,$00,$08,$01,$00,$00,$01
-  .byte $18,$00,$00,$10,$03,$00,$00,$84,$12,$00,$00,$30,$88,$00,$00,$21
-  .byte $50,$00,$00,$41,$41,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $7F,$FF,$FF,$FF,$F7,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$45,$00,$00,$00,$48,$22,$00,$00,$19
-  .byte $20,$00,$00,$C0,$04,$00,$00,$8E,$82,$00,$00,$18,$8A,$00,$00,$14
-  .byte $50,$00,$00,$41,$D1,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$2C,$03,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$02,$00,$00,$8B,$00,$00,$00,$A0,$8A,$00,$00,$60
-  .byte $D1,$00,$00,$50,$51,$00,$00,$FF,$FF,$FF,$FF,$FB,$FF,$FF,$FF,$FF
-  .byte $FE,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$86,$01,$00,$00,$A8,$00,$00,$00,$28
-  .byte $00,$00,$00,$92,$00,$00,$00,$01,$C5,$00,$00,$20,$40,$00,$80,$20
-  .byte $40,$00,$00,$50,$40,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FB
-  .byte $FF,$FF,$FF,$F7,$F7,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$0D,$00,$00,$00,$08,$00,$00,$00,$00
-  .byte $04,$00,$00,$80,$10,$00,$00,$12,$C7,$00,$00,$98,$CA,$00,$00,$01
-  .byte $10,$00,$00,$50,$11,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FE,$FF,$FF,$FB,$7F,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$10,$03,$00,$00,$68,$00,$00,$00,$10
-  .byte $10,$00,$00,$02,$20,$00,$00,$9F,$63,$00,$00,$00,$4A,$00,$00,$74
-  .byte $51,$00,$00,$50,$80,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$1F,$00,$00,$00,$08,$10,$00,$00,$00
-  .byte $06,$00,$00,$00,$00,$00,$00,$07,$17,$00,$00,$18,$8A,$00,$00,$30
-  .byte $90,$00,$00,$50,$51,$00,$00,$FF,$FF,$FF,$FF,$FF,$BF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$F7,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$0D,$00,$00,$00,$00,$00,$00,$00,$23
-  .byte $08,$00,$00,$40,$20,$00,$00,$0A,$D3,$00,$00,$88,$08,$00,$00,$40
-  .byte $41,$00,$00,$11,$91,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$89,$04,$00,$00,$10,$24,$00,$00,$20
-  .byte $00,$00,$00,$00,$50,$00,$00,$93,$00,$00,$00,$08,$88,$00,$00,$00
-  .byte $C0,$00,$00,$50,$91,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$F7,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$81,$00,$00,$00,$A0,$08,$00,$00,$28
-  .byte $10,$00,$00,$50,$11,$00,$00,$08,$A1,$00,$00,$18,$00,$00,$00,$10
-  .byte $10,$00,$00,$51,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $7F,$FF,$FF,$F7,$7F,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$91,$05,$00,$00,$00,$0A,$00,$00,$00
-  .byte $02,$00,$00,$00,$00,$00,$00,$89,$95,$00,$00,$18,$40,$00,$00,$70
-  .byte $00,$00,$00,$50,$40,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$89,$02,$00,$00,$30,$08,$00,$00,$08
-  .byte $02,$00,$00,$00,$01,$00,$00,$00,$C0,$00,$00,$A8,$C8,$00,$00,$11
-  .byte $81,$00,$00,$11,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FB
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$96,$01,$00,$00,$20,$33,$00,$00,$30
-  .byte $50,$00,$00,$30,$00,$00,$00,$81,$44,$00,$00,$A0,$08,$00,$00,$50
-  .byte $00,$00,$00,$01,$41,$00,$00,$FF,$FF,$FF,$FF,$FB,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$55,$02,$00,$00,$00,$1A,$00,$00,$20
-  .byte $08,$00,$00,$20,$00,$00,$00,$00,$41,$00,$00,$98,$48,$00,$00,$41
-  .byte $10,$00,$00,$00,$90,$10,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$02,$08
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$80,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$02,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$80,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$05,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$04,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$40,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04
+
+  .res 32,$FF  ; free space
+; 06FFA0: no direct reference found
+  .byte $40
+
+  .res 31,$00  ; free space
+
+  .res 32,$FF  ; free space
 
   .res 32,$00  ; free space

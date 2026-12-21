@@ -1,0 +1,13 @@
+# jump table (USA address), prefix for its entries, what selects the entry
+009329 GameMode      $0100
+00C599 PlayerState   $71
+018137 SpriteStatus  $14C8,x
+01817D SpriteInit    sprite ID, first frame
+0185CC SpriteMain    sprite ID, every frame
+028B98 MinorSprite   $17F0,x
+029B2B ExtSprite     $170B,x
+02F825 ClusterSprite $1892,x
+04857D MapProcess    $13D9
+04F85F MapSprite     $0DE5,x
+0DA10F ExtObject     third byte of an extended object
+0DA41E TilesetObjects $1931
