@@ -3,3 +3,6 @@ build/
 __pycache__/
 *.sfc
 *.smc
+*.zip
+*.7z
+*.rar
