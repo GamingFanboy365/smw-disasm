@@ -61,14 +61,14 @@ loc_058074:
   ldx #$0000
 loc_058079:
   lda #$00
-  jsr Sub_05833A
+  jsr ClearLevelTilesHigh
   dex
   lda #$25
-  jsr Sub_0582C8
+  jsr ClearLevelTilesLow
   cpx #$0200
   bne loc_058079
   stz $1928
-  jsr Sub_0583AC
+  jsr LoadLevelObjects
   sep #$30
 .a8
 .i8
@@ -100,10 +100,10 @@ LoadWholeLevel:
   sta $55
 loc_0580BD:
   rep #$30
-  jsl f:Sub_0588EC
+  jsl f:WholeLevelFirstPass
 .a8
 .i8
-  jsl f:Sub_058955
+  jsl f:WholeLevelSecondPass
   jsl f:UploadLevelTiles
   rep #$30
 .a16
@@ -290,7 +290,7 @@ loc_0581A5:
 
   .res 18,$FF  ; free space
 
-Sub_0581FB:
+BuildMap16Pointers:
 .a8
 .i8
   sep #$30
@@ -422,7 +422,7 @@ loc_0582C5:
   rts
 
 
-Sub_0582C8:
+ClearLevelTilesLow:
 .a8
 .i16
   sta f:$7EC800,x
@@ -457,7 +457,7 @@ Sub_0582C8:
   rts
 
 
-Sub_05833A:
+ClearLevelTilesHigh:
   sta f:$7FC800,x
   sta f:$7FCA00,x
   sta f:$7FCC00,x
@@ -490,14 +490,14 @@ Sub_05833A:
   rts
 
 
-Sub_0583AC:
+LoadLevelObjects:
   php
   sep #$30
 .a8
 .i8
   stz $1933
   jsr ParseLevelHeader
-  jsr Sub_0581FB
+  jsr BuildMap16Pointers
 loc_0583B8:
   lda LevelMode
   cmp #$09
@@ -721,7 +721,7 @@ loc_0585C7:
   rts
 
 
-Sub_0585D8:
+SwapObjectAxes:
   lda $5A
   bne loc_0585E2
   lda $59
@@ -784,7 +784,7 @@ LoadObjects:
 loc_058637:
   and #$01
   beq loc_05863E
-  jsr Sub_0585D8
+  jsr SwapObjectAxes
 loc_05863E:
   lda $0A
   and #$0F
@@ -862,10 +862,10 @@ loc_05863E:
 loc_0586C5:
   lda $5A
   bne loc_0586CF
-  jsr Sub_0586E3
+  jsr DrawExtendedObject
   jmp loc_0586D2
 loc_0586CF:
-  jsr Sub_0586EA
+  jsr DrawStandardObject
 loc_0586D2:
   sep #$20
   rep #$10
@@ -880,17 +880,17 @@ loc_0586E2:
   rts
 
 
-Sub_0586E3:
+DrawExtendedObject:
 .a8
 .i8
   sep #$30
-  jsl f:Sub_0DA100
+  jsl f:DrawExtendedObject_L
   rts
 
 
-Sub_0586EA:
+DrawStandardObject:
   sep #$30
-  jsl f:Sub_0DA40F
+  jsl f:DrawStandardObject_L
   rts
 
 
@@ -981,7 +981,7 @@ loc_058764:
   tax
   lda #$FFFF
   sta $51,x
-  jsl f:Sub_058883
+  jsl f:ScrollTilesByLevelMode
 loc_058774:
   plp
 .a8
@@ -1157,7 +1157,7 @@ JumpTable_058823:
   .faraddr loc_0589CE
   .faraddr loc_0589CE
 
-Sub_058883:
+ScrollTilesByLevelMode:
 .a16
 .i16
   sep #$30
@@ -1200,7 +1200,7 @@ JumpTable_05888C:
   .faraddr loc_058C70
   .faraddr loc_058B8D
 
-Sub_0588EC:
+WholeLevelFirstPass:
 .a16
 .i16
   sep #$30
@@ -1243,7 +1243,7 @@ JumpTable_0588F5:
   .faraddr loc_0589CE
   .faraddr loc_0589CE
 
-Sub_058955:
+WholeLevelSecondPass:
   sep #$30
   lda LevelMode
   jsl f:JumpThroughTable24
@@ -2310,117 +2310,10 @@ Data_05A59F:
   .byte $08,$04,$5A,$04,$AB,$04,$F7,$04,$47,$05,$99,$05,$EA,$05,$3C,$06
   .byte $8A,$06
 
-Data_05A5D1:
-  .byte $5D,$5D,$5A,$5D,$4A,$48,$65,$7B,$14,$51,$EF,$02,$59,$10,$21,$5D
-  .byte $5A,$5D,$5D,$00,$52,$0D,$59,$04,$50,$09,$0D,$5D,$4A,$48,$65,$7B
-  .byte $14,$0E,$04,$20,$59,$10,$5D,$5D,$5D,$5D,$59,$04,$5D,$5D,$5D,$5D
-  .byte $12,$04,$58,$55,$5D,$07,$07,$19,$59,$10,$14,$6C,$5A,$4A,$59,$04
-  .byte $4D,$3E,$5F,$59,$10,$51,$19,$0A,$78,$5D,$5D,$5D,$5D,$5D,$5D,$07
-  .byte $21,$59,$11,$14,$59,$17,$0D,$01,$15,$5D,$51,$84,$02,$55,$EF,$02
-  .byte $63,$4C,$59,$64,$52,$12,$1E,$20,$00,$1E,$09,$01,$5D,$07,$14,$09
-  .byte $19,$59,$10,$5D,$5D,$5D,$5D,$19,$0D,$1D,$1E,$5B,$79,$5A,$7B,$59
-  .byte $04,$5D,$0A,$59,$04,$0D,$77,$06,$09,$0D,$78,$5D,$07,$01,$0F,$15
-  .byte $51,$7C,$11,$5D,$5F,$65,$5B,$61,$14,$09,$58,$59,$08,$3F,$5D,$5D
-  .byte $5D,$5A,$5D,$A7,$4C,$5B,$A6,$48,$4C,$64,$5D,$62,$59,$64,$59,$61
-  .byte $48,$4A,$5D,$5A,$5D,$1F,$59,$17,$21,$12,$11,$7C,$10,$5D,$00,$19
-  .byte $7C,$0D,$62,$48,$4F,$43,$15,$5D,$59,$04,$1C,$21,$14,$02,$03,$12
-  .byte $5D,$A8,$07,$5D,$50,$01,$10,$50,$06,$19,$0A,$E0,$4E,$5F,$64,$59
-  .byte $A6,$4B,$4C,$59,$10,$5D,$11,$57,$0D,$55,$1D,$09,$19,$0A,$78,$5D
-  .byte $5A,$5D,$A7,$4C,$5B,$A6,$48,$4C,$64,$5D,$62,$59,$64,$59,$61,$48
-  .byte $4A,$5D,$5A,$5D,$07,$07,$12,$00,$56,$14,$15,$5D,$A0,$04,$21,$59
-  .byte $66,$5A,$64,$5D,$07,$07,$14,$4F,$5A,$5B,$69,$77,$51,$7C,$10,$50
-  .byte $01,$0D,$20,$5D,$0F,$59,$0F,$51,$15,$5D,$5D,$07,$14,$00,$0D,$55
-  .byte $04,$20,$5D,$15,$59,$09,$19,$55,$19,$0A,$78,$5D,$5D,$5D,$10,$51
-  .byte $77,$17,$21,$59,$0D,$11,$51,$5D,$59,$6B,$68,$4C,$5B,$69,$59,$A6
-  .byte $4B,$4C,$77,$5D,$50,$09,$0F,$59,$0F,$06,$10,$01,$56,$11,$5D,$0D
-  .byte $04,$05,$15,$13,$19,$0A,$78,$0A,$01,$1C,$21,$59,$10,$15,$5D,$02
-  .byte $03,$12,$4D,$5A,$77,$01,$57,$10,$01,$52,$01,$11,$5D,$0D,$04,$05
-  .byte $59,$6B,$68,$4C,$5B,$69,$59,$10,$51,$19,$0B,$21,$78,$5D,$5D,$59
-  .byte $6C,$5A,$FF,$14,$5D,$3E,$5A,$5B,$69,$77,$51,$7C,$0D,$11,$51,$59
-  .byte $A6,$5A,$46,$4A,$4A,$4B,$5A,$59,$04,$5D,$1D,$20,$03,$19,$0A,$3F
-  .byte $5D,$0C,$57,$59,$04,$A8,$A9,$A9,$00,$0F,$19,$57,$59,$15,$5D,$0D
-  .byte $14,$09,$01,$59,$A6,$5A,$46,$4A,$59,$66,$5A,$43,$59,$04,$15,$59
-  .byte $09,$19,$55,$19,$0A,$78,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D
-  .byte $5D,$07,$07,$15,$5D,$6A,$59,$61,$66,$1E,$09,$51,$78,$78,$78,$5D
-  .byte $5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D
-  .byte $5D,$5D,$5D,$5D,$5D,$5D,$07,$07,$04,$20,$01,$51,$10,$59,$10,$20
-  .byte $57,$0D,$1E,$0F,$15,$5D,$01,$52,$01,$88,$3E,$77,$1A,$0F,$06,$10
-  .byte $59,$07,$20,$21,$5D,$66,$65,$66,$65,$66,$65,$5D,$67,$4C,$64,$14
-  .byte $0C,$02,$08,$15,$5D,$52,$57,$57,$59,$15,$04,$21,$0D,$21,$3F,$1A
-  .byte $59,$11,$55,$14,$59,$A6,$4B,$4C,$77,$59,$0A,$7C,$11,$50,$09,$10
-  .byte $01,$56,$07,$11,$19,$59,$0A,$15,$5D,$15,$1E,$05,$15,$09,$56,$5D
-  .byte $0C,$09,$10,$59,$6B,$68,$4C,$5B,$69,$00,$11,$15,$5D,$C0,$12,$F0
-  .byte $12,$59,$61,$63,$4C,$4A,$77,$11,$56,$59,$0D,$06,$78,$00,$50,$59
-  .byte $A6,$4B,$4C,$5D,$1A,$59,$11,$55,$59,$A6,$4B,$4C,$15,$5D,$04,$0C
-  .byte $05,$3F,$50,$09,$0D,$19,$19,$59,$10,$5D,$07,$02,$20,$12,$08,$58
-  .byte $56,$11,$5D,$5D,$5D,$07,$02,$20,$59,$04,$1D,$10,$56,$78,$02,$03
-  .byte $77,$1B,$01,$10,$15,$52,$0A,$11,$19,$02,$03,$12,$5D,$52,$59,$06
-  .byte $0D,$55,$59,$10,$51,$19,$0A,$78,$5D,$5D,$5D,$5D,$5D,$5A,$5D,$A7
-  .byte $4C,$5B,$A6,$48,$4C,$64,$5D,$62,$59,$64,$59,$61,$48,$4A,$5D,$5A
-  .byte $5D,$67,$65,$5B,$69,$59,$10,$5D,$00,$04,$01,$67,$5A,$5F,$14,$6C
-  .byte $5A,$4A,$12,$15,$5D,$1D,$02,$16,$11,$0F,$59,$6C,$5A,$FF,$59,$04
-  .byte $00,$55,$19,$0A,$78,$1F,$B0,$02,$5D,$14,$00,$56,$16,$11,$15,$5D
-  .byte $08,$59,$04,$09,$10,$1A,$0D,$20,$59,$11,$02,$3D,$5D,$07,$14,$0B
-  .byte $04,$01,$14,$00,$0E,$07,$0E,$12,$5D,$4A,$4B,$5A,$14,$09,$19,$18
-  .byte $14,$01,$55,$59,$05,$0E,$59,$04,$00,$56,$20,$09,$01,$78,$5D,$01
-  .byte $0F,$0F,$14,$01,$55,$59,$05,$0E,$77,$5D,$0A,$59,$18,$10,$16,$20
-  .byte $05,$11,$5D,$67,$65,$5B,$69,$77,$01,$51,$51,$0A,$56,$14,$12,$5D
-  .byte $11,$10,$1D,$59,$18,$21,$55,$59,$10,$0A,$78,$5D,$07,$07,$19,$59
-  .byte $10,$05,$56,$11,$15,$5D,$50,$1D,$58,$52,$04,$7C,$0D,$3F,$5D,$07
-  .byte $07,$04,$20,$08,$51,$15,$5D,$4A,$5B,$18,$6B,$68,$FF,$6C,$5A,$4A
-  .byte $3F,$5D,$5F,$60,$62,$0A,$56,$11,$5D,$0A,$07,$09,$5D,$00,$0D,$20
-  .byte $09,$01,$5D,$5D,$51,$84,$02,$55,$EF,$02,$63,$4C,$59,$64,$77,$5D
-  .byte $0D,$14,$09,$1C,$19,$0A,$78,$5D,$5A,$5D,$A7,$4C,$5B,$A6,$48,$4C
-  .byte $64,$5D,$62,$59,$64,$59,$61,$48,$4A,$5A,$5D,$5D,$5D,$50,$50,$51
-  .byte $52,$6C,$48,$4C,$15,$5D,$59,$64,$63,$59,$6C,$4C,$6C,$48,$4C,$5D
-  .byte $5D,$A8,$0F,$14,$6C,$5A,$4A,$59,$10,$5D,$59,$07,$19,$01,$5D,$11
-  .byte $56,$11,$5D,$5D,$5D,$67,$60,$6A,$77,$16,$11,$55,$5D,$5B,$69,$4E
-  .byte $59,$E0,$4C,$64,$3F,$5D,$5D,$5D,$07,$07,$15,$17,$09,$59,$51,$14
-  .byte $6C,$5A,$4A,$5D,$6C,$48,$4C,$77,$11,$7C,$0D,$19,$01,$0A,$02,$1E
-  .byte $5D,$04,$04,$7C,$0D,$59,$09,$04,$21,$59,$10,$5D,$0F,$59,$51,$12
-  .byte $59,$10,$56,$6C,$5A,$4A,$59,$04,$04,$58,$56,$3F,$5D,$15,$0D,$09
-  .byte $10,$52,$59,$0C,$14,$59,$6C,$5A,$FF,$77,$1A,$0F,$06,$56,$07,$11
-  .byte $59,$04,$59,$10,$51,$56,$04,$3D,$5D,$5D,$5D,$5A,$5D,$A7,$4C,$5B
-  .byte $A6,$48,$4C,$64,$5D,$62,$59,$64,$59,$61,$48,$4A,$5D,$5A,$5D,$59
-  .byte $6B,$68,$4C,$5B,$69,$A0,$12,$5D,$02,$03,$12,$4D,$5A,$77,$01,$57
-  .byte $56,$11,$5D,$04,$52,$00,$1A,$12,$0F,$04,$19,$56,$07,$11,$59,$04
-  .byte $59,$10,$51,$19,$0A,$78,$5D,$59,$64,$62,$12,$15,$01,$56,$14,$1D
-  .byte $02,$03,$4D,$5A,$59,$10,$78,$5D,$5D,$5D,$5D,$50,$09,$5C,$14,$A0
-  .byte $12,$15,$5D,$47,$65,$6B,$5A,$14,$52,$04,$19,$59,$04,$5D,$0F,$04
-  .byte $19,$7C,$10,$01,$56,$3F,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D
-  .byte $07,$14,$09,$5C,$14,$6C,$5F,$65,$5B,$61,$11,$14,$5D,$0D,$0D,$04
-  .byte $01,$15,$5D,$1F,$02,$59,$04,$21,$14,$01,$06,$18,$14,$5D,$50,$11
-  .byte $09,$00,$01,$59,$0D,$3F,$5D,$5D,$5A,$5D,$A7,$4C,$5B,$A6,$48,$4C
-  .byte $64,$5D,$62,$59,$64,$59,$61,$48,$4A,$5D,$5A,$5D,$5D,$49,$5A,$59
-  .byte $A6,$4B,$4C,$5D,$7A,$5A,$59,$A6,$4B,$4C,$77,$5D,$50,$0A,$11,$5D
-  .byte $59,$04,$1C,$21,$77,$5D,$F0,$12,$C0,$12,$59,$0A,$20,$0B,$19,$0A
-  .byte $78,$5D,$5D,$5D,$0E,$84,$7C,$11,$08,$51,$14,$54,$02,$77,$5D,$1A
-  .byte $0D,$55,$59,$10,$51,$19,$0A,$5D,$5A,$5D,$A7,$4C,$5B,$A6,$48,$4C
-  .byte $64,$5D,$62,$59,$64,$59,$61,$48,$4A,$5D,$5A,$5D,$01,$0E,$59,$11
-  .byte $5F,$60,$62,$09,$0D,$6C,$5A,$4A,$52,$20,$5D,$4A,$4B,$5A,$64,$59
-  .byte $A6,$4B,$4C,$77,$5D,$50,$09,$10,$5D,$E0,$4E,$5F,$64,$59,$A6,$4B
-  .byte $4C,$77,$5D,$50,$0A,$11,$5D,$67,$65,$5B,$69,$12,$1D,$59,$11,$56
-  .byte $07,$11,$59,$04,$59,$10,$51,$19,$0A,$51,$01,$5C,$59,$A6,$4B,$4C
-  .byte $15,$59,$6B,$68,$4C,$5B,$69,$5D,$00,$04,$59,$A6,$4B,$4C,$15,$4A
-  .byte $5B,$79,$4C,$59,$6B,$68,$4C,$5B,$69,$78,$17,$1C,$52,$01,$10,$51
-  .byte $1D,$17,$1C,$10,$50,$50,$51,$01,$67,$60,$6A,$52,$20,$5D,$59,$69
-  .byte $3E,$65,$5F,$1D,$58,$57,$56,$47,$65,$6B,$5A,$04,$20,$50,$55,$56
-  .byte $14,$1D,$5D,$00,$04,$59,$A6,$4B,$4C,$3F,$5D,$48,$63,$65,$6B,$68
-  .byte $48,$3F,$5D,$59,$54,$05,$15,$5D,$5F,$65,$5B,$61,$04,$20,$52,$04
-  .byte $19,$77,$0D,$0A,$06,$56,$5D,$0D,$59,$16,$12,$59,$10,$19,$0A,$78
-  .byte $5D,$5D,$59,$07,$1F,$02,$14,$04,$0D,$15,$5D,$59,$08,$21,$13,$21
-  .byte $59,$10,$09,$0D,$78,$5D,$5D,$5D,$5D,$5D,$5D,$4A,$5A,$5B,$61,$5A
-  .byte $59,$64,$63,$59,$6C,$4C,$5D,$5D,$47,$65,$6B,$5A,$5D,$5A,$5D,$A7
-  .byte $4C,$5B,$A6,$48,$4C,$64,$5D,$62,$59,$64,$59,$61,$48,$4A,$5D,$5A
-  .byte $5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D,$5D
-  .byte $5D,$5D,$5D,$10,$21,$0B,$21,$14,$59,$69,$3E,$65,$5F,$59,$04,$5D
-  .byte $51,$12,$52,$56,$16,$11,$15,$04,$7C,$5B,$15,$1E,$19,$12,$5D,$01
-  .byte $7C,$10,$1A,$19,$09,$84,$02,$78,$5D,$5D,$69,$5A,$65,$3F,$5D,$0D
-  .byte $0A,$04,$7C,$0D,$78,$5D,$59,$54,$05,$47,$65,$6B,$5A,$5F,$65,$5B
-  .byte $61,$12,$0F,$04,$19,$7C,$0D,$5D,$52,$04,$19,$77,$0D,$0A,$06,$12
-  .byte $50,$09,$5C,$18,$01,$07,$02,$11,$09,$0D,$20,$5D,$1E,$0F,$20,$12
-  .byte $5D,$5D,$0D,$19,$59,$07,$12,$5D,$11,$59,$09,$07,$1C,$20,$57,$0D
-  .byte $21,$59,$10,$0A,$78,$5D,$5D,$50,$A7,$41,$E2,$FC,$38,$FF
+Text_Messages:
+  .incbin "baserom.sfc",$2A5D1,1751  ; text
+; 05ACA8: no direct reference found
+  .byte $50,$A7,$41,$E2,$FC,$38,$FF
 
 Data_05ACAF:
   .byte $4C,$50
@@ -2431,7 +2324,7 @@ Data_05ACB1:
 Data_05ACB3:
   .byte $04,$FC
 
-Sub_05ACB5:
+RunMessageBox:
   phb
   phk
   plb
@@ -2470,7 +2363,7 @@ loc_05ACFE:
   lda #$8E
   sta $1F19
 
-Sub_05AD03:
+ReturnToMap:
   stz $0109
   lda #$00
 loc_05AD08:
@@ -2574,7 +2467,7 @@ loc_05AD8D:
   sta $02
   ldy $00
 loc_05ADB2:
-  lda Data_05A5D1,y
+  lda Text_Messages,y
   cmp #$59
   beq loc_05ADC0
   cmp #$5B
@@ -2584,7 +2477,7 @@ loc_05ADB2:
 loc_05ADC0:
   sta f:$7F8381,x
   iny
-  lda Data_05A5D1,y
+  lda Text_Messages,y
   sta f:$7F83A9,x
   lda #$39
   sta f:$7F8382,x
@@ -2733,7 +2626,7 @@ PlayCoinSound:
   sta SoundPort3
   pla
 
-Sub_05AEE7:
+AddCoins:
   sta $00
   clc
   adc $13CC
@@ -2977,9 +2870,9 @@ RunLayerScroll:
   phb
   phk
   plb
-  jsr Sub_05BB76
-  jsr Sub_05BBA5
-  jsr Sub_05BB4A
+  jsr RunFirstScrollCommand
+  jsr RunSecondScrollCommand
+  jsr GetLayerMovement
   lda $1462
   sec
   sbc Layer1X
@@ -3007,7 +2900,7 @@ loc_05BB33:
   sta $17BE
   lda $13D5
   bne loc_05BB47
-  jsr Sub_05C30C
+  jsr ScrollLayer3
 loc_05BB47:
   plb
   rtl
@@ -3016,7 +2909,7 @@ loc_05BB49:
   rts
 
 
-Sub_05BB4A:
+GetLayerMovement:
   rep #$20
 .a16
 .i8
@@ -3044,12 +2937,12 @@ loc_05BB69:
   rts
 
 
-Sub_05BB72:
-  jsr Sub_05BB4A
+GetLayerMovement_L:
+  jsr GetLayerMovement
   rtl
 
 
-Sub_05BB76:
+RunFirstScrollCommand:
   stz $1456
   lda a:FreezeSprites
   bne loc_05BB49
@@ -3058,8 +2951,8 @@ Sub_05BB76:
   jsl f:JumpThroughTable16
 
 JumpTable_05BB87:
-  .word .loword(Sub_05BF4D)
-  .word .loword(Sub_05BF4D)
+  .word .loword(FollowScrollPath)
+  .word .loword(FollowScrollPath)
   .word .loword(loc_05BB49)
   .word .loword(loc_05BB49)
   .word .loword(loc_05C183)
@@ -3074,7 +2967,7 @@ JumpTable_05BB87:
   .word .loword(loc_05BB49)
   .word .loword(loc_05BB49)
 
-Sub_05BBA5:
+RunSecondScrollCommand:
   lda #$04
   sta $1456
   lda $143F
@@ -3084,7 +2977,7 @@ Sub_05BBA5:
   jsl f:JumpThroughTable16
 
 JumpTable_05BBB8:
-  .word .loword(Sub_05BF4D)
+  .word .loword(FollowScrollPath)
   .word .loword(loc_05C098)
   .word .loword(loc_05C855)
   .word .loword(loc_05C4BB)
@@ -3105,15 +2998,15 @@ InitLayerScroll:
   phk
   plb
   stz $1456
-  jsr Sub_05BBE9
+  jsr InitFirstScrollCommand
   lda #$04
   sta $1456
-  jsr Sub_05BC0E
+  jsr InitSecondScrollCommand
   plb
   rtl
 
 
-Sub_05BBE9:
+InitFirstScrollCommand:
   lda $143E
   jsl f:JumpThroughTable16
 
@@ -3134,7 +3027,7 @@ JumpTable_05BBF0:
   .word .loword(loc_05BF1A)
   .word .loword(loc_05BF36)
 
-Sub_05BC0E:
+InitSecondScrollCommand:
   lda $143F
   beq loc_05BC35
   jsl f:JumpThroughTable16
@@ -3346,7 +3239,7 @@ loc_05BD7B:
   rts
 
 
-Sub_05BD8A:
+InitLayer3Position:
   phb
   phk
   plb
@@ -3607,7 +3500,7 @@ loc_05BF36:
   lda #$0E00
   jmp loc_05BED5
 
-Sub_05BF4D:
+FollowScrollPath:
 .a8
 .i8
   lda $1456
@@ -3733,7 +3626,7 @@ loc_05BFF5:
 .a8
 .i8
   dec $1444,x
-  jmp Sub_05BF4D
+  jmp FollowScrollPath
 loc_05C023:
 .a16
 .i8
@@ -3814,7 +3707,7 @@ loc_05C08D:
   rts
 
 loc_05C098:
-  jsr Sub_05BF4D
+  jsr FollowScrollPath
   rep #$20
 .a16
 .i8
@@ -4186,7 +4079,7 @@ Data_05C308:
 Data_05C30A:
   .byte $30,$A0
 
-Sub_05C30C:
+ScrollLayer3:
   lda $1403
   beq loc_05C314
   jmp loc_05C394
@@ -5200,7 +5093,7 @@ loc_05CBF9:
   sta $0F40
   ldx #$42
   ldy #$00
-  jsr Sub_05CCFD
+  jsr BonusToDigits
   ldx #$00
 loc_05CC10:
   lda f:$7F83BD,x
@@ -5303,7 +5196,7 @@ Data_05CCEB:
   .byte $10,$27,$00,$00,$E8,$03,$00,$00,$64,$00,$00,$00,$0A,$00,$00,$00
   .byte $01,$00
 
-Sub_05CCFD:
+BonusToDigits:
 .a16
 .i8
   lda f:$7F837B,x
@@ -5337,7 +5230,7 @@ loc_05CD31:
   iny
   iny
   cpy #$14
-  bne Sub_05CCFD
+  bne BonusToDigits
   rts
 
 
@@ -5502,7 +5395,7 @@ loc_05CE5B:
   adc #$0006
   tax
   ldy #$00
-  jsr Sub_05CCFD
+  jsr BonusToDigits
   lda f:$7F837B
   clc
   adc #$0008
@@ -5728,7 +5621,7 @@ Data_05D78A:
 Data_05D790:
   .byte $70,$70,$60,$70,$70,$70
 
-Sub_05D796:
+SetupLevelEntrance:
   phb
   phk
   plb
@@ -5739,7 +5632,7 @@ Sub_05D796:
   ldy $1425
   beq loc_05D7AB
 loc_05D7A8:
-  jsr Sub_05DBAC
+  jsr OverrideScreenExit
 loc_05D7AB:
   lda $141A
   bne loc_05D7B3
@@ -6275,7 +6168,7 @@ loc_05DBA6:
 Data_05DBA9:
   .byte $00,$C8,$00
 
-Sub_05DBAC:
+OverrideScreenExit:
   ldy #$00
   lda $1B95
   beq loc_05DBB5

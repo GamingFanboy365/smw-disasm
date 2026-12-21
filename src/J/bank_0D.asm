@@ -16,15 +16,15 @@
 
   .res 96,$FF  ; free space
 
-Sub_0DA100:
+DrawExtendedObject_L:
 .a8
 .i8
   sep #$30
-  jsr Sub_0DA106
+  jsr RunExtendedObject
   rtl
 
 
-Sub_0DA106:
+RunExtendedObject:
   sep #$30
   lda $59
   tax
@@ -288,13 +288,13 @@ ExtObjectTable:
   .faraddr ExtObject_47
   .faraddr ExtObject_47
 
-Sub_0DA40F:
+DrawStandardObject_L:
   sep #$30
-  jsr Sub_0DA415
+  jsr RunStandardObject
   rtl
 
 
-Sub_0DA415:
+RunStandardObject:
   sep #$30
   lda Tileset
   jsl f:JumpThroughTable24
@@ -1051,7 +1051,7 @@ loc_0DA9B0:
   rts
 
 
-Sub_0DA9B3:
+ObjStepDownRight:
   lda $57
   clc
   adc #$11
@@ -1317,10 +1317,10 @@ loc_0DAB82:
   ldx $02
   jsr ObjHighByte1
   lda #$96
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   jsr ObjHighByte1
   lda #$9B
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   dex
   dex
   bmi loc_0DABB7
@@ -1387,7 +1387,7 @@ Data_0DABF6:
 Data_0DABF9:
   .byte $01,$03,$04
 
-Sub_0DABFC:
+ObjStoreTileMerging:
   sta $0C
   txa
   pha
@@ -1425,7 +1425,7 @@ loc_0DAC33:
   ldx $02
   jsr ObjHighByte1
   lda #$AA
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
 loc_0DAC3D:
   dex
   bmi loc_0DAC56
@@ -1494,16 +1494,16 @@ loc_0DACA6:
   ldx $02
   jsr ObjHighByte1
   lda #$6E
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   jsr ObjHighByte1
   lda #$73
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   jsr ObjHighByte1
   lda #$78
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   jsr ObjHighByte1
   lda #$7D
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   dex
   dex
   dex
@@ -1612,10 +1612,10 @@ loc_0DAD64:
 loc_0DAD7E:
   jsr ObjHighByte1
   lda #$A0
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   jsr ObjHighByte1
   lda #$A5
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   jsr ObjRestorePointer
   jsr ObjStepDown
   inc $02
@@ -1658,7 +1658,7 @@ loc_0DADCF:
   beq loc_0DADE9
   jsr ObjHighByte1
   lda #$AF
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   jsr ObjRestorePointer
   jsr ObjStepDown
   inc $02
@@ -1710,16 +1710,16 @@ loc_0DAE09:
 loc_0DAE35:
   jsr ObjHighByte1
   lda #$82
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   jsr ObjHighByte1
   lda #$87
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   jsr ObjHighByte1
   lda #$8C
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   jsr ObjHighByte1
   lda #$91
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   jsr ObjRestorePointer
   jsr ObjStepDown
   lda $02
@@ -1933,7 +1933,7 @@ loc_0DAFC0:
   sbc #$10
   tay
   bcs loc_0DAFD1
-  jsr Sub_0DAFDE
+  jsr ObjBorrowFromPage
 loc_0DAFD1:
   jsr ObjNextScreen
 loc_0DAFD4:
@@ -1945,7 +1945,7 @@ loc_0DAFDD:
   rts
 
 
-Sub_0DAFDE:
+ObjBorrowFromPage:
   lda $6C
   sbc #$00
   sta $6C
@@ -2026,7 +2026,7 @@ loc_0DB074:
   jsr ObjHighByte1
 loc_0DB08D:
   lda f:Data_0DB038,x
-  jsr Sub_0DB113
+  jsr ObjPickEdgeTile
   sta [$6B],y
   jsr ObjStepDown
   dec $00
@@ -2042,7 +2042,7 @@ loc_0DB0AC:
   jsr ObjHighByte1
 loc_0DB0AF:
   lda f:Data_0DB047,x
-  jsr Sub_0DB197
+  jsr ObjPickEdgeTile2
   sta [$6B],y
   jsr ObjStepDown
   dec $00
@@ -2059,7 +2059,7 @@ loc_0DB0CE:
   jsr ObjHighByte1
 loc_0DB0D1:
   lda f:Data_0DB056,x
-  jsr Sub_0DB197
+  jsr ObjPickEdgeTile2
   sta [$6B],y
   jsr ObjStepDown
   dec $00
@@ -2082,7 +2082,7 @@ Data_0DB101:
   .byte $B8,$B9,$BA,$BB,$BC,$BD,$BE,$BF,$C0,$C1,$C2,$C3,$D9,$DD,$DF,$E1
   .byte $E3,$E5
 
-Sub_0DB113:
+ObjPickEdgeTile:
   cpx #$03
   bmi loc_0DB11F
   cpx #$09
@@ -2134,7 +2134,7 @@ Data_0DB179:
   .byte $70,$70,$75,$75,$7A,$7A,$7F,$7F,$84,$84,$89,$89,$8E,$8E,$93,$93
   .byte $98,$98,$9D,$9D,$A2,$A2,$A7,$A7,$AC,$AC,$B1,$B1,$E9,$EA
 
-Sub_0DB197:
+ObjPickEdgeTile2:
   cpx #$03
   bmi loc_0DB1A3
   cpx #$07
@@ -3036,7 +3036,7 @@ loc_0DB7A9:
   jsr ObjSavePointer
   jsr ObjHighByte1
   lda #$AA
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   lda f:ObjHighByte0
   lda #$A1
   jsr Sub_0DB84E
@@ -3044,7 +3044,7 @@ loc_0DB7A9:
 loc_0DB7D6:
   jsr ObjHighByte1
   lda #$AA
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   dex
   jsr ObjHighByte1
   lda #$E2
@@ -3075,7 +3075,7 @@ loc_0DB7FD:
   stx $01
   jsr ObjHighByte1
   lda #$F7
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   jmp loc_0DB836
 loc_0DB823:
   jsr ObjHighByte0
@@ -3093,7 +3093,7 @@ loc_0DB836:
   lda #$A6
   jsr Sub_0DB84E
   jsr ObjRestorePointer
-  jsr Sub_0DA9B3
+  jsr ObjStepDownRight
   ldx $01
   dec $03
   bpl loc_0DB823
@@ -3133,7 +3133,7 @@ loc_0DB863:
   jsr Sub_0DB84E
   jsr ObjHighByte1
   lda #$AF
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
   jmp loc_0DB8B8
 loc_0DB890:
   jsr ObjHighByte0
@@ -3153,7 +3153,7 @@ loc_0DB8A3:
   jsr ObjStoreTile
   jsr ObjHighByte1
   lda #$AF
-  jsr Sub_0DABFC
+  jsr ObjStoreTileMerging
 loc_0DB8B8:
   jsr ObjRestorePointer
   jsr ObjStepDownLeft

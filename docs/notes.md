@@ -24,13 +24,13 @@
   can be wrong. The bytes are still correct.
 - "Unreachable" is a static result: it means no path was found, not that none can exist.
 - RAM names are applied by address, so a location reused for something else shows its main name.
+- Japanese voicing marks are separate tiles. Message boxes store the mark before its letter, map names after it.
 
 ## To do
 
 - Name more routines; the README shows the count. Names describe what the code does, and were read, not tested.
   Enemy names were assigned from the sprite ID each routine handles, cross-checked with a public list of sprite IDs.
   Routines whose purpose is unclear keep their `Sub_` address label instead of a guess.
-- Find a character table for the Japanese messages and map names, so that they can be compared.
 - Trace the map paths, to see whether slots `17` and `19` can be reached.
 - Disassemble the sound program (SPC700 code).
 - Document backgrounds, map layout and castle-scene data in banks 04, 05 and 0C.

@@ -61,14 +61,14 @@ loc_058074:
   ldx #$0000
 loc_058079:
   lda #$00
-  jsr Sub_05835F
+  jsr ClearLevelTilesHigh
   dex
   lda #$25
-  jsr Sub_0582ED
+  jsr ClearLevelTilesLow
   cpx #$0200
   bne loc_058079
   stz $1928
-  jsr Sub_0583D1
+  jsr LoadLevelObjects
   sep #$30
 .a8
 .i8
@@ -303,7 +303,7 @@ loc_0581CA:
 
   .res 18,$FF  ; free space
 
-Sub_058220:
+BuildMap16Pointers:
 .a8
 .i8
   sep #$30
@@ -435,7 +435,7 @@ loc_0582EA:
   rts
 
 
-Sub_0582ED:
+ClearLevelTilesLow:
 .a8
 .i16
   sta f:$7EC800,x
@@ -470,7 +470,7 @@ Sub_0582ED:
   rts
 
 
-Sub_05835F:
+ClearLevelTilesHigh:
   sta f:$7FC800,x
   sta f:$7FCA00,x
   sta f:$7FCC00,x
@@ -503,14 +503,14 @@ Sub_05835F:
   rts
 
 
-Sub_0583D1:
+LoadLevelObjects:
   php
   sep #$30
 .a8
 .i8
   stz $1933
   jsr ParseLevelHeader
-  jsr Sub_058220
+  jsr BuildMap16Pointers
 loc_0583DD:
   lda LevelMode
   cmp #$09
@@ -734,7 +734,7 @@ loc_0585EC:
   rts
 
 
-Sub_0585FD:
+SwapObjectAxes:
   lda $5A
   bne loc_058607
   lda $59
@@ -797,7 +797,7 @@ LoadObjects:
 loc_05865C:
   and #$01
   beq loc_058663
-  jsr Sub_0585FD
+  jsr SwapObjectAxes
 loc_058663:
   lda $0A
   and #$0F
@@ -875,10 +875,10 @@ loc_058663:
 loc_0586EA:
   lda $5A
   bne loc_0586F4
-  jsr Sub_058708
+  jsr DrawExtendedObject
   jmp loc_0586F7
 loc_0586F4:
-  jsr Sub_05870F
+  jsr DrawStandardObject
 loc_0586F7:
   sep #$20
   rep #$10
@@ -893,17 +893,17 @@ loc_058707:
   rts
 
 
-Sub_058708:
+DrawExtendedObject:
 .a8
 .i8
   sep #$30
-  jsl f:Sub_0DA100
+  jsl f:DrawExtendedObject_L
   rts
 
 
-Sub_05870F:
+DrawStandardObject:
   sep #$30
-  jsl f:Sub_0DA40F
+  jsl f:DrawStandardObject_L
   rts
 
 
@@ -994,7 +994,7 @@ loc_058789:
   tax
   lda #$FFFF
   sta $51,x
-  jsl f:Sub_0588A8
+  jsl f:ScrollTilesByLevelMode
 loc_058799:
   plp
 .a8
@@ -1170,7 +1170,7 @@ JumpTable_058848:
   .faraddr loc_0589F3
   .faraddr loc_0589F3
 
-Sub_0588A8:
+ScrollTilesByLevelMode:
 .a16
 .i16
   sep #$30
@@ -2368,7 +2368,7 @@ Data_05B108:
 Data_05B10A:
   .byte $04,$FC
 
-Sub_05B10C:
+RunMessageBox:
   phb
   phk
   plb
@@ -2410,7 +2410,7 @@ loc_05B15A:
   lda #$8E
   sta $1F19
 
-Sub_05B160:
+ReturnToMap:
   stz $0109
   lda #$00
 loc_05B165:
@@ -2665,7 +2665,7 @@ PlayCoinSound:
   sta SoundPort3
   pla
 
-Sub_05B330:
+AddCoins:
   sta $00
   clc
   adc $13CC
@@ -2928,9 +2928,9 @@ RunLayerScroll:
   phb
   phk
   plb
-  jsr Sub_05BC76
-  jsr Sub_05BCA5
-  jsr Sub_05BC4A
+  jsr RunFirstScrollCommand
+  jsr RunSecondScrollCommand
+  jsr GetLayerMovement
   lda $1462
   sec
   sbc Layer1X
@@ -2958,7 +2958,7 @@ loc_05BC33:
   sta $17BE
   lda $13D5
   bne loc_05BC47
-  jsr Sub_05C40C
+  jsr ScrollLayer3
 loc_05BC47:
   plb
   rtl
@@ -2967,7 +2967,7 @@ loc_05BC49:
   rts
 
 
-Sub_05BC4A:
+GetLayerMovement:
   rep #$20
 .a16
 .i8
@@ -2995,12 +2995,12 @@ loc_05BC69:
   rts
 
 
-Sub_05BC72:
-  jsr Sub_05BC4A
+GetLayerMovement_L:
+  jsr GetLayerMovement
   rtl
 
 
-Sub_05BC76:
+RunFirstScrollCommand:
   stz $1456
   lda a:FreezeSprites
   bne loc_05BC49
@@ -3009,8 +3009,8 @@ Sub_05BC76:
   jsl f:JumpThroughTable16
 
 JumpTable_05BC87:
-  .word .loword(Sub_05C04D)
-  .word .loword(Sub_05C04D)
+  .word .loword(FollowScrollPath)
+  .word .loword(FollowScrollPath)
   .word .loword(loc_05BC49)
   .word .loword(loc_05BC49)
   .word .loword(loc_05C283)
@@ -3025,7 +3025,7 @@ JumpTable_05BC87:
   .word .loword(loc_05BC49)
   .word .loword(loc_05BC49)
 
-Sub_05BCA5:
+RunSecondScrollCommand:
   lda #$04
   sta $1456
   lda $143F
@@ -3035,7 +3035,7 @@ Sub_05BCA5:
   jsl f:JumpThroughTable16
 
 JumpTable_05BCB8:
-  .word .loword(Sub_05C04D)
+  .word .loword(FollowScrollPath)
   .word .loword(loc_05C198)
   .word .loword(loc_05C955)
   .word .loword(loc_05C5BB)
@@ -3056,15 +3056,15 @@ InitLayerScroll:
   phk
   plb
   stz $1456
-  jsr Sub_05BCE9
+  jsr InitFirstScrollCommand
   lda #$04
   sta $1456
-  jsr Sub_05BD0E
+  jsr InitSecondScrollCommand
   plb
   rtl
 
 
-Sub_05BCE9:
+InitFirstScrollCommand:
   lda $143E
   jsl f:JumpThroughTable16
 
@@ -3085,7 +3085,7 @@ JumpTable_05BCF0:
   .word .loword(loc_05C01A)
   .word .loword(loc_05C036)
 
-Sub_05BD0E:
+InitSecondScrollCommand:
   lda $143F
   beq loc_05BD35
   jsl f:JumpThroughTable16
@@ -3297,7 +3297,7 @@ loc_05BE7B:
   rts
 
 
-Sub_05BE8A:
+InitLayer3Position:
   phb
   phk
   plb
@@ -3558,7 +3558,7 @@ loc_05C036:
   lda #$0E00
   jmp loc_05BFD5
 
-Sub_05C04D:
+FollowScrollPath:
 .a8
 .i8
   lda $1456
@@ -3684,7 +3684,7 @@ loc_05C0F5:
 .a8
 .i8
   dec $1444,x
-  jmp Sub_05C04D
+  jmp FollowScrollPath
 loc_05C123:
 .a16
 .i8
@@ -3765,7 +3765,7 @@ loc_05C18D:
   rts
 
 loc_05C198:
-  jsr Sub_05C04D
+  jsr FollowScrollPath
   rep #$20
 .a16
 .i8
@@ -4137,7 +4137,7 @@ Data_05C408:
 Data_05C40A:
   .byte $30,$A0
 
-Sub_05C40C:
+ScrollLayer3:
   lda $1403
   beq loc_05C414
   jmp loc_05C494
@@ -5678,7 +5678,7 @@ Data_05D78A:
 Data_05D790:
   .byte $70,$70,$60,$70,$70,$70
 
-Sub_05D796:
+SetupLevelEntrance:
   phb
   phk
   plb
@@ -5689,7 +5689,7 @@ Sub_05D796:
   ldy $1425
   beq loc_05D7AB
 loc_05D7A8:
-  jsr Sub_05DBAC
+  jsr OverrideScreenExit
 loc_05D7AB:
   lda $141A
   bne loc_05D7B3
@@ -6225,7 +6225,7 @@ loc_05DBA6:
 Data_05DBA9:
   .byte $00,$C8,$00
 
-Sub_05DBAC:
+OverrideScreenExit:
   ldy #$00
   lda $1B95
   beq loc_05DBB5

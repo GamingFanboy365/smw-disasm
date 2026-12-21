@@ -17,7 +17,7 @@ Data_048006:
   .byte $80,$B7,$98,$B7,$B0,$B7,$C8,$B7,$E0,$B7,$F8,$B7,$10,$B8,$28,$B8
   .byte $40,$B8,$58,$B8,$70,$B8,$88,$B8,$A0,$B8,$B8,$B8,$D0,$B8,$E8,$B8
 
-Sub_048086:
+LoadMapAnimatedTiles:
 .a8
 .i8
   rep #$30
@@ -38,7 +38,7 @@ loc_04808C:
 .a16
 .i16
   ldx $05
-  jsr Sub_0480B9
+  jsr ExpandMapTile
   lda $05
   clc
   adc #$0020
@@ -56,7 +56,7 @@ loc_04808C:
   rts
 
 
-Sub_0480B9:
+ExpandMapTile:
 .a16
 .i16
   ldy #$0000
@@ -84,7 +84,7 @@ loc_0480D0:
   rts
 
 
-Sub_0480E0:
+AnimateMapTiles:
 .a8
 .i8
   lda FrameCounter
@@ -111,7 +111,7 @@ loc_048101:
   and #$07
   bne loc_04810C
   ldx #$20
-  jsr Sub_048172
+  jsr RotateTileRows
 loc_04810C:
   lda FrameCounter
   and #$07
@@ -124,7 +124,7 @@ loc_048114:
   dex
   bpl loc_048114
   ldx #$40
-  jsr Sub_048172
+  jsr RotateTileRows
 loc_048123:
   rep #$30
 .a16
@@ -161,7 +161,7 @@ loc_048144:
 .a16
 .i16
   ldx $0D
-  jsr Sub_0480B9
+  jsr ExpandMapTile
   lda $0D
   clc
   adc #$0020
@@ -178,7 +178,7 @@ loc_048144:
   rts
 
 
-Sub_048172:
+RotateTileRows:
   rep #$20
 .a16
 .i8
@@ -230,7 +230,7 @@ Data_048221:
 Data_048231:
   .byte $0F,$0F,$07,$07,$07,$03,$03,$03,$01,$01,$03,$03,$03,$07,$07,$07
 
-Sub_048241:
+MapMain:
   phb
   phk
   plb
@@ -257,16 +257,16 @@ loc_04825E:
 loc_048261:
   dex
   bpl loc_048246
-  jsr Sub_0485A7
-  jsr Sub_0480E0
+  jsr DrawMapBorder
+  jsr AnimateMapTiles
   lda $13D2
   beq loc_048275
-  jsr Sub_04F290
+  jsr MapSwitchBlockBurst
   jmp loc_04840D
 loc_048275:
   lda $13C9
   beq loc_048281
-  jsl f:Sub_009B85
+  jsl f:RunSaveMenu_L
   jmp loc_048410
 loc_048281:
   lda $1B87
@@ -276,7 +276,7 @@ loc_048281:
   ldy $0DB2
   beq loc_048295
 loc_04828F:
-  jsr Sub_04F3E5
+  jsr RunMapMenu
   jmp loc_048413
 loc_048295:
   lda Paused
@@ -453,13 +453,13 @@ loc_04839A:
   lda PadHeldA
   and #$03
   asl a
-  jsr Sub_048415
+  jsr ScrollMapAxis
   ldx #$02
   lda PadHeldA
   and #$0C
   ora #$10
   lsr a
-  jsr Sub_048415
+  jsr ScrollMapAxis
   ldy #$15
   lda FrameCounter
   and #$18
@@ -509,9 +509,9 @@ loc_0483FE:
   sta SoundPort0
   bra loc_04840D
 loc_04840A:
-  jsr Sub_048576
+  jsr RunMapProcess
 loc_04840D:
-  jsr Sub_04F708
+  jsr RunMapLightning
 loc_048410:
   jsr DrawMapPlayer
 loc_048413:
@@ -519,7 +519,7 @@ loc_048413:
   rtl
 
 
-Sub_048415:
+ScrollMapAxis:
   tay
   rep #$20
 .a16
@@ -599,7 +599,7 @@ loc_048535:
   rts
 
 
-Sub_04853B:
+MapWarpPlayer:
   phb
   phk
   plb
@@ -632,7 +632,7 @@ Sub_04853B:
   rep #$10
 .a16
 .i16
-  jsr Sub_049A93
+  jsr SetSubmapCamera
 .a8
 .i8
   sep #$30
@@ -640,7 +640,7 @@ Sub_04853B:
   rtl
 
 
-Sub_048576:
+RunMapProcess:
   lda MapProcess
   jsl f:JumpThroughTable24
 
@@ -659,10 +659,10 @@ MapProcessTable:
   .faraddr MapProcess_0B
   .faraddr MapProcess_0C
 
-Sub_0485A4:
+DrawMapPlayerAndBorder:
   jsr DrawMapPlayer
 
-Sub_0485A7:
+DrawMapBorder:
   rep #$20
 .a16
 .i8
@@ -840,7 +840,7 @@ loc_0486C5:
   lsr a
   tay
   ldx #$0000
-  jsr Sub_04894F
+  jsr DrawMapPlayerFrame
 .a8
 .i16
   sep #$30
@@ -910,7 +910,7 @@ loc_048739:
   eor #$0002
   tay
   ldx #$0020
-  jsr Sub_04894F
+  jsr DrawMapPlayerFrame
 .a8
 .i16
   sep #$30
@@ -1005,7 +1005,7 @@ Data_0487CB:
 Data_04894B:
   .byte $20,$60,$00,$40
 
-Sub_04894F:
+DrawMapPlayerFrame:
   sep #$30
 .a8
 .i8
@@ -1256,7 +1256,7 @@ Data_048D74:
 Data_048D8A:
   .byte $02,$03,$04,$06,$07,$09,$05
 
-Sub_048D91:
+InitMapState:
 .a8
 .i8
   phb
@@ -1286,7 +1286,7 @@ loc_048DBB:
 loc_048DBD:
   stx $1F15
   sep #$10
-  jsr Sub_048E55
+  jsr InitMapPlayer
   rep #$30
 .a16
 .i16
@@ -1373,7 +1373,7 @@ Data_048E49:
 Data_048E4F:
   .byte $C8,$01,$00,$00,$D8,$01
 
-Sub_048E55:
+InitMapPlayer:
 .a16
 .i8
   rep #$30
@@ -1456,9 +1456,9 @@ loc_048EE1:
 .a8
 .i8
   sep #$30
-  jsr Sub_0485A4
-  jsr Sub_048086
-  jmp Sub_0480E0
+  jsr DrawMapPlayerAndBorder
+  jsr LoadMapAnimatedTiles
+  jmp AnimateMapTiles
 
 MapProcess_00:
   lda #$08
@@ -1552,7 +1552,7 @@ Data_048F7F:
 MapProcess_02:
 .a8
 .i8
-  jsr Sub_049903
+  jsr MapCheckExitPath
   ldx #$07
 loc_048F8C:
   lda $13C1
@@ -2397,11 +2397,11 @@ loc_049616:
   cmp Data_049426,x
   bne loc_049645
   phy
-  jsr Sub_049A24
+  jsr MapSwitchSubmap
   ply
   lda #$01
   sta $1B9E
-  jsr Sub_04F407
+  jsr CloseMapWindow
   stz $1B8C
   rep #$20
 .a16
@@ -2807,7 +2807,7 @@ loc_0498FA:
 ; 0498FB: no direct reference found
   .byte $08,$00,$04,$00,$02,$00,$01,$00
 
-Sub_049903:
+MapCheckExitPath:
   ldx $0DD5
   beq loc_0498C5
   bmi loc_0498C5
@@ -2907,7 +2907,7 @@ Data_049A0E:
   .byte $D8,$FF,$EF,$FF,$80,$00,$EF,$FF,$28,$01,$F0,$00,$D8,$FF,$F0,$00
   .byte $80,$00,$F0,$00,$28,$01
 
-Sub_049A24:
+MapSwitchSubmap:
   rep #$20
 .a16
 .i8
@@ -2964,7 +2964,7 @@ loc_049A90:
   rts
 
 
-Sub_049A93:
+SetSubmapCamera:
 .a16
 .i8
   lda $0DD6
@@ -3195,7 +3195,7 @@ MapProcess_07:
   rep #$20
 .a16
 .i8
-  jsr Sub_048E55
+  jsr InitMapPlayer
 .a8
 .i8
   sep #$20
@@ -4226,7 +4226,7 @@ Data_04D678:
   .byte $AA,$55,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00
 
-Sub_04D6E9:
+UploadMapLayer1:
   rep #$30
 .a16
 .i16
@@ -4299,7 +4299,7 @@ loc_04D76A:
   rtl
 
 
-Sub_04D770:
+ClearMapTileHighBytes:
 .a8
 .i16
   sta f:$7FC800,x
@@ -4338,7 +4338,7 @@ Sub_04D770:
   rts
 
 
-Sub_04D7F2:
+AssignMapLevelNumbers:
 .a16
 .i16
   rep #$30
@@ -4497,20 +4497,20 @@ loc_04DA8F:
   sta [$04],y
 loc_04DA9D:
   lda $0F
-  jsr Sub_04E677
+  jsr DestroyMapCastle
 .a8
 .i8
   sep #$10
   stz $1B86
   lda $0F
-  jsr Sub_04E9F1
+  jsr StartMapEvent
 loc_04DAAC:
   rts
 
 
 LoadMapTilemaps:
   php
-  jsr Sub_04DC6A
+  jsr LoadMapLayer2
   plp
   rtl
 
@@ -4518,7 +4518,7 @@ LoadMapTilemaps:
 Data_04DAB3:
   .byte $01,$18,$00,$40,$7F,$00,$20
 
-Sub_04DABA:
+UnpackMapLayer2:
 .a8
 .i16
   sep #$20
@@ -4551,7 +4551,7 @@ loc_04DADF:
 loc_04DAE9:
   iny
   cpx $0E
-  bcc Sub_04DABA
+  bcc UnpackMapLayer2
   rts
 
 
@@ -4615,7 +4615,7 @@ loc_04DB43:
   tax
   stx $1B8C
   beq loc_04DB5F
-  jsr Sub_049A93
+  jsr SetSubmapCamera
 loc_04DB5F:
   sep #$20
 .a8
@@ -4713,7 +4713,7 @@ loc_04DC01:
 Data_04DC02:
   .byte $11,$12,$13,$14,$15,$16,$17
 
-Sub_04DC09:
+LoadMapLayer1:
   sep #$30
   lda $0DD6
   lsr a
@@ -4735,7 +4735,7 @@ Sub_04DC09:
   ldx #$0000
   txa
 loc_04DC30:
-  jsr Sub_04D770
+  jsr ClearMapTileHighBytes
   cpx #$01B0
   bne loc_04DC30
   rep #$30
@@ -4761,14 +4761,14 @@ loc_04DC42:
   ldy #$C800
   mvn #$0C,#$7E
   plb
-  jsr Sub_04D7F2
+  jsr AssignMapLevelNumbers
 .a8
 .i8
   sep #$30
   rtl
 
 
-Sub_04DC6A:
+LoadMapLayer2:
   sep #$30
   jsr UnpackMapTiles
   rep #$20
@@ -4788,7 +4788,7 @@ Sub_04DC6A:
   sty $0E
   ldy #$0000
   tyx
-  jsr Sub_04DABA
+  jsr UnpackMapLayer2
   rep #$20
 .a16
 .i16
@@ -4799,14 +4799,14 @@ Sub_04DC6A:
 .i16
   ldx #$0001
   ldy #$0000
-  jsr Sub_04DABA
+  jsr UnpackMapLayer2
   sep #$30
 .a8
 .i8
   lda #$00
   sta $0F
 loc_04DCA2:
-  jsr Sub_04E453
+  jsr ApplyPassedMapEvent
   inc $0F
   lda $0F
   cmp #$6F
@@ -4912,7 +4912,7 @@ UnpackMapTiles:
   sta $04
   ldx #$0000
   txy
-  jsr Sub_04DD57
+  jsr UnpackMapRLE
 .a16
 .i16
   sep #$30
@@ -4921,7 +4921,7 @@ UnpackMapTiles:
   rts
 
 
-Sub_04DD57:
+UnpackMapRLE:
 .a8
 .i16
   sep #$20
@@ -4955,7 +4955,7 @@ loc_04DD83:
 .i16
   lda [$02],y
   cmp #$FFFF
-  bne Sub_04DD57
+  bne UnpackMapRLE
   rts
 
 
@@ -5080,7 +5080,7 @@ Data_04E35B:
 Data_04E44B:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 
-Sub_04E453:
+ApplyPassedMapEvent:
 .a8
 .i8
   sep #$30
@@ -5111,7 +5111,7 @@ loc_04E46A:
   cmp $1DEB
   beq loc_04E493
 loc_04E483:
-  jsr Sub_04E496
+  jsr ApplyMapEventTiles
 .a8
 .i8
   rep #$20
@@ -5128,7 +5128,7 @@ loc_04E493:
   rts
 
 
-Sub_04E496:
+ApplyMapEventTiles:
 .a16
 .i16
   rep #$30
@@ -5141,7 +5141,7 @@ Sub_04E496:
   lda f:Data_04DD8F,x
   sta $04
 
-Sub_04E4A9:
+CopyMapEventTiles:
   sep #$20
 .a8
 .i16
@@ -5158,10 +5158,10 @@ Sub_04E4A9:
   sta $09
   cpy #$0900
   bcc loc_04E4CA
-  jsr Sub_04E4D0
+  jsr CopyMapTiles2x2
   jmp loc_04E4CD
 loc_04E4CA:
-  jsr Sub_04E520
+  jsr CopyMapTiles6x6
 loc_04E4CD:
   sep #$30
 .a8
@@ -5169,7 +5169,7 @@ loc_04E4CD:
   rts
 
 
-Sub_04E4D0:
+CopyMapTiles2x2:
 .a16
 .i16
   lda #$0001
@@ -5222,7 +5222,7 @@ loc_04E51B:
   rts
 
 
-Sub_04E520:
+CopyMapTiles6x6:
   lda #$0005
   sta $00
 loc_04E525:
@@ -5358,7 +5358,7 @@ loc_04E632:
 loc_04E640:
   inc $1B86
   lda $1DEA
-  jsr Sub_04E677
+  jsr DestroyMapCastle
   tya
   asl a
   asl a
@@ -5386,7 +5386,7 @@ loc_04E674:
   rts
 
 
-Sub_04E677:
+DestroyMapCastle:
   sep #$30
   ldx #$17
 loc_04E67B:
@@ -5471,7 +5471,7 @@ loc_04E6F8:
   rts
 
 loc_04E6F9:
-  jsr Sub_04EA62
+  jsr StartMapTileFade
   lda #$7F
   sta $0E
   rep #$30
@@ -5515,16 +5515,16 @@ loc_04E6F9:
   lda $1B84
   cmp #$0900
   bcc loc_04E74F
-  jsr Sub_04E76C
+  jsr QueueMapTiles2x2
   jmp loc_04E752
 loc_04E74F:
-  jsr Sub_04E824
+  jsr QueueMapTiles6x6
 loc_04E752:
   lda #$00FF
   sta f:$7F837D,x
   txa
   sta f:$7F837B
-  jsr Sub_04E496
+  jsr ApplyMapEventTiles
 .a8
 .i8
   sep #$30
@@ -5534,7 +5534,7 @@ loc_04E752:
   rts
 
 
-Sub_04E76C:
+QueueMapTiles2x2:
 .a16
 .i16
   lda #$0001
@@ -5642,7 +5642,7 @@ loc_04E823:
   rts
 
 
-Sub_04E824:
+QueueMapTiles6x6:
   lda #$0005
   sta $06
   lda f:$7F837B
@@ -5783,7 +5783,7 @@ loc_04E9EC:
   lda $1DEA
   sta $0F
 
-Sub_04E9F1:
+StartMapEvent:
   ldx #$2B
 loc_04E9F3:
   cmp f:Data_04E8E4,x
@@ -5832,7 +5832,7 @@ loc_04EA25:
 .a16
 .i16
   ldy $00
-  jsr Sub_04E4A9
+  jsr CopyMapEventTiles
 .a8
 .i8
   jmp loc_04EA5A
@@ -5856,7 +5856,7 @@ loc_04EA5A:
   lda $0F
   jmp loc_04E9F9
 
-Sub_04EA62:
+StartMapTileFade:
   stz $1495
   stz $1494
   ldx #$6F
@@ -5901,8 +5901,8 @@ loc_04EAA4:
   cmp #$40
   bcc loc_04EAC9
   inc $1B86
-  jsr Sub_04EE30
-  jsr Sub_04E496
+  jsr QueueMapEventTiles
+  jsr ApplyMapEventTiles
   rep #$20
 .a16
 .i8
@@ -5919,7 +5919,7 @@ loc_04EAC8:
   rts
 
 loc_04EAC9:
-  jsr Sub_04EC67
+  jsr MapEventScreenPosition
   rep #$30
 .a16
 .i16
@@ -5990,7 +5990,7 @@ loc_04EB46:
   sty $8A
 loc_04EB48:
   lda $1495
-  jsl f:Sub_00B00B
+  jsl f:FadeMapPalette
   dec $8A
   bne loc_04EB48
   jmp loc_04EA8B
@@ -6029,7 +6029,7 @@ loc_04EBF4:
   cmp #$10
   bne loc_04EC07
   pha
-  jsr Sub_04ED83
+  jsr ChangeMapLevelTile
   pla
 loc_04EC07:
   lsr a
@@ -6037,14 +6037,14 @@ loc_04EC07:
   tax
   lda Data_04EBDA,x
   sta $02
-  jsr Sub_04EC67
+  jsr MapEventScreenPosition
   ldx #$28
   jmp loc_04EC2E
 loc_04EC17:
   cmp #$18
   bne loc_04EC20
   pha
-  jsr Sub_04EEAA
+  jsr QueueDestroyedCastle
   pla
 loc_04EC20:
   and #$FC
@@ -6054,7 +6054,7 @@ loc_04EC20:
   tay
   lda Data_04EBE1,y
   sta $02
-  jsr Sub_04EC67
+  jsr MapEventScreenPosition
 loc_04EC2E:
   lda #$03
   sta $03
@@ -6086,7 +6086,7 @@ loc_04EC34:
   rts
 
 
-Sub_04EC67:
+MapEventScreenPosition:
   lda $1B82
   sec
   sbc Layer2X
@@ -6167,7 +6167,7 @@ loc_04ECA8:
   .byte $82,$1D,$92,$1D,$83,$1D,$93,$1D,$86,$99,$86,$19,$86,$D9,$86,$59
   .byte $86,$99,$86,$19,$86,$D9,$86,$59,$A8,$11,$B8,$11,$A9,$11,$B9,$11
 
-Sub_04ED83:
+ChangeMapLevelTile:
   lda #$7E
   sta $0F
   rep #$30
@@ -6261,7 +6261,7 @@ loc_04EDE6:
   rts
 
 
-Sub_04EE30:
+QueueMapEventTiles:
   sep #$20
   lda #$7F
   sta $0E
@@ -6287,10 +6287,10 @@ Sub_04EE30:
   lda f:Data_04DD8D,x
   cmp #$0900
   bcc loc_04EE68
-  jsr Sub_04E76C
+  jsr QueueMapTiles2x2
   jmp loc_04EE6B
 loc_04EE68:
-  jsr Sub_04E824
+  jsr QueueMapTiles6x6
 loc_04EE6B:
   lda #$00FF
   sta f:$7F837D,x
@@ -6306,7 +6306,7 @@ loc_04EE6B:
   .byte $EA,$01,$EA,$01,$EA,$C1,$EA,$C1,$EA,$01,$EA,$01,$EA,$C1,$EA,$C1
   .byte $22,$01,$22,$01,$22,$01,$22,$01,$8A,$15,$9A,$15,$8B,$15,$9B,$15
 
-Sub_04EEAA:
+QueueDestroyedCastle:
   sep #$30
   lda #$7E
   sta $0F
@@ -6443,7 +6443,7 @@ Data_04F280:
 Data_04F288:
   .byte $D0,$D8,$D8,$00,$00,$28,$28,$30
 
-Sub_04F290:
+MapSwitchBlockBurst:
 .a8
 .i8
   ldy $1439
@@ -6510,9 +6510,9 @@ loc_04F314:
 loc_04F31E:
   phx
   ldy #$00
-  jsr Sub_04F39C
-  jsr Sub_04F397
-  jsr Sub_04F397
+  jsr BurstBlockMoveAxis
+  jsr BurstBlockNextAxis
+  jsr BurstBlockNextAxis
   plx
   lda f:$7EBA40,x
   clc
@@ -6577,13 +6577,13 @@ loc_04F396:
   rts
 
 
-Sub_04F397:
+BurstBlockNextAxis:
   txa
   clc
   adc #$28
   tax
 
-Sub_04F39C:
+BurstBlockMoveAxis:
   phy
   lda f:$7EB9F0,x
   asl a
@@ -6629,7 +6629,7 @@ loc_04F3BF:
   rts
 
 
-Sub_04F3E5:
+RunMapMenu:
   dec a
   jsl f:JumpThroughTable16
 
@@ -6643,7 +6643,7 @@ JumpTable_04F3EA:
   .word .loword(loc_04F3FA)
   .word .loword(loc_04F415)
 loc_04F3FA:
-  jsl f:Sub_009BAD
+  jsl f:SaveMenuInput_L
   rts
 
 loc_04F3FF:
@@ -6651,7 +6651,7 @@ loc_04F3FF:
   sta SoundPort3
   inc $1B87
 
-Sub_04F407:
+CloseMapWindow:
   stz $41
   stz $42
   stz $43
@@ -6688,7 +6688,7 @@ loc_04F43D:
   bne loc_04F44A
   stz $1B87
   stz $1B88
-  bra Sub_04F407
+  bra CloseMapWindow
 loc_04F44A:
   rts
 
@@ -6883,14 +6883,14 @@ loc_04F600:
 .a8
 .i8
   lda $0DB4
-  jsr Sub_04F60E
+  jsr DrawLivesExchangeDigits
   txa
   clc
   adc #$0A
   tax
   lda $0DB5
 
-Sub_04F60E:
+DrawLivesExchangeDigits:
   inc a
   phx
   jsl f:DivideBy10_L
@@ -6920,14 +6920,14 @@ Data_04F652:
 Data_04F665:
   .byte $01,$30,$00,$00,$01,$10,$FF,$20,$00,$70,$FF,$10,$00,$01,$40,$80
 
-Sub_04F675:
+InitMapSprites:
   phb
   phk
   plb
   ldx #$0C
   ldy #$4B
 loc_04F67C:
-  lda Sub_04F60E+8,y
+  lda DrawLivesExchangeDigits+8,y
   sta $0DE8,x
   cmp #$01
   beq loc_04F68A
@@ -6937,9 +6937,9 @@ loc_04F68A:
   lda #$40
   sta $0E58,x
 loc_04F68F:
-  lda Sub_04F60E+9,y
+  lda DrawLivesExchangeDigits+9,y
   sta $0E38,x
-  lda Sub_04F60E+10,y
+  lda DrawLivesExchangeDigits+10,y
   sta $0E68,x
   lda loc_04F619,y
   sta $0E48,x
@@ -6987,9 +6987,9 @@ Data_04F6F8:
 Data_04F700:
   .byte $07,$05,$06,$07,$04,$06,$07,$05
 
-Sub_04F708:
+RunMapLightning:
   lda #$F7
-  jsr Sub_04F882
+  jsr PlayerOnSubmapMask
   bne loc_04F76E
   ldy $1FFB
   bne loc_04F73B
@@ -6999,7 +6999,7 @@ Sub_04F708:
   dec $1FFC
   bne loc_04F76E
   tay
-  lda Sub_04F708,y
+  lda RunMapLightning,y
   and #$07
   tax
   lda Data_04F6F8,x
@@ -7159,7 +7159,7 @@ Data_04F843:
   .byte $F4,$F4,$F4,$F4,$F4,$9C,$3C,$48,$C8,$CC,$A0,$A4,$D8,$DC,$E0,$E4
 
 RunMapSprite:
-  jsr Sub_04F87C
+  jsr MapSpriteOnThisMap
   bne MapSprite_00
   lda $0DE5,x
   jsl f:JumpThroughTable16
@@ -7180,11 +7180,11 @@ MapSpriteTable:
 Data_04F875:
   .byte $80,$40,$20,$10,$08,$04,$02
 
-Sub_04F87C:
+MapSpriteOnThisMap:
   ldy $0DE5,x
   lda MapSprite_00,y
 
-Sub_04F882:
+PlayerOnSubmapMask:
   sta $00
   ldy MapProcess
   cpy #$0A
@@ -7232,7 +7232,7 @@ Data_04F8CA:
 MapSprite_01:
   jsr MapSpriteMove
   clc
-  jsr Sub_04FE00
+  jsr DrawMapSpriteShadow
   jsr MapSpriteScreenPos
   rep #$20
 .a16
@@ -7266,7 +7266,7 @@ loc_04F8F6:
   lda #$32
   xba
   lda #$28
-  jsr Sub_04FB7B
+  jsr DrawMapSpriteNext
   ldx $06
   dex
   dex
@@ -7276,7 +7276,7 @@ loc_04F8F6:
   lda #$32
   xba
   lda #$26
-  jsr Sub_04FB7A
+  jsr DrawMapSpriteNextLarge
   lda $0E15,x
   beq loc_04F928
   jmp loc_04FF2E
@@ -7332,13 +7332,13 @@ loc_04F97F:
   tax
   lda $0DF5,x
   asl a
-  jsr Sub_04F993
+  jsr MapSpriteAccelerate
   ldx $0DDE
   lda $0E05,x
   asl a
   asl a
 
-Sub_04F993:
+MapSpriteAccelerate:
   ldy #$00
 loc_04F995:
   bcs loc_04F998
@@ -7368,7 +7368,7 @@ Data_04F9B4:
 
 MapSprite_02:
   clc
-  jsr Sub_04FE00
+  jsr DrawMapSpriteShadow
   jsr MapSpritePlayerDistance
 .a16
 .i8
@@ -7402,7 +7402,7 @@ loc_04F9F5:
   pha
   xba
   lda #$4C
-  jsr Sub_04FB7A
+  jsr DrawMapSpriteNextLarge
   pla
   xba
   jsr MapSpriteFrameCounter
@@ -7431,7 +7431,7 @@ loc_04FA1B:
 loc_04FA27:
   lda Data_04F9A8,y
   clc
-  jmp Sub_04FB7B
+  jmp DrawMapSpriteNext
 
 Data_04FA2E:
   .byte $70,$50,$B0
@@ -7512,7 +7512,7 @@ loc_04FAAF:
   ldy #$48
 loc_04FAB9:
   tya
-  jsr Sub_04FB06
+  jsr DrawMapSpriteTileLarge
   jsr MapSpriteApplyHeight
   sec
   sbc #$08
@@ -7531,7 +7531,7 @@ loc_04FAC9:
   lda Data_04FA3A,y
   ply
   pha
-  jsr Sub_04FAED
+  jsr DrawMapSpriteTileSmall
   rep #$20
 .a16
 .i8
@@ -7546,9 +7546,9 @@ loc_04FAC9:
   xba
   pla
 
-Sub_04FAED:
+DrawMapSpriteTileSmall:
   clc
-  jmp Sub_04FB0A
+  jmp DrawMapSpriteTile
 
 MapSprite_04:
   jsr MapSpriteTouchesPlayer
@@ -7563,11 +7563,11 @@ loc_04FB02:
   xba
   tya
 
-Sub_04FB06:
+DrawMapSpriteTileLarge:
   sec
   ldy Data_04F843,x
 
-Sub_04FB0A:
+DrawMapSpriteTile:
   sta $0242,y
   xba
   sta $0243,y
@@ -7643,12 +7643,12 @@ Sub_04FB77:
   xba
   lda #$44
 
-Sub_04FB7A:
+DrawMapSpriteNextLarge:
   sec
 
-Sub_04FB7B:
+DrawMapSpriteNext:
   ldy $0DDF
-  jsr Sub_04FB0A
+  jsr DrawMapSpriteTile
   sty $0DDF
 loc_04FB84:
   rts
@@ -7727,7 +7727,7 @@ loc_04FC0C:
   tya
   xba
   lda #$6A
-  jsr Sub_04FB06
+  jsr DrawMapSpriteTileLarge
   jsr MapSpriteTouchesPlayer
   bcs loc_04FC1D
   ora #$80
@@ -7835,7 +7835,7 @@ loc_04FCC2:
 loc_04FCD4:
   tya
   ply
-  jsr Sub_04FAED
+  jsr DrawMapSpriteTileSmall
   dec $04
   bne loc_04FC8D
   ldx $0DDE
@@ -7856,7 +7856,7 @@ loc_04FCEF:
   ora #$30
   xba
   lda $05
-  jsr Sub_04FAED
+  jsr DrawMapSpriteTileSmall
   lda $00
   sec
   sbc #$08
@@ -7889,7 +7889,7 @@ MapSprite_09:
 loc_04FD36:
   xba
   lda #$68
-  jsr Sub_04FB06
+  jsr DrawMapSpriteTileLarge
   inc $0E15,x
   lda $0E15,x
   lsr a
@@ -7900,10 +7900,10 @@ loc_04FD36:
   txa
   adc #$10
   tax
-  jsr Sub_04FD55
+  jsr MapSpriteSwing
   ldy $0DF5,x
 
-Sub_04FD55:
+MapSpriteSwing:
   lda $0E95,x
   clc
   adc Data_04FD10,y
@@ -7960,7 +7960,7 @@ loc_04FDA5:
 loc_04FDAE:
   xba
   lda #$60
-  jsr Sub_04FB06
+  jsr DrawMapSpriteTileLarge
   lda $0E25,x
   sta $00
   inc $0E25,x
@@ -7984,7 +7984,7 @@ Sub_04FDD2:
   lda loc_04FCEF+23,y
   and $00
   bne loc_04FD68
-  jmp Sub_04FD55
+  jmp MapSpriteSwing
 
 Data_04FDE0:
   .byte $00,$00,$00,$00,$01,$02,$02,$02,$00,$00,$01,$01,$02,$02,$03,$03
@@ -7992,7 +7992,7 @@ Data_04FDE0:
 Data_04FDF0:
   .byte $08,$08,$08,$08,$07,$06,$05,$05,$00,$00,$0E,$0E,$0C,$0C,$0A,$0A
 
-Sub_04FE00:
+DrawMapSpriteShadow:
   ror $04
   jsr MapSpriteScreenPos
   jsr MapSpriteApplyHeight
@@ -8020,7 +8020,7 @@ loc_04FE1A:
 loc_04FE2B:
   lda #$32
   ldy Data_04F843,x
-  jsr Sub_04FE45
+  jsr DrawMapShadowHalf
   phy
   ldy $06
   lda $00
@@ -8033,12 +8033,12 @@ loc_04FE42:
   lda #$72
   ply
 
-Sub_04FE45:
+DrawMapShadowHalf:
   xba
   lda $04
   asl a
   lda $05
-  jmp Sub_04FB0A
+  jmp DrawMapSpriteTile
 
 MapSpriteApplyHeight:
   lda $02
@@ -8064,7 +8064,7 @@ MapSpriteScreenPos:
   adc #$10
   tax
   ldy #$02
-  jsr Sub_04FE7D
+  jsr MapSpriteScreenAxis
   ldx $0DDE
   lda $02
   sec
@@ -8075,7 +8075,7 @@ MapSpriteScreenPos:
 loc_04FE7B:
   ldy #$00
 
-Sub_04FE7D:
+MapSpriteScreenAxis:
   lda $0E65,x
   xba
   lda $0E35,x

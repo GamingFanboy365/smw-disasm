@@ -107,3 +107,14 @@ letters two tiles high: `$C0`-`$CF` for A-P and `$E0`-`$E9` for Q-Z, with the lo
 Names are the stripes with attribute `$38`.
 
 `tools/text.py` prints all of this; `--diff` compares versions.
+
+## Japanese text
+
+Kana live on the second tile page of the layer 3 font; `KANA` in `tools/text.py` is the table. Tiles `$59` and `$5B` are
+the voicing marks and are drawn in the row above the letter, so they take a byte but no column.
+
+- **Message boxes** (offsets at `05A59F`, text at `05A5D1`, Japanese addresses): 25 messages, each four lines of exactly
+  18 letters. No terminator. A mark comes *before* its letter.
+- **Map level names** (`04A040`, one word per slot; text at `049A84`): up to three pieces, each ending on a byte with bit 7
+  set. A mark comes *after* its letter. Bits 0-3 pick the last piece, 4-7 the middle one and 8-12 the first. Bits 13 and
+  14-15 pick what joins them, either `の` or a space.

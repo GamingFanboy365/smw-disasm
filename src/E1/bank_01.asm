@@ -256,7 +256,7 @@ loc_01816C:
 
 
 SpriteStatus_06:
-  jsl f:Sub_00FBCE
+  jsl f:GoalItem_L
   rts
 
 
@@ -662,7 +662,7 @@ SpriteInit_2E:
   asl a
   asl a
   asl a
-  jsr Sub_01841D
+  jsr SetWallFollowerSpeed
   stz SpriteInWater,x
   bra loc_01840E
 
@@ -686,7 +686,7 @@ loc_01840E:
 SpriteInit_3A:
   lda SpriteXLow,x
 
-Sub_01841D:
+SetWallFollowerSpeed:
   ldy #$00
   and #$10
   sta $151C,x
@@ -1473,7 +1473,7 @@ SpriteMain_52:
   rts
 
 
-Sub_018898:
+JumpOverKickedShell:
   txa
   eor FrameCounter
   and #$03
@@ -1866,7 +1866,7 @@ loc_018B7A:
   pla
   and #$08
   beq loc_018B82
-  jsr Sub_018898
+  jsr JumpOverKickedShell
 loc_018B82:
   bra loc_018BB0
 loc_018B84:
@@ -1940,7 +1940,7 @@ loc_018BEC:
   lda SpriteID,x
   cmp #$08
   bcc loc_018C13
-  jsr Sub_019E34
+  jsr DrawKoopaWings
 loc_018C13:
   pla
   sta SpriteFacing,x
@@ -1975,7 +1975,7 @@ loc_018C44:
 
 SpriteMain_08:
   lda FreezeSprites
-  bne Sub_018CB7
+  bne DrawFlyingKoopa
   ldy SpriteFacing,x
   lda Data_0188EC,y
   eor $15B8,x
@@ -2029,7 +2029,7 @@ loc_018CAE:
   jsr AnimateTwoFrames
   jsr DespawnOffscreen
 
-Sub_018CB7:
+DrawFlyingKoopa:
   jmp DrawWalkingEnemy
 
 Data_018CBA:
@@ -2095,7 +2095,7 @@ loc_018CFD:
 loc_018D27:
   jsr SpriteAndPlayerContact
 loc_018D2A:
-  jsr Sub_018CB7
+  jsr DrawFlyingKoopa
   rts
 
 
@@ -2103,7 +2103,7 @@ SpriteMain_10:
   jsr DespawnOffscreen
   lda FreezeSprites
   beq loc_018D39
-  jsr Sub_018DAC
+  jsr DrawWingedGoomba
   rts
 
 loc_018D39:
@@ -2116,7 +2116,7 @@ loc_018D39:
   lsr a
   and #$01
   sta SpriteFrame,x
-  jsr Sub_018DAC
+  jsr DrawWingedGoomba
   inc SpriteState,x
   lda $151C,x
   bne loc_018D5F
@@ -2163,8 +2163,8 @@ loc_018DA5:
   rts
 
 
-Sub_018DAC:
-  jsr Sub_018DE9
+DrawWingedGoomba:
+  jsr DrawGoombaWings
   lda SpriteOAMIndex,x
   clc
   adc #$04
@@ -2196,7 +2196,7 @@ Data_018DE1:
 Data_018DE5:
   .byte $02,$02,$00,$00
 
-Sub_018DE9:
+DrawGoombaWings:
   jsr GetSpriteDrawInfo
   lda $1570,x
   lsr a
@@ -2390,7 +2390,7 @@ SpriteMain_1D:
   beq loc_018F38
   dec a
   bne loc_018F43
-  jsr Sub_018F50
+  jsr HoppingFlameSpawnTrail
   bra loc_018F43
 loc_018F38:
   jsl f:Random
@@ -2406,7 +2406,7 @@ loc_018F49:
   rts
 
 
-Sub_018F50:
+HoppingFlameSpawnTrail:
   jsl f:Random
   and #$0F
   ora #$D0
@@ -2731,7 +2731,7 @@ loc_0191ED:
   bmi loc_019218
   bit $0D9B
   bmi loc_019218
-  jsl f:Sub_0284C0
+  jsl f:SpawnWaterSplashAtSprite
   rts
 
 loc_019218:
@@ -2941,7 +2941,7 @@ loc_019381:
   beq loc_01938C
   jsr TurnAround
 loc_01938C:
-  jsl f:Sub_03C1CA
+  jsl f:SpriteSlideOffSteepSlope
 loc_019390:
   bra loc_0193C4
 loc_019392:
@@ -3539,10 +3539,10 @@ loc_019811:
 DrawShell:
   lda #$06
   ldy SpriteOAMIndex,x
-  bne Sub_01981B
+  bne DrawShellFrame
   lda #$08
 
-Sub_01981B:
+DrawShellFrame:
   sta SpriteFrame,x
   lda SpriteOAMIndex,x
   pha
@@ -3857,7 +3857,7 @@ loc_019A36:
   tay
   phy
   lda Data_019A2E,y
-  jsr Sub_01981B
+  jsr DrawShellFrame
   stz SpriteTimerB,x
   ply
   lda Data_019A32,y
@@ -4093,7 +4093,7 @@ Data_019CE7:
 DrawSpriteTiles:
   ldy #$00
 
-Sub_019D01:
+DrawSpriteTilesAtOffset:
   sta $05
   sty $0F
   jsr GetSpriteDrawInfo
@@ -4268,18 +4268,18 @@ Data_019E2C:
 Data_019E30:
   .byte $00,$02,$00,$02
 
-Sub_019E34:
+DrawKoopaWings:
   ldy #$00
   jsr SpriteTouchingFloor
-  bne Sub_019E41
+  bne DrawWing
   lda SpriteFrame,x
   and #$01
   tay
 
-Sub_019E41:
+DrawWing:
   sty $02
 
-Sub_019E43:
+DrawWingTile:
   lda SpriteOffscreenY,x
   bne loc_019EA0
   lda SpriteXLow,x
@@ -4364,7 +4364,7 @@ DrawWings:
   lsr a
   and #$01
   tay
-  jsr Sub_019E41
+  jsr DrawWing
   lda SpriteXLow,x
   clc
   adc #$04
@@ -4377,7 +4377,7 @@ DrawWings:
   adc #$04
   sta SpriteOAMIndex,x
   inc SpriteFacing,x
-  jsr Sub_019E43
+  jsr DrawWingTile
   pla
   sta SpriteFacing,x
   pla
@@ -4453,7 +4453,7 @@ Data_019F77:
   .byte $C9,$37,$C2,$3E,$00,$10
 
 SpriteStatus_0B:
-  jsr Sub_019FA7
+  jsr CarriedSpriteMain
   lda $13DD
   bne loc_019F8F
   lda $1419
@@ -4479,7 +4479,7 @@ loc_019F9E:
 Data_019FA5:
   .byte $FC,$04
 
-Sub_019FA7:
+CarriedSpriteMain:
   lda SpriteID,x
   cmp #$7D
   bne loc_019FEC
@@ -4993,7 +4993,7 @@ loc_01A33A:
 loc_01A35B:
   jsr FaceCarriedSprite
   jsr DrawSprite16x16
-  jsl f:Sub_02EA25
+  jsl f:SetBabyYoshiTilePointers
   rts
 
 
@@ -5202,7 +5202,7 @@ loc_01A494:
 .a8
 .i8
   bcs loc_01A4BC
-  jsr Sub_01A4C6
+  jsr SpriteSpriteByStatus
 loc_01A4BC:
   dex
   bmi loc_01A4C2
@@ -5212,7 +5212,7 @@ loc_01A4C2:
   rts
 
 
-Sub_01A4C6:
+SpriteSpriteByStatus:
   lda SpriteStatus,y
   cmp #$08
   beq loc_01A4DA
@@ -5369,17 +5369,17 @@ loc_01A5D0:
   jsr TurnAround
   stz SpriteYSpeed,x
 
-Sub_01A5DF:
+HitOtherSpriteBlock:
   phx
   tyx
-  jsr Sub_01B4E9
+  jsr HitSpriteBlock
   plx
   rts
 
 loc_01A5E6:
   ldx CurrentSprite
   ldy $1695
-  jsr Sub_01A788
+  jsr KoopaEntersShell
   lda #$02
   sta SpriteStatus,y
   phx
@@ -5427,11 +5427,11 @@ loc_01A631:
   plx
   lda #$00
   sta a:SpriteYSpeed,y
-  jsr Sub_01B4E9
+  jsr HitSpriteBlock
   rts
 
 loc_01A649:
-  jsr Sub_01A788
+  jsr KoopaEntersShell
   bra loc_01A656
 loc_01A64E:
   jsr SpriteTouchingFloor
@@ -5482,7 +5482,7 @@ loc_01A691:
   sta SpriteYSpeed,x
   bra loc_01A6A9
 loc_01A6A6:
-  jsr Sub_01B4E9
+  jsr HitSpriteBlock
 loc_01A6A9:
   lda a:SpriteID,y
   cmp #$80
@@ -5497,7 +5497,7 @@ loc_01A6A9:
   sta a:SpriteYSpeed,y
   bra loc_01A6C7
 loc_01A6C4:
-  jsr Sub_01A5DF
+  jsr HitOtherSpriteBlock
 loc_01A6C7:
   jsl f:KickSoundAndEffect
   lda #$04
@@ -5614,7 +5614,7 @@ Data_01A784:
 Data_01A786:
   .byte $00,$FF
 
-Sub_01A788:
+KoopaEntersShell:
   lda SpriteID,x
   cmp #$02
   bne loc_01A7CE
@@ -5725,7 +5725,7 @@ loc_01A847:
   and #$02
   bne loc_01A88A
 
-Sub_01A853:
+KillSpriteInChain:
   jsl f:KickSoundAndEffect
   inc $18D2
   lda $18D2
@@ -5801,7 +5801,7 @@ loc_01A8D5:
   ora RidingYoshi
   beq loc_01A8F2
 
-Sub_01A8E4:
+BounceWithEffect:
   lda #$02
   sta SoundPort0
   jsl f:BouncePlayer
@@ -5815,7 +5815,7 @@ loc_01A8F2:
   and #$04
   bne loc_01A905
   jsr PlayKickSound
-  jsr Sub_01A853
+  jsr KillSpriteInChain
   rts
 
 loc_01A905:
@@ -5856,7 +5856,7 @@ loc_01A941:
   sta SoundPort0
   jmp loc_01A9FE
 loc_01A953:
-  jsr Sub_01A8E4
+  jsr BounceWithEffect
   lda $187B,x
   beq loc_01A969
   jsr FacePlayerX
@@ -5897,7 +5897,7 @@ loc_01A996:
   bcc loc_01A9A4
   lda #$80
   sta SpriteTimerA,x
-  lda Sub_01A788+31,y
+  lda KoopaEntersShell+31,y
   bra loc_01A9A7
 loc_01A9A4:
   lda Data_01A7D5,y
@@ -6814,7 +6814,7 @@ loc_01AF96:
   bpl loc_01AF6B
   plx
   lda #$04
-  jmp Sub_01B385
+  jmp FinishOAM16x16
 
 SpriteMain_27:
   lda SpriteStatus,x
@@ -6932,7 +6932,7 @@ loc_01B05B:
   beq loc_01B0A3
   lda $190E
   beq loc_01B069
-  jsl f:Sub_0284BC
+  jsl f:SpawnWaterSplash_Fish
 loc_01B069:
   jsl f:Random
   adc FrameCounter
@@ -7045,7 +7045,7 @@ KickStunnedSprite:
   rts
 
 
-Sub_01B155:
+SpawnSparkleEveryFourFrames:
   lda FrameCounter
   and #$03
 
@@ -7225,7 +7225,7 @@ Data_01B271:
   .byte $F0,$10
 
 SpriteMain_55:
-  jsr Sub_01B2D8
+  jsr DrawPlatformByID
   lda FreezeSprites
   bne loc_01B2C9
   lda SpriteTimerA,x
@@ -7273,16 +7273,16 @@ loc_01B2C9:
 Data_01B2CA:
   .byte $00,$01,$00,$01,$00,$00,$00,$00,$01,$01,$00,$00,$00,$00
 
-Sub_01B2D8:
+DrawPlatformByID:
   lda SpriteID,x
   sec
   sbc #$55
   tay
   lda Data_01B2CA,y
-  beq Sub_01B2E6
+  beq DrawFlatPlatform
   jmp loc_01B39C
 
-Sub_01B2E6:
+DrawFlatPlatform:
   jsr GetSpriteDrawInfo
   lda SpriteFrame,x
   sta $01
@@ -7353,10 +7353,10 @@ loc_01B360:
 loc_01B37D:
   lda #$04
   ldy $01
-  bne Sub_01B385
+  bne FinishOAM16x16
   lda #$02
 
-Sub_01B385:
+FinishOAM16x16:
   ldy #$02
   jmp FinishOAM
 
@@ -7465,7 +7465,7 @@ loc_01B44B:
   bne loc_01B453
   lda #$04
 loc_01B453:
-  jmp Sub_01B385
+  jmp FinishOAM16x16
 
 SolidSpriteTop_L:
   phb
@@ -7561,7 +7561,7 @@ loc_01B4D4:
   cmp #$83
   bcc loc_01B4F9
 
-Sub_01B4E9:
+HitSpriteBlock:
   lda #$0F
   sta SpriteTimerC,x
   lda SpriteState,x
@@ -7617,7 +7617,7 @@ loc_01B529:
 SpriteMain_5E:
   lda SpriteState,x
   beq SpriteMain_5B
-  jsr Sub_01B2D8
+  jsr DrawPlatformByID
   lda FreezeSprites
   bne loc_01B55F
   jsr SpriteMoveX
@@ -7778,7 +7778,7 @@ loc_01B655:
   lda SpriteID,x
   cmp #$A4
   beq loc_01B66D
-  jmp Sub_01B2D8
+  jmp DrawPlatformByID
 
 Data_01B661:
   .byte $F8,$08,$F8,$08
@@ -7832,13 +7832,13 @@ Data_01B6AA:
 
 SpriteMain_59:
   jsr DespawnOffscreen
-  jsr Sub_01B717
+  jsr TurnBlockBridgeDraw
   jsr SolidPlatform
-  jsr Sub_01B6B9
+  jsr TurnBlockBridgeExtend
   rts
 
 
-Sub_01B6B9:
+TurnBlockBridgeExtend:
   lda SpriteState,x
   and #$01
   tay
@@ -7864,13 +7864,13 @@ loc_01B6D8:
 
 SpriteMain_5A:
   jsr DespawnOffscreen
-  jsr Sub_01B717
+  jsr TurnBlockBridgeDraw
   jsr SolidPlatform
-  jsr Sub_01B6EE
+  jsr HorizontalBridgeExtend
   rts
 
 
-Sub_01B6EE:
+HorizontalBridgeExtend:
   ldy SpriteState,x
   lda $151C,x
   cmp Data_01B6A6,y
@@ -7894,7 +7894,7 @@ loc_01B70A:
   rts
 
 
-Sub_01B717:
+TurnBlockBridgeDraw:
   jsr GetSpriteDrawInfo
   stz $00
   stz $01
@@ -7973,7 +7973,7 @@ Sub_01B717:
   lda $02
   pha
   lda #$04
-  jsr Sub_01B385
+  jsr FinishOAM16x16
   pla
   sta $02
   pla
@@ -8096,7 +8096,7 @@ SolidPlatform:
   lda PlayerState
   cmp #$01
   bcs loc_01B8B8
-  jsr Sub_01B906
+  jsr PlatformHitboxContact
   bcc loc_01B8B8
   lda SpriteYLow,x
   sec
@@ -8197,7 +8197,7 @@ loc_01B8F6:
   rts
 
 
-Sub_01B906:
+PlatformHitboxContact:
   lda $00
   sta $0E
   lda $02
@@ -8455,7 +8455,7 @@ SpriteMain_54:
   lda #$0F
   sta SoundPort0
   lda #$19
-  jsl f:Sub_03C000
+  jsl f:RevolvingDoorChangeTile
   lda #$1F
   sta SpriteTimerA,x
   sta $149D
@@ -8485,7 +8485,7 @@ loc_01BB1D:
   bne loc_01BB2E
   pha
   lda #$1A
-  jsl f:Sub_03C000
+  jsl f:RevolvingDoorChangeTile
   pla
 loc_01BB2E:
   cmp #$10
@@ -8599,7 +8599,7 @@ loc_01BBEF:
   pha
   ldx CurrentSprite
   lda #$08
-  jsr Sub_01B385
+  jsr FinishOAM16x16
   ldy #$0C
   pla
   beq loc_01BC23
@@ -8641,7 +8641,7 @@ SpriteMain_20:
   beq loc_01BC46
   jmp loc_01BCC4
 loc_01BC46:
-  jsr Sub_01B155
+  jsr SpawnSparkleEveryFourFrames
   jsr SpriteMoveY
   jsr SpriteMoveX
   lda SpriteYSpeed,x
@@ -8919,7 +8919,7 @@ loc_01BE65:
   rts
 
 loc_01BE66:
-  jsr Sub_01C00B
+  jsr MagikoopaFadeIn
   stz SpriteFrame,x
   jsr DrawSprite16x32
   rts
@@ -8985,7 +8985,7 @@ loc_01BECD:
   ply
   cpy #$01
   bne loc_01BED5
-  jsr Sub_01B155
+  jsr SpawnSparkleEveryFourFrames
 loc_01BED5:
   lda SpriteFrame,x
   cmp #$04
@@ -9027,7 +9027,7 @@ loc_01BF1C:
   rts
 
 loc_01BF1D:
-  jsr Sub_01BFEA
+  jsr MagikoopaFadeOut
   jsr DrawSprite16x32
   rts
 
@@ -9150,7 +9150,7 @@ loc_01BFE7:
   rts
 
 
-Sub_01BFEA:
+MagikoopaFadeOut:
   lda SpriteTimerA,x
   bne loc_01C007
   lda #$02
@@ -9170,7 +9170,7 @@ loc_01C007:
 loc_01C008:
   jmp loc_01C02F
 
-Sub_01C00B:
+MagikoopaFadeIn:
   lda SpriteTimerA,x
   bne loc_01C065
   lda #$04
@@ -9313,7 +9313,7 @@ loc_01C0BB:
   sta $1594,x
   lda #$80
   sta SpriteTimerA,x
-  jsl f:Sub_07F252
+  jsl f:GoalTapeGiveStars
   bra loc_01C12F
 loc_01C12C:
   stz $1686,x
@@ -9497,7 +9497,7 @@ loc_01C269:
   lda FrameCounter
   and #$03
   bne loc_01C278
-  jsr Sub_01B155
+  jsr SpawnSparkleEveryFourFrames
 loc_01C278:
   lda EffectFrame
   lsr a
@@ -9528,7 +9528,7 @@ loc_01C28E:
 loc_01C2AD:
   cmp #$7F
   bne loc_01C2B6
-  jsr Sub_01C608
+  jsr GiveItemChainScore
   bra loc_01C316
 loc_01C2B6:
   cmp #$80
@@ -9769,7 +9769,7 @@ loc_01C454:
   jsr LandOnFloor
   pla
   lsr a
-  jsr Sub_01CD00
+  jsr NegateA_2
   cmp #$FC
   bcs loc_01C474
   ldy SpriteBlocked,x
@@ -9828,7 +9828,7 @@ loc_01C4C4:
   lda $154C,x
   bne loc_01C504
 
-Sub_01C4C9:
+CollectItem:
   lda SpriteTimerA,x
   cmp #$18
   bcs loc_01C504
@@ -9903,7 +9903,7 @@ JumpTable_01C55E:
   .word .loword(loc_01C59C)
   .word .loword(loc_01C5A2)
   .word .loword(loc_01C5F6)
-  .word .loword(Sub_01C608)
+  .word .loword(GiveItemChainScore)
 ; 01C56A: no direct reference found
   .byte $60
 loc_01C56B:
@@ -9944,12 +9944,12 @@ loc_01C5A2:
   sta SoundPort0
   lda #$04
   jsl f:GiveScore
-  jsl f:Sub_01C5B8
+  jsl f:GetCape
   inc FreezeSprites
   rts
 
 
-Sub_01C5B8:
+GetCape:
   lda $81
   ora $7F
   bne loc_01C5F5
@@ -9993,7 +9993,7 @@ loc_01C5F6:
   sta Powerup
   jmp loc_01C579
 
-Sub_01C608:
+GiveItemChainScore:
   lda #$08
   clc
   adc $1594,x
@@ -10024,16 +10024,16 @@ loc_01C640:
   lda SpriteID,x
   cmp #$21
   bne loc_01C6AB
-  jsl f:Sub_01C64B
+  jsl f:DrawCoinSprite_L
   rts
 
 
-Sub_01C64B:
-  jsr Sub_01C64F
+DrawCoinSprite_L:
+  jsr DrawCoinSprite
   rtl
 
 
-Sub_01C64F:
+DrawCoinSprite:
   jsr GetSpriteDrawInfo
   lda $00
   sta $0300,y
@@ -10067,7 +10067,7 @@ loc_01C67A:
   clc
   adc #$08
   sta $0305,y
-  lda f:Sub_01C64F+39,x
+  lda f:DrawCoinSprite+39,x
   sta $0302,y
   sta $0306,y
   lda $0303,y
@@ -10116,7 +10116,7 @@ loc_01C6D1:
   sta $0302,y
   ldx CurrentSprite
   lda #$00
-  jsr Sub_01B385
+  jsr FinishOAM16x16
   rts
 
 
@@ -10230,7 +10230,7 @@ loc_01C79F:
   sbc $1528,x
   and #$01
   sta $1528,x
-  jsr Sub_01CADF
+  jsr ChainPlatformSetup
   jsr RotatePlatformSetup
   jsr RotatePoint
   pla
@@ -10539,7 +10539,7 @@ loc_01C9E4:
   beq loc_01C9F5
   stz $160E,x
 
-Sub_01C9EC:
+DrawPlayerOnPlatform:
   phx
   jsl f:DrawPlayer
   plx
@@ -10585,7 +10585,7 @@ loc_01C9F6:
   cmp $0E
   bcs loc_01CAAF
   lda PlayerYSpeed
-  bmi Sub_01C9EC
+  bmi DrawPlayerOnPlatform
   stz PlayerYSpeed
   lda #$03
   sta $1471
@@ -10618,7 +10618,7 @@ loc_01CA6E:
   adc $95
   sta $95
 loc_01CA78:
-  jsr Sub_01C9EC
+  jsr DrawPlayerOnPlatform
   lda PadPressedA
   bmi loc_01CA83
   lda #$FF
@@ -10673,7 +10673,7 @@ ChainPlatformHitbox:
   rts
 
 
-Sub_01CADF:
+ChainPlatformSetup:
   lda #$50
   sta $14BC
   stz $14BF
@@ -10939,7 +10939,7 @@ TiltingPlatformContact:
   lda $14B5
   ora $14B7
   bne loc_01CCD9
-  jsr Sub_01CCDB
+  jsr PlatformRelativePosition
   jsr RotatePlatformSetup
   jsr RotatePoint
   lda $14BA
@@ -10961,7 +10961,7 @@ loc_01CCD9:
   rtl
 
 
-Sub_01CCDB:
+PlatformRelativePosition:
   rep #$20
 .a16
 .i8
@@ -10985,7 +10985,7 @@ Sub_01CCDB:
 ; 01CCFE: no direct reference found
   .byte $60,$60
 
-Sub_01CD00:
+NegateA_2:
   eor #$FF
   inc a
   rts
@@ -11062,7 +11062,7 @@ loc_01CD6C:
   lda #$20
   sta $38
   sta $39
-  jsl f:Sub_03DD7D
+  jsl f:LoadMode7BossGraphics
   ldy SpriteState,x
   lda Data_01CDA0,y
   sta $187B,x
@@ -11829,7 +11829,7 @@ loc_01D2F1:
   bcs loc_01D342
   lda PlayerYSpeed
   bmi loc_01D32B
-  jsr Sub_01D35F
+  jsr WallBossContactEffect
   lda #$D0
   sta PlayerYSpeed
   lda #$02
@@ -11838,7 +11838,7 @@ loc_01D2F1:
   cmp #$1B
   bcc loc_01D387
 
-Sub_01D317:
+PushPlayerFromBoss:
   ldy #$20
   lda SpriteXLow,x
   sec
@@ -11866,7 +11866,7 @@ loc_01D32C:
   rts
 
 loc_01D33A:
-  jsr Sub_01D317
+  jsr PushPlayerFromBoss
   lda #$D0
   sta PlayerYSpeed
   rts
@@ -11892,7 +11892,7 @@ loc_01D358:
   rts
 
 
-Sub_01D35F:
+WallBossContactEffect:
   lda SpriteXLow,x
   pha
   sec
@@ -12444,17 +12444,17 @@ loc_01D76A:
   jsl f:JumpThroughTable16
 
 JumpTable_01D770:
-  .word .loword(Sub_01D802)
-  .word .loword(Sub_01D776)
+  .word .loword(LineGuidedFindLine)
+  .word .loword(LineGuidedFollow)
   .word .loword(loc_01DB52)
 
-Sub_01D776:
+LineGuidedFollow:
   lda FreezeSprites
   bne loc_01D79F
   lda SpriteFacing,x
   bne loc_01D7A0
   ldy $1534,x
-  jsr Sub_01D7BE
+  jsr LineGuidedSetPosition
   inc $1534,x
   lda $187B,x
   beq loc_01D795
@@ -12473,7 +12473,7 @@ loc_01D79F:
 loc_01D7A0:
   ldy $1570,x
   dey
-  jsr Sub_01D7BE
+  jsr LineGuidedSetPosition
   dec $1570,x
   beq loc_01D7BB
   lda $187B,x
@@ -12489,7 +12489,7 @@ loc_01D7BD:
   rts
 
 
-Sub_01D7BE:
+LineGuidedSetPosition:
   phb
   lda #$07
   pha
@@ -12535,7 +12535,7 @@ Data_01D7FB:
 loc_01D7FF:
   jmp loc_01D8AD
 
-Sub_01D802:
+LineGuidedFindLine:
   ldy #$03
 loc_01D804:
   sty $1695
@@ -12570,7 +12570,7 @@ loc_01D804:
   cmp $05
   beq loc_01D86F
 loc_01D848:
-  jsr Sub_01D95B
+  jsr LineGuidedReadTile
   bne loc_01D7FF
   lda $1693
   cmp #$94
@@ -12692,7 +12692,7 @@ loc_01D91E:
   sta $0C
   lda SpriteXLow,x
   sta $0D
-  jsr Sub_01D776
+  jsr LineGuidedFollow
   lda $0C
   sec
   sbc SpriteYLow,x
@@ -12723,7 +12723,7 @@ loc_01D946:
   sta SpriteXHigh,x
   jmp loc_01D86F
 
-Sub_01D95B:
+LineGuidedReadTile:
   lda $00
   and #$F0
   sta $06
@@ -12782,12 +12782,12 @@ loc_01D9B5:
   bcc loc_01D9DE
   cmp #$68
   bne loc_01D9C8
-  jsr Sub_01DBE2
+  jsr LineFuzzyDraw
   bra loc_01D9CF
 loc_01D9C8:
   cmp #$67
   bne loc_01D9D4
-  jsr Sub_01DC19
+  jsr LineGrinderDraw
 loc_01D9CF:
   jsr PlayerSpriteContact
   bra loc_01D9DB
@@ -12799,7 +12799,7 @@ loc_01D9DB:
 loc_01D9DE:
   jmp loc_01DAB0
 loc_01D9E1:
-  jsr Sub_01DC62
+  jsr LineRopeDraw
   lda SpriteXLow,x
   pha
   lda SpriteYLow,x
@@ -12947,7 +12947,7 @@ loc_01DAB9:
   pha
   sbc #$00
   sta SpriteYHigh,x
-  jsr Sub_01B2E6
+  jsr DrawFlatPlatform
   pla
   sta SpriteYHigh,x
   pla
@@ -13019,7 +13019,7 @@ loc_01DB52:
   lda SpriteYSpeed,x
   cmp #$20
   bmi loc_01DB67
-  jsr Sub_01D802
+  jsr LineGuidedFindLine
 loc_01DB67:
   rts
 
@@ -13028,7 +13028,7 @@ Data_01DB68:
   .byte $18,$E8
 
 SpriteMain_B4:
-  jsr LineGrinderDraw
+  jsr GrinderDraw
   lda SpriteStatus,x
   cmp #$08
   bne loc_01DBA3
@@ -13066,7 +13066,8 @@ Data_01DBA8:
 Data_01DBAC:
   .byte $03,$43,$83,$C3
 
-LineGrinderDraw:
+; Sprite $B4, the one that rolls along the ground.
+GrinderDraw:
   jsr GetSpriteDrawInfo
   phx
   ldx #$03
@@ -13095,7 +13096,8 @@ loc_01DBDE:
   lda #$03
   bra loc_01DC11
 
-Sub_01DBE2:
+; Sprite $68.
+LineFuzzyDraw:
   jsr DrawSprite16x16
   ldy SpriteOAMIndex,x
   lda $0300,y
@@ -13127,7 +13129,8 @@ loc_01DC12:
 Data_01DC17:
   .byte $05,$45
 
-Sub_01DC19:
+; Sprite $67.
+LineGrinderDraw:
   jsr GetSpriteDrawInfo
   phx
   ldx #$03
@@ -13169,7 +13172,8 @@ Data_01DC55:
 Data_01DC59:
   .byte $C0,$CE,$CE,$CE,$CE,$CE,$CE,$CE,$CE
 
-Sub_01DC62:
+; Sprite $64.
+LineRopeDraw:
   jsr GetSpriteDrawInfo
   lda $00
   sec
@@ -13346,9 +13350,9 @@ SpriteMain_82:
   stz SpriteOffscreenX,x
   cpx #$01
   bne loc_01DE42
-  jsr Sub_01E278
+  jsr BonusGameSpawn1Ups
 loc_01DE42:
-  jsr Sub_01DF27
+  jsr BonusBlockDraw
   lda FreezeSprites
   bne loc_01DE4E
   lda $188F
@@ -13430,7 +13434,7 @@ loc_01DEC0:
   dey
   bne loc_01DEC0
   inc $188F
-  jsr Sub_01DFE7
+  jsr BonusGameCheckLines
   rts
 
 loc_01DEE5:
@@ -13461,7 +13465,7 @@ Data_01DF15:
 Data_01DF1E:
   .byte $00,$03,$05,$07,$08,$08,$07,$05,$03
 
-Sub_01DF27:
+BonusBlockDraw:
   lda SpriteTimerA,x
   lsr a
   tay
@@ -13551,7 +13555,7 @@ Data_01DFCF:
   .byte $00,$01,$02,$02,$03,$04,$04,$05,$06,$06,$07,$00,$00,$08,$04,$02
   .byte $08,$06,$03,$08,$07,$01,$08,$05
 
-Sub_01DFE7:
+BonusGameCheckLines:
   lda #$07
   sta $00
 loc_01DFEB:
@@ -13633,7 +13637,7 @@ loc_01E069:
   jsr SpriteBlockCollision
   lda SpriteInWater,x
   beq loc_01E069
-  jsr Sub_01E0F0
+  jsr PodobooSetJumpSpeed
   lda #$20
   sta SpriteTimerA,x
   rts
@@ -13685,7 +13689,7 @@ loc_01E0D6:
   adc #$60
   sta SpriteTimerA,x
 
-Sub_01E0F0:
+PodobooSetJumpSpeed:
   lda SpriteYLow,x
   sec
   sbc $1528,x
@@ -13903,21 +13907,21 @@ loc_01E248:
   rts
 
 
-Sub_01E278:
+BonusGameSpawn1Ups:
   lda FrameCounter
   and #$3F
   bne loc_01E289
   lda $1890
   beq loc_01E289
   dec $1890
-  jsr Sub_01E28F
+  jsr BonusGameSpawn1Up
 loc_01E289:
   lda #$01
   sta $18B8
   rts
 
 
-Sub_01E28F:
+BonusGameSpawn1Up:
   ldy #$07
 loc_01E291:
   lda ClusterSpriteID,y
@@ -14046,7 +14050,7 @@ loc_01E363:
   rts
 
 loc_01E37F:
-  jsr Sub_01E3EF
+  jsr MontyMoleWalk
   lda #$02
   sta SpriteFrame,x
   jsr SpriteTouchingFloor
@@ -14062,7 +14066,7 @@ Data_01E38F:
 Data_01E391:
   .byte $18,$E8
 loc_01E393:
-  jsr Sub_01E3EF
+  jsr MontyMoleWalk
   lda $151C,x
   bne loc_01E3C7
   jsr AnimateTwoFrames
@@ -14110,7 +14114,7 @@ loc_01E3E9:
   rts
 
 
-Sub_01E3EF:
+MontyMoleWalk:
   lda $64
   pha
   lda SpriteTimerA,x
@@ -14519,7 +14523,7 @@ loc_01E6F0:
   lda Data_01E6FD,y
   tay
   lda #$02
-  jsr Sub_019D01
+  jsr DrawSpriteTilesAtOffset
   rts
 
 
@@ -14602,7 +14606,7 @@ SpriteMain_87:
   lda FreezeSprites
   beq loc_01E7AB
 loc_01E7A8:
-  jmp Sub_01E8CA
+  jmp LakituCloudDraw
 loc_01E7AB:
   ldy $18E0
   beq loc_01E7C5
@@ -14677,9 +14681,9 @@ loc_01E81D:
   lda PlayerXSpeed
   sta SpriteXSpeed,x
 loc_01E83D:
-  jmp Sub_01E8CA
+  jmp LakituCloudDraw
 loc_01E840:
-  jsr Sub_01E8CA
+  jsr LakituCloudDraw
   phb
   lda #$02
   pha
@@ -14730,7 +14734,7 @@ loc_01E897:
 
 loc_01E898:
   phy
-  jsr Sub_01E98D
+  jsr LakituCloudMove
   lda EffectFrame
   lsr a
   lsr a
@@ -14754,7 +14758,7 @@ loc_01E898:
   lda #$10
   sta $154C,x
 
-Sub_01E8CA:
+LakituCloudDraw:
   jsr GetSpriteDrawInfo
   lda SpriteOffscreenY,x
   bne loc_01E897
@@ -14857,7 +14861,7 @@ Data_01E989:
 Data_01E98B:
   .byte $10,$F0
 
-Sub_01E98D:
+LakituCloudMove:
   lda FreezeSprites
   bne loc_01E984
   jsr FacePlayerX
@@ -14986,7 +14990,7 @@ loc_01EA6F:
   rts
 
 
-Sub_01EA70:
+DrawYoshiWithPlayer:
   ldx $18E2
   beq loc_01EA8E
   stz $188B
@@ -14998,7 +15002,7 @@ Sub_01EA70:
   phb
   phk
   plb
-  jsr Sub_01EA8F
+  jsr AnimateYoshi
   plb
   pla
   sta CurrentSprite
@@ -15006,7 +15010,7 @@ loc_01EA8E:
   rtl
 
 
-Sub_01EA8F:
+AnimateYoshi:
   lda $18E8
   ora $13C6
   beq loc_01EA9A
@@ -15244,7 +15248,7 @@ loc_01EC4C:
   lda FreezeSprites
   beq loc_01EC61
 
-Sub_01EC50:
+SetYoshiPlayerOffset:
   ldy RidingYoshi
   beq loc_01EC5A
   ldy #$06
@@ -15276,7 +15280,7 @@ loc_01EC6D:
   bra loc_01EC6A
 loc_01EC78:
   inc $13FB
-  jsr Sub_01EC50
+  jsr SetYoshiPlayerOffset
   sty FreezeSprites
   cmp #$02
   bne loc_01EC8A
@@ -15376,7 +15380,7 @@ loc_01ED0C:
   lda PlayerYSpeed
   bmi loc_01ED70
   ldy #$01
-  jsr Sub_01EDCE
+  jsr PlacePlayerOnYoshiY
   stz PlayerXSpeed
   stz PlayerYSpeed
   lda #$0C
@@ -15395,7 +15399,7 @@ loc_01ED70:
   lda SpriteState,x
   cmp #$01
   bne loc_01EDCB
-  jsr Sub_01F622
+  jsr YoshiCheckSprites
   lda PadHeldA
   and #$03
   beq loc_01ED95
@@ -15441,7 +15445,7 @@ loc_01EDCB:
 PlacePlayerOnYoshi:
   ldy #$00
 
-Sub_01EDCE:
+PlacePlayerOnYoshiY:
   lda SpriteYLow,x
   sec
   sbc Data_01EDE2,y
@@ -15513,7 +15517,7 @@ loc_01EE7D:
   inc a
   sta SpriteFrame,x
 loc_01EE8A:
-  jsr Sub_01EF18
+  jsr YoshiDrawBody
   ldy $0E
   lda $0302,y
   sta $00
@@ -15558,7 +15562,7 @@ loc_01EE8A:
 .i8
   pla
   sta SpriteFrame,x
-  jsr Sub_01F0A2
+  jsr YoshiMouthState
   lda $1410
   cmp #$02
   bcc loc_01EF17
@@ -15596,7 +15600,7 @@ loc_01EF17:
   rts
 
 
-Sub_01EF18:
+YoshiDrawBody:
   ldy SpriteFrame,x
   sty $185E
   lda Data_01EDF9,y
@@ -15806,7 +15810,7 @@ loc_01F0A1:
   rts
 
 
-Sub_01F0A2:
+YoshiMouthState:
   lda SpriteState,x
   cmp #$01
   bne loc_01F0AC
@@ -16138,7 +16142,7 @@ loc_01F314:
   bcs loc_01F328
 loc_01F321:
   jsr YoshiDrawTongue
-  jsr Sub_01F4B2
+  jsr YoshiMoveCaughtSprite
   rts
 
 loc_01F328:
@@ -16223,7 +16227,7 @@ loc_01F3BA:
   phx
   tyx
   stz SpriteState,x
-  jsr Sub_01C4C9
+  jsr CollectItem
   plx
   ldy $18DC
   lda Data_01F3D9,y
@@ -16244,7 +16248,7 @@ loc_01F3DB:
   lda #$03
   sta SoundPort3
 loc_01F3F1:
-  jsr Sub_01F6CD
+  jsr YoshiGetsWings
   jmp loc_01F321
 loc_01F3F7:
   jsr YoshiEatsBerry
@@ -16364,7 +16368,7 @@ loc_01F4B1:
   rts
 
 
-Sub_01F4B2:
+YoshiMoveCaughtSprite:
   lda $160E,x
   bmi loc_01F524
   ldy #$00
@@ -16479,7 +16483,7 @@ loc_01F568:
   lda $1632,y
   bne loc_01F586
   phy
-  jsr Sub_01F58E
+  jsr YoshiTongueHit
   ply
 loc_01F586:
   dey
@@ -16488,7 +16492,7 @@ loc_01F586:
   rts
 
 
-Sub_01F58E:
+YoshiTongueHit:
   phx
   tyx
   jsl f:GetSpriteHitbox
@@ -16557,7 +16561,7 @@ Data_01F60A:
 Data_01F61A:
   .byte $08,$08,$08,$08,$08,$08,$08,$13
 
-Sub_01F622:
+YoshiCheckSprites:
   lda $163E,x
   ora FreezeSprites
   bne loc_01F667
@@ -16585,7 +16589,7 @@ loc_01F62B:
   ora $15D0,y
   ora $1632,y
   bne loc_01F661
-  jsr Sub_01F668
+  jsr YoshiSpriteContact
 loc_01F661:
   ldy $1695
   dey
@@ -16594,7 +16598,7 @@ loc_01F667:
   rts
 
 
-Sub_01F668:
+YoshiSpriteContact:
   phx
   tyx
   jsl f:GetSpriteHitboxB
@@ -16643,13 +16647,13 @@ loc_01F6B4:
   lda a:SpriteState,y
   beq loc_01F6DC
   cmp #$02
-  bne Sub_01F6CD
+  bne YoshiGetsWings
   lda #$08
   sta PlayerState
   lda #$03
   sta SoundPort3
 
-Sub_01F6CD:
+YoshiGetsWings:
   lda #$40
   sta $14AA
   lda #$02
@@ -16721,7 +16725,7 @@ YoshiEggHatch_L:
   lda #$08
   sta SpriteStatus,x
 
-Sub_01F751:
+YoshiEggHatch:
   lda #$20
   sta SpriteTimerA,x
   lda #$0A
@@ -16747,7 +16751,7 @@ SpriteMain_2C:
   cmp #$40
   bcs loc_01F78D
   stz $187B,x
-  jsl f:Sub_01F751
+  jsl f:YoshiEggHatch
   lda #$2D
   ldy $18E2
   beq loc_01F78A
@@ -17209,7 +17213,7 @@ SpriteMain_A7:
   adc #$04
   sta SpriteYSpeed,x
 loc_01FA9A:
-  jsr Sub_01FF98
+  jsr TiltBallFloorContact
   bcc loc_01FAA3
   lda #$F0
   sta SpriteYSpeed,x
@@ -17395,8 +17399,8 @@ loc_01FBFA:
   lda Data_01FAE5,y
   sta SpriteFrame,x
 loc_01FC08:
-  jsr Sub_01FD50
-  jsr Sub_01FC62
+  jsr TiltBossFloorContact
+  jsr TiltBossPlayerContact
 loc_01FC0E:
   lda $154C,x
   bne loc_01FC4E
@@ -17426,9 +17430,9 @@ loc_01FC2A:
   bne loc_01FC46
   lda FreezeSprites
   bne loc_01FC46
-  jsr Sub_01FDA7
+  jsr TiltBossThrowBall
 loc_01FC46:
-  jsr Sub_01FEBC
+  jsr TiltBossDraw
   pla
   sta SpriteFacing,x
   rts
@@ -17439,7 +17443,7 @@ loc_01FC4E:
 loc_01FC52:
   lda #$03
   sta SpriteFrame,x
-  jmp Sub_01FEBC
+  jmp TiltBossDraw
 loc_01FC5A:
   cmp #$08
   bcc loc_01FC52
@@ -17448,7 +17452,7 @@ loc_01FC61:
   rts
 
 
-Sub_01FC62:
+TiltBossPlayerContact:
   lda PlayerState
   cmp #$01
   bcs loc_01FC61
@@ -17571,7 +17575,7 @@ loc_01FD4A:
   rts
 
 
-Sub_01FD50:
+TiltBossFloorContact:
   lda SpriteXLow,x
   clc
   adc #$08
@@ -17620,7 +17624,8 @@ Data_01FD95:
 Data_01FDA5:
   .byte $08,$F8
 
-Sub_01FDA7:
+; Spawns sprite $A7.
+TiltBossThrowBall:
   ldy #$05
 loc_01FDA9:
   lda SpriteStatus,y
@@ -17689,7 +17694,7 @@ Data_01FEB6:
 Data_01FEB7:
   .byte $00,$02,$00,$37,$3B
 
-Sub_01FEBC:
+TiltBossDraw:
   ldy SpriteState,x
   lda Data_01FEB7,y
   sta $0D
@@ -17821,7 +17826,7 @@ Sub_01FF5B:
   rts
 
 
-Sub_01FF98:
+TiltBallFloorContact:
   lda SpriteXLow,x
   clc
   adc #$08

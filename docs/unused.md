@@ -50,7 +50,8 @@ Island 2 rooms picked during play. Neither group is in the main level tables.
 
 The map gives this name to slots `17` and `19` (`04A12A`, `04A12E`). Each slot number occurs once on the map grid. Slot
 `17` loads the same level and sprites as Donut Plains 1 (`15`); slot `19` loads the placeholder. Neither has a level of
-its own, so this looks like a leftover. Whether the player can ever stand on either spot was not tested.
+its own, so this looks like a leftover. The Japanese version leaves both slots without a name, so the text was added with
+the English names. Whether the player can ever stand on either spot was not tested.
 
 ## Never placed in a level
 

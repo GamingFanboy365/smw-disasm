@@ -1172,7 +1172,7 @@ loc_07F24A:
 Data_07F24E:
   .byte $66,$66,$6E,$FF
 
-Sub_07F252:
+GoalTapeGiveStars:
   phx
   lda $1594,x
   lsr a
@@ -1447,14 +1447,14 @@ SpawnFourSparks:
   phx
   ldx #$03
 loc_07FC3E:
-  jsl f:Sub_07FC47
+  jsl f:SpawnSpark
   dex
   bpl loc_07FC3E
   plx
   rtl
 
 
-Sub_07FC47:
+SpawnSpark:
   ldy #$07
 loc_07FC49:
   lda ExtendedSpriteID,y

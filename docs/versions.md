@@ -42,6 +42,37 @@ but not all, and its sound program is byte-identical to Japan's.
   This changes size and speed, not behaviour, and shifts many addresses.
 - The sound program is 24 bytes longer in J and B. All three music banks are identical in every version.
 
+**Map level names.** Now readable with `python3 tools/text.py J`. English glosses here are literal.
+
+| Slot | Japan | USA |
+|---|---|---|
+| 25, 07, 40, 0E, 20, 1A, 34 | the area name + のしろ ("castle") | numbered and named after a boss: #1 IGGY'S CASTLE ... #7 LARRY'S CASTLE |
+| 08, 14, 3F, 45 | the area name + the switch colour, e.g. かっぱやま きいろスイッチ ("Kappa Mountain, yellow switch") | YELLOW SWITCH PALACE, with no area |
+| 03 | ドーナツへいやのうらみち ("back road of the Donut Plains") | TOP SECRET AREA |
+| 10 | せんべいやま コース1 ("Rice Cracker Mountain, course 1") | COOKIE MOUNTAIN |
+| 18 | ラムネかいこうのちんぼつせん ("sunken ship of the Ramune Trench") | SUNKEN GHOST SHIP |
+| 31, 32 | クッパのしろいりぐち / うらぐち ("Bowser's castle, entrance / back entrance") | FRONT DOOR / BACK DOOR |
+| 54, 56, 58, 59, 5A | ネイティブスター ("Native Star") コース1-5 | STAR WORLD 1-5 |
+| 4E, 4F | おたのしみ コース ("fun course"), both | GNARLY, TUBULAR |
+| 50, 51 | マリオスタッフもビックリ コース ("even the Mario staff are amazed"), both | WAY COOL, AWESOME |
+| 4B, 4C | スペシャリストのためのコース ("course for specialists"), both | MONDO, GROOVY |
+| 49, 4A | チャンピオンシップのコース ("championship course"), both | FUNKY, OUTRAGEOUS |
+| 17, 19 | blank | #2 MORTON'S PLAINS (see `unused.md`) |
+
+So the eight Special Zone levels share four names in Japan, and no castle is named after its boss.
+
+**Message boxes.** Same 25 messages in the same order, four lines of 18 letters instead of eight. Differences in content:
+
+| Message | Japan | USA |
+|---|---|---|
+| 0A, 0B, 15 | Buttons by colour: green or blue to run, yellow to jump, red to spin jump | Buttons by letter |
+| 12 | Beat "this castle's Koopa kid" by knocking them into the lava; no name given | Names Iggy Koopa |
+| 15 | Also says that the red button gets you off Yoshi | Spin jump only |
+| 16 | The note is signed "Super Dragon Yoshi" | Ends with two special tiles instead of a name |
+| 17 | Sends you to かっぱやま ("Kappa Mountain") by name | Gives directions: west, then north |
+
+The prototype (B) also names buttons by colour, as Japan does. Both Japanese releases have identical messages.
+
 **Credits** (`0C95C7`). The people are the same except that DAYV BROOKS is added at the end of the special thanks
 in every version but Japan's. Several titles were reworded:
 

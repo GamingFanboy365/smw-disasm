@@ -11,15 +11,15 @@ Data_0C8000:
 ; 0C9380: no direct reference found
   .byte $20,$00,$5F,$FE,$F8,$00,$30,$00,$5F,$FE,$FA,$08,$FF
 
-Sub_0C938D:
+RunCredits_L:
 .a8
 .i8
   phb
   phk
   plb
   sep #$30
-  jsr Sub_0C9F1C
-  jsr Sub_0CAAD2
+  jsr ScrollCredits
+  jsr RunSceneWindow
   plb
   rtl
 
@@ -28,13 +28,13 @@ RunEndingScene:
   phb
   phk
   plb
-  jsr Sub_0CA096
-  jsr Sub_0CA187
+  jsr EndingDrawBackSprites
+  jsr EndingRunState
   plb
   rtl
 
 
-Sub_0C93A5:
+RunEnemyCast_L:
   phb
   phk
   plb
@@ -43,7 +43,7 @@ Sub_0C93A5:
   rtl
 
 
-Sub_0C93AD:
+WaitBeforeCast:
   phb
   phk
   plb
@@ -64,7 +64,7 @@ Data_0C93C1:
 Data_0C93CF:
   .byte $FF,$FF,$FF,$FE,$FF,$FE,$FF,$FE,$FF,$FF,$FF,$FE,$FF,$FE
 
-Sub_0C93DD:
+LoadCreditsScenes:
   rep #$30
 .a16
 .i16
@@ -103,7 +103,7 @@ loc_0C9409:
 .a16
 .i16
   jsr UnpackCreditsBackground
-  jsr Sub_0C94C0
+  jsr BuildCreditsTilemap
   inc $1928
   lda $1928
   cmp #$0007
@@ -116,7 +116,7 @@ loc_0C9409:
   stz $67
   stz $1928
   jsl f:UploadCreditsBackground
-  jsr Sub_0CA004
+  jsr InitCreditsSprites
   lda #$09
   sta MusicPort
   rtl
@@ -197,7 +197,7 @@ loc_0C94AB:
   rts
 
 
-Sub_0C94C0:
+BuildCreditsTilemap:
   sep #$20
 .a8
 .i16
@@ -477,7 +477,7 @@ loc_0C9F0D:
 Data_0C9F0E:
   .byte $C0,$00,$80,$01,$40,$02,$00,$03,$C0,$03,$80,$04,$59,$05
 
-Sub_0C9F1C:
+ScrollCredits:
 .a8
 .i8
   rep #$20
@@ -569,7 +569,7 @@ loc_0C9F9D:
   sta Powerup
   lda #$08
   sta a:PlayerXSpeed
-  jsr Sub_0CA70D
+  jsr AnimateCape_Bank0C
   lda #$52
   sta SpriteXLow
   stz SpriteXHigh
@@ -578,7 +578,7 @@ loc_0C9F9D:
   stz SpriteYHigh
   lda #$A0
   sta SpriteOAMIndex
-  jsr Sub_0CA72B
+  jsr EndingDrawYoshi
   ldx SpriteFrame
   lda #$51
   sta $00
@@ -595,10 +595,10 @@ loc_0C9F9D:
   jsr Sub_0CA7D4
   lda #$A0
   sta $0E
-  jsr Sub_0CA856
+  jsr EndingBounceObjects
   lda #$10
   sta $02
-  jsr Sub_0CA892
+  jsr EndingDrawObjects
   rts
 
 
@@ -608,7 +608,7 @@ Data_0C9FF6:
 Data_0C9FFD:
   .byte $A0,$9C,$A0,$9C,$A0,$9C,$A0
 
-Sub_0CA004:
+InitCreditsSprites:
   phb
   phk
   plb
@@ -652,7 +652,7 @@ Data_0CA06C:
   .byte $37,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$77,$77,$77,$37,$37,$FF,$FF
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$77,$77
 
-Sub_0CA096:
+EndingDrawBackSprites:
   lda #$10
   sta $00
   sta $02
@@ -805,8 +805,8 @@ loc_0CA180:
   rts
 
 
-Sub_0CA187:
-  jsr Sub_0CAAD2
+EndingRunState:
+  jsr RunSceneWindow
   lda $1442
   jsl f:JumpThroughTable24
 
@@ -846,7 +846,7 @@ loc_0CA1A9:
   ldx #$B4
   lda #$01
   sta $0E
-  jsr Sub_0CA9C8
+  jsr EndingDraw16x32
 loc_0CA1E0:
   stz $01
   lda $0B50
@@ -877,7 +877,7 @@ loc_0CA202:
   sta Powerup
   lda #$08
   sta a:PlayerXSpeed
-  jsr Sub_0CA70D
+  jsr AnimateCape_Bank0C
   lda $0B50
   clc
   adc #$30
@@ -891,7 +891,7 @@ loc_0CA202:
   sta SpriteYHigh
   lda #$30
   sta SpriteOAMIndex
-  jsr Sub_0CA72B
+  jsr EndingDrawYoshi
   stz $01
   lda $0B50
   clc
@@ -930,9 +930,9 @@ loc_0CA276:
   cmp #$0030
   bne loc_0CA293
   lda $1442
-  bne Sub_0CA2AF
+  bne EndingBounceAndDraw
   inc $1442
-  bra Sub_0CA2AF
+  bra EndingBounceAndDraw
 loc_0CA293:
   sep #$20
 .a8
@@ -953,7 +953,7 @@ loc_0CA2AA:
   cpx #$06
   bne loc_0CA297
 
-Sub_0CA2AF:
+EndingBounceAndDraw:
 .a16
 .i8
   sep #$20
@@ -961,10 +961,10 @@ Sub_0CA2AF:
 .i8
   lda #$AF
   sta $0E
-  jsr Sub_0CA856
+  jsr EndingBounceObjects
   lda #$88
   sta $02
-  jsr Sub_0CA892
+  jsr EndingDrawObjects
   rts
 
 
@@ -1051,7 +1051,7 @@ loc_0CA308:
   ldx #$F0
   lda #$00
   sta $0E
-  jsr Sub_0CA9C8
+  jsr EndingDraw16x32
 loc_0CA366:
   rts
 
@@ -1065,7 +1065,7 @@ Data_0CA36E:
 Data_0CA375:
   .byte $F6,$00,$F6,$00,$F6,$00,$F6
 
-Sub_0CA37C:
+InitEnding:
   phb
   phk
   plb
@@ -1223,7 +1223,7 @@ loc_0CA49C:
   ldx #$F0
   lda #$00
   sta $0E
-  jsr Sub_0CA9C8
+  jsr EndingDraw16x32
   lda $1458
   and #$03
   tay
@@ -1238,7 +1238,7 @@ loc_0CA4C3:
   ldx #$B4
   lda #$01
   sta $0E
-  jsr Sub_0CA9C8
+  jsr EndingDraw16x32
   brl loc_0CA1A9
 
 Data_0CA4D7:
@@ -1441,7 +1441,7 @@ loc_0CA65F:
 loc_0CA663:
   jsr Sub_0CA0F9
   jsr Sub_0CA2C8
-  jsr Sub_0CA2AF
+  jsr EndingBounceAndDraw
   lda #$60
   sta PlayerY
   lda #$01
@@ -1462,7 +1462,7 @@ loc_0CA663:
   ldx #$B4
   lda #$01
   sta $0E
-  jsr Sub_0CA9C8
+  jsr EndingDraw16x32
   stz $01
   lda $0B50
   clc
@@ -1538,7 +1538,7 @@ EndingMoveX:
   rts
 
 
-Sub_0CA70D:
+AnimateCape_Bank0C:
   phb
   lda #$00
   pha
@@ -1559,7 +1559,7 @@ loc_0CA72A:
   rts
 
 
-Sub_0CA72B:
+EndingDrawYoshi:
   ldx #$00
   stx CurrentSprite
   lda #$35
@@ -1697,7 +1697,7 @@ loc_0CA853:
   rts
 
 
-Sub_0CA856:
+EndingBounceObjects:
   ldx #$0D
 loc_0CA858:
   lda $0B05,x
@@ -1727,7 +1727,7 @@ loc_0CA87E:
 Data_0CA88B:
   .byte $68,$26,$24,$6A,$28,$64,$26
 
-Sub_0CA892:
+EndingDrawObjects:
   lda $145A
   sta $0E
   ldy #$0D
@@ -1884,7 +1884,7 @@ Data_0CA9C4:
 Data_0CA9C5:
   .byte $36,$3A,$3A
 
-Sub_0CA9C8:
+EndingDraw16x32:
   phy
   lda $0E
   asl a
@@ -1936,7 +1936,7 @@ Data_0CAA09:
   .byte $3F,$68,$98,$AB,$3F,$78,$98,$C8,$3F,$88,$98,$E6,$3F,$68,$A8,$E8
   .byte $3F,$78,$A8,$EA,$3F,$88,$A8,$EC,$3F
 
-Sub_0CAA92:
+DrawFinalScreenSprites:
   phb
   phk
   plb
@@ -1970,11 +1970,11 @@ loc_0CAA98:
   rtl
 
 
-Sub_0CAAC6:
+RunSceneWindow_L:
   phb
   phk
   plb
-  jsr Sub_0CAAD2
+  jsr RunSceneWindow
   plb
   rtl
 
@@ -1985,7 +1985,7 @@ Data_0CAACE:
 Data_0CAAD0:
   .byte $00,$E0
 
-Sub_0CAAD2:
+RunSceneWindow:
   ldx $1B88
   lda #$33
   sta $41
@@ -2019,7 +2019,7 @@ loc_0CAB0A:
   phx
   inc $1FFE
   inc $1928
-  jsr Sub_0CAB65
+  jsr LoadCreditsSceneColours
   plx
   pla
 loc_0CAB17:
@@ -2067,7 +2067,7 @@ Data_0CAB57:
 Data_0CAB5E:
   .byte $03,$03,$07,$00,$01,$02,$00
 
-Sub_0CAB65:
+LoadCreditsSceneColours:
   sep #$30
   lda #$0C
   sta $0682
@@ -2157,7 +2157,7 @@ Data_0CAD26:
   .byte $82,$EC,$44,$DD,$59,$DF,$00,$D9,$54,$DE,$FE,$E8,$B9,$DA,$80,$EF
   .byte $5A,$F4,$03,$E1,$5A,$F4,$03,$E1,$06,$AD
 
-Sub_0CAD40:
+SetCastBackground:
   phb
   phk
   plb
@@ -2194,7 +2194,7 @@ Data_0CAD76:
   .byte $00,$00,$88,$00,$E0,$00,$C0,$00,$E8,$00,$00,$00,$A0,$00,$50,$00
   .byte $B0,$00,$E0,$00,$18,$00,$E0,$00,$00,$00
 
-Sub_0CAD90:
+UploadCastNames:
   phb
   phk
   plb
@@ -2403,7 +2403,7 @@ loc_0CB58C:
 ; 0CBC00: no direct reference found
   .incbin "baserom.sfc",$63C00,3533
 
-Sub_0CC9CD:
+CastleSceneText:
   lda $1443
   beq loc_0CC9FB
   dec $1443
@@ -2434,18 +2434,18 @@ loc_0CC9FB:
   rts
 
 
-Sub_0CC9FC:
+RunCastleScene_L:
   phb
   phk
   plb
-  jsr Sub_0CC9CD
+  jsr CastleSceneText
   jsr Sub_0CCB0D
-  jsr Sub_0CCA0A
+  jsr RunCastleScene
   plb
   rtl
 
 
-Sub_0CCA0A:
+RunCastleScene:
   lda FrameCounter
   and #$03
   bne loc_0CCA18
@@ -2453,7 +2453,7 @@ Sub_0CCA0A:
   beq loc_0CCA18
   dec $144D
 loc_0CCA18:
-  jsr Sub_0CD881
+  jsr CastleScenePlayerWalk
   lda $13C6
   dec a
   jsl f:JumpThroughTable16
@@ -2537,9 +2537,9 @@ loc_0CCAAD:
   lda $1442
   cmp #$03
   beq loc_0CCABD
-  jsr Sub_0CD424
+  jsr CastleSceneSpawnDebris
 loc_0CCABD:
-  jsr Sub_0CD472
+  jsr CastleSceneMoveDebris
   lda $1442
   jsl f:JumpThroughTable16
 
@@ -2862,9 +2862,9 @@ loc_0CCCCF:
 .i8
   dec $1441
   bpl loc_0CCD00
-  jsr Sub_0CD3F1
+  jsr ClearSceneSubpixels
   ldx $13C6
-  lda f:Sub_0093D8+13,x
+  lda f:DrawIrisAtScreenCentre+13,x
   asl a
   tax
   rep #$20
@@ -2980,7 +2980,7 @@ loc_0CCDAF:
   lda #$F0
   sta $0B05,x
   jsr SceneMoveY
-  jsr Sub_0CD301
+  jsr CastleSceneShake
   sep #$20
   lda $0B5F,x
   sta $1D
@@ -2994,7 +2994,7 @@ loc_0CCDD7:
   lda Layer1Y
   cmp #$E8
   bne loc_0CCDE0
-  jsr Sub_0CD647
+  jsr CastleSceneFinish
 loc_0CCDE0:
   lda Layer1Y
   cmp #$C0
@@ -3053,7 +3053,7 @@ loc_0CCE37:
   cmp #$20
   bcs loc_0CCE58
 loc_0CCE55:
-  jsr Sub_0CD301
+  jsr CastleSceneShake
 loc_0CCE58:
   lda $0B5F,x
   sta $1D
@@ -3236,7 +3236,7 @@ loc_0CCF8D:
 loc_0CCFAF:
   cpx #$06
   bne loc_0CCFB6
-  jsr Sub_0CD644
+  jsr CastleSceneNextAndFinish
 loc_0CCFB6:
   brl Sub_0CCFC7
 
@@ -3363,7 +3363,7 @@ loc_0CD097:
   beq loc_0CD0A1
   jsr Sub_0CD0E7
 loc_0CD0A1:
-  jsr Sub_0CD301
+  jsr CastleSceneShake
   dec $143F
   bpl loc_0CD0C4
   stz $143E
@@ -3462,7 +3462,7 @@ loc_0CD144:
 loc_0CD147:
   lda $143E
   beq loc_0CD14F
-  jsr Sub_0CD644
+  jsr CastleSceneNextAndFinish
 loc_0CD14F:
   rts
 
@@ -3580,7 +3580,7 @@ loc_0CD21A:
   lda $143E
   cmp #$03
   bne loc_0CD224
-  jsr Sub_0CD644
+  jsr CastleSceneNextAndFinish
 loc_0CD224:
   rts
 
@@ -3669,7 +3669,7 @@ loc_0CD300:
   rts
 
 
-Sub_0CD301:
+CastleSceneShake:
   rep #$20
 .a16
 .i8
@@ -3726,7 +3726,7 @@ loc_0CD364:
   rts
 
 loc_0CD36A:
-  jsr Sub_0CD3F1
+  jsr ClearSceneSubpixels
   lda #$0F
   sta $0B43
   stz $0B61
@@ -3755,7 +3755,7 @@ Sub_0CD398:
   lda #$05
   sta $143F
   inc $1442
-  jsr Sub_0CD3F1
+  jsr ClearSceneSubpixels
   brl Sub_0CCC78
 
 ; The same routine again.
@@ -3801,7 +3801,7 @@ SceneMoveX:
   rts
 
 
-Sub_0CD3F1:
+ClearSceneSubpixels:
   stz $0B23
   stz $0B32
   stz $0B24
@@ -3817,7 +3817,7 @@ Data_0CD404:
 Data_0CD414:
   .byte $18,$F8,$0A,$20,$E8,$1A,$EA,$08,$F0,$18,$E0,$2A,$F8,$20,$FA,$18
 
-Sub_0CD424:
+CastleSceneSpawnDebris:
   lda $1445
   dec a
   cmp #$E7
@@ -3859,7 +3859,7 @@ loc_0CD471:
   rts
 
 
-Sub_0CD472:
+CastleSceneMoveDebris:
   ldx #$0E
 loc_0CD474:
   lda $0B8C,x
@@ -4103,10 +4103,10 @@ loc_0CD643:
   rts
 
 
-Sub_0CD644:
+CastleSceneNextAndFinish:
   inc $1442
 
-Sub_0CD647:
+CastleSceneFinish:
   lda #$80
   sta $1443
   lda #$D0
@@ -4154,7 +4154,7 @@ loc_0CD6F2:
   clc
   adc #$03
   tax
-  lda Sub_0CD647+13,x
+  lda CastleSceneFinish+13,x
   sta $13E0
 loc_0CD6FE:
   ldy #$00
@@ -4388,7 +4388,7 @@ Data_0CD86B:
 Data_0CD871:
   .byte $67,$66,$65,$65,$64,$64,$64,$64,$64,$64,$64,$64,$65,$65,$66,$67
 
-Sub_0CD881:
+CastleScenePlayerWalk:
   ldx $144A
   bne loc_0CD8BB
   lda $1498
