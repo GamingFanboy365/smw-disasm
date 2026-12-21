@@ -1,0 +1,93 @@
+"""Locate structured data by parsing it: compressed graphics, levels, sound uploads."""
+import os, re, zlib
+from versions import pc, snes, ROOT
+
+def lz_len(r, o):
+    """Length of an LC_LZ2 stream and its unpacked size."""
+    s = o; out = 0
+    while r[o] != 0xff:
+        c = r[o]; o += 1
+        if c & 0xe0 == 0xe0: n = ((c & 3) << 8 | r[o]) + 1; k = c >> 2 & 7; o += 1
+        else: n = (c & 31) + 1; k = c >> 5
+        o += (n, 1, 2, 1, 2, 2, 2, 2)[k]; out += n
+    return o + 1 - s, out
+
+def lz(r, o):
+    b = bytearray()
+    while r[o] != 0xff:
+        c = r[o]; o += 1
+        if c & 0xe0 == 0xe0: n = ((c & 3) << 8 | r[o]) + 1; k = c >> 2 & 7; o += 1
+        else: n = (c & 31) + 1; k = c >> 5
+        if k == 0: b += r[o:o+n]; o += n
+        elif k == 1: b += r[o:o+1] * n; o += 1
+        elif k == 2: b += (r[o:o+2] * n)[:n]; o += 2
+        elif k == 3: b += bytes((r[o] + i) & 255 for i in range(n)); o += 1
+        else:
+            p = r[o] << 8 | r[o+1]; o += 2
+            for i in range(n): b.append(b[p+i])
+    return bytes(b)
+
+def layer(r, o):
+    """End of an object-format layer (5-byte header, 3/4-byte objects, $FF)."""
+    o += 5
+    while r[o] != 0xff:
+        o += 4 if (r[o] & 0x60) == 0 and (r[o+1] & 0xf0) == 0 and r[o+2] == 0 else 3
+    return o + 1
+def sprites(r, o):
+    o += 1
+    while r[o] != 0xff: o += 3
+    return o + 1
+
+def find(r):
+    """-> list of (start, end, kind, label), file offsets, sorted, non-overlapping."""
+    L = lambda a: r[pc(a)] | r[pc(a)+1] << 8 | r[pc(a)+2] << 16
+    out = {}
+    def add(s, e, kind, label): out.setdefault(s, (e, kind, label))
+    # graphics: three parallel byte tables read by the file loader
+    # (lda lo,y / sta $8a / lda hi,y / sta $8b / lda bank,y / sta $8c)
+    i = next(i for i in range(0x3000, 0x4000) if r[i] == 0xb9 and r[i+3:i+6] == b'\x85\x8a\xb9' and r[i+8:i+11] == b'\x85\x8b\xb9' and r[i+13:i+15] == b'\x85\x8c')
+    lo, hi, bk = (r[i+k] | r[i+k+1] << 8 for k in (1, 6, 11))
+    for n in range(hi - lo):
+        a = r[pc(lo+n)] | r[pc(hi+n)] << 8 | r[pc(bk+n)] << 16
+        if a & 0x8000: add(pc(a), pc(a) + lz_len(r, pc(a))[0], 'gfx', f'GFX{n:02X}')
+    # the two graphics files unpacked by a dedicated routine (ldy #lo / sty $8a / lda #bank / sta $8c)
+    for sig, nm in ((b'\x84\x8a\xa9', None),):
+        k = 0x3000
+        while (k := r.find(sig, k, 0x4000)) >= 0:
+            if r[k+4:k+6] == b'\x85\x8c' and r[k-3] == 0xa0:
+                a = r[k-2] | r[k-1] << 8 | r[k+3] << 16
+                if pc(a) not in out: add(pc(a), pc(a) + lz_len(r, pc(a))[0], 'gfx', f'GFX_{a:06X}')
+            k += 1
+    # levels
+    for n in range(512):
+        a = L(0x05e000 + 3*n); add(pc(a), layer(r, pc(a)), 'level', f'Level{n:03X}_Layer1')
+    for n in range(512):
+        a = L(0x05e600 + 3*n)
+        if a >> 16 != 0xff: add(pc(a), layer(r, pc(a)), 'level', f'Level{n:03X}_Layer2')
+    for n in range(512):
+        q = pc(0x05ec00 + 2*n); a = 0x070000 | r[q] | r[q+1] << 8
+        add(pc(a), sprites(r, pc(a)), 'sprites', f'Level{n:03X}_Sprites')
+    # level data nothing points to (found by parsing the gaps in the USA version)
+    for ln in open(os.path.join(ROOT, 'config', 'orphans.txt')):
+        if ln[0] == '#': continue
+        a, n, crc, fmt = ln.split(); n = int(n)
+        for d in sorted(range(-64, 65), key=abs):
+            o = pc(int(a, 16)) + d
+            if zlib.crc32(r[o:o+n]) == int(crc, 16): add(o, o + n, 'orphan', f'Orphan{fmt.capitalize()}_{a}'); break
+    # sound: pointer set-ups for SPC700 uploads (lda #n / sta $00, #n / $01, #n / $02)
+    st = rb'\xa9(.)(?:\x85%s|\x8d%s\x00)'
+    pat = b''.join(st % ((re.escape(bytes([k])),) * 2) for k in range(3))
+    for m in re.finditer(pat, r[:0x400], re.S):
+        a = m[1][0] | m[2][0] << 8 | m[3][0] << 16; o = pc(a)
+        if not 0x8000 <= a & 0xffff: continue
+        while r[o] | r[o+1]:
+            n = r[o] | r[o+1] << 8; d = r[o+2] | r[o+3] << 8
+            what = {0x500: 'SPC_Engine', 0x5570: 'SPC_SoundEffects', 0x1360: 'SPC_Music', 0x8000: 'SPC_SampleTable', 0x8100: 'SPC_Samples'}.get(d, 'SPC_Block')
+            add(o, o + 4 + n, 'sound', f'{what}_{snes(o):06X}'); o += 4 + n
+        add(o, o + 4, 'sound', f'SPC_Start_{snes(o):06X}')
+    res, e = [], 0
+    for s in sorted(out):
+        en, kind, lab = out[s]
+        if s < e: raise SystemExit(f'overlapping assets at {snes(s):06x}: {lab}')
+        res.append((s, en, kind, lab)); e = en
+    return res
