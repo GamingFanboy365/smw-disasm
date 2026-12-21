@@ -172,7 +172,7 @@ TickSpriteTimers:
   clc
   adc f:SpriteOAMRow,x
   tax
-  lda f:TickSpriteTimers_SpriteOAMIndex,x
+  lda f:SpriteOAMSlots,x
   plx
   sta SpriteOAMIndex,x
   lda SpriteStatus,x
@@ -2192,8 +2192,7 @@ loc_018DC4:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-DrawGoombaWings_XOffset:
+GoombaWingX:
   .byte $F7,$0B,$F6,$0D,$FD,$0C,$FC,$0D,$0B,$F5,$0A,$F3,$0B,$FC,$0C,$FB
 
 ; Use: added to something else to give sprite buffer, Y.
@@ -2242,7 +2241,7 @@ loc_018E15:
   tax
   lda $00
   clc
-  adc DrawGoombaWings_XOffset,x
+  adc GoombaWingX,x
   sta $0300,y
   plx
   lda $01
@@ -3528,8 +3527,8 @@ loc_019782:
 UpdateBobOmbFuse_SpriteXSpeed:
   .byte $C0,$40
 
-; Use: SpriteYSpeed.
-HalveXSpeed_SpriteYSpeed:
+; Speed after hitting the floor, by falling speed / 4; the second set of 19 is for sprite $0F.
+FloorBounceSpeeds:
   .byte $00,$00,$00,$F8,$F8,$F8,$F8,$F8,$F8,$F7,$F6,$F5,$F4,$F3,$F2,$E8
   .byte $E8,$E8,$E8,$00,$00,$00,$00,$FE,$FC,$F8,$EC,$EC,$EC,$E8,$E4,$E0
   .byte $DC,$D8,$D4,$D0,$CC,$C8
@@ -3561,7 +3560,7 @@ loc_0197F0:
   adc #$13
   tay
 loc_019807:
-  lda HalveXSpeed_SpriteYSpeed,y
+  lda FloorBounceSpeeds,y
   ldy SpriteBlocked,x
   bmi loc_019811
   sta SpriteYSpeed,x
@@ -4087,8 +4086,8 @@ loc_019B84:
   rts
 
 
-; Use: sprite buffer, tile. Also read by DrawSprite16x16WithFlip, DrawSprite16x32, DrawSprite16x32UpsideDown.
-DrawSpriteTilesAtOffset_TileTile:
+; Tiles of the common sprites. SpriteTileStart gives the first entry of each sprite; its frames follow.
+SpriteTiles:
   .byte $82
 
 Data_019B90:
@@ -4126,8 +4125,8 @@ DrawSpriteTilesAtOffset_XOffset:
 DrawSpriteTilesAtOffset_YOffset:
   .byte $00,$00,$08,$08
 
-; Use: sprite buffer, attributes.
-DrawSpriteTilesAtOffset_Attributes:
+; Flips of four 8 x 8 tiles, by frame.
+SpriteQuadAttributes:
   .byte $00,$00,$00,$00,$00,$40,$00,$40,$00,$40,$80,$C0,$40,$40,$00,$00
   .byte $40,$00,$C0,$80,$40,$40,$40,$40
 
@@ -4170,14 +4169,14 @@ loc_019D2B:
   clc
   adc $04
   tax
-  lda DrawSpriteTilesAtOffset_TileTile,x
+  lda SpriteTiles,x
   sta $0302,y
   lda $05
   asl a
   asl a
   adc $04
   tax
-  lda DrawSpriteTilesAtOffset_Attributes,x
+  lda SpriteQuadAttributes,x
   ora $03
   sta $0303,y
   iny
@@ -4227,7 +4226,7 @@ loc_019D8D:
   adc SpriteTileStart,y
   tax
   ply
-  lda DrawSpriteTilesAtOffset_TileTile,x
+  lda SpriteTiles,x
   sta $0302,y
   lda Data_019B90,x
   sta $0306,y
@@ -4279,7 +4278,7 @@ DrawSprite16x32UpsideDown:
   adc SpriteTileStart,y
   tax
   ply
-  lda DrawSpriteTilesAtOffset_TileTile,x
+  lda SpriteTiles,x
   sta $0306,y
   lda Data_019B90,x
   sta $0302,y
@@ -4456,7 +4455,7 @@ loc_019F1B:
   adc SpriteTileStart,y
   ldy SpriteOAMIndex,x
   tax
-  lda DrawSpriteTilesAtOffset_TileTile,x
+  lda SpriteTiles,x
   sta $0302,y
   ldx CurrentSprite
   lda $00
@@ -5715,8 +5714,8 @@ loc_01A7CE:
   rts
 
 
-; Use: SpriteID. Also read by HitSpriteFromBelow, YoshiMouthState.
-PlayerHitboxContact_SpriteID:
+; Sprite that each of the first sprite numbers turns into when stomped, swallowed or hit by a cape.
+SpriteAfterStomp:
   .byte $00,$01,$02,$03,$04,$05,$06,$07,$04,$04,$05,$05,$07,$00,$00,$0F
   .byte $0F,$0F,$0D
 
@@ -5964,7 +5963,7 @@ loc_01A996:
   lda KoopaEntersShell+31,y
   bra loc_01A9A7
 loc_01A9A4:
-  lda PlayerHitboxContact_SpriteID,y
+  lda SpriteAfterStomp,y
 loc_01A9A7:
   sta SpriteID,x
   lda SpriteAttributes,x
@@ -7447,8 +7446,8 @@ FinishOAM16x16:
   ldy #$02
   jmp FinishOAM
 
-; Use: sprite buffer, tile.
-DrawPlatformByID_Tile:
+; Two sets of nine tiles, for the two kinds of platform.
+PlatformTiles:
   .byte $CB,$E4,$CC,$E5,$CC,$E5,$CC,$E4,$CB,$85,$88,$86,$89,$86,$89,$86
   .byte $88,$85
 loc_01B39C:
@@ -7510,7 +7509,7 @@ loc_01B3FD:
   clc
   adc #$08
   pha
-  lda DrawPlatformByID_Tile,x
+  lda PlatformTiles,x
   sta $0302,y
   lda $64
   ora $03
@@ -8532,16 +8531,16 @@ SpriteInit_54:
 ; 01BA9C: no direct reference found
   .byte $30,$54
 
-; Use: added to something else to give sprite buffer, X.
-SpriteMain_54_XOffset:
+; Moves the edges of the net door as it swings, by time.
+NetDoorEdgeX:
   .byte $00,$01,$02,$04,$06,$09,$0C,$0D,$14,$0D,$0C,$09,$06,$04,$02,$01
 
 ; By timer.
 NetDoorSwingFrames:
   .byte $00,$00,$00,$00,$00,$01,$01,$01,$02,$01,$01,$01,$00,$00,$00,$00
 
-; Use: sprite buffer, tile.
-SpriteMain_54_Tile:
+; Nine tiles for each step of the swing.
+NetDoorSpriteTiles:
   .byte $00,$10,$00,$00,$10,$00,$01,$11,$01,$05,$15,$05,$05,$15,$05,$00
   .byte $00,$00,$03,$13,$03
 loc_01BAD3:
@@ -8615,7 +8614,7 @@ loc_01BB3A:
   sta $06
   lda $00
   clc
-  adc SpriteMain_54_XOffset,x
+  adc NetDoorEdgeX,x
   sta $0300,y
   sta $0304,y
   sta $0308,y
@@ -8626,7 +8625,7 @@ loc_01BB3A:
   clc
   adc #$20
   sec
-  sbc SpriteMain_54_XOffset,x
+  sbc NetDoorEdgeX,x
   sta $030C,y
   sta $0310,y
   sta $0314,y
@@ -8662,7 +8661,7 @@ loc_01BB95:
   adc $06
   tax
 loc_01BBC4:
-  lda SpriteMain_54_Tile,x
+  lda NetDoorSpriteTiles,x
   sta $0302,y
   iny
   iny
@@ -11730,8 +11729,8 @@ JumpTable_01D12B:
 TiltFloorSpeed:
   .byte $00,$10,$00,$F0,$00,$10,$00,$E8,$00,$18,$00
 
-; Use: SpriteYSpeed.
-SpriteMain_29_SpriteYSpeed:
+; Four directions for each speed; the entries before them are the X speeds.
+WallWalkerYSpeeds:
   .byte $00,$F0,$00,$10,$00,$F0,$00,$10,$00,$E8,$00,$18,$26,$26,$D8,$D8
 
 ; Position on each wall at which Morton and Roy turn the corner.
@@ -11830,7 +11829,7 @@ loc_01D1EF:
   tay
   lda JumpTable_01D12B+5,y
   sta SpriteXSpeed,x
-  lda SpriteMain_29_SpriteYSpeed,y
+  lda WallWalkerYSpeeds,y
   sta SpriteYSpeed,x
   jsr SpriteMoveX
   jsr SpriteMoveY
@@ -12280,8 +12279,8 @@ SpriteMain_3F_SpriteXSpeed:
 SpriteMain_3F_Var1570Limit:
   .byte $0F,$00
 
-; Use: SpriteXSpeed.
-SpriteMain_3F_SpriteXSpeed2:
+; X speed at each of 16 steps of the swing; negated on the way back.
+ParachuteSwingSpeeds:
   .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$0E,$0C,$0A,$08,$06,$04,$02,$00
 
 SpriteMain_3F:
@@ -12322,7 +12321,7 @@ loc_01D548:
   ldy $1570,x
   lda SpriteState,x
   lsr a
-  lda SpriteMain_3F_SpriteXSpeed2,y
+  lda ParachuteSwingSpeeds,y
   bcc loc_01D559
   eor #$FF
   inc a
@@ -12338,24 +12337,21 @@ loc_01D566:
   jsr DespawnOffscreen
   jmp loc_01D5C1
 
-; Use: SpriteFrame.
-SpriteMain_3F_SpriteFrame:
+; The next five tables are also read by step of the swing.
+ParachuteFrames:
   .byte $0D,$0D,$0D,$0D,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D
 
-; Use: SpriteFacing.
-SpriteMain_3F_SpriteFacing:
+ParachuteFacing:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$01,$01
 
-; Use: added to SpriteXLow each time.
-SpriteMain_3F_SpriteXLowStep:
+; Position of the hanging sprite under the parachute.
+ParachutePassengerX:
   .byte $F8,$F8,$FA,$FA,$FC,$FC,$FE,$FE,$02,$02,$04,$04,$06,$06,$08,$08
 
-; Use: added to SpriteXHigh each time.
-SpriteMain_3F_SpriteXHighStep:
+ParachutePassengerXHigh:
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00
 
-; Use: added to something else to give SpriteYLow.
-SpriteMain_3F_SpriteYLowOffset:
+ParachutePassengerY:
   .byte $0E,$0E,$0F,$0F,$10,$10,$10,$10,$10,$10,$10,$10,$0F,$0F,$0E,$0E
 
 ; Use: SpriteID.
@@ -12392,9 +12388,9 @@ loc_01D5D5:
   ora #$06
   sta SpriteAttributes,x
   ldy $1570,x
-  lda SpriteMain_3F_SpriteFrame,y
+  lda ParachuteFrames,y
   sta SpriteFrame,x
-  lda SpriteMain_3F_SpriteFacing,y
+  lda ParachuteFacing,y
   sta SpriteFacing,x
   jsr DrawSprite16x16
   pla
@@ -12407,14 +12403,14 @@ loc_01D5D5:
   lda SpriteXLow,x
   pha
   clc
-  adc SpriteMain_3F_SpriteXLowStep,y
+  adc ParachutePassengerX,y
   sta SpriteXLow,x
   lda SpriteXHigh,x
   pha
-  adc SpriteMain_3F_SpriteXHighStep,y
+  adc ParachutePassengerXHigh,y
   sta SpriteXHigh,x
   stz $00
-  lda SpriteMain_3F_SpriteYLowOffset,y
+  lda ParachutePassengerY,y
   sec
   sbc $185E
   bpl loc_01D635
@@ -12770,7 +12766,7 @@ loc_01D86F:
   adc #$20
   tay
 loc_01D88C:
-  lda LineGuidedFindLine_SpriteYSpeed,y
+  lda LineJoinYSpeeds,y
   bpl loc_01D892
   asl a
 loc_01D892:
@@ -12778,7 +12774,7 @@ loc_01D892:
   asl a
   sta SpriteYSpeed,x
   ply
-  lda LineGuidedFindLine_SpriteXSpeed,y
+  lda LineJoinXSpeeds,y
   asl a
   sta SpriteXSpeed,x
   lda #$10
@@ -13427,15 +13423,14 @@ LineGuideFlip:
   .byte $00,$00,$00,$00,$00,$00,$01,$02,$00,$00,$00,$00,$02,$01,$00,$00
   .byte $00,$00,$01,$02,$01,$02,$00,$00,$00,$00,$02,$02,$00,$00,$00,$00
 
-; Use: SpriteYSpeed.
-LineGuidedFindLine_SpriteYSpeed:
+; Speed on joining a line guide, by kind of line; the second 32 are for the other direction.
+LineJoinYSpeeds:
   .byte $00,$10,$00,$F0,$F4,$FC,$F0,$10,$04,$0C,$0C,$00,$10,$F0,$FC,$F4
   .byte $F0,$10,$F0,$10,$F0,$10,$F8,$F8,$08,$08,$10,$10,$00,$00,$F0,$10
   .byte $10,$00,$F0,$F0,$0C,$04,$10,$F0,$00,$F4,$F4,$FC,$F0,$10,$00,$0C
   .byte $10,$F0,$10,$00,$10,$F0,$08,$08,$F8,$F8,$F0,$F0,$00,$00,$10,$F0
 
-; Use: SpriteXSpeed.
-LineGuidedFindLine_SpriteXSpeed:
+LineJoinXSpeeds:
   .byte $10,$00,$10,$00,$0C,$10,$04,$00,$10,$0C,$0C,$10,$04,$00,$10,$0C
   .byte $10,$10,$08,$08,$08,$08,$10,$10,$10,$10,$00,$00,$10,$10,$10,$10
   .byte $00,$F0,$00,$F0,$F4,$F0,$00,$FC,$F0,$F4,$F4,$F0,$00,$FC,$F0,$F4
@@ -13631,8 +13626,8 @@ loc_01DEE5:
   sta SpriteFacing,x
   bra loc_01DEAD
 
-; Use: sprite buffer, tile.
-BonusBlockDraw_TileTileTileTile:
+; Four tiles for each frame.
+BonusBlockTiles:
   .byte $58
 
 Data_01DEF2:
@@ -13706,7 +13701,7 @@ loc_01DF7A:
   asl a
   asl a
   tax
-  lda BonusBlockDraw_TileTileTileTile,x
+  lda BonusBlockTiles,x
   sta $0302,y
   lda Data_01DEF2,x
   sta $0306,y
@@ -13833,8 +13828,8 @@ loc_01E069:
   rts
 
 
-; Use: SpriteTimerC.
-PodobooSetJumpSpeed_SpriteTimerC:
+; By height to climb, in steps of 16 pixels; the last five set a timer instead and use the fastest speed.
+PodobooJumpSpeeds:
   .byte $F0,$DC,$D0,$C8,$C0,$B8,$B2,$AC,$A6,$A0,$9A,$96,$92,$8C,$88,$84
   .byte $80,$04,$08,$0C,$10,$14
 
@@ -13895,7 +13890,7 @@ PodobooSetJumpSpeed:
   lsr a
   lsr a
   tay
-  lda PodobooSetJumpSpeed_SpriteTimerC,y
+  lda PodobooJumpSpeeds,y
   bmi loc_01E111
   sta SpriteTimerC,x
   lda #$80
@@ -14791,17 +14786,16 @@ loc_01E76E:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-LakituCloudDraw_XOffset:
+; Four puffs for each of four frames.
+LakituCloudX:
   .byte $FC,$04,$FE,$02,$FB,$05,$FD,$03,$FA,$06,$FC,$04,$FB,$05,$FD,$03
 
-; Use: added to something else to give sprite buffer, Y.
-LakituCloudDraw_YOffset:
+LakituCloudY:
   .byte $00,$FF,$03,$04,$FF,$FE,$04,$03,$FE,$FF,$03,$03,$FF,$00,$03,$03
   .byte $F8,$FC,$00,$04
 
-; Use: SpriteYLow.
-SpriteMain_87_SpriteYLow:
+; Eight steps of bobbing under the player, then eight for a player on Yoshi.
+LakituCloudHoverY:
   .byte $0E,$0F,$10,$11,$12,$11,$10,$0F,$1A,$1B,$1C,$1D,$1E,$1D,$1C,$1B
   .byte $1A
 
@@ -14916,7 +14910,7 @@ loc_01E866:
   sta SpriteXHigh,x
   lda $D3
   clc
-  adc SpriteMain_87_SpriteYLow,y
+  adc LakituCloudHoverY,y
   sta SpriteYLow,x
   lda $D4
   adc #$00
@@ -14944,7 +14938,7 @@ loc_01E898:
   lsr a
   and #$07
   tay
-  lda SpriteMain_87_SpriteYLow,y
+  lda LakituCloudHoverY,y
   sta $00
   ply
   lda SpriteXLow,x
@@ -14996,11 +14990,11 @@ loc_01E901:
   clc
   adc $02
   tax
-  lda LakituCloudDraw_XOffset,x
+  lda LakituCloudX,x
   clc
   adc $14B0
   sta $0300,y
-  lda LakituCloudDraw_YOffset,x
+  lda LakituCloudY,x
   clc
   adc $14B2
   sta $0301,y
@@ -15704,13 +15698,12 @@ YoshiDrawBody_SpriteFrame:
 YoshiDrawBody_SpriteFrame2:
   .byte $06,$07,$08,$09,$0A,$0B,$06,$0C,$0A,$0D,$0E,$0F,$0C
 
-; Use: added to SpriteXLow each time.
-YoshiDrawBody_SpriteXLowStep:
+; Head position against the body, by frame; the second 13 face the other way.
+YoshiHeadX:
   .byte $0A,$09,$0A,$06,$0A,$0A,$0A,$10,$0A,$0A,$00,$00,$0A,$F6,$F7,$F6
   .byte $FA,$F6,$F6,$F6,$F0,$F6,$F6,$00,$00,$F6
 
-; Use: added to SpriteXHigh each time.
-YoshiDrawBody_SpriteXHighStep:
+YoshiHeadXHigh:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$FF
 
@@ -15851,11 +15844,11 @@ loc_01EF41:
   lda SpriteXLow,x
   pha
   clc
-  adc YoshiDrawBody_SpriteXLowStep,y
+  adc YoshiHeadX,y
   sta SpriteXLow,x
   lda SpriteXHigh,x
   pha
-  adc YoshiDrawBody_SpriteXHighStep,y
+  adc YoshiHeadXHigh,y
   sta SpriteXHigh,x
   lda SpriteOAMIndex,x
   pha
@@ -16014,11 +16007,11 @@ loc_01F060:
   ldx $02
   lda $00
   clc
-  adc f:YoshiDrawBody_XOffset,x
+  adc f:YoshiSmallTileX,x
   sta $0300
   lda $01
   clc
-  adc f:YoshiDrawBody_YOffset,x
+  adc f:YoshiSmallTileY,x
   sta $0301
   lda #$3F
   sta $0302
@@ -16335,7 +16328,7 @@ loc_01F2DF:
   beq loc_01F2FE
   phx
   ldx a:SpriteID,y
-  lda f:PlayerHitboxContact_SpriteID,x
+  lda f:SpriteAfterStomp,x
   plx
   sta a:SpriteID,y
   phx
@@ -16409,7 +16402,7 @@ loc_01F344:
   bcs loc_01F370
   phx
   tax
-  lda PlayerHitboxContact_SpriteID,x
+  lda SpriteAfterStomp,x
   sta a:SpriteID,y
   plx
 loc_01F370:
@@ -17498,8 +17491,7 @@ JumpTable_01FAC7:
 SpriteMain_29_SpriteXSpeed:
   .byte $F8,$F8,$F8,$F4,$F0,$F0,$EC,$EC
 
-; Use: SpriteFrame.
-SpriteMain_29_SpriteFrame2:
+TiltBossWalkFrames:
   .byte $00,$01,$02,$00,$01,$02,$00,$01,$02,$00,$01,$02,$00,$01,$02,$01
 loc_01FAF5:
   lda FreezeSprites
@@ -17646,7 +17638,7 @@ loc_01FBFA:
   lsr a
   and #$0F
   tay
-  lda SpriteMain_29_SpriteFrame2,y
+  lda TiltBossWalkFrames,y
   sta SpriteFrame,x
 loc_01FC08:
   jsr TiltBossFloorContact
@@ -17673,7 +17665,7 @@ loc_01FC2A:
   lsr a
   lsr a
   tay
-  lda SpriteMain_29_SpriteFrame3,y
+  lda TiltBossHurtFrames,y
   sta SpriteFrame,x
   pla
   cmp #$28
@@ -17868,8 +17860,8 @@ TiltBossFloorContact:
   rts
 
 
-; Use: SpriteFrame.
-SpriteMain_29_SpriteFrame3:
+; By time left.
+TiltBossHurtFrames:
   .byte $04,$0B,$0B,$0B,$0B,$0A,$0A,$09,$09,$08,$08,$07,$04,$05,$05,$05
 
 ; Use: added to something else to give SpriteXLow.
@@ -17919,8 +17911,8 @@ loc_01FDB2:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-TiltBossDraw_XOffset:
+; Tile positions by frame; the second 48 face the other way.
+TiltBossX:
   .byte $F7,$FF,$00,$F8,$F7,$FF,$00,$F8,$F8,$00,$00,$F8,$FB,$03,$00,$F8
   .byte $F8,$00,$00,$F8,$FA,$02,$00,$F8,$00,$00,$F8,$00,$00,$F8,$00,$F8
   .byte $00,$00,$00,$00,$FB,$F8,$00,$F8,$F4,$F8,$00,$F8,$00,$F8,$00,$F8
@@ -17928,20 +17920,18 @@ TiltBossDraw_XOffset:
   .byte $08,$08,$00,$10,$06,$06,$00,$10,$00,$08,$08,$08,$00,$10,$00,$10
   .byte $00,$08,$00,$08,$05,$10,$00,$10,$0C,$10,$00,$10,$00,$10,$00,$10
 
-; Use: added to something else to give sprite buffer, Y.
-TiltBossDraw_YOffset:
+TiltBossY:
   .byte $FA,$F2,$00,$09,$F9,$F1,$00,$08,$F8,$F0,$00,$08,$FE,$F6,$00,$08
   .byte $FC,$F4,$00,$08,$FF,$F7,$00,$08,$00,$F0,$F8,$F0,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$FC,$00,$00,$00,$F9,$00,$00,$00,$00,$08,$00,$08
 
-; Use: sprite buffer, tile.
-TiltBossDraw_Tile:
+TiltBossTiles:
   .byte $00,$0C,$02,$0A,$00,$0C,$22,$0A,$00,$0C,$20,$0A,$00,$0C,$20,$0A
   .byte $00,$0C,$20,$0A,$00,$0C,$20,$0A,$24,$1C,$04,$1C,$0E,$0D,$0E,$0D
   .byte $0E,$1D,$0E,$1D,$4A,$0D,$0E,$0D,$4A,$0D,$0E,$0D,$20,$0A,$20,$0A
 
 ; Use: sprite buffer, tile.
-TiltBossDraw_Tile2:
+TiltBossDraw_Tile:
   .byte $06,$02,$08
 
 ; Use: sprite buffer, size bit and ninth bit of X; sprite buffer, attributes.
@@ -17988,16 +17978,16 @@ loc_01FEEE:
   sec
   sbc #$08
   clc
-  adc TiltBossDraw_XOffset,x
+  adc TiltBossX,x
   sta $0300,y
   plx
   lda $14BA
   clc
   adc #$60
   clc
-  adc TiltBossDraw_YOffset,x
+  adc TiltBossY,x
   sta $0301,y
-  lda TiltBossDraw_Tile,x
+  lda TiltBossTiles,x
   sta $0302,y
   phx
   ldx $05
@@ -18007,7 +17997,7 @@ loc_01FEEE:
   bcs loc_01FF22
   lsr a
   tax
-  lda TiltBossDraw_Tile2,x
+  lda TiltBossDraw_Tile,x
   sta $0302,y
 loc_01FF22:
   lda $0302,y

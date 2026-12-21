@@ -372,30 +372,28 @@ loc_038254:
   rtl
 
 
-; Use: sprite buffer, X.
-BooDraw_X:
+; Twenty tiles for each of four frames; mirrored when facing the other way.
+BigBooX:
   .byte $08,$08,$20,$00,$00,$00,$00,$10,$10,$10,$10,$20,$20,$20,$20,$30
   .byte $30,$30,$30,$FD,$0C,$0C,$27,$00,$00,$00,$00,$10,$10,$10,$10,$1F
   .byte $20,$20,$1F,$2E,$2E,$2C,$2C,$FB,$12,$12,$30,$00,$00,$00,$00,$10
   .byte $10,$10,$10,$1F,$20,$20,$1F,$2E,$2E,$2E,$2E,$F8,$11,$FF,$08,$08
   .byte $00,$00,$00,$00,$10,$10,$10,$10,$20,$20,$20,$20,$30,$30,$30,$30
 
-; Use: added to something else to give sprite buffer, Y.
-BooDraw_YOffset:
+; One set of twenty for frames 0-2 and one for frame 3.
+BigBooY:
   .byte $12,$22,$18,$00,$10,$20,$30,$00,$10,$20,$30,$00,$10,$20,$30,$00
   .byte $10,$20,$30,$18,$16,$16,$12,$22,$00,$10,$20,$30,$00,$10,$20,$30
   .byte $00,$10,$20,$30,$00,$10,$20,$30
 
-; Use: sprite buffer, tile.
-BooDraw_Tile:
+BigBooTiles:
   .byte $C0,$E0,$E8,$80,$A0,$A0,$80,$82,$A2,$A2,$82,$84,$A4,$C4,$E4,$86
   .byte $A6,$C6,$E6,$E8,$C0,$E0,$E8,$80,$A0,$A0,$80,$82,$A2,$A2,$82,$84
   .byte $A4,$C4,$E4,$86,$A6,$C6,$E6,$E8,$C0,$E0,$E8,$80,$A0,$A0,$80,$82
   .byte $A2,$A2,$82,$84,$A4,$A4,$84,$86,$A6,$A6,$86,$E8,$E8,$E8,$C2,$E2
   .byte $80,$A0,$A0,$80,$82,$A2,$A2,$82,$84,$A4,$C4,$E4,$86,$A6,$C6,$E6
 
-; Use: sprite buffer, attributes.
-BooDraw_Attributes:
+BigBooAttributes:
   .byte $00,$00,$40,$00,$00,$80,$80,$00,$00,$80,$80,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$40,$00,$00,$80,$80,$00,$00,$80,$80,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$40,$00,$00,$80,$80,$00
@@ -450,18 +448,18 @@ loc_0383C2:
 loc_0383E0:
   phx
   ldx $02
-  lda BooDraw_Tile,x
+  lda BigBooTiles,x
   sta $0302,y
   lda $04
   lsr a
-  lda BooDraw_Attributes,x
+  lda BigBooAttributes,x
   ora $05
   bcs loc_0383F5
   eor #$40
 loc_0383F5:
   ora $64
   sta $0303,y
-  lda BooDraw_X,x
+  lda BigBooX,x
   bcs loc_038405
   eor #$FF
   inc a
@@ -483,7 +481,7 @@ loc_038405:
 loc_038418:
   lda $01
   clc
-  adc BooDraw_YOffset,x
+  adc BigBooY,x
   sta $0301,y
   plx
   iny
@@ -1614,8 +1612,8 @@ loc_038B84:
   rts
 
 
-; Use: added to something else to give PlayerY.
-CarrotLiftMain_PlayerYOffset:
+; Height of the top edge at each pixel across, for the two directions.
+CarrotLiftHeights:
   .byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
   .byte $20,$1F,$1E,$1D,$1C,$1B,$1A,$19,$18,$17,$16,$15,$14,$13,$12,$11
   .byte $10,$0F,$0E,$0D,$0C,$0B,$0A,$09,$08,$07,$06,$05,$04,$03,$02,$01
@@ -1691,7 +1689,7 @@ loc_038C98:
   sta $00
   lda SpriteYLow,x
   clc
-  adc CarrotLiftMain_PlayerYOffset,y
+  adc CarrotLiftHeights,y
   cmp $00
   bpl loc_038CE3
   lda RidingYoshi
@@ -1704,7 +1702,7 @@ loc_038CB2:
   sta $00
   lda SpriteYLow,x
   clc
-  adc CarrotLiftMain_PlayerYOffset,y
+  adc CarrotLiftHeights,y
   php
   sec
   sbc $00
@@ -2397,8 +2395,8 @@ loc_03912D:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-FishinBooDraw_XOffset:
+; Ten tiles, by facing and by swing.
+FishinBooX:
   .byte $FB,$05,$00,$F2,$FD,$03,$EA,$EA,$EA,$EA,$FB,$05,$00,$FA,$FD,$03
   .byte $F2,$F2,$F2,$F2,$FB,$05,$00,$0E,$03,$FD,$16,$16,$16,$16,$FB,$05
   .byte $00,$06,$03,$FD,$0E,$0E,$0E,$0E
@@ -2482,7 +2480,7 @@ loc_0391D3:
 loc_0391DC:
   lda $00
   clc
-  adc FishinBooDraw_XOffset,x
+  adc FishinBooX,x
   sta $0300,y
   plx
   iny
@@ -2635,7 +2633,7 @@ loc_0392F8:
   inc $1534,x
   lda CreatingBlockPathLate,y
   bcs loc_03930E
-  lda CreatingBlockMain_SpriteFrame,y
+  lda CreatingBlockPathEarly,y
 loc_03930E:
   sta SpriteFrame,x
   pha
@@ -2730,8 +2728,8 @@ CreatingBlockPathLate:
   .byte $F0,$F0,$60,$32,$60,$32,$71,$32,$60,$32,$61,$32,$70,$33,$10,$33
   .byte $10,$33,$10,$33,$10,$33,$F0,$10,$F2,$52,$FF
 
-; Use: SpriteFrame.
-CreatingBlockMain_SpriteFrame:
+; Direction of each step on the main map; other submaps use CreatingBlockPathLate.
+CreatingBlockPathEarly:
   .byte $80,$13,$10,$13,$10,$13,$10,$13,$60,$23,$20,$23,$B0,$22,$A1,$22
   .byte $A0,$22,$A1,$22,$C0,$13,$10,$13,$10,$13,$10,$13,$10,$13,$10,$13
   .byte $10,$13,$F0,$F0,$F0,$52,$50,$33,$50,$32,$50,$33,$50,$22,$50,$33
@@ -3062,8 +3060,8 @@ loc_039646:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-RexDraw_XOffset:
+; Two tiles for each frame; the second 12 face the other way.
+RexX:
   .byte $FC,$00,$FC,$00,$FE,$00,$00,$00,$00,$00,$00,$08,$04,$00,$04,$00
   .byte $02,$00,$00,$00,$00,$00,$08,$00
 
@@ -3111,7 +3109,7 @@ loc_0396AF:
   tax
   lda $00
   clc
-  adc RexDraw_XOffset,x
+  adc RexX,x
   sta $0300,y
   plx
   lda $01
@@ -4189,8 +4187,8 @@ DinoDraw_Attributes2:
 DinoDraw_YOffset2:
   .byte $F0,$F0,$00,$00
 
-; Use: sprite buffer, tile.
-DinoDraw_Tile3:
+; Four tiles for each frame of the large one.
+DinoTiles:
   .byte $C0,$C2,$E4,$E6,$C0,$C2,$E0,$E2,$C8,$CA,$E8,$E2,$CC,$CE,$EC,$EE
 
 DinoDraw:
@@ -4231,7 +4229,7 @@ loc_039E6C:
   asl a
   adc $0F
   tax
-  lda DinoDraw_Tile3,x
+  lda DinoTiles,x
   sta $0302,y
   iny
   iny
@@ -4973,16 +4971,15 @@ loc_03A340:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-BowserDrawSpark_XOffset:
+; Eight tiles for each frame.
+BowserSparkX:
   .byte $D5,$DD,$23,$2B,$D5,$DD,$23,$2B,$D5,$DD,$23,$2B,$D5,$DD,$23,$2B
   .byte $D6,$DE,$22,$2A,$D6,$DE,$22,$2A,$D7,$DF,$21,$29,$D7,$DF,$21,$29
   .byte $D8,$E0,$20,$28,$D8,$E0,$20,$28,$DA,$E2,$1E,$26,$DA,$E2,$1E,$26
   .byte $DC,$E4,$1C,$24,$DC,$E4,$1C,$24,$E0,$E8,$18,$20,$E0,$E8,$18,$20
   .byte $E8,$F0,$10,$18,$E8,$F0,$10,$18
 
-; Use: added to something else to give sprite buffer, Y.
-BowserDrawSpark_YOffset:
+BowserSparkY:
   .byte $DD,$D5,$D5,$DD,$23,$2B,$2B,$23,$DD,$D5,$D5,$DD,$23,$2B,$2B,$23
   .byte $DE,$D6,$D6,$DE,$22,$2A,$2A,$22,$DF,$D7,$D7,$DF,$21,$29,$29,$21
   .byte $E0,$D8,$D8,$E0,$20,$28,$28,$20,$E2,$DA,$DA,$E2,$1E,$26,$26,$1E
@@ -5020,13 +5017,13 @@ loc_03A3FA:
   tax
   lda $00
   clc
-  adc BowserDrawSpark_XOffset,x
+  adc BowserSparkX,x
   clc
   adc #$08
   sta $0300,y
   lda $01
   clc
-  adc BowserDrawSpark_YOffset,x
+  adc BowserSparkY,x
   clc
   adc #$30
   sta $0301,y
@@ -5739,32 +5736,29 @@ loc_03A92A:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-PeachDrawFrame_XOffset:
+; Four tiles for each frame.
+PeachX:
   .byte $00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08
   .byte $00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08
   .byte $00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08
   .byte $08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00
   .byte $08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00
 
-; Use: added to something else to give sprite buffer, Y.
-PeachDrawFrame_YOffset:
+PeachY:
   .byte $00,$00,$08,$08,$00,$00,$08,$08,$00,$00,$08,$08,$00,$00,$08,$08
   .byte $00,$00,$10,$10,$00,$00,$10,$10,$00,$00,$10,$10,$00,$00,$10,$10
   .byte $00,$00,$10,$10,$00,$00,$10,$10,$00,$00,$10,$10,$00,$00,$10,$10
   .byte $00,$00,$10,$10,$00,$00,$10,$10,$00,$00,$10,$10,$00,$00,$10,$10
   .byte $00,$00,$10,$10,$00,$00,$10,$10,$00,$00,$10,$10,$00,$00,$10,$10
 
-; Use: sprite buffer, tile.
-PeachDrawFrame_Tile:
+PeachTiles:
   .byte $05,$06,$15,$16,$9D,$9E,$4E,$AE,$06,$05,$16,$15,$9E,$9D,$AE,$4E
   .byte $8A,$8B,$AA,$68,$83,$84,$AA,$68,$8A,$8B,$80,$81,$83,$84,$80,$81
   .byte $85,$86,$A5,$A6,$83,$84,$A5,$A6,$82,$83,$A2,$A3,$82,$83,$A2,$A3
   .byte $8A,$8B,$AA,$68,$83,$84,$AA,$68,$8A,$8B,$80,$81,$83,$84,$80,$81
   .byte $85,$86,$A5,$A6,$83,$84,$A5,$A6,$82,$83,$A2,$A3,$82,$83,$A2,$A3
 
-; Use: sprite buffer, attributes.
-PeachDrawFrame_Attributes:
+PeachAttributes:
   .byte $01,$01,$01,$01,$01,$01,$01,$01,$41,$41,$41,$41,$41,$41,$41,$41
   .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
   .byte $00,$00,$00,$00,$01,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -5836,15 +5830,15 @@ loc_03AAD1:
   tax
   lda $00
   clc
-  adc PeachDrawFrame_XOffset,x
+  adc PeachX,x
   sta $0300,y
   lda $01
   clc
-  adc PeachDrawFrame_YOffset,x
+  adc PeachY,x
   sta $0301,y
-  lda PeachDrawFrame_Tile,x
+  lda PeachTiles,x
   sta $0302,y
-  lda PeachDrawFrame_Attributes,x
+  lda PeachAttributes,x
   phx
   ldx CurrentSprite
   cpx #$09
@@ -6353,8 +6347,8 @@ loc_03AE5A:
   rts
 
 
-; Use: SpriteTimerA.
-PeachMain_SpriteTimerA:
+; Frames to wait after each letter.
+PeachMessageDelays:
   .byte $08,$08,$08,$08,$08,$08,$18,$08,$08,$08,$08,$08,$08,$08,$08,$08
   .byte $08,$08,$08,$08,$08,$08,$20,$08,$08,$08,$08,$08,$20,$08,$08,$10
   .byte $08,$08,$08,$08,$08,$08,$08,$08,$20,$08,$08,$08,$08,$08,$20,$08
@@ -6369,7 +6363,7 @@ loc_03AEAF:
   cpy #$54
   beq loc_03AEC8
   inc $1921
-  lda PeachMain_SpriteTimerA,y
+  lda PeachMessageDelays,y
   sta SpriteTimerA,x
 loc_03AEC7:
   rts
@@ -6977,13 +6971,12 @@ MechakoopaDraw_L:
 MechakoopaDraw_XOffset:
   .byte $F8,$08,$F8,$00,$08,$00,$10,$00
 
-; Use: added to something else to give sprite buffer, Y.
-MechakoopaDraw_YOffset:
+; Four tiles for each frame.
+MechakoopaY:
   .byte $F8,$F8,$08,$00,$F9,$F9,$09,$00,$F8,$F8,$08,$00,$F9,$F9,$09,$00
   .byte $FD,$00,$05,$00,$00,$00,$08,$00
 
-; Use: sprite buffer, tile.
-MechakoopaDraw_Tile:
+MechakoopaTiles:
   .byte $40,$42,$60,$51,$40,$42,$60,$0A,$40,$42,$60,$0C,$40,$42,$60,$0E
   .byte $00,$02,$10,$01,$00,$02,$10,$01
 
@@ -7068,11 +7061,11 @@ loc_03B39F:
   clc
   adc $03
   tax
-  lda MechakoopaDraw_Tile,x
+  lda MechakoopaTiles,x
   sta $0302,y
   lda $01
   clc
-  adc MechakoopaDraw_YOffset,x
+  adc MechakoopaY,x
   sta $0301,y
   plx
   dey
@@ -7192,12 +7185,11 @@ loc_03B48B:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-BowserArenaDrawFloor_XOffset:
+; Sixteen tiles of floor.
+BowserFloorX:
   .byte $00,$30,$60,$90,$C0,$F0,$00,$30,$40,$50,$60,$90,$A0,$B0,$C0,$F0
 
-; Use: added to something else to give sprite buffer, Y.
-BowserArenaDrawFloor_YOffset:
+BowserFloorY:
   .byte $B0,$B0,$B0,$B0,$B0,$B0,$D0,$D0,$D0,$D0,$D0,$D0,$D0,$D0,$D0,$D0
 
 BowserArenaDrawFloor:
@@ -7248,11 +7240,11 @@ loc_03B4BF:
   bne loc_03B532
   ldy #$14
 loc_03B4FA:
-  lda BowserArenaDrawFloor_XOffset,x
+  lda BowserFloorX,x
   sec
   sbc Layer1X
   sta $0200,y
-  lda BowserArenaDrawFloor_YOffset,x
+  lda BowserFloorY,x
   sec
   sbc Layer1Y
   sta $0201,y
@@ -7283,11 +7275,11 @@ loc_03B514:
 loc_03B532:
   ldy #$50
 loc_03B534:
-  lda BowserArenaDrawFloor_XOffset,x
+  lda BowserFloorX,x
   sec
   sbc Layer1X
   sta $0300,y
-  lda BowserArenaDrawFloor_YOffset,x
+  lda BowserFloorY,x
   sec
   sbc Layer1Y
   sta $0301,y
@@ -7579,8 +7571,8 @@ loc_03B7CF:
   rts
 
 
-; Use: SpriteYSpeed.
-BounceSpriteOffFloor_SpriteYSpeed:
+; The same as FloorBounceSpeeds; here the second 19 are for the bowling ball.
+FloorBounceSpeeds_Bank3:
   .byte $00,$00,$00,$F8,$F8,$F8,$F8,$F8,$F8,$F7,$F6,$F5,$F4,$F3,$F2,$E8
   .byte $E8,$E8,$E8,$00,$00,$00,$00,$FE,$FC,$F8,$EC,$EC,$EC,$E8,$E4,$E0
   .byte $DC,$D8,$D4,$D0,$CC,$C8
@@ -7601,7 +7593,7 @@ BounceSpriteOffFloor:
   adc #$13
   tay
 loc_03B80C:
-  lda BounceSpriteOffFloor_SpriteYSpeed,y
+  lda FloorBounceSpeeds_Bank3,y
   ldy SpriteBlocked,x
   bmi loc_03B816
   sta SpriteYSpeed,x
@@ -8096,14 +8088,13 @@ loc_03C175:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-YoshiDrawBody_XOffset:
+; Position of the small tile $3F, by frame.
+YoshiSmallTileX:
   .byte $0C,$0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$FC,$FC,$FC,$FC,$FC,$FC
   .byte $FB,$FB,$FB,$FB,$0C,$0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$FC,$FC
   .byte $FC,$FC,$FC,$FC,$FB,$FB,$FB,$FB
 
-; Use: added to something else to give sprite buffer, Y.
-YoshiDrawBody_YOffset:
+YoshiSmallTileY:
   .byte $0E,$0E,$0E,$0D,$0D,$0D,$0C,$0C,$0B,$0B,$0E,$0E,$0E,$0D,$0D,$0D
   .byte $0C,$0C,$0B,$0B,$12,$12,$12,$11,$11,$11,$10,$10,$0F,$0F,$12,$12
   .byte $12,$11,$11,$11,$10,$10,$0F,$0F
@@ -8998,13 +8989,13 @@ loc_03C8E4:
   lda $151C,x
   and #$FF
   tay
-  lda FireworkExpand_SpriteFrame,y
+  lda FireworkSizes,y
   sta SpriteFrame,x
   rts
 
 
-; Use: SpriteFrame.
-FireworkExpand_SpriteFrame:
+; Size at each step of the explosion.
+FireworkSizes:
   .byte $06,$05,$04,$03,$03,$03,$03,$02,$02,$02,$02,$02,$02,$02,$01,$01
   .byte $01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -9085,8 +9076,8 @@ loc_03C9B8:
   rts
 
 
-; Use: sprite buffer, tile.
-FireworkDrawSparks_Tile:
+; Ten sparks for each of four steps.
+FireworkSparkTiles:
   .byte $36,$35,$C7,$34,$34,$34,$34,$24,$03,$03,$36,$35,$C7,$34,$34,$24
   .byte $24,$24,$24,$03,$36,$35,$C7,$34,$34,$34,$24,$24,$03,$24,$36,$35
   .byte $C7,$34,$24,$24,$24,$24,$24,$03
@@ -9207,7 +9198,7 @@ loc_03CA82:
   adc $0F
   adc $07
   tax
-  lda FireworkDrawSparks_Tile,x
+  lda FireworkSparkTiles,x
   sta $0202,y
   plx
   lda $05
@@ -9334,7 +9325,7 @@ loc_03CB51:
   adc $0F
   adc $07
   tax
-  lda FireworkDrawSparks_Tile,x
+  lda FireworkSparkTiles,x
   sta $0302,y
   plx
   lda $05
@@ -9566,8 +9557,8 @@ loc_03CD2E:
   rts
 
 
-; Use: SpriteFrame.
-PipeBossMain_SpriteFrame2:
+; Sixteen steps for each action, by time left / 4.
+PipeBossActionFrames:
   .byte $02,$02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$03,$02,$02,$02,$02
   .byte $04,$04,$04,$04,$05,$05,$04,$05,$05,$04,$05,$05,$04,$04,$04,$04
   .byte $06,$06,$06,$06,$07,$07,$07,$07,$07,$07,$07,$07,$06,$06,$06,$06
@@ -9599,7 +9590,7 @@ loc_03CDDA:
   asl a
   ora $00
   tay
-  lda PipeBossMain_SpriteFrame2,y
+  lda PipeBossActionFrames,y
   sta SpriteFrame,x
   rts
 
@@ -9661,13 +9652,13 @@ loc_03CE4B:
   lsr a
   lsr a
   tay
-  lda PipeBossMain_SpriteFrame3,y
+  lda PipeBossMain_SpriteFrame2,y
   sta SpriteFrame,x
   rts
 
 
 ; Use: SpriteFrame.
-PipeBossMain_SpriteFrame3:
+PipeBossMain_SpriteFrame2:
   .byte $16,$16,$15,$14
 loc_03CE5A:
   jsl f:SpriteMoveY_L
@@ -9745,8 +9736,8 @@ loc_03CEF1:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-PipeBossDraw_XOffset:
+; Tile positions by frame. The first set of each table is for all states but 6.
+PipeBossX1:
   .byte $F8,$08,$F8,$08,$00,$00,$F8,$08,$F8,$08,$00,$00,$F8,$00,$00,$00
   .byte $00,$00,$FB,$00,$FB,$03,$00,$00,$F8,$08,$00,$00,$08,$00,$F8,$08
   .byte $00,$00,$00,$00,$F8,$00,$00,$00,$00,$00,$F8,$00,$08,$00,$00,$00
@@ -9757,8 +9748,8 @@ PipeBossDraw_XOffset:
   .byte $00,$00,$F8,$08,$00,$00,$08,$00,$F8,$08,$00,$00,$00,$00,$F8,$08
   .byte $00,$00,$00,$00,$F8,$08,$00,$00,$00,$00
 
-; Use: added to something else to give sprite buffer, X.
-PipeBossDraw_XOffset2:
+; For state 6.
+PipeBossX2:
   .byte $F8,$08,$F8,$08,$00,$00,$F8,$08,$F8,$08,$00,$00,$F8,$00,$08,$00
   .byte $00,$00,$FB,$00,$FB,$03,$00,$00,$F8,$08,$00,$00,$08,$00,$F8,$08
   .byte $00,$00,$00,$00,$F8,$00,$08,$00,$00,$00,$F8,$00,$08,$00,$00,$00
@@ -9769,8 +9760,7 @@ PipeBossDraw_XOffset2:
   .byte $00,$00,$F8,$08,$00,$00,$08,$00,$F8,$08,$00,$00,$00,$00,$F8,$08
   .byte $00,$00,$00,$00,$F8,$08,$00,$00,$00,$00
 
-; Use: added to something else to give sprite buffer, Y.
-PipeBossDraw_YOffset:
+PipeBossY1:
   .byte $04,$04,$14,$14,$00,$00,$04,$04,$14,$14,$00,$00,$00,$08,$F8,$00
   .byte $00,$00,$00,$08,$F8,$F8,$00,$00,$05,$05,$00,$F8,$F8,$00,$05,$05
   .byte $00,$00,$00,$00,$00,$08,$F8,$00,$00,$00,$00,$08,$00,$00,$00,$00
@@ -9781,8 +9771,7 @@ PipeBossDraw_YOffset:
   .byte $00,$00,$05,$05,$00,$F8,$F8,$00,$05,$05,$00,$00,$00,$00,$05,$05
   .byte $03,$00,$00,$00,$05,$05,$04,$00,$00,$00
 
-; Use: added to something else to give sprite buffer, Y.
-PipeBossDraw_YOffset2:
+PipeBossY2:
   .byte $04,$04,$14,$14,$00,$00,$04,$04,$14,$14,$00,$00,$00,$08,$00,$00
   .byte $00,$00,$00,$08,$F8,$F8,$00,$00,$05,$05,$00,$F8,$F8,$00,$05,$05
   .byte $00,$00,$00,$00,$00,$08,$00,$00,$00,$00,$00,$08,$08,$00,$00,$00
@@ -9793,8 +9782,7 @@ PipeBossDraw_YOffset2:
   .byte $00,$00,$05,$05,$00,$F8,$F8,$00,$05,$05,$00,$00,$00,$00,$05,$05
   .byte $03,$00,$00,$00,$05,$05,$04,$00,$00,$00
 
-; Use: sprite buffer, tile.
-PipeBossDraw_Tile:
+PipeBossTiles1:
   .byte $20,$20,$26,$26,$08,$00,$2E,$2E,$24,$24,$08,$00,$00,$28,$02,$00
   .byte $00,$00,$04,$28,$12,$12,$00,$00,$22,$22,$04,$12,$12,$00,$20,$20
   .byte $08,$00,$00,$00,$00,$28,$02,$00,$00,$00,$0A,$28,$13,$00,$00,$00
@@ -9805,8 +9793,7 @@ PipeBossDraw_Tile:
   .byte $00,$00,$4E,$4E,$60,$43,$43,$00,$4E,$4E,$64,$00,$00,$00,$62,$62
   .byte $64,$00,$00,$00,$62,$62,$64,$00,$00,$00
 
-; Use: sprite buffer, tile.
-PipeBossDraw_Tile2:
+PipeBossTiles2:
   .byte $20,$20,$26,$26,$48,$00,$2E,$2E,$24,$24,$48,$00,$40,$28,$42,$00
   .byte $00,$00,$44,$28,$52,$52,$00,$00,$22,$22,$44,$52,$52,$00,$20,$20
   .byte $48,$00,$00,$00,$40,$28,$42,$00,$00,$00,$4A,$28,$53,$00,$00,$00
@@ -9817,8 +9804,7 @@ PipeBossDraw_Tile2:
   .byte $00,$00,$4E,$4E,$66,$68,$68,$00,$4E,$4E,$6A,$00,$00,$00,$62,$62
   .byte $6A,$00,$00,$00,$62,$62,$6A,$00,$00,$00
 
-; Use: sprite buffer, attributes.
-PipeBossDraw_Attributes:
+PipeBossAttributes1:
   .byte $05,$45,$05,$45,$05,$00,$05,$45,$05,$45,$05,$00,$05,$05,$05,$00
   .byte $00,$00,$05,$05,$05,$45,$00,$00,$05,$45,$05,$05,$45,$00,$05,$45
   .byte $05,$00,$00,$00,$05,$05,$05,$00,$00,$00,$05,$05,$05,$00,$00,$00
@@ -9829,8 +9815,7 @@ PipeBossDraw_Attributes:
   .byte $00,$00,$07,$47,$07,$07,$47,$00,$07,$47,$07,$00,$00,$00,$07,$47
   .byte $07,$00,$00,$00,$07,$47,$07,$00,$00,$00
 
-; Use: sprite buffer, attributes.
-PipeBossDraw_Attributes2:
+PipeBossAttributes2:
   .byte $09,$49,$09,$49,$09,$00,$09,$49,$09,$49,$09,$00,$09,$09,$09,$00
   .byte $00,$00,$09,$09,$09,$49,$00,$00,$09,$49,$09,$09,$49,$00,$09,$49
   .byte $09,$00,$00,$00,$09,$09,$09,$00,$00,$00,$09,$09,$09,$00,$00,$00
@@ -9841,8 +9826,7 @@ PipeBossDraw_Attributes2:
   .byte $00,$00,$05,$45,$05,$05,$45,$00,$05,$45,$05,$00,$00,$00,$05,$45
   .byte $05,$00,$00,$00,$05,$45,$05,$00,$00,$00
 
-; Use: sprite buffer, size bit and ninth bit of X.
-PipeBossDraw_Size:
+PipeBossSizes1:
   .byte $02,$02,$02,$02,$02,$04,$02,$02,$02,$02,$02,$04,$02,$02,$00,$04
   .byte $04,$04,$02,$02,$00,$00,$04,$04,$02,$02,$02,$00,$00,$04,$02,$02
   .byte $02,$04,$04,$04,$02,$02,$00,$04,$04,$04,$02,$02,$00,$04,$04,$04
@@ -9853,8 +9837,7 @@ PipeBossDraw_Size:
   .byte $04,$04,$02,$02,$02,$00,$00,$04,$02,$02,$02,$04,$04,$04,$02,$02
   .byte $02,$04,$04,$04,$02,$02,$02,$04,$04,$04
 
-; Use: sprite buffer, size bit and ninth bit of X.
-PipeBossDraw_Size2:
+PipeBossSizes2:
   .byte $02,$02,$02,$02,$02,$04,$02,$02,$02,$02,$02,$04,$02,$02,$00,$04
   .byte $04,$04,$02,$02,$00,$00,$04,$04,$02,$02,$02,$00,$00,$04,$02,$02
   .byte $02,$04,$04,$04,$02,$02,$00,$04,$04,$04,$02,$02,$00,$04,$04,$04
@@ -9899,15 +9882,15 @@ loc_03D4A3:
   tax
   lda $00
   clc
-  adc PipeBossDraw_XOffset,x
+  adc PipeBossX1,x
   sta $0300,y
   lda $01
   clc
-  adc PipeBossDraw_YOffset,x
+  adc PipeBossY1,x
   sta $0301,y
-  lda PipeBossDraw_Tile,x
+  lda PipeBossTiles1,x
   sta $0302,y
-  lda PipeBossDraw_Attributes,x
+  lda PipeBossAttributes1,x
   ora #$10
   sta $0303,y
   phy
@@ -9915,7 +9898,7 @@ loc_03D4A3:
   lsr a
   lsr a
   tay
-  lda PipeBossDraw_Size,x
+  lda PipeBossSizes1,x
   sta $0460,y
   ply
   iny
@@ -9943,15 +9926,15 @@ loc_03D4E8:
   tax
   lda $00
   clc
-  adc PipeBossDraw_XOffset2,x
+  adc PipeBossX2,x
   sta $0300,y
   lda $01
   clc
-  adc PipeBossDraw_YOffset2,x
+  adc PipeBossY2,x
   sta $0301,y
-  lda PipeBossDraw_Tile2,x
+  lda PipeBossTiles2,x
   sta $0302,y
-  lda PipeBossDraw_Attributes2,x
+  lda PipeBossAttributes2,x
   ora #$10
   sta $0303,y
   phy
@@ -9959,7 +9942,7 @@ loc_03D4E8:
   lsr a
   lsr a
   tay
-  lda PipeBossDraw_Size2,x
+  lda PipeBossSizes2,x
   sta $0460,y
   ply
   iny
@@ -9975,8 +9958,8 @@ loc_03D4E8:
 DrawPeachMessage_X:
   .byte $18,$20
 
-; Use: sprite buffer, tile.
-DrawPeachMessage_Tile:
+; Tile and attributes of each letter; the positions come first, in another table.
+PeachMessageTiles:
   .byte $A1,$0E,$20,$20,$88,$0E,$28,$20,$AB,$0E,$30,$20,$99,$0E,$38,$20
   .byte $A8,$0E,$40,$20,$BF,$0E,$48,$20,$AC,$0E,$58,$20,$88,$0E,$60,$20
   .byte $8B,$0E,$68,$20,$AF,$0E,$70,$20,$8C,$0E,$78,$20,$9E,$0E,$80,$20
@@ -10016,7 +9999,7 @@ loc_03D680:
   tax
   lda DrawPeachMessage_X,x
   sta $0200,y
-  lda DrawPeachMessage_Tile,x
+  lda PeachMessageTiles,x
   sta $0202,y
   phy
   tya
@@ -10208,8 +10191,8 @@ Mode7RoomTilemap:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
-; Use: VMDATAL.
-UploadMode7Tilemap_VMDATALVMDATAL:
+; Four tiles for each 16 x 16 block of the Mode 7 floors.
+Mode7BlockTiles:
   .byte $FF,$FF
 
 Data_03D8EE:
@@ -10280,7 +10263,7 @@ loc_03D9AC:
   asl a
   ora $03
   tax
-  lda f:UploadMode7Tilemap_VMDATALVMDATAL,x
+  lda f:Mode7BlockTiles,x
   sta VMDATAL
   lda f:Data_03D8EE,x
   sta VMDATAL
@@ -10508,8 +10491,8 @@ loc_03DE42:
   rts
 
 
-; Use: VMDATAL.
-UploadMode7BossMap_VMDATAL:
+; Eight by eight tiles.
+Mode7BossMap:
   .byte $40,$41,$42,$43,$44,$45,$46,$47,$50,$51,$52,$53,$54,$55,$56,$57
   .byte $60,$61,$62,$63,$64,$65,$66,$67,$70,$71,$72,$73,$74,$75,$76,$77
   .byte $48,$49,$4A,$4B,$4C,$4D,$4E,$4F,$58,$59,$5A,$5B,$5C,$5D,$5E,$5F
@@ -10535,7 +10518,7 @@ loc_03DE9A:
 .i8
   ldy #$08
 loc_03DEAB:
-  lda f:UploadMode7BossMap_VMDATAL,x
+  lda f:Mode7BossMap,x
   sta VMDATAL
   inx
   dey

@@ -747,3 +747,146 @@
 03C3D7 3 DryBonesPartOffsets
 03CCE0 2 PipeBossDecoyFrames Animation state each decoy starts with.
 03DEBB 4 Mode7CentreOffsets Distance from the sprite's position to the Mode 7 centre.
+
+# --- the largest drawing and movement tables
+0090D1 52 IntroLetterTilesTop Upper tile of each letter on the level intro screens.
+009105 52 IntroLetterTilesBottom Lower tile of each letter.
+009139 49 IntroLetterAttributesTop
+00916A 49 IntroLetterAttributesBottom
+009891 24 Mode7BossTileAddresses VRAM address of each row of boss tiles, 16 bits each.
+00B60C 32 FlashingColours Two sets of eight colours, one colour every four frames.
+00D2BD 16 PlayerJumpSpeeds Speed of a jump, by running speed; the second of each pair is for a spin jump.
+00DADF 18 NetDoorSlowSpeeds Sideways speed at the ends of a turn with a net door, by distance from its middle.
+018DC7 16 GoombaWingX
+0197AF 38 FloorBounceSpeeds Speed after hitting the floor, by falling speed / 4; the second set of 19 is for sprite $0F.
+019B83 252 SpriteTiles Tiles of the common sprites. SpriteTileStart gives the first entry of each sprite; its frames follow.
+019CDB 24 SpriteQuadAttributes Flips of four 8 x 8 tiles, by frame.
+01A7C9 19 SpriteAfterStomp Sprite that each of the first sprite numbers turns into when stomped, swallowed or hit by a cape.
+01B383 18 PlatformTiles Two sets of nine tiles, for the two kinds of platform.
+01BA97 16 NetDoorEdgeX Moves the edges of the net door as it swings, by time.
+01BAB7 21 NetDoorSpriteTiles Nine tiles for each step of the swing.
+01D12E 16 WallWalkerYSpeeds Four directions for each speed; the entries before them are the X speeds.
+01D4EB 16 ParachuteSwingSpeeds X speed at each of 16 steps of the swing; negated on the way back.
+01D55E 16 ParachuteFrames The next five tables are also read by step of the swing.
+01D56E 16 ParachuteFacing
+01D57E 16 ParachutePassengerX Position of the hanging sprite under the parachute.
+01D58E 16 ParachutePassengerXHigh
+01D59E 16 ParachutePassengerY
+01DD11 64 LineJoinYSpeeds Speed on joining a line guide, by kind of line; the second 32 are for the other direction.
+01DD51 63 LineJoinXSpeeds
+01DEE3 36 BonusBlockTiles Four tiles for each frame.
+01E07B 22 PodobooJumpSpeeds By height to climb, in steps of 16 pixels; the last five set a timer instead and use the fastest speed.
+01E76F 16 LakituCloudX Four puffs for each of four frames.
+01E77F 20 LakituCloudY
+01E793 17 LakituCloudHoverY Eight steps of bobbing under the player, then eight for a player on Yoshi.
+01EE13 26 YoshiHeadX Head position against the body, by frame; the second 13 face the other way.
+01EE2D 26 YoshiHeadXHigh
+01FAE5 16 TiltBossWalkFrames
+01FD95 16 TiltBossHurtFrames By time left.
+01FDF3 96 TiltBossX Tile positions by frame; the second 48 face the other way.
+01FE53 48 TiltBossY
+01FE83 48 TiltBossTiles
+028178 87 BossRoomSpriteX Scenery drawn with sprites behind the boss.
+0281CF 87 BossRoomSpriteY
+028226 87 BossRoomSpriteTiles
+0288C5 17 BlockContentStatus State in which each kind of block content appears: 8 normal, 9 can be carried.
+02AD4C 22 ScoreTilesLeft Tiles of each score popup.
+02AD62 22 ScoreTilesRight
+02BCB7 16 WallFollowerFrames First frame by direction; the second eight are used while turning.
+02BCC7 16 WallFollowerFlips
+02C3BB 16 ChuckActionFrames3 Frames of one action, by time left / 4.
+02C830 26 ChuckHeadX Head position by body frame; negated when facing the other way.
+02C84A 26 ChuckHeadY
+02C909 52 ChuckBodyX1 First body tile, by frame; the second 26 face the other way.
+02C93D 52 ChuckBodyX2 Second body tile.
+02C971 26 ChuckBodyY1
+02C98B 26 ChuckBodyTiles1
+02C9A5 26 ChuckBodyTiles2
+02C9BF 26 ChuckBodyFlips1
+02C9D9 26 ChuckBodyFlips2
+02C9F3 26 ChuckBodySize1 Size of the first body tile.
+02D5A4 16 BanzaiBillX Sixteen tiles, four by four.
+02D5B4 16 BanzaiBillY
+02D5C4 16 BanzaiBillTiles
+02D5D4 16 BanzaiBillAttributes
+02DDC6 48 SumoBroX Four tiles for each frame; the second 24 face the other way.
+02DDF6 24 SumoBroY
+02DE0E 24 SumoBroTiles
+02DE26 24 SumoBroSizes
+02E372 16 GasBubbleTiles Sixteen tiles, four by four.
+02E382 16 GasBubbleAttributes
+02EC06 72 SuperKoopaX Four tiles for each of nine frames; the second 36 face the other way.
+02EC4E 36 SuperKoopaY
+02EC72 36 SuperKoopaTiles
+02ECBA 36 SuperKoopaSizes
+02F6F1 32 GhostDoorX Eight tiles for each step of the door opening.
+02F721 32 GhostDoorTiles
+02FA84 20 ClusterRingAngles Angle of each of ten sprites in a ring, 16 bits each, 512 = a full turn.
+038280 80 BigBooX Twenty tiles for each of four frames; mirrored when facing the other way.
+0382D0 40 BigBooY One set of twenty for frames 0-2 and one for frame 3.
+0382F8 80 BigBooTiles
+038348 80 BigBooAttributes
+038BAA 128 CarrotLiftHeights Height of the top edge at each pixel across, for the two directions.
+03912E 40 FishinBooX Ten tiles, by facing and by swing.
+0393EF 52 CreatingBlockPathEarly Direction of each step on the main map; other submaps use CreatingBlockPathLate.
+03964C 24 RexX Two tiles for each frame; the second 12 face the other way.
+039E39 16 DinoTiles Four tiles for each frame of the large one.
+03A341 72 BowserSparkX Eight tiles for each frame.
+03A389 72 BowserSparkY
+03A92E 80 PeachX Four tiles for each frame.
+03A97E 80 PeachY
+03A9CE 80 PeachTiles
+03AA1E 80 PeachAttributes
+03AE5B 84 PeachMessageDelays Frames to wait after each letter.
+03B317 24 MechakoopaY Four tiles for each frame.
+03B32F 24 MechakoopaTiles
+03B48C 16 BowserFloorX Sixteen tiles of floor.
+03B49C 16 BowserFloorY
+03B7D2 38 FloorBounceSpeeds_Bank3 The same as FloorBounceSpeeds; here the second 19 are for the bowling ball.
+03C176 40 YoshiSmallTileX Position of the small tile $3F, by frame.
+03C19E 40 YoshiSmallTileY
+03C8F1 80 FireworkSizes Size at each step of the explosion.
+03C9B9 40 FireworkSparkTiles Ten sparks for each of four steps.
+03CD37 144 PipeBossActionFrames Sixteen steps for each action, by time left / 4.
+03CEF2 138 PipeBossX1 Tile positions by frame. The first set of each table is for all states but 6.
+03CF7C 138 PipeBossX2 For state 6.
+03D006 138 PipeBossY1
+03D090 138 PipeBossY2
+03D11A 138 PipeBossTiles1
+03D1A4 138 PipeBossTiles2
+03D22E 138 PipeBossAttributes1
+03D2B8 138 PipeBossAttributes2
+03D342 138 PipeBossSizes1
+03D3CC 138 PipeBossSizes2
+03D526 334 PeachMessageTiles Tile and attributes of each letter; the positions come first, in another table.
+03D8EC 108 Mode7BlockTiles Four tiles for each 16 x 16 block of the Mode 7 floors.
+03DE4E 64 Mode7BossMap Eight by eight tiles.
+049430 30 MapCornerTiles Path tile and a direction for each of 15 corners; MapCornerAxis is read when that direction does not match.
+04EB56 44 MapEventSmokeX Four tiles for each step of the smoke of a map event.
+04EB82 44 MapEventSmokeY
+04EBAE 44 MapEventSmokeAttributes
+05B29B 64 SwitchMessageBlockTiles Tile and attributes of eight tiles, for each of four switches.
+05B2DB 16 SwitchMessageBlockXY X and Y of each of the eight tiles.
+05DB08 18 ChocolateIsland2Layer1 Rooms chosen by Dragon Coins, then by coins, then by time left.
+05DB1A 18 ChocolateIsland2Sprites
+05DB2C 18 ChocolateIsland2Layer2
+07F000 180 SpriteOAMSlots Place in the sprite buffer for each sprite slot; SpriteOAMRow picks the row.
+07F0C8 108 GoalStarDigitX Tiles that make up each digit of the bonus star count; a negative value ends a digit.
+07F134 108 GoalStarDigitY
+0CA08F 42 EndingBackSpriteTiles $FF leaves a gap.
+0CA0B9 42 EndingBackSpriteAttributes
+0CA136 16 ThankYouTiles
+0CA7B9 52 EndingYoshiTiles Two tiles for each frame.
+0CA7ED 52 EndingYoshiAttributes
+0CA93A 24 EndingCrouchedYoshiTiles Two tiles at a time.
+0CA952 24 EndingCrouchedYoshiAttributes
+0CA96A 24 EndingCrouchedYoshiX
+0CA982 24 EndingCrouchedYoshiY
+0CCC9F 18 CastleBlastTiles Six tiles for each frame; 0 leaves a gap.
+0CD464 32 QuestionMarkY Four tiles for each step; $80 in the X table leaves one out.
+0CD484 32 QuestionMarkX
+0CD5E9 19 SceneHammerTiles Half the tile number, by pose; bit 0 picks the place in the sprite buffer.
+0CD5FC 19 SceneHammerFlips
+0CD60F 38 SceneHammerX Two for each pose: small and big player.
+0CD635 38 SceneHammerY
+0CD7F3 16 SceneWalkBobY

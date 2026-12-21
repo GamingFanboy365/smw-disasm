@@ -1109,8 +1109,8 @@ Level012_Sprites:
 
   .res 32,$00  ; free space
 
-; Use: SpriteOAMIndex.
-TickSpriteTimers_SpriteOAMIndex:
+; Place in the sprite buffer for each sprite slot; SpriteOAMRow picks the row.
+SpriteOAMSlots:
   .byte $30,$44,$58,$6C,$80,$94,$A8,$BC,$D0,$E4,$28,$2C,$80,$94,$A8,$BC
   .byte $D0,$E4,$30,$58,$00,$00,$28,$2C,$30,$54,$64,$74,$84,$94,$A4,$B4
   .byte $00,$00,$28,$2C,$30,$54,$78,$8C,$A0,$B4,$C8,$DC,$F0,$F8,$28,$2C
@@ -1129,8 +1129,8 @@ SpriteOAMRow:
   .byte $00,$0C,$18,$24,$30,$3C,$00,$48,$54,$60,$6C,$78,$84,$90,$9C,$00
   .byte $A8,$0C,$00,$B4
 
-; Use: sprite buffer, X.
-GoalTapeDrawStarFrame_X:
+; Tiles that make up each digit of the bonus star count; a negative value ends a digit.
+GoalStarDigitX:
   .byte $00,$08,$10,$00,$10,$00,$10,$00,$10,$00,$08,$10,$FF,$08,$08,$08
   .byte $08,$08,$FF,$00,$08,$10,$10,$08,$00,$00,$08,$10,$FF,$00,$08,$10
   .byte $08,$10,$10,$00,$08,$10,$FF,$00,$00,$10,$00,$10,$00,$08,$10,$10
@@ -1139,8 +1139,7 @@ GoalTapeDrawStarFrame_X:
   .byte $FF,$00,$08,$10,$00,$10,$00,$08,$10,$00,$10,$00,$08,$10,$FF,$00
   .byte $08,$10,$00,$10,$00,$08,$10,$10,$00,$08,$10,$FF
 
-; Use: sprite buffer, Y.
-GoalTapeDrawStarFrame_Y:
+GoalStarDigitY:
   .byte $00,$00,$00,$08,$08,$10,$10,$18,$18,$20,$20,$20,$FF,$00,$08,$10
   .byte $18,$20,$FF,$00,$00,$00,$08,$10,$18,$20,$20,$20,$FF,$00,$00,$08
   .byte $10,$10,$18,$20,$20,$20,$FF,$00,$08,$08,$10,$10,$18,$18,$18,$20
@@ -1194,14 +1193,14 @@ loc_07F1ED:
 
 
 GoalTapeDrawStarFrame:
-  lda f:GoalTapeDrawStarFrame_X,x
+  lda f:GoalStarDigitX,x
   bmi loc_07F24A
   clc
   adc #$64
   clc
   adc $02
   sta $0200,y
-  lda f:GoalTapeDrawStarFrame_Y,x
+  lda f:GoalStarDigitY,x
   clc
   adc #$40
   sta $0201,y

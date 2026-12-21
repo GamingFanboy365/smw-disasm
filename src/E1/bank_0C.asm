@@ -655,14 +655,13 @@ loc_0CA063:
   rts
 
 
-; Use: sprite buffer, tile.
-EndingDrawBackSprites_Tile:
+; $FF leaves a gap.
+EndingBackSpriteTiles:
   .byte $FF,$02,$04,$06,$08,$06,$08,$06,$08,$06,$08,$04,$02,$FF,$20,$22
   .byte $24,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$24,$22,$20,$40,$42,$FF,$FF
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$42,$40
 
-; Use: sprite buffer, attributes.
-EndingDrawBackSprites_Attributes:
+EndingBackSpriteAttributes:
   .byte $FF,$37,$37,$35,$35,$37,$37,$39,$39,$3B,$3B,$77,$77,$FF,$37,$37
   .byte $37,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$77,$77,$77,$37,$37,$FF,$FF
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$77,$77
@@ -676,11 +675,11 @@ EndingDrawBackSprites:
   ldx #$90
   ldy #$00
 loc_0CA0F1:
-  lda EndingDrawBackSprites_Tile,y
+  lda EndingBackSpriteTiles,y
   cmp #$FF
   beq loc_0CA11A
   sta $0302,x
-  lda EndingDrawBackSprites_Attributes,y
+  lda EndingBackSpriteAttributes,y
   sta $0303,x
   lda $00
   sta $0300,x
@@ -718,8 +717,7 @@ loc_0CA130:
   rts
 
 
-; Use: sprite buffer, tile.
-EndingDrawThankYouTiles_Tile:
+ThankYouTiles:
   .byte $26,$28,$2A,$2C,$46,$48,$4A,$4C,$60,$62,$64,$66,$6A,$6C,$6E,$0A
 
 ; The large letters, as sprites.
@@ -772,7 +770,7 @@ EndingDrawThankYouTiles:
 .i8
   lda $01
   bne loc_0CA1AB
-  lda EndingDrawThankYouTiles_Tile,y
+  lda ThankYouTiles,y
   sta $0302,x
   lda #$35
   sta $0303,x
@@ -1617,8 +1615,8 @@ DrawPlayer_Bank0C:
   rts
 
 
-; Use: sprite buffer, tile.
-EndingDrawYoshi16x32_TileTile:
+; Two tiles for each frame.
+EndingYoshiTiles:
   .byte $63
 
 Data_0CA7BA:
@@ -1627,8 +1625,7 @@ Data_0CA7BA:
   .byte $83,$A4,$A3,$87,$86,$A7,$A6,$80,$81,$A0,$A1,$83,$84,$A3,$A4,$86
   .byte $87,$A6,$A7
 
-; Use: sprite buffer, attributes.
-EndingDrawYoshi16x32_AttributesAttributes:
+EndingYoshiAttributes:
   .byte $21
 
 Data_0CA7EE:
@@ -1674,11 +1671,11 @@ loc_0CA855:
   lda $02
   sta $0201,x
   sta $0205,x
-  lda EndingDrawYoshi16x32_TileTile,y
+  lda EndingYoshiTiles,y
   sta $0206,x
   lda Data_0CA7BA,y
   sta $0202,x
-  lda EndingDrawYoshi16x32_AttributesAttributes,y
+  lda EndingYoshiAttributes,y
   sta $0207,x
   lda Data_0CA7EE,y
   sta $0203,x
@@ -1806,32 +1803,29 @@ loc_0CA934:
   rts
 
 
-; Use: sprite buffer, tile.
-EndingDrawCrouchedYoshi_TileTile:
+; Two tiles at a time.
+EndingCrouchedYoshiTiles:
   .byte $BB
 
 Data_0CA93B:
   .byte $B9,$DC,$DB,$DA,$D9,$8B,$89,$AC,$AB,$AA,$A9,$B9,$BB,$D9,$DA,$DB
   .byte $DC,$89,$8B,$A9,$AA,$AB,$AC
 
-; Use: sprite buffer, attributes.
-EndingDrawCrouchedYoshi_AttributesAttributes:
+EndingCrouchedYoshiAttributes:
   .byte $78
 
 Data_0CA953:
   .byte $78,$78,$78,$78,$78,$78,$78,$78,$78,$78,$78,$34,$34,$34,$34,$34
   .byte $34,$34,$34,$34,$34,$34,$34
 
-; Use: added to something else to give sprite buffer, X.
-EndingDrawCrouchedYoshi_XOffsetXOffset:
+EndingCrouchedYoshiX:
   .byte $00
 
 Data_0CA96B:
   .byte $10,$00,$08,$10,$18,$00,$10,$00,$08,$10,$18,$00,$10,$00,$08,$10
   .byte $18,$00,$10,$00,$08,$10,$18
 
-; Use: added to something else to give sprite buffer, Y.
-EndingDrawCrouchedYoshi_YOffsetYOffset:
+EndingCrouchedYoshiY:
   .byte $00
 
 Data_0CA983:
@@ -1851,7 +1845,7 @@ EndingDrawCrouchedYoshi:
   lda #$02
   sta $04
 loc_0CA9AA:
-  lda EndingDrawCrouchedYoshi_XOffsetXOffset,y
+  lda EndingCrouchedYoshiX,y
   clc
   adc $00
   sta $0200,x
@@ -1859,7 +1853,7 @@ loc_0CA9AA:
   clc
   adc $00
   sta $0204,x
-  lda EndingDrawCrouchedYoshi_YOffsetYOffset,y
+  lda EndingCrouchedYoshiY,y
   clc
   adc $02
   sta $0201,x
@@ -1867,11 +1861,11 @@ loc_0CA9AA:
   clc
   adc $02
   sta $0205,x
-  lda EndingDrawCrouchedYoshi_TileTile,y
+  lda EndingCrouchedYoshiTiles,y
   sta $0202,x
   lda Data_0CA93B,y
   sta $0206,x
-  lda EndingDrawCrouchedYoshi_AttributesAttributes,y
+  lda EndingCrouchedYoshiAttributes,y
   sta $0203,x
   lda Data_0CA953,y
   sta $0207,x
@@ -3213,8 +3207,8 @@ loc_0CCC9A:
   ldx #$1C
   brl loc_0CCBFC
 
-; Use: sprite buffer, tile.
-CastleSceneDrawExplosion_Tile:
+; Six tiles for each frame; 0 leaves a gap.
+CastleBlastTiles:
   .byte $A0,$A4,$00,$C0,$C4,$00,$A0,$A2,$A4,$C0,$C2,$C4,$00,$00,$00,$00
   .byte $00,$00
 
@@ -3240,7 +3234,7 @@ loc_0CCCC8:
   ldx #$00
 loc_0CCCD2:
   ldy $08
-  lda CastleSceneDrawExplosion_Tile,y
+  lda CastleBlastTiles,y
   beq loc_0CCD02
   sta $0206,x
   ldy #$35
@@ -4266,13 +4260,12 @@ loc_0CD45A:
   rts
 
 
-; Use: added to something else to give sprite buffer, Y.
-CastleSceneDrawQuestionMark_YOffset:
+; Four tiles for each step; $80 in the X table leaves one out.
+QuestionMarkY:
   .byte $F8,$80,$80,$80,$FA,$80,$80,$80,$FA,$FC,$80,$80,$FA,$FC,$04,$80
   .byte $F8,$80,$80,$80,$F9,$80,$80,$80,$FA,$80,$80,$80,$FA,$80,$80,$80
 
-; Use: sprite buffer, X.
-CastleSceneDrawQuestionMark_X:
+QuestionMarkX:
   .byte $08,$80,$80,$80,$09,$80,$80,$80,$09,$FF,$80,$80,$09,$FF,$F6,$80
   .byte $04,$80,$80,$80,$00,$80,$80,$80,$FF,$80,$80,$80,$00,$80,$80,$80
 
@@ -4294,13 +4287,13 @@ loc_0CD4AF:
   asl a
   tay
 loc_0CD4BD:
-  lda CastleSceneDrawQuestionMark_X,y
+  lda QuestionMarkX,y
   cmp #$80
   beq loc_0CD4ED
   clc
   adc PlayerX
   sta $0200,x
-  lda CastleSceneDrawQuestionMark_YOffset,y
+  lda QuestionMarkY,y
   clc
   adc PlayerY
   clc
@@ -4462,24 +4455,22 @@ CastleSceneFinish:
 CastleSceneHammerPose:
   .byte $35,$36,$36,$36,$37,$37,$37,$37,$37,$37,$37,$36,$36,$35,$35,$35
 
-; Use: sprite buffer, tile.
-CastleSceneDrawHammer_Tile:
+; Half the tile number, by pose; bit 0 picks the place in the sprite buffer.
+SceneHammerTiles:
   .byte $8B,$8B,$8B,$AA,$8A,$CE,$CE,$8A,$8A,$AA,$AA,$8A,$AA,$8A,$CE,$8A
   .byte $AA,$8A,$8A
 
-; Use: sprite buffer, attributes.
-CastleSceneDrawHammer_Attributes:
+SceneHammerFlips:
   .byte $61,$61,$61,$61,$61,$61,$61,$21,$21,$21,$21,$A1,$21,$21,$61,$61
   .byte $61,$E1,$E1
 
-; Use: sprite buffer, X.
-CastleSceneDrawHammer_X:
+; Two for each pose: small and big player.
+SceneHammerX:
   .byte $FA,$FA,$F9,$FB,$F9,$FA,$F0,$F0,$F4,$F4,$FD,$FF,$FD,$FF,$0A,$0D
   .byte $0A,$0D,$0E,$10,$0E,$10,$0D,$0E,$0E,$10,$0A,$0D,$FD,$FF,$F4,$F4
   .byte $F0,$F0,$F3,$F0,$F3,$F0
 
-; Use: added to something else to give sprite buffer, Y.
-CastleSceneDrawHammer_YOffset:
+SceneHammerY:
   .byte $06,$03,$07,$00,$07,$01,$0D,$08,$02,$FB,$FF,$F6,$FF,$F6,$03,$FD
   .byte $03,$FD,$0A,$06,$0A,$06,$12,$0F,$0A,$06,$03,$FD,$FF,$F6,$02,$FB
   .byte $0D,$08,$15,$10,$15,$10
@@ -4507,7 +4498,7 @@ loc_0CD674:
   sta PlayerPose
 loc_0CD680:
   ldy #$00
-  lda CastleSceneDrawHammer_Tile,x
+  lda SceneHammerTiles,x
   lsr a
   bcc loc_0CD68A
   ldy #$30
@@ -4518,7 +4509,7 @@ loc_0CD68A:
   lsr a
   ror a
   lsr a
-  eor CastleSceneDrawHammer_Attributes,x
+  eor SceneHammerFlips,x
   sta $02FF,y
   txa
   asl a
@@ -4529,9 +4520,9 @@ loc_0CD68A:
 loc_0CD6A1:
   lda PlayerY
   clc
-  adc CastleSceneDrawHammer_YOffset,x
+  adc SceneHammerY,x
   sta $02FD,y
-  lda CastleSceneDrawHammer_X,x
+  lda SceneHammerX,x
   ldx PlayerFacing
   bne loc_0CD6B4
   eor #$FF
@@ -4738,8 +4729,7 @@ CastleSceneScrollSpeeds:
 ScenePlayerWalkFrames:
   .byte $63,$5F,$62,$5F,$62,$5E
 
-; Use: sprite buffer, Y.
-CastleScenePlayerWalk_Y:
+SceneWalkBobY:
   .byte $67,$66,$65,$65,$64,$64,$64,$64,$64,$64,$64,$64,$65,$65,$66,$67
 
 CastleScenePlayerWalk:
@@ -4788,7 +4778,7 @@ loc_0CD84F:
   lda $144B
   and #$0F
   tay
-  lda CastleScenePlayerWalk_Y,y
+  lda SceneWalkBobY,y
 loc_0CD858:
   sta $0381
   lda $144C

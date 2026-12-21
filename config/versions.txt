@@ -15,8 +15,8 @@ J 049BC5 28 LevelNamePieces2 Offset of each middle piece.
 J 049BE1 22 LevelNamePieces3 Offset of each last piece.
 J 05A580 8 MessageLineAddresses VRAM address of each message box line.
 J 05B2A9 175 FileSelectText Stripe images of the file menus.
-J 03AE5F 76 PeachMain_SpriteTimerA Use: SpriteTimerA.
-J 03D528 302 DrawPeachMessage_Tile Use: sprite buffer, tile.
+J 03AE5F 76 PeachMessageDelays Frames to wait after each letter.
+J 03D528 302 PeachMessageTiles Tile and attributes of each letter.
 E0 009C24 69 TitleDemoInput Player input for the title screen: pairs of buttons and frames, ended by $FF.
 E0 00C835 40 NoYoshiIntroInput Player input for the scene before a castle or ghost house: pairs of buttons and frames, ended by $FF.
 E0 00D745 20 CapeFlightGravity Added to the rising or falling speed each frame, 16 bits. About 15% more than the bytes the USA version has here.

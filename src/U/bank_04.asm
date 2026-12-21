@@ -2169,8 +2169,8 @@ MapProcess_04_LevelFlags:
 SubmapCrossingTiles:
   .byte $44,$43,$45,$46,$47,$48,$25,$40,$42,$4D
 
-; Use: compared with a value.
-MapProcess_04_LimitLimit:
+; Path tile and a direction for each of 15 corners; MapCornerAxis is read when that direction does not match.
+MapCornerTiles:
   .byte $0C
 
 Data_049431:
@@ -2565,7 +2565,7 @@ loc_049728:
 .i16
   ldx #$001C
 loc_049730:
-  cmp MapProcess_04_LimitLimit,x
+  cmp MapCornerTiles,x
   beq loc_04973B
   dex
   dex
@@ -5223,20 +5223,18 @@ loc_04EB48:
   bne loc_04EB48
   jmp loc_04EA8B
 
-; Use: added to something else to give sprite buffer, X.
-MapProcess_01_XOffset:
+; Four tiles for each step of the smoke of a map event.
+MapEventSmokeX:
   .byte $F5,$11,$F2,$15,$F5,$11,$F3,$14,$F5,$11,$F3,$14,$F6,$10,$F4,$13
   .byte $F7,$0F,$F5,$12,$F8,$0E,$F7,$11,$FA,$0D,$F9,$10,$FC,$0C,$FB,$0D
   .byte $FF,$0A,$FE,$0B,$01,$07,$01,$07,$00,$08,$00,$08
 
-; Use: added to something else to give sprite buffer, Y.
-MapProcess_01_YOffset:
+MapEventSmokeY:
   .byte $F8,$F8,$11,$12,$F8,$F8,$10,$11,$F8,$F8,$10,$11,$F9,$F9,$0F,$10
   .byte $FA,$FA,$0E,$0F,$FB,$FB,$0C,$0D,$FC,$FC,$0B,$0B,$FE,$FE,$0A,$0A
   .byte $00,$00,$08,$08,$01,$01,$07,$07,$00,$00,$08,$08
 
-; Use: sprite buffer, attributes.
-MapProcess_01_Attributes:
+MapEventSmokeAttributes:
   .byte $F6,$B6,$76,$36,$F6,$B6,$76,$36,$36,$76,$B6,$F6,$36,$76,$B6,$F6
   .byte $36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36
   .byte $36,$36,$36,$36,$36,$36,$36,$36,$30,$70,$B0,$F0
@@ -5293,15 +5291,15 @@ loc_04EC2E:
 loc_04EC34:
   lda $00
   clc
-  adc MapProcess_01_XOffset,x
+  adc MapEventSmokeX,x
   sta $0280,y
   lda $01
   clc
-  adc MapProcess_01_YOffset,x
+  adc MapEventSmokeY,x
   sta $0281,y
   lda $02
   sta $0282,y
-  lda MapProcess_01_Attributes,x
+  lda MapEventSmokeAttributes,x
   sta $0283,y
   iny
   iny

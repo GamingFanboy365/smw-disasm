@@ -2293,15 +2293,15 @@ loc_05B277:
   rtl
 
 
-; Use: sprite buffer, tile.
-DrawSwitchMessageBlocks_Tile:
+; Tile and attributes of eight tiles, for each of four switches.
+SwitchMessageBlockTiles:
   .byte $AD,$35,$AD,$75,$AD,$B5,$AD,$F5,$A7,$35,$A7,$75,$B7,$35,$B7,$75
   .byte $BD,$37,$BD,$77,$BD,$B7,$BD,$F7,$A7,$37,$A7,$77,$B7,$37,$B7,$77
   .byte $AD,$39,$AD,$79,$AD,$B9,$AD,$F9,$A7,$39,$A7,$79,$B7,$39,$B7,$79
   .byte $BD,$3B,$BD,$7B,$BD,$BB,$BD,$FB,$A7,$3B,$A7,$7B,$B7,$3B,$B7,$7B
 
-; Use: sprite buffer, X.
-DrawSwitchMessageBlocks_X:
+; X and Y of each of the eight tiles.
+SwitchMessageBlockXY:
   .byte $50,$57,$58,$57,$50,$5F,$58,$5F,$92,$57,$9A,$57,$92,$5F,$9A,$5F
 
 DrawSwitchMessageBlocks:
@@ -2318,11 +2318,11 @@ DrawSwitchMessageBlocks:
 .i8
   ldy #$1C
 loc_05B2D6:
-  lda DrawSwitchMessageBlocks_Tile,x
+  lda SwitchMessageBlockTiles,x
   sta $0202,y
   phx
   ldx $00
-  lda DrawSwitchMessageBlocks_X,x
+  lda SwitchMessageBlockXY,x
   sta $0200,y
   plx
   inx
@@ -5763,18 +5763,16 @@ JumpTable_05DAFF:
   .faraddr loc_05DB6E
   .faraddr loc_05DB82
 
-; Use: Layer1Ptr.
-PickChocolateIsland2Room_Layer1Ptr:
+; Rooms chosen by Dragon Coins, then by coins, then by time left.
+ChocolateIsland2Layer1:
   .byte $24,$EC,$7E,$EC,$7E,$EC,$85,$E9,$FB,$E9,$B0,$EA,$0B,$EB,$72,$EB
   .byte $BE,$EB
 
-; Use: SpriteDataPtr.
-PickChocolateIsland2Room_SpriteDataPtr:
+ChocolateIsland2Sprites:
   .byte $96,$D8,$9E,$D8,$9E,$D8,$E2,$D7,$E7,$D7,$22,$D8,$48,$D8,$6B,$D8
   .byte $85,$D8
 
-; Use: Layer2Ptr.
-PickChocolateIsland2Room_Layer2Ptr:
+ChocolateIsland2Layer2:
   .byte $59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF
   .byte $59,$DF
 loc_05DB3E:
@@ -5787,11 +5785,11 @@ loc_05DB49:
   rep #$20
 .a16
 .i8
-  lda f:PickChocolateIsland2Room_Layer1Ptr,x
+  lda f:ChocolateIsland2Layer1,x
   sta Layer1Ptr
-  lda f:PickChocolateIsland2Room_SpriteDataPtr,x
+  lda f:ChocolateIsland2Sprites,x
   sta SpriteDataPtr
-  lda f:PickChocolateIsland2Room_Layer2Ptr,x
+  lda f:ChocolateIsland2Layer2,x
   sta Layer2Ptr
   sep #$20
 .a8

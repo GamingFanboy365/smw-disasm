@@ -9,8 +9,8 @@ the map, the title screen, the castle scenes, the ending, and each player state.
 | Check | Result |
 |---|---|
 | Entry points that ran in the broad runs described above | 1386 of 1508 |
-| Entry points that ran after setting up memory by hand | 85 more |
-| Never ran | 37, of which 26 can only be reached from unreachable code |
+| Entry points that ran after setting up memory by hand | 96 more |
+| Never ran | 26, all of them only reachable from code that nothing calls |
 | Routines named after a sprite that run when that sprite is present | 135 of 135 |
 | Drawing and effect routines switched off one at a time, where the picture changed | 84 of 115 |
 
@@ -31,20 +31,6 @@ What this does and does not show:
 ## Entry points that never ran
 
 These names rest on reading alone.
-
-Reachable, but our set-ups did not trigger them:
-
-- `00EB42` PlayerJumpOffWallRun
-- `00FF07` MovePlayerWithLayer
-- `01F6CD` YoshiGetsWings
-- `0286BF` YoshiStomp
-- `029BE4` StompShakeAndSmoke
-- `029BF5` SpawnStompSmoke
-- `02B82E` PokeySpawnLooseSegment
-- `03A6C8` ClearOtherSprites
-- `03C023` BabyYoshiEats_L
-- `03C02F` BabyYoshiEats
-- `04ED83` ChangeMapLevelTile
 
 Only reachable from code that nothing calls:
 
@@ -78,6 +64,25 @@ Only reachable from code that nothing calls:
 ## Entry points that ran only after a hand-made set-up
 
 `UploadSamples`, `SetupWindowHDMA`, `DivideBy10_L`, `GameMode_09`, `RunSaveMenu_L`, `RunSaveMenu`, `SaveMenuInput_L`, `SaveMenuInput`, `UploadMapTilemapPart`, `LoadMapPalette_L`, `PickGoalItem`, `SpawnYoshiAtLevelStart`, `ClearAllSprites`, `SpriteStatus_0C`, `HitOtherSpriteBlock`, `GetCape`, `MovePlayerXByA`, `BonusGameCheckLines`, `BonusGameSpawn1Up`, `SetYoshiPlayerOffset`, `YoshiSpitsFire`, `ExplosionHitsSprite`, `MinorSprite_0B`, `SpawnCoinAboveBlock`, `GroundShakeHitsSprites`, `ExtSprite_0F`, `ExtSprite_09`, `ExtSprite_11`, `TurnSpritesToCoins`, `TurnSpriteToCoin`, `YoshiDrawWing`, `ChuckSplit`, `ScalePlatformMove`, `SpawnFeather`, `ClusterSprite_01`, `ClusterSpriteGive1Up`, `BowserDrawSpark`, `BowserDropBowlingBall`, `BowserHurtFrames`, `BowserSpawnMushroom`, `PeachDrawInClownCar`, `BowserSpawnPeach`, `BowserDrawPropeller`, `BowserThrowMechakoopas`, `SpawnMechakoopa`, `BowserHitByMechakoopa`, `RevolvingDoorChangeTile`, `SpriteSlideOffSteepSlope`, `DrawPeachMessage`, `ScrollMapAxis`, `FindMapPosition`, `MapWarpPlayer`, `MapSwitchSubmap`, `SetSubmapCamera`, `MapProcess_07`, `MapProcess_06`, `MapProcess_09`, `MapProcess_0B`, `MapProcess_0A`, `QueueDestroyedCastle`, `MapSwitchBlockBurst`, `BurstBlockNextAxis`, `BurstBlockMoveAxis`, `RunMapMenu`, `CloseMapWindow`, `DrawLivesExchangeDigits`, `MapSprite_01`, `MapSpriteAccelerate`, `MapSprite_02`, `MapSprite_03SetTimer`, `MapSprite_04`, `DrawMapSpriteShadow`, `DrawMapShadowHalf`, `MapSpriteApplyHeight`, `MapSpriteTouchesPlayer`, `MapSpritePlayerDistance`, `PlayCoinSound`, `PickChocolateIsland2Room`, `RunSceneWindow_L`, `ExtObject_42`, `ExtObject_68`, `ExtObject_70`, `ExtObject_5F`, `ExtObject_66`, `ExtObject_81`
+
+## The last entry points to run
+
+These eleven needed exact conditions. Except where noted, the game's own code led to them once the situation was set up.
+
+| Entry point | Situation | What happened |
+|---|---|---|
+| `00EB42` PlayerJumpOffWallRun | The player runs up a wall from a triangle block and touches an enemy | Thrown off the wall, and the power-up is lost |
+| `00FF07` MovePlayerWithLayer | The player stands in the winged cage `$88` | Ran only after removing the instruction at `00EF68`; see below |
+| `01F6CD` YoshiGetsWings | Yoshi touches a winged item (sprite `$7E` in state 1 or 2) | Yoshi gets wings; in state 2 the player also flies up |
+| `0286BF` YoshiStomp, `029BE4` StompShakeAndSmoke, `029BF5` SpawnStompSmoke | Yoshi lands with a yellow shell in his mouth | The ground shakes and two puffs of smoke fly out |
+| `02B82E` PokeySpawnLooseSegment | A fast shell hits Pokey | One segment comes loose. The shell's speed was held by hand |
+| `03A6C8` ClearOtherSprites | The Big Boo Boss takes its third hit | The other enemy on screen turns into a puff of smoke |
+| `03C023` BabyYoshiEats_L, `03C02F` BabyYoshiEats | Baby Yoshi touches a second thing while still eating the first | The first disappears at once; a mushroom makes him grow up |
+| `04ED83` ChangeMapLevelTile | A map event that changes a level tile (phases 5 and 6 of `MapProcess_01`) | The tile changes on the map |
+
+The winged cage sets `$18B5` when the player lands on its floor, and calls `MovePlayerWithLayer` if it is still set on the
+next frame. The player's landing code at `00EF68` clears it first, so the call was never made in our runs. This may
+be why the cage did not carry the player. The cage is not used in any level.
 
 ## Drawing and effect routines confirmed by switching them off
 

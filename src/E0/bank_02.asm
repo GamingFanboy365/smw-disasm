@@ -216,8 +216,8 @@ loc_028177:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-DrawBossRoomBackSprites_XOffset:
+; Scenery drawn with sprites behind the boss.
+BossRoomSpriteX:
   .byte $F8,$38,$78,$B8,$00,$10,$20,$D0,$E0,$10,$40,$80,$C0,$10,$10,$20
   .byte $B0,$20,$50,$60,$C0,$F0,$80,$B0,$20,$60,$A0,$E0,$70,$F0,$70,$B0
   .byte $F0,$10,$20,$50,$60,$90,$A0,$D0,$E0,$10,$20,$50,$60,$90,$A0,$D0
@@ -225,8 +225,7 @@ DrawBossRoomBackSprites_XOffset:
   .byte $80,$B0,$C0,$30,$40,$70,$80,$B0,$C0,$40,$50,$80,$90,$C8,$D8,$30
   .byte $40,$A0,$B0,$58,$68,$B0,$C0
 
-; Use: sprite buffer, Y.
-DrawBossRoomBackSprites_Y:
+BossRoomSpriteY:
   .byte $70,$70,$70,$70,$20,$20,$20,$20,$20,$30,$30,$30,$30,$70,$80,$80
   .byte $80,$90,$90,$90,$A0,$50,$60,$60,$70,$70,$70,$70,$60,$60,$70,$70
   .byte $70,$40,$40,$40,$40,$40,$40,$40,$40,$50,$50,$50,$50,$50,$50,$50
@@ -234,8 +233,7 @@ DrawBossRoomBackSprites_Y:
   .byte $48,$48,$48,$58,$58,$58,$58,$58,$58,$70,$70,$78,$78,$70,$70,$80
   .byte $80,$88,$88,$A0,$A0,$A0,$A0
 
-; Use: sprite buffer, tile.
-DrawBossRoomBackSprites_Tile:
+BossRoomSpriteTiles:
   .byte $E8,$E8,$E8,$E8,$E4,$E4,$E4,$E4,$E4,$E4,$E4,$E4,$E4,$E4,$E4,$E4
   .byte $E4,$E4,$E4,$E4,$E4,$E4,$E4,$E4,$E4,$E4,$E4,$E4,$EE,$EE,$EE,$EE
   .byte $EE,$C0,$C2,$C0,$C2,$C0,$C2,$C0,$C2,$E0,$E2,$E0,$E2,$E0,$E2,$E0
@@ -306,14 +304,14 @@ loc_0282D8:
   lda $06
   clc
   ldx $0A
-  adc f:DrawBossRoomBackSprites_XOffset,x
+  adc f:BossRoomSpriteX,x
   sta $020C,y
   sta $02
   lda ScreenShakeOffset
   sta $07
   asl a
   ror $07
-  lda f:DrawBossRoomBackSprites_Y,x
+  lda f:BossRoomSpriteY,x
   dec a
   sec
   sbc $07
@@ -321,7 +319,7 @@ loc_0282D8:
   ldx $0A
   lda $188C
   bne loc_028318
-  lda f:DrawBossRoomBackSprites_Tile,x
+  lda f:BossRoomSpriteTiles,x
   sta $020E,y
   lda #$0D
   sta $020F,y
@@ -1142,8 +1140,8 @@ BlockContentsSprite:
   .byte $80,$00,$74,$75,$76,$77,$78,$00,$00,$79,$00,$3E,$7D,$2C,$04,$81
   .byte $45,$80
 
-; Use: SpriteStatus.
-SpawnBlockContents_SpriteStatus:
+; State in which each kind of block content appears: 8 normal, 9 can be carried.
+BlockContentStatus:
   .byte $00,$08,$08,$08,$08,$08,$00,$00,$08,$00,$09,$08,$09,$09,$08,$08
   .byte $09
 
@@ -1152,7 +1150,7 @@ SpawnBlockContents_SpriteID:
   .byte $80,$7E,$7D
 
 ; Use: SpriteStatus.
-SpawnBlockContents_SpriteStatus2:
+SpawnBlockContents_SpriteStatus:
   .byte $09,$08,$08
 loc_0288DC:
   ldy $05
@@ -1199,7 +1197,7 @@ loc_02891B:
 loc_028922:
   stx $185E
   ldy $05
-  lda SpawnBlockContents_SpriteStatus,y
+  lda BlockContentStatus,y
   sta SpriteStatus,x
   lda $18E2
   beq loc_028937
@@ -1270,7 +1268,7 @@ loc_0289A5:
   lsr a
   lsr a
   tay
-  lda SpawnBlockContents_SpriteStatus2,y
+  lda SpawnBlockContents_SpriteStatus,y
   sta SpriteStatus,x
   lda SpawnBlockContents_SpriteID,y
   sta SpriteID,x
@@ -2789,7 +2787,7 @@ loc_02946B:
   phx
   lda SpriteID,x
   tax
-  lda f:PlayerHitboxContact_SpriteID,x
+  lda f:SpriteAfterStomp,x
   plx
   sta SpriteID,x
   jsl f:LoadSpritePalette
@@ -6239,13 +6237,12 @@ loc_02AD4B:
   rtl
 
 
-; Use: sprite buffer, tile.
-RunScoreSprite_Tile:
+; Tiles of each score popup.
+ScoreTilesLeft:
   .byte $00,$83,$83,$83,$83,$44,$54,$46,$47,$44,$54,$46,$47,$56,$29,$39
   .byte $38,$5E,$5E,$5E,$5E,$5E
 
-; Use: sprite buffer, tile.
-RunScoreSprite_Tile2:
+ScoreTilesRight:
   .byte $00,$44,$54,$46,$47,$45,$45,$45,$45,$55,$55,$55,$55,$57,$57,$57
   .byte $57,$4E,$44,$4F,$54,$5D
 
@@ -6417,9 +6414,9 @@ loc_02AEA5:
   phx
   lda ScoreSpriteID,x
   tax
-  lda RunScoreSprite_Tile,x
+  lda ScoreTilesLeft,x
   sta $0202,y
-  lda RunScoreSprite_Tile2,x
+  lda ScoreTilesRight,x
   sta $0206,y
   plx
   phy
@@ -8446,12 +8443,11 @@ WallFollowerMain_SpriteYSpeed2:
 WallFollowBlockedBits:
   .byte $01,$04,$02,$08,$02,$04,$01,$08
 
-; Use: added to something else to give SpriteFrame.
-WallFollowerMain_SpriteFrameOffset:
+; First frame by direction; the second eight are used while turning.
+WallFollowerFrames:
   .byte $00,$02,$00,$02,$00,$02,$00,$02,$05,$04,$05,$04,$05,$04,$05,$04
 
-; Use: SpriteAttributes.
-WallFollowerMain_SpriteAttributes:
+WallFollowerFlips:
   .byte $00,$C0,$C0,$00,$40,$80,$80,$40,$80,$C0,$40,$00,$C0,$80,$00,$40
 
 ; Use: SpriteFrame.
@@ -8488,11 +8484,11 @@ loc_02BD04:
   and #$01
 loc_02BD0B:
   clc
-  adc WallFollowerMain_SpriteFrameOffset,y
+  adc WallFollowerFrames,y
   sta SpriteFrame,x
   lda SpriteAttributes,x
   and #$3F
-  ora WallFollowerMain_SpriteAttributes,y
+  ora WallFollowerFlips,y
   sta SpriteAttributes,x
   jsl f:DrawSprite16x16_L
   bra loc_02BD2F
@@ -9462,8 +9458,8 @@ ChuckMain_SpriteTimerA2:
 ChuckMain_SpriteFrame2:
   .byte $18,$19,$14,$14
 
-; Use: SpriteFrame.
-ChuckMain_SpriteFrame3:
+; Frames of one action, by time left / 4.
+ChuckActionFrames3:
   .byte $18,$18,$18,$18,$17,$17,$17,$17,$17,$17,$16,$15,$15,$16,$16,$16
 loc_02C3CB:
   lda $1534,x
@@ -9537,7 +9533,7 @@ loc_02C44A:
   lsr a
   lsr a
   tay
-  lda ChuckMain_SpriteFrame3,y
+  lda ChuckActionFrames3,y
   sta SpriteFrame,x
   pla
   cmp #$26
@@ -9606,7 +9602,7 @@ loc_02C479:
 
 
 ; Use: SpriteFrame.
-ChuckMain_SpriteFrame4:
+ChuckMain_SpriteFrame3:
   .byte $00,$00,$11,$11,$11,$11,$00,$00
 loc_02C4BD:
   stz SpriteFrame,x
@@ -9628,7 +9624,7 @@ loc_02C4D5:
   lsr a
   lsr a
   tay
-  lda ChuckMain_SpriteFrame4,y
+  lda ChuckMain_SpriteFrame3,y
   sta SpriteFrame,x
 loc_02C4E2:
   rts
@@ -9881,7 +9877,7 @@ ChuckMain_SpriteXSpeed2:
   .byte $10,$F0,$18,$E8
 
 ; Use: SpriteFrame.
-ChuckMain_SpriteFrame5:
+ChuckMain_SpriteFrame4:
   .byte $12,$13,$12,$13
 loc_02C6A7:
   lda SpriteBlocked,x
@@ -9947,7 +9943,7 @@ loc_02C71B:
   lsr a
   and #$03
   tay
-  lda ChuckMain_SpriteFrame5,y
+  lda ChuckMain_SpriteFrame4,y
   sta SpriteFrame,x
   rts
 
@@ -9966,7 +9962,7 @@ loc_02C73C:
 
 
 ; Use: SpriteFrame.
-ChuckMain_SpriteFrame6:
+ChuckMain_SpriteFrame5:
   .byte $0A,$0B,$0A,$0C,$0D,$0C
 
 ; Use: SpriteTimerA.
@@ -9983,7 +9979,7 @@ loc_02C74A:
   lda ChuckMain_SpriteTimerA3,y
   sta SpriteTimerA,x
 loc_02C760:
-  lda ChuckMain_SpriteFrame6,y
+  lda ChuckMain_SpriteFrame5,y
   sta SpriteFrame,x
   lda #$02
   cpy #$05
@@ -10097,13 +10093,12 @@ loc_02C82B:
   lda #$04
   jmp FinishOAM_Bank2
 
-; Use: sprite buffer, X.
-ChuckDrawHead_X:
+; Head position by body frame; negated when facing the other way.
+ChuckHeadX:
   .byte $F8,$F8,$F8,$00,$00,$FE,$00,$00,$FA,$00,$00,$00,$00,$00,$00,$FD
   .byte $FD,$F9,$F6,$F6,$F8,$FE,$FC,$FA,$F8,$FA
 
-; Use: added to something else to give sprite buffer, Y.
-ChuckDrawHead_YOffset:
+ChuckHeadY:
   .byte $F8,$F9,$F7,$F8,$FC,$F8,$F4,$F5,$F5,$FC,$FD,$00,$F9,$F5,$F8,$FA
   .byte $F6,$F6,$F4,$F4,$F8,$F6,$F6,$F8,$F8,$F5
 
@@ -10158,7 +10153,7 @@ loc_02C8AB:
   adc ChuckHeadOAMOffset,y
   tay
   ldx $04
-  lda ChuckDrawHead_X,x
+  lda ChuckHeadX,x
   ldx $03
   bne loc_02C8D8
   eor #$FF
@@ -10170,7 +10165,7 @@ loc_02C8D8:
   ldx $04
   lda $01
   clc
-  adc ChuckDrawHead_YOffset,x
+  adc ChuckHeadY,x
   sec
   sbc $07
   sta $0301,y
@@ -10190,47 +10185,42 @@ loc_02C8D8:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-ChuckDrawBody_XOffset:
+; First body tile, by frame; the second 26 face the other way.
+ChuckBodyX1:
   .byte $F8,$F8,$F8,$FC,$FC,$FC,$FC,$F8,$01,$FC,$FC,$FC,$FC,$FC,$FC,$FC
   .byte $FC,$F8,$F8,$F8,$F8,$08,$06,$F8,$F8,$01,$10,$10,$10,$04,$04,$04
   .byte $04,$08,$07,$04,$04,$04,$04,$04,$04,$04,$04,$10,$08,$08,$10,$00
   .byte $02,$10,$10,$07
 
-; Use: added to something else to give sprite buffer, X.
-ChuckDrawBody_XOffset2:
+; Second body tile.
+ChuckBodyX2:
   .byte $00,$00,$00,$04,$04,$04,$04,$08,$00,$04,$04,$04,$04,$04,$04,$04
   .byte $04,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FC,$FC,$FC
   .byte $FC,$F8,$00,$FC,$FC,$FC,$FC,$FC,$FC,$FC,$FC,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00
 
-; Use: added to something else to give sprite buffer, Y.
-ChuckDrawBody_YOffset:
+ChuckBodyY1:
   .byte $06,$06,$06,$00,$00,$00,$00,$00,$F8,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$03,$00,$00,$06,$F8,$F8,$00,$00,$F8
 
-; Use: sprite buffer, tile.
-ChuckDrawBody_Tile:
+ChuckBodyTiles1:
   .byte $0D,$34,$35,$26,$2D,$28,$40,$42,$5D,$2D,$64,$64,$64,$64,$E7,$28
   .byte $82,$CB,$23,$20,$0D,$0C,$5D,$BD,$BD,$5D
 
-; Use: sprite buffer, tile.
-ChuckDrawBody_Tile2:
+ChuckBodyTiles2:
   .byte $4E,$0C,$22,$26,$2D,$29,$40,$42,$AE,$2D,$64,$64,$64,$64,$E8,$29
   .byte $83,$CC,$24,$21,$4E,$A0,$A0,$A2,$A4,$AE
 
-; Use: sprite buffer, attributes.
-ChuckDrawBody_Attributes:
+ChuckBodyFlips1:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$40,$00,$00,$00,$00
 
-; Use: sprite buffer, attributes.
-ChuckDrawBody_Attributes2:
+ChuckBodyFlips2:
   .byte $00,$00,$00,$40,$40,$00,$40,$40,$00,$40,$40,$40,$40,$40,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
-; Use: sprite buffer, size bit and ninth bit of X.
-ChuckDrawBody_Size:
+; Size of the first body tile.
+ChuckBodySize1:
   .byte $00,$00,$00,$02,$02,$02,$02,$02,$00,$02,$02,$02,$02,$02,$02,$02
   .byte $02,$00,$02,$02,$00,$00,$00,$00,$00,$00
 
@@ -10256,36 +10246,36 @@ loc_02CA36:
   tay
   lda $00
   clc
-  adc ChuckDrawBody_XOffset,x
+  adc ChuckBodyX1,x
   sta $0300,y
   lda $00
   clc
-  adc ChuckDrawBody_XOffset2,x
+  adc ChuckBodyX2,x
   sta $0304,y
   ldx $04
   lda $01
   clc
-  adc ChuckDrawBody_YOffset,x
+  adc ChuckBodyY1,x
   sta $0301,y
   lda $01
   sta $0305,y
-  lda ChuckDrawBody_Tile,x
+  lda ChuckBodyTiles1,x
   sta $0302,y
-  lda ChuckDrawBody_Tile2,x
+  lda ChuckBodyTiles2,x
   sta $0306,y
   lda $08
   ora $06
   pha
-  eor ChuckDrawBody_Attributes,x
+  eor ChuckBodyFlips1,x
   sta $0303,y
   pla
-  eor ChuckDrawBody_Attributes2,x
+  eor ChuckBodyFlips2,x
   sta $0307,y
   tya
   lsr a
   lsr a
   tay
-  lda ChuckDrawBody_Size,x
+  lda ChuckBodySize1,x
   sta $0460,y
   lda #$02
   sta $0461,y
@@ -11939,20 +11929,17 @@ loc_02D5A3:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-BanzaiBillDraw_XOffset:
+; Sixteen tiles, four by four.
+BanzaiBillX:
   .byte $00,$10,$20,$30,$00,$10,$20,$30,$00,$10,$20,$30,$00,$10,$20,$30
 
-; Use: added to something else to give sprite buffer, Y.
-BanzaiBillDraw_YOffset:
+BanzaiBillY:
   .byte $00,$00,$00,$00,$10,$10,$10,$10,$20,$20,$20,$20,$30,$30,$30,$30
 
-; Use: sprite buffer, tile.
-BanzaiBillDraw_Tile:
+BanzaiBillTiles:
   .byte $80,$82,$84,$86,$A0,$88,$CE,$EE,$C0,$C2,$CE,$EE,$8E,$AE,$84,$86
 
-; Use: sprite buffer, attributes.
-BanzaiBillDraw_Attributes:
+BanzaiBillAttributes:
   .byte $33,$33,$33,$33,$33,$33,$33,$33,$33,$33,$33,$33,$33,$33,$B3,$B3
 
 BanzaiBillDraw:
@@ -11962,15 +11949,15 @@ BanzaiBillDraw:
 loc_02D5EA:
   lda $00
   clc
-  adc BanzaiBillDraw_XOffset,x
+  adc BanzaiBillX,x
   sta $0300,y
   lda $01
   clc
-  adc BanzaiBillDraw_YOffset,x
+  adc BanzaiBillY,x
   sta $0301,y
-  lda BanzaiBillDraw_Tile,x
+  lda BanzaiBillTiles,x
   sta $0302,y
-  lda BanzaiBillDraw_Attributes,x
+  lda BanzaiBillAttributes,x
   sta $0303,y
   iny
   iny
@@ -13138,24 +13125,21 @@ loc_02DDC5:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-SumoBroDraw_XOffset:
+; Four tiles for each frame; the second 24 face the other way.
+SumoBroX:
   .byte $FF,$07,$FC,$04,$FF,$07,$FC,$04,$FF,$FF,$FC,$04,$FF,$FF,$FC,$04
   .byte $02,$02,$F4,$04,$02,$02,$F4,$04,$09,$01,$04,$FC,$09,$01,$04,$FC
   .byte $01,$01,$04,$FC,$01,$01,$04,$FC,$FF,$FF,$0C,$FC,$FF,$FF,$0C,$FC
 
-; Use: added to something else to give sprite buffer, Y.
-SumoBroDraw_YOffset:
+SumoBroY:
   .byte $F8,$F8,$00,$00,$F8,$F8,$00,$00,$F8,$F0,$00,$00,$F8,$F8,$00,$00
   .byte $F8,$F8,$01,$00,$F8,$F8,$FF,$00
 
-; Use: sprite buffer, tile.
-SumoBroDraw_Tile:
+SumoBroTiles:
   .byte $98,$99,$A7,$A8,$98,$99,$AA,$AB,$8A,$66,$AA,$AB,$EE,$EE,$C5,$C6
   .byte $80,$80,$C1,$C3,$80,$80,$C1,$C3
 
-; Use: sprite buffer, size bit and ninth bit of X.
-SumoBroDraw_Size:
+SumoBroSizes:
   .byte $00,$00,$02,$02,$00,$00,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
   .byte $02,$02,$02,$02,$02,$02,$02,$02
 
@@ -13187,14 +13171,14 @@ loc_02DE5B:
 loc_02DE65:
   lda $00
   clc
-  adc SumoBroDraw_XOffset,x
+  adc SumoBroX,x
   sta $0300,y
   plx
   lda $01
   clc
-  adc SumoBroDraw_YOffset,x
+  adc SumoBroY,x
   sta $0301,y
-  lda SumoBroDraw_Tile,x
+  lda SumoBroTiles,x
   sta $0302,y
   cmp #$66
   sec
@@ -13209,7 +13193,7 @@ loc_02DE84:
   lsr a
   lsr a
   tay
-  lda SumoBroDraw_Size,x
+  lda SumoBroSizes,x
   sta $0460,y
   ply
   iny
@@ -13909,12 +13893,11 @@ GasBubbleX:
 GasBubbleY:
   .byte $00,$00,$00,$00,$10,$10,$10,$10,$20,$20,$20,$20,$30,$30,$30,$30
 
-; Use: sprite buffer, tile.
-GasBubbleDraw_Tile:
+; Sixteen tiles, four by four.
+GasBubbleTiles:
   .byte $80,$82,$84,$86,$A0,$A2,$A4,$A6,$A0,$A2,$A4,$A6,$80,$82,$84,$86
 
-; Use: sprite buffer, attributes.
-GasBubbleDraw_Attributes:
+GasBubbleAttributes:
   .byte $3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$BB,$BB,$BB,$BB,$BB,$BB,$BB,$BB
 
 ; Bit 0: Y, bit 1: X moves in or out with the animation.
@@ -13978,9 +13961,9 @@ loc_02E3F5:
   sbc $03
 loc_02E3F9:
   sta $0301,y
-  lda GasBubbleDraw_Tile,x
+  lda GasBubbleTiles,x
   sta $0302,y
-  lda GasBubbleDraw_Attributes,x
+  lda GasBubbleAttributes,x
   sta $0303,y
   iny
   iny
@@ -15193,22 +15176,20 @@ loc_02EC01:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-SuperKoopaDraw_XOffset:
+; Four tiles for each of nine frames; the second 36 face the other way.
+SuperKoopaX:
   .byte $08,$08,$10,$00,$08,$08,$10,$00,$08,$10,$10,$00,$08,$10,$10,$00
   .byte $09,$09,$00,$00,$09,$09,$00,$00,$08,$10,$00,$00,$08,$10,$00,$00
   .byte $08,$10,$00,$00,$00,$00,$F8,$00,$00,$00,$F8,$00,$00,$F8,$F8,$00
   .byte $00,$F8,$F8,$00,$FF,$FF,$00,$00,$FF,$FF,$00,$00,$00,$F8,$00,$00
   .byte $00,$F8,$00,$00,$00,$F8,$00,$00
 
-; Use: added to something else to give sprite buffer, Y.
-SuperKoopaDraw_YOffset:
+SuperKoopaY:
   .byte $00,$08,$08,$00,$00,$08,$08,$00,$03,$03,$08,$00,$03,$03,$08,$00
   .byte $FF,$07,$00,$00,$FF,$07,$00,$00,$FD,$FD,$00,$00,$FD,$FD,$00,$00
   .byte $FD,$FD,$00,$00
 
-; Use: sprite buffer, tile.
-SuperKoopaDraw_Tile:
+SuperKoopaTiles:
   .byte $C8,$D8,$D0,$E0,$C9,$D9,$C0,$E2,$E4,$E5,$F2,$E0,$F4,$F5,$F2,$E0
   .byte $DA,$CA,$E0,$CF,$DB,$CB,$E0,$CF,$E4,$E5,$E0,$CF,$F4,$F5,$E2,$CF
   .byte $E4,$E5,$E2,$CF
@@ -15219,8 +15200,7 @@ SuperKoopaAttributes:
   .byte $83,$83,$80,$00,$83,$83,$80,$00,$03,$03,$00,$01,$03,$03,$00,$01
   .byte $03,$03,$00,$01
 
-; Use: sprite buffer, size bit and ninth bit of X.
-SuperKoopaDraw_Size:
+SuperKoopaSizes:
   .byte $00,$00,$00,$02,$00,$00,$00,$02,$00,$00,$00,$02,$00,$00,$00,$02
   .byte $00,$00,$02,$00,$00,$00,$02,$00,$00,$00,$02,$00,$00,$00,$02,$00
   .byte $00,$00,$02,$00
@@ -15245,16 +15225,16 @@ loc_02ECF7:
   tax
   lda $01
   clc
-  adc SuperKoopaDraw_YOffset,x
+  adc SuperKoopaY,x
   sta $0301,y
-  lda SuperKoopaDraw_Tile,x
+  lda SuperKoopaTiles,x
   sta $0302,y
   phy
   tya
   lsr a
   lsr a
   tay
-  lda SuperKoopaDraw_Size,x
+  lda SuperKoopaSizes,x
   sta $0460,y
   ply
   lda $02
@@ -15308,7 +15288,7 @@ loc_02ED5F:
   sta $0303,y
   lda $00
   clc
-  adc SuperKoopaDraw_XOffset,x
+  adc SuperKoopaX,x
   sta $0300,y
   iny
   iny
@@ -16752,8 +16732,8 @@ loc_02F6BC:
   rts
 
 
-; Use: added to something else to give sprite buffer, X.
-GhostHouseEntranceDoor_XOffset:
+; Eight tiles for each step of the door opening.
+GhostDoorX:
   .byte $00,$00,$00,$00,$10,$10,$10,$10,$00,$00,$00,$00,$10,$10,$10,$10
   .byte $00,$00,$00,$00,$10,$10,$10,$10,$F2,$F2,$F2,$F2,$1E,$1E,$1E,$1E
 
@@ -16765,8 +16745,7 @@ GhostHouseEntranceDoor_YOffset:
 GhostHouseEntranceDoor_Attributes:
   .byte $7D,$7D,$FD,$FD,$3D,$3D,$BD,$BD
 
-; Use: sprite buffer, tile.
-GhostHouseEntranceDoor_Tile:
+GhostDoorTiles:
   .byte $A0,$B0,$B0,$A0,$A0,$B0,$B0,$A0,$A3,$B3,$B3,$A3,$A3,$B3,$B3,$A3
   .byte $A2,$B2,$B2,$A2,$A2,$B2,$B2,$A2,$A3,$B3,$B3,$A3,$A3,$B3,$B3,$A3
 
@@ -16820,9 +16799,9 @@ loc_02F78C:
   bmi loc_02F7D0
   lda $00
   clc
-  adc GhostHouseEntranceDoor_XOffset,x
+  adc GhostDoorX,x
   sta $0300,y
-  lda GhostHouseEntranceDoor_Tile,x
+  lda GhostDoorTiles,x
   sta $0302,y
   ldx $02
   lda $01
@@ -16846,9 +16825,9 @@ loc_02F7C2:
 loc_02F7D0:
   lda $00
   clc
-  adc GhostHouseEntranceDoor_XOffset,x
+  adc GhostDoorX,x
   sta $0200,y
-  lda GhostHouseEntranceDoor_Tile,x
+  lda GhostDoorTiles,x
   sta $0202,y
   ldx $02
   lda $01
@@ -17241,8 +17220,8 @@ loc_02FA83:
   rts
 
 
-; Use: added to $0FAE; added to $0FB0.
-ClusterSprite_04_Var0FAEOffsetVar0FB0Offset:
+; Angle of each of ten sprites in a ring, 16 bits each, 512 = a full turn.
+ClusterRingAngles:
   .byte $00
 
 Data_02FA85:
@@ -17301,7 +17280,7 @@ loc_02FAF0:
   lda $0F72,x
   asl a
   tax
-  lda ClusterSprite_04_Var0FAEOffsetVar0FB0Offset,x
+  lda ClusterRingAngles,x
   clc
   adc $0FAE,y
   sta $00

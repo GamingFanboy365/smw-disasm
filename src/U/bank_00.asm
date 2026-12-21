@@ -2031,29 +2031,27 @@ loc_0090D0:
   rts
 
 
-; Use: sprite buffer, tile.
-DrawLevelIntroLetter_Tile:
+; Upper tile of each letter on the level intro screens.
+IntroLetterTilesTop:
   .byte $00,$FF,$4D,$4C,$03,$4D,$5D,$FF,$03,$00,$4C,$03,$04,$15,$00,$02
   .byte $00,$4A,$4E,$FF,$4C,$4B,$4A,$03,$5F,$05,$04,$03,$02,$00,$FF,$01
   .byte $4A,$5F,$05,$04,$00,$4D,$5D,$03,$02,$01,$00,$FF,$5B,$14,$5F,$01
   .byte $5E,$FF,$FF,$FF
 
-; Use: sprite buffer, tile.
-DrawLevelIntroLetter_Tile2:
+; Lower tile of each letter.
+IntroLetterTilesBottom:
   .byte $10,$FF,$00,$5C,$13,$00,$5D,$FF,$03,$00,$5C,$13,$14,$15,$00,$12
   .byte $00,$03,$5E,$FF,$5C,$4B,$5A,$03,$5F,$05,$14,$13,$12,$10,$FF,$11
   .byte $03,$5F,$05,$14,$00,$00,$5D,$03,$12,$11,$10,$FF,$5B,$01,$5F,$01
   .byte $5E,$FF,$FF,$FF
 
-; Use: sprite buffer, attributes.
-DrawLevelIntroLetter_Attributes:
+IntroLetterAttributesTop:
   .byte $34,$00,$34,$34,$34,$34,$30,$00,$34,$34,$34,$34,$74,$34,$34,$34
   .byte $34,$34,$34,$00,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$00,$34
   .byte $34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34
   .byte $34
 
-; Use: sprite buffer, attributes.
-DrawLevelIntroLetter_Attributes2:
+IntroLetterAttributesBottom:
   .byte $34,$00,$B4,$34,$34,$B4,$F0,$00,$B4,$B4,$34,$34,$74,$B4,$B4,$34
   .byte $B4,$B4,$34,$00,$34,$B4,$34,$B4,$B4,$B4,$34,$34,$34,$34,$00,$34
   .byte $B4,$B4,$B4,$34,$B4,$B4,$B4,$B4,$34,$34,$34,$34,$F4,$B4,$F4,$B4
@@ -2107,9 +2105,9 @@ loc_0091DF:
   jmp PackOAMHighTable
 
 DrawLevelIntroLetter:
-  lda DrawLevelIntroLetter_Attributes,x
+  lda IntroLetterAttributesTop,x
   sta $030B,y
-  lda DrawLevelIntroLetter_Attributes2,x
+  lda IntroLetterAttributesBottom,x
   sta $030F,y
   lda $00
   sta $0308,y
@@ -2130,10 +2128,10 @@ loc_009206:
   sta $0462,y
   sta $0463,y
   ply
-  lda DrawLevelIntroLetter_Tile,x
+  lda IntroLetterTilesTop,x
   bmi loc_00922E
   sta $030A,y
-  lda DrawLevelIntroLetter_Tile2,x
+  lda IntroLetterTilesBottom,x
   sta $030E,y
   lda #$68
   sta $0309,y
@@ -3006,8 +3004,8 @@ loc_009888:
   rts
 
 
-; Use: VMADDL.
-UploadMode7BossTiles_VMADDL:
+; VRAM address of each row of boss tiles, 16 bits each.
+Mode7BossTileAddresses:
   .byte $9E,$12,$1E,$12,$9E,$11,$1E,$11,$1E,$16,$9E,$15,$1E,$15,$9E,$14
   .byte $1E,$14,$9E,$13,$1E,$13,$9E,$16
 
@@ -3057,7 +3055,7 @@ loc_0098EF:
   stx A1B2
   ldx #$04
 loc_009906:
-  lda UploadMode7BossTiles_VMADDL,y
+  lda Mode7BossTileAddresses,y
   sta VMADDL
   lda $02
   sta A1TL2
@@ -4622,7 +4620,7 @@ loc_00A41E:
   lsr a
   adc $00
   tay
-  lda UploadFlashingColour_CGDATACGDATA,y
+  lda FlashingColours,y
   sta CGDATA
   lda Data_00B60D,y
   sta CGDATA
@@ -6361,8 +6359,8 @@ MapLayer3Palettes:
   .byte $93,$73,$00,$00,$FF,$03,$3B,$57,$93,$73,$75,$3E,$12,$32,$AF,$25
   .byte $93,$73,$3B,$57,$FF,$7F,$00,$00,$93,$73,$00,$00,$3B,$57,$6C,$7E
 
-; Use: CGDATA.
-UploadFlashingColour_CGDATACGDATA:
+; Two sets of eight colours, one colour every four frames.
+FlashingColours:
   .byte $DF
 
 Data_00B60D:
@@ -9426,8 +9424,8 @@ loc_00D2B2:
   sta PlayerYSpeed
   jmp PlayerMove
 
-; Use: PlayerYSpeed.
-PlayerGroundControl_PlayerYSpeed:
+; Speed of a jump, by running speed; the second of each pair is for a spin jump.
+PlayerJumpSpeeds:
   .byte $B0,$B6,$AE,$B4,$AB,$B2,$A9,$B0,$A6,$AE,$A4,$AB,$A1,$A9,$9F,$A6
 
 ; Speed change per frame when slowing down, by slope and direction.
@@ -9579,7 +9577,7 @@ loc_00D65E:
   lda #$01
   sta SoundPort1
 loc_00D663:
-  lda PlayerGroundControl_PlayerYSpeed,x
+  lda PlayerJumpSpeeds,x
   sta PlayerYSpeed
   lda #$0B
   ldy $13E4
@@ -10262,8 +10260,8 @@ ClimbingStillPoses:
 ClimbingPunchPoses:
   .byte $1E,$23
 
-; Use: PlayerXSpeed.
-PlayerControl_PlayerXSpeed:
+; Sideways speed at the ends of a turn with a net door, by distance from its middle.
+NetDoorSlowSpeeds:
   .byte $10,$0F,$0E,$0D,$0C,$0B,$0A,$09,$08,$07,$06,$05,$05,$05,$05,$05
   .byte $05,$05
 
@@ -10289,7 +10287,7 @@ loc_00DB2E:
   tax
   cpy #$1E
   bcc loc_00DB45
-  lda PlayerControl_PlayerXSpeed,x
+  lda NetDoorSlowSpeeds,x
   bit $1878
   bpl loc_00DB3E
   eor #$FF

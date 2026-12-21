@@ -82,7 +82,7 @@ The pictures and behaviour below come from placing each one in a level in an emu
 | `$69` | Empty: its routine returns at once | does nothing |
 | `$7F` | Winged golden mushroom that flies away; gives the points or lives used for item chains | works |
 | `$85` | The remains of an object the player could carry; see below | shows nothing |
-| `$88` | Large winged cage drawn on layer 3, which can carry the player along | scrambles the background in the level tried |
+| `$88` | Large winged cage drawn on layer 3, which can carry the player along | scrambles the background in the level tried. The player can stand in it, but the call that should carry him along was never made; see `docs/testing.md` |
 | `$96` | One more Chargin' Chuck; same routine as `$91`-`$98` | walks up to and attacks the player |
 | `$B5` | Fireball that shares its routine with the Podoboo `$33` | drops out of view; the level tried has no lava |
 | `$CB` | Generator of Eeries (`$38`) | works |
