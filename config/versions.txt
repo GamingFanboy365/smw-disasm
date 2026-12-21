@@ -48,6 +48,6 @@ B 00CC9F DebugMoveAxis
 B 028BC0 SpawnMusicNote
 B 049253 Dead_MapSpotDirections/16 Would test which directions the spot under the player has open.
 B 049667 Dead_OpenOppositePath/16 Would open the direction opposite to the one the player left by, on the spot arrived at.
-E0 00D77C 13 HandleCapeFlight_Limit2 Use: compared with a value.
-E1 00D77C 13 HandleCapeFlight_Limit2 Use: compared with a value.
+E0 00D77C 13 CapeFlightFallSpeeds Fall speed each phase is held to, 16 bits here.
+E1 00D77C 13 CapeFlightFallSpeeds Fall speed each phase is held to, 16 bits here.
 SS 05B6DC 364 WorldSelectText Stripe images of the start-world selector.

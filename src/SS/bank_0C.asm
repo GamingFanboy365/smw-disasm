@@ -379,8 +379,8 @@ CreditsRowOffsets:
   .byte $26,$00,$26,$00,$26,$00,$26,$00,$26,$00,$26,$00,$26,$00,$26,$00
   .byte $26,$00,$26,$00
 
-; Use: part of a stripe image.
-DrawCreditsRow_Stripe:
+; Stripe image that clears one row.
+BlankCreditsRow:
   .byte $40,$3E,$FC,$00,$FF
 
 ; Send the next row of credits text to layer 3.
@@ -403,7 +403,7 @@ DrawCreditsRow:
   inx
   inx
 loc_0C9ECB:
-  lda DrawCreditsRow_Stripe,y
+  lda BlankCreditsRow,y
   sta f:$7F837D,x
   inx
   iny
@@ -561,8 +561,7 @@ loc_0C9FE0:
   rts
 
 
-; Use: scratch byte $02.
-ScrollCredits_Scratch:
+CreditsYoshiBob:
   .byte $00,$FF,$00
 loc_0C9FEA:
 .a8
@@ -595,7 +594,7 @@ loc_0C9FEA:
   lda #$51
   sta $00
   stz $01
-  lda ScrollCredits_Scratch,x
+  lda CreditsYoshiBob,x
   clc
   adc #$85
   sta $02
@@ -614,12 +613,12 @@ loc_0C9FEA:
   rts
 
 
-; Use: $0B50.
-InitCreditsSprites_To0B50:
+; Use: SceneX.
+InitCreditsSprites_SceneX:
   .byte $63,$73,$83,$93,$A3,$B3,$C3
 
-; Use: $0B41.
-InitCreditsSprites_To0B41:
+; Use: SceneY.
+InitCreditsSprites_SceneY:
   .byte $A0,$9C,$A0,$9C,$A0,$9C,$A0
 
 InitCreditsSprites:
@@ -635,23 +634,23 @@ loc_0CA056:
   ldx #$0D
   ldy #$06
 loc_0CA063:
-  lda InitCreditsSprites_To0B41,y
-  sta $0B41,x
+  lda InitCreditsSprites_SceneY,y
+  sta SceneY,x
   stz $0B5F,x
-  lda InitCreditsSprites_To0B50,y
-  sta $0B50,x
+  lda InitCreditsSprites_SceneX,y
+  sta SceneX,x
   stz $0B6E,x
-  lda InitCreditsSprites_To0B05,y
-  sta $0B05,x
+  lda InitCreditsSprites_SceneYSpeed,y
+  sta SceneYSpeed,x
   lda #$01
   sta $0AF6,x
   dey
   dex
   cpx #$06
   bne loc_0CA063
-  stz $76
+  stz PlayerFacing
   lda #$E2
-  sta $1B89
+  sta WindowSize
   plb
   rts
 
@@ -837,7 +836,7 @@ JumpTable_0CA1DE:
   .faraddr loc_0CA6B0
 loc_0CA1ED:
   jsr EndingYoshisHop
-  lda $1B89
+  lda WindowSize
   beq loc_0CA1F6
   rts
 
@@ -847,12 +846,12 @@ loc_0CA1F6:
   lda #$01
   sta $97
   ldx #$00
-  lda $0B50,x
+  lda SceneX,x
   cmp #$70
   bne loc_0CA24F
   stz $18E2
   lda #$0F
-  sta $13E0
+  sta PlayerPose
   jsr TickPlayerTimers
   jsr DrawPlayer_Bank0C
   lda $1442
@@ -868,7 +867,7 @@ loc_0CA1F6:
   jsr EndingDraw16x32
 loc_0CA22D:
   stz $01
-  lda $0B50
+  lda SceneX
   clc
   adc #$10
   sta $00
@@ -886,9 +885,9 @@ loc_0CA22D:
   brl loc_0CA2C3
 loc_0CA24F:
   lda #$F8
-  sta $0B14,x
+  sta SceneXSpeed,x
   jsr EndingMoveX
-  lda $0B50,x
+  lda SceneX,x
   sta PlayerX
   lda $0B6E,x
   sta $95
@@ -897,7 +896,7 @@ loc_0CA24F:
   lda #$08
   sta a:PlayerXSpeed
   jsr AnimateCape_Bank0C
-  lda $0B50
+  lda SceneX
   clc
   adc #$30
   sta SpriteXLow
@@ -912,7 +911,7 @@ loc_0CA24F:
   sta SpriteOAMIndex
   jsr EndingDrawYoshi
   stz $01
-  lda $0B50
+  lda SceneX
   clc
   adc #$10
   sta $00
@@ -965,7 +964,7 @@ loc_0CA2E4:
   beq loc_0CA2F7
 loc_0CA2EF:
   lda #$F8
-  sta $0B14,x
+  sta SceneXSpeed,x
   jsr EndingMoveX
 loc_0CA2F7:
   dex
@@ -987,29 +986,27 @@ EndingBounceAndDraw:
   rts
 
 
-; Use: index into another table.
-EndingYoshisHop_Index:
+EndingYoshiHopFrames:
   .byte $00,$01,$02,$01
 
-; Use: index into another table. Also read by EndingYoshisHop.
-EndingRunState_Index:
+EndingYoshiRunFrames:
   .byte $00,$01,$01,$01
 
 ; The four grown Yoshis hopping.
 EndingYoshisHop:
   ldx #$01
-  lda $0B05,x
+  lda SceneYSpeed,x
   clc
   adc #$01
-  sta $0B05,x
+  sta SceneYSpeed,x
   jsr EndingMoveY
-  lda $0B41,x
+  lda SceneY,x
   cmp #$9F
   bcc loc_0CA334
   lda #$F0
-  sta $0B05,x
+  sta SceneYSpeed,x
   lda #$9F
-  sta $0B41,x
+  sta SceneY,x
 loc_0CA334:
   ldy #$00
   lda $0B06
@@ -1040,7 +1037,7 @@ loc_0CA355:
   lda $0B42
   sta $02
   ldy $1458
-  lda EndingYoshisHop_Index,y
+  lda EndingYoshiHopFrames,y
   clc
   adc #$07
   asl a
@@ -1054,7 +1051,7 @@ loc_0CA355:
   lda $0B42
   sta $02
   ldy $1458
-  lda EndingYoshisHop_Index,y
+  lda EndingYoshiHopFrames,y
   clc
   adc #$0A
   asl a
@@ -1063,7 +1060,7 @@ loc_0CA355:
   ldx #$F0
   jsr EndingDrawYoshi16x32
   ldy $1458
-  lda EndingRunState_Index,y
+  lda EndingYoshiRunFrames,y
   asl a
   tay
   lda #$50
@@ -1084,8 +1081,8 @@ EndingEggX:
 EndingEggY:
   .byte $AF,$AB,$AF,$AB,$AF,$AB,$AF
 
-; Use: $0B05. Also read by InitEnding.
-InitCreditsSprites_To0B05:
+; Use: SceneYSpeed. Also read by InitEnding.
+InitCreditsSprites_SceneYSpeed:
   .byte $F6,$00,$F6,$00,$F6,$00,$F6
 
 InitEnding:
@@ -1094,10 +1091,10 @@ InitEnding:
   plb
   lda #$01
   sta $1457
-  stz $76
+  stz PlayerFacing
   stz $1442
   lda #$00
-  sta $0B50
+  sta SceneX
   lda #$01
   sta $0B6E
   stz $0B32
@@ -1114,7 +1111,7 @@ InitEnding:
   lda #$9F
   sta $0B42
   lda #$E2
-  sta $1B89
+  sta WindowSize
   sta $1928
   lda #$0A
   sta MusicPort
@@ -1122,12 +1119,12 @@ InitEnding:
   ldy #$06
 loc_0CA414:
   lda EndingEggY,y
-  sta $0B41,x
+  sta SceneY,x
   stz $0B5F,x
   lda EndingEggX,y
-  sta $0B50,x
-  lda InitCreditsSprites_To0B05,y
-  sta $0B05,x
+  sta SceneX,x
+  lda InitCreditsSprites_SceneYSpeed,y
+  sta SceneYSpeed,x
   lda #$01
   sta $0AF6,x
   sta $0B6E,x
@@ -1139,8 +1136,7 @@ loc_0CA414:
   rtl
 
 
-; Use: index into another table.
-EndingYoshisCrouch_Index:
+EndingYoshiCrouchFrames:
   .byte $00,$02,$02
 loc_0CA43C:
   lda $1458
@@ -1237,7 +1233,7 @@ loc_0CA4E9:
   lda $1458
   and #$03
   tay
-  lda EndingYoshisCrouch_Index,y
+  lda EndingYoshiCrouchFrames,y
   asl a
   tay
   lda #$50
@@ -1251,7 +1247,7 @@ loc_0CA4E9:
   lda $1458
   and #$03
   tay
-  lda EndingYoshisCrouch_Index,y
+  lda EndingYoshiCrouchFrames,y
   asl a
   tay
 loc_0CA510:
@@ -1268,8 +1264,7 @@ loc_0CA510:
 EndingEggHatchBits:
   .byte $20,$01,$10,$40,$08,$02,$04
 
-; Use: index into another table.
-EndingRunState_Index2:
+EndingObjectOrder:
   .byte $10,$60,$20,$00,$30,$50,$40
 loc_0CA532:
   lda $145C
@@ -1283,7 +1278,7 @@ loc_0CA53A:
   sta $0B0A
   sta $0B0B
   ldy $145B
-  lda EndingRunState_Index2,y
+  lda EndingObjectOrder,y
   lsr a
   lsr a
   lsr a
@@ -1350,8 +1345,8 @@ EndingMoveEggShells_Tile:
 EndingMoveEggShells_Attributes:
   .byte $26,$66,$26,$66
 
-; Use: $0B14.
-EndingMoveEggShells_To0B14:
+; Use: SceneXSpeed.
+EndingMoveEggShells_SceneXSpeed:
   .byte $E8,$18,$F4,$0C
 
 ; Shell pieces of the egg that just hatched.
@@ -1360,19 +1355,19 @@ EndingMoveEggShells:
   beq loc_0CA65A
   ldx #$06
 loc_0CA5E5:
-  lda $0B05,x
+  lda SceneYSpeed,x
   clc
   adc #$06
   cmp #$70
   beq loc_0CA5F2
-  sta $0B05,x
+  sta SceneYSpeed,x
 loc_0CA5F2:
   txa
   sec
   sbc #$03
   tay
-  lda EndingMoveEggShells_To0B14,y
-  sta $0B14,x
+  lda EndingMoveEggShells_SceneXSpeed,y
+  sta SceneXSpeed,x
   jsr EndingMoveY
   jsr EndingMoveX
   dex
@@ -1391,12 +1386,12 @@ loc_0CA618:
   bne loc_0CA655
   lda $0B5F,y
   bne loc_0CA655
-  lda $0B41,y
+  lda SceneY,y
   cmp #$F0
   bcs loc_0CA655
-  lda $0B50,y
+  lda SceneX,y
   sta $0200,x
-  lda $0B41,y
+  lda SceneY,y
   sta $0201,x
   phy
   tya
@@ -1428,12 +1423,12 @@ loc_0CA65A:
 
 loc_0CA65B:
   ldx #$02
-  lda $0B14,x
+  lda SceneXSpeed,x
   sec
   sbc #$04
-  sta $0B14,x
+  sta SceneXSpeed,x
   jsr EndingMoveX
-  lda $0B50,x
+  lda SceneX,x
   cmp #$F8
   bcc loc_0CA67A
   inc $1442
@@ -1477,11 +1472,11 @@ loc_0CA6B0:
   sta $97
   stz $18E2
   lda #$26
-  sta $13E0
+  sta PlayerPose
   jsr TickPlayerTimers
   jsr DrawPlayer_Bank0C
   ldy $1458
-  lda EndingRunState_Index,y
+  lda EndingYoshiRunFrames,y
   asl a
   tay
   lda SpriteXLow
@@ -1493,7 +1488,7 @@ loc_0CA6B0:
   sta $0E
   jsr EndingDraw16x32
   stz $01
-  lda $0B50
+  lda SceneX
   clc
   adc #$10
   sta $00
@@ -1526,7 +1521,7 @@ loc_0CA720:
 
 ; The same routine for the objects in this part of bank 0C.
 EndingMoveY:
-  lda $0B05,x
+  lda SceneYSpeed,x
   asl a
   asl a
   asl a
@@ -1535,7 +1530,7 @@ EndingMoveY:
   adc $0B23,x
   sta $0B23,x
   php
-  lda $0B05,x
+  lda SceneYSpeed,x
   lsr a
   lsr a
   lsr a
@@ -1548,8 +1543,8 @@ loc_0CA73B:
   dey
 loc_0CA740:
   plp
-  adc $0B41,x
-  sta $0B41,x
+  adc SceneY,x
+  sta SceneY,x
   tya
   adc $0B5F,x
   sta $0B5F,x
@@ -1622,7 +1617,7 @@ DrawPlayer_Bank0C:
   rts
 
 
-; Use: sprite buffer, tile; sprite buffer, tile.
+; Use: sprite buffer, tile.
 EndingDrawYoshi16x32_TileTile:
   .byte $63
 
@@ -1632,7 +1627,7 @@ Data_0CA7BA:
   .byte $83,$A4,$A3,$87,$86,$A7,$A6,$80,$81,$A0,$A1,$83,$84,$A3,$A4,$86
   .byte $87,$A6,$A7
 
-; Use: sprite buffer, attributes; sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 EndingDrawYoshi16x32_AttributesAttributes:
   .byte $21
 
@@ -1731,21 +1726,21 @@ loc_0CA8A0:
 EndingBounceObjects:
   ldx #$0D
 loc_0CA8A5:
-  lda $0B05,x
+  lda SceneYSpeed,x
   clc
   adc $0AF6,x
-  sta $0B05,x
+  sta SceneYSpeed,x
   jsr EndingMoveY
-  lda $0B41,x
+  lda SceneY,x
   cmp $0E
   bcc loc_0CA8CB
   stz $0B23,x
   lda #$F6
-  sta $0B05,x
+  sta SceneYSpeed,x
   lda #$01
   sta $0AF6,x
   lda $0E
-  sta $0B41,x
+  sta SceneY,x
 loc_0CA8CB:
   dex
   cpx #$06
@@ -1766,9 +1761,9 @@ EndingDrawObjects:
 loc_0CA8E6:
   lda $0B6E,y
   bne loc_0CA934
-  lda $0B50,y
+  lda SceneX,y
   sta $00
-  lda $0B41,y
+  lda SceneY,y
   sta $01
   ldx $02
   lda $00
@@ -1811,7 +1806,7 @@ loc_0CA934:
   rts
 
 
-; Use: sprite buffer, tile; sprite buffer, tile.
+; Use: sprite buffer, tile.
 EndingDrawCrouchedYoshi_TileTile:
   .byte $BB
 
@@ -1819,7 +1814,7 @@ Data_0CA93B:
   .byte $B9,$DC,$DB,$DA,$D9,$8B,$89,$AC,$AB,$AA,$A9,$B9,$BB,$D9,$DA,$DB
   .byte $DC,$89,$8B,$A9,$AA,$AB,$AC
 
-; Use: sprite buffer, attributes; sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 EndingDrawCrouchedYoshi_AttributesAttributes:
   .byte $78
 
@@ -1827,24 +1822,23 @@ Data_0CA953:
   .byte $78,$78,$78,$78,$78,$78,$78,$78,$78,$78,$78,$34,$34,$34,$34,$34
   .byte $34,$34,$34,$34,$34,$34,$34
 
-; Use: sprite buffer, X; sprite buffer, X.
-EndingDrawCrouchedYoshi_XX:
+; Use: added to something else to give sprite buffer, X.
+EndingDrawCrouchedYoshi_XOffsetXOffset:
   .byte $00
 
 Data_0CA96B:
   .byte $10,$00,$08,$10,$18,$00,$10,$00,$08,$10,$18,$00,$10,$00,$08,$10
   .byte $18,$00,$10,$00,$08,$10,$18
 
-; Use: sprite buffer, Y; sprite buffer, Y.
-EndingDrawCrouchedYoshi_YY:
+; Use: added to something else to give sprite buffer, Y.
+EndingDrawCrouchedYoshi_YOffsetYOffset:
   .byte $00
 
 Data_0CA983:
   .byte $00,$10,$10,$10,$10,$00,$00,$10,$10,$10,$10,$00,$00,$10,$10,$10
   .byte $10,$00,$00,$10,$10,$10,$10
 
-; Use: index into another table.
-EndingDrawCrouchedYoshi_Index:
+EndingCrouchTileOffsets:
   .byte $00,$06,$0C,$12
 
 EndingDrawCrouchedYoshi:
@@ -1852,12 +1846,12 @@ EndingDrawCrouchedYoshi:
   lsr a
   lsr a
   tay
-  lda EndingDrawCrouchedYoshi_Index,y
+  lda EndingCrouchTileOffsets,y
   tay
   lda #$02
   sta $04
 loc_0CA9AA:
-  lda EndingDrawCrouchedYoshi_XX,y
+  lda EndingDrawCrouchedYoshi_XOffsetXOffset,y
   clc
   adc $00
   sta $0200,x
@@ -1865,7 +1859,7 @@ loc_0CA9AA:
   clc
   adc $00
   sta $0204,x
-  lda EndingDrawCrouchedYoshi_YY,y
+  lda EndingDrawCrouchedYoshi_YOffsetYOffset,y
   clc
   adc $02
   sta $0201,x
@@ -1909,14 +1903,14 @@ loc_0CA9F6:
   rts
 
 
-; Use: sprite buffer, tile; sprite buffer, tile.
+; Use: sprite buffer, tile.
 EndingDraw16x32_TileTile:
   .byte $C4
 
 Data_0CAA0C:
   .byte $E4,$E6,$E8,$CE,$EE
 
-; Use: sprite buffer, attributes; sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 EndingDraw16x32_AttributesAttributes:
   .byte $36
 
@@ -2019,12 +2013,10 @@ RunSceneWindow_L:
   rtl
 
 
-; Use: $1B89.
-RunSceneWindow_To1B89:
+SceneWindowSteps:
   .byte $FE,$02
 
-; Use: compared with a value.
-RunSceneWindow_Limit:
+SceneWindowTargets:
   .byte $00,$E0
 
 RunSceneWindow:
@@ -2045,8 +2037,8 @@ loc_0CAB39:
   lda #$30
 loc_0CAB3B:
   sta $43
-  lda $1B89
-  cmp RunSceneWindow_Limit,x
+  lda WindowSize
+  cmp SceneWindowTargets,x
   bne loc_0CAB64
   cpx #$00
   beq loc_0CAB6B
@@ -2066,8 +2058,8 @@ loc_0CAB57:
   pla
 loc_0CAB64:
   clc
-  adc RunSceneWindow_To1B89,x
-  sta $1B89
+  adc SceneWindowSteps,x
+  sta WindowSize
 loc_0CAB6B:
   rep #$20
 .a16
@@ -2076,7 +2068,7 @@ loc_0CAB6B:
   ldy #$E0
   lda #$00FF
 loc_0CAB74:
-  cpx $1B89
+  cpx WindowSize
   bcc loc_0CAB7C
   lda #$FF00
 loc_0CAB7C:
@@ -2103,12 +2095,11 @@ loc_0CAB7C:
 CreditsPaletteOffsets:
   .byte $00,$18,$30,$48,$60,$78,$90,$A8
 
-; Use: index into another table.
-LoadCreditsSceneColours_Index:
+; Backdrop colour of each credits scene.
+CreditsBackdropOrder:
   .byte $06,$00,$00,$02,$05,$06,$00
 
-; Use: index into another table.
-LoadCreditsSceneColours_Index2:
+CreditsPaletteOrder:
   .byte $03,$03,$07,$00,$01,$02,$00
 
 LoadCreditsSceneColours:
@@ -2126,15 +2117,15 @@ LoadCreditsSceneColours:
   lda $1928
   and #$00FF
   tay
-  lda LoadCreditsSceneColours_Index,y
+  lda CreditsBackdropOrder,y
   and #$000F
   asl a
   tax
   lda f:BackdropColours,x
-  sta $0701
+  sta BackdropColour
   lda #$B0C0
   sta $00
-  lda LoadCreditsSceneColours_Index2,y
+  lda CreditsPaletteOrder,y
   and #$000F
   tax
   lda CreditsPaletteOffsets,x
@@ -2252,8 +2243,7 @@ loc_0CAD9D:
   rtl
 
 
-; Use: $04A3.
-UploadCastNames_To04A3:
+CastNamePaletteSettings:
   .byte $28,$28,$44,$28,$38,$20,$28,$20,$08,$28,$7C,$68,$28
 
 ; Background height for each enemy cast screen.
@@ -2319,13 +2309,13 @@ loc_0CAE48:
 .i8
   plx
   ply
-  lda UploadCastNames_To04A3,y
+  lda CastNamePaletteSettings,y
   sta $04A3
   sta $04AD
   sta $04B7
   lda #$88
   sec
-  sbc UploadCastNames_To04A3,y
+  sbc CastNamePaletteSettings,y
   sta $04A6
   sta $04B0
   sta $04BA
@@ -2982,7 +2972,7 @@ loc_0CCB01:
   bcc loc_0CCB17
   ldx #$01
   lda #$F0
-  sta $0B14,x
+  sta SceneXSpeed,x
   jsr SceneMoveX
 loc_0CCB17:
   ldx #$30
@@ -3014,7 +3004,7 @@ loc_0CCB40:
   lda $143E
   bne loc_0CCB54
   lda #$60
-  sta $0B50
+  sta SceneX
   lda #$01
   sta $143F
   stz $1440
@@ -3028,7 +3018,7 @@ loc_0CCB54:
   ldy #$18
 loc_0CCB60:
   tya
-  sta $0B14,x
+  sta SceneXSpeed,x
   jsr SceneMoveX
   dec $143F
   bpl loc_0CCB79
@@ -3067,7 +3057,7 @@ loc_0CCBA4:
   ldx #$60
   lda $143E
   beq loc_0CCBAE
-  ldx $0B50
+  ldx SceneX
 loc_0CCBAE:
   stx $00
   lda #$67
@@ -3105,7 +3095,7 @@ loc_0CCBD9:
   bne loc_0CCBB6
   lda $143E
   beq loc_0CCC1D
-  lda $0B50
+  lda SceneX
   sec
   sbc #$08
   cmp #$B0
@@ -3185,12 +3175,12 @@ loc_0CCC64:
   rts
 
 
-; Use: $143F.
-RunCastleScene_To143F:
+; Frames between flashes of the castle blowing up.
+CastleBlastTimes:
   .byte $03,$01,$03,$01
 
-; Use: $0701.
-RunCastleScene_To0701:
+; Backdrop colours of the flash.
+CastleBlastColours:
   .byte $93,$73,$FF,$7F
 loc_0CCC75:
   lda FrameCounter
@@ -3199,8 +3189,8 @@ loc_0CCC75:
   rep #$20
 .a16
 .i8
-  lda RunCastleScene_To0701,x
-  sta $0701
+  lda CastleBlastColours,x
+  sta BackdropColour
   sep #$20
 .a8
 .i8
@@ -3215,7 +3205,7 @@ loc_0CCC75:
 .a16
 .i8
   lda f:BackdropColours,x
-  sta $0701
+  sta BackdropColour
   sep #$20
 .a8
 .i8
@@ -3229,7 +3219,7 @@ loc_0CCCA6:
   and #$03
   sta $1440
   tax
-  lda RunCastleScene_To143F,x
+  lda CastleBlastTimes,x
   sta $143F
 loc_0CCCBB:
   jsr CastleSceneDrawExplosion
@@ -3242,8 +3232,7 @@ CastleSceneDrawExplosion_Tile:
   .byte $A0,$A4,$00,$C0,$C4,$00,$A0,$A2,$A4,$C0,$C2,$C4,$00,$00,$00,$00
   .byte $00,$00
 
-; Use: scratch byte $08.
-CastleSceneDrawExplosion_Scratch:
+CastleBlastFrameOffsets:
   .byte $00,$06,$0C,$06,$0C
 
 ; The "BOMB" burst.
@@ -3251,7 +3240,7 @@ CastleSceneDrawExplosion:
   lda $1440
   inc a
   tax
-  lda CastleSceneDrawExplosion_Scratch,x
+  lda CastleBlastFrameOffsets,x
   sta $08
   ldy #$A0
   cpx #$00
@@ -3321,17 +3310,17 @@ loc_0CCD47:
   stz $1B
   bra loc_0CCD99
 loc_0CCD55:
-  sta $0B41,x
+  sta SceneY,x
   lda $1D
   sta $0B5F,x
   lda #$F0
-  sta $0B05,x
+  sta SceneYSpeed,x
   jsr SceneMoveY
   jsr CastleSceneShake
   sep #$20
   lda $0B5F,x
   sta $1D
-  lda $0B41,x
+  lda SceneY,x
   sta Layer1Y
   cmp #$FD
   bne loc_0CCD7D
@@ -3353,14 +3342,14 @@ loc_0CCD86:
   sta $0B06
 loc_0CCD99:
   ldx #$01
-  lda $0B05,x
+  lda SceneYSpeed,x
   bpl loc_0CCDA9
-  lda $0B41,x
+  lda SceneY,x
   cmp #$68
   bcs loc_0CCDB5
   bra loc_0CCDB8
 loc_0CCDA9:
-  lda $0B41,x
+  lda SceneY,x
   cmp #$78
   bne loc_0CCDB5
   inc $1442
@@ -3370,7 +3359,7 @@ loc_0CCDB5:
 loc_0CCDB8:
   ldx #$00
   lda #$04
-  sta $0B14,x
+  sta SceneXSpeed,x
   jsr SceneMoveX
 loc_0CCDC2:
   brl loc_0CCE4E
@@ -3389,13 +3378,13 @@ loc_0CCDC5:
 loc_0CCDDD:
   ldx #$00
   lda Layer1Y
-  sta $0B41,x
+  sta SceneY,x
   lda $1D
   sta $0B5F,x
   lda $1447
-  sta $0B05,x
+  sta SceneYSpeed,x
   jsr SceneMoveY
-  lda $0B41,x
+  lda SceneY,x
   beq loc_0CCDFB
   cmp #$20
   bcs loc_0CCDFE
@@ -3404,7 +3393,7 @@ loc_0CCDFB:
 loc_0CCDFE:
   lda $0B5F,x
   sta $1D
-  lda $0B41,x
+  lda SceneY,x
   sta Layer1Y
   beq loc_0CCE13
   cmp #$20
@@ -3412,7 +3401,7 @@ loc_0CCDFE:
   lda #$08
   sta $0B06
 loc_0CCE13:
-  lda $0B41,x
+  lda SceneY,x
   beq loc_0CCE26
   cmp #$A8
   bcc loc_0CCE26
@@ -3423,14 +3412,14 @@ loc_0CCE13:
 loc_0CCE26:
   sep #$20
   ldx #$01
-  lda $0B05,x
+  lda SceneYSpeed,x
   bpl loc_0CCE38
-  lda $0B41,x
+  lda SceneY,x
   cmp #$68
   bcs loc_0CCE3F
   bra loc_0CCE42
 loc_0CCE38:
-  lda $0B41,x
+  lda SceneY,x
   cmp #$78
   bcs loc_0CCE42
 loc_0CCE3F:
@@ -3438,7 +3427,7 @@ loc_0CCE3F:
 loc_0CCE42:
   lda #$77
   sec
-  sbc $0B41
+  sbc SceneY
   sta $0B43
   jsr CastleSceneDrawRocketFlame
 loc_0CCE4E:
@@ -3449,7 +3438,7 @@ loc_0CCE4E:
   sta $02
   lda #$5F
   sec
-  sbc $0B41
+  sbc SceneY
   sta $01
   brl loc_0CCC2A
 
@@ -3542,12 +3531,10 @@ CastleSceneDrawRocketFlame:
   rts
 
 
-; Use: $1440.
-RunCastleScene_To1440:
+CastleFizzleFrames:
   .byte $02,$FF,$02,$03,$04,$05,$06
 
-; Use: $143F.
-RunCastleScene_To143F2:
+CastleFizzleTimes:
   .byte $03,$01,$07,$07,$07,$07,$07
 loc_0CCF06:
   lda $1440
@@ -3578,9 +3565,9 @@ loc_0CCF33:
   inc a
   sta $1447
   tax
-  lda RunCastleScene_To1440,x
+  lda CastleFizzleFrames,x
   sta $1440
-  lda RunCastleScene_To143F2,x
+  lda CastleFizzleTimes,x
   sta $143F
   cpx #$01
   bne loc_0CCF55
@@ -3835,13 +3822,13 @@ loc_0CD0F9:
   bne loc_0CD12E
   ldx #$00
   lda Layer1Y
-  sta $0B41,x
+  sta SceneY,x
   lda $1D
   sta $0B5F,x
   lda #$08
-  sta $0B05,x
+  sta SceneYSpeed,x
   jsr SceneMoveY
-  lda $0B41,x
+  lda SceneY,x
   beq loc_0CD127
   cmp #$09
   bcc loc_0CD127
@@ -3880,24 +3867,24 @@ loc_0CD145:
 loc_0CD15A:
   ldx #$00
   lda Layer1Y
-  sta $0B41,x
+  sta SceneY,x
   lda $1D
   sta $0B5F,x
   lda Layer1X
-  sta $0B50,x
+  sta SceneX,x
   lda $1B
   sta $0B6E,x
   lda $1447
-  sta $0B05,x
+  sta SceneYSpeed,x
   lda #$E8
-  sta $0B14,x
+  sta SceneXSpeed,x
   jsr SceneMoveY
   jsr SceneMoveX
-  lda $0B41,x
+  lda SceneY,x
   sta Layer1Y
   lda $0B5F,x
   sta $1D
-  lda $0B50,x
+  lda SceneX,x
   sta Layer1X
   lda $0B6E,x
   sta $1B
@@ -4115,7 +4102,7 @@ CastleSceneStartCollapse:
   lda #$77
   sta $0B42
   lda #$5F
-  sta $0B50
+  sta SceneX
   lda #$F8
   sta $0B06
   stz $1440
@@ -4127,7 +4114,7 @@ CastleSceneStartCollapse:
 
 ; The same routine again.
 SceneMoveY:
-  lda $0B05,x
+  lda SceneYSpeed,x
   asl a
   asl a
   asl a
@@ -4136,7 +4123,7 @@ SceneMoveY:
   adc $0B23,x
   sta $0B23,x
   php
-  lda $0B05,x
+  lda SceneYSpeed,x
   lsr a
   lsr a
   lsr a
@@ -4149,8 +4136,8 @@ loc_0CD37B:
   dey
 loc_0CD380:
   plp
-  adc $0B41,x
-  sta $0B41,x
+  adc SceneY,x
+  sta SceneY,x
   tya
   adc $0B5F,x
   sta $0B5F,x
@@ -4201,17 +4188,17 @@ loc_0CD3DD:
   lda #$04
   sta $0B7D,x
   lda SceneDebrisYSpeed,x
-  sta $0B05,x
+  sta SceneYSpeed,x
   lda SceneDebrisXSpeed,x
-  sta $0B14,x
+  sta SceneXSpeed,x
   lda PlayerX
   clc
   adc #$18
-  sta $0B50,x
+  sta SceneX,x
   lda PlayerY
   clc
   adc #$20
-  sta $0B41,x
+  sta SceneY,x
   lda FrameCounter
   and #$02
   bne loc_0CD41A
@@ -4231,18 +4218,18 @@ CastleSceneMoveDebris:
 loc_0CD41D:
   lda $0B8C,x
   beq loc_0CD442
-  lda $0B05,x
+  lda SceneYSpeed,x
   bmi loc_0CD42B
   cmp #$40
   bcs loc_0CD432
 loc_0CD42B:
   clc
   adc $0B7D,x
-  sta $0B05,x
+  sta SceneYSpeed,x
 loc_0CD432:
   jsr SceneMoveY
   jsr SceneMoveX
-  lda $0B41,x
+  lda SceneY,x
   cmp #$80
   bcc loc_0CD442
   stz $0B8C,x
@@ -4261,11 +4248,11 @@ loc_0CD44C:
 loc_0CD450:
   lda $0B8C,y
   beq loc_0CD481
-  lda $0B50,y
+  lda SceneX,y
   cmp #$50
   bcc loc_0CD481
   sta $0200,x
-  lda $0B41,y
+  lda SceneY,y
   sta $0201,x
   phy
   lda FrameCounter
@@ -4295,8 +4282,8 @@ loc_0CD481:
   rts
 
 
-; Use: sprite buffer, Y.
-CastleSceneDrawQuestionMark_Y:
+; Use: added to something else to give sprite buffer, Y.
+CastleSceneDrawQuestionMark_YOffset:
   .byte $F8,$80,$80,$80,$FA,$80,$80,$80,$FA,$FC,$80,$80,$FA,$FC,$04,$80
   .byte $F8,$80,$80,$80,$F9,$80,$80,$80,$FA,$80,$80,$80,$FA,$80,$80,$80
 
@@ -4329,7 +4316,7 @@ loc_0CD4E4:
   clc
   adc PlayerX
   sta $0200,x
-  lda CastleSceneDrawQuestionMark_Y,y
+  lda CastleSceneDrawQuestionMark_YOffset,y
   clc
   adc PlayerY
   clc
@@ -4371,9 +4358,9 @@ CastleSceneDrawPuffAbove:
 loc_0CD529:
   ldx #$02
   lda #$FD
-  sta $0B05,x
+  sta SceneYSpeed,x
   jsr SceneMoveY
-  lda $0B41,x
+  lda SceneY,x
   eor #$FF
   inc a
   cmp #$0D
@@ -4425,12 +4412,12 @@ loc_0CD57E:
 loc_0CD58B:
   ldx #$03
   lda #$06
-  sta $0B14,x
+  sta SceneXSpeed,x
   lda #$01
-  sta $0B05,x
+  sta SceneYSpeed,x
   jsr SceneMoveY
   jsr SceneMoveX
-  lda $0B50,x
+  lda SceneX,x
   cmp #$0D
   bcc loc_0CD5AC
   stz $1446
@@ -4507,8 +4494,8 @@ CastleSceneDrawHammer_X:
   .byte $0A,$0D,$0E,$10,$0E,$10,$0D,$0E,$0E,$10,$0A,$0D,$FD,$FF,$F4,$F4
   .byte $F0,$F0,$F3,$F0,$F3,$F0
 
-; Use: sprite buffer, Y.
-CastleSceneDrawHammer_Y:
+; Use: added to something else to give sprite buffer, Y.
+CastleSceneDrawHammer_YOffset:
   .byte $06,$03,$07,$00,$07,$01,$0D,$08,$02,$FB,$FF,$F6,$FF,$F6,$03,$FD
   .byte $03,$FD,$0A,$06,$0A,$06,$12,$0F,$0A,$06,$03,$FD,$FF,$F6,$02,$FB
   .byte $0D,$08,$15,$10,$15,$10
@@ -4533,7 +4520,7 @@ loc_0CD69B:
   adc #$03
   tax
   lda CastleSceneFinish+13,x
-  sta $13E0
+  sta PlayerPose
 loc_0CD6A7:
   ldy #$00
   lda CastleSceneDrawHammer_Tile,x
@@ -4543,7 +4530,7 @@ loc_0CD6A7:
 loc_0CD6B1:
   asl a
   sta $02FE,y
-  lda $76
+  lda PlayerFacing
   lsr a
   ror a
   lsr a
@@ -4558,10 +4545,10 @@ loc_0CD6B1:
 loc_0CD6C8:
   lda PlayerY
   clc
-  adc CastleSceneDrawHammer_Y,x
+  adc CastleSceneDrawHammer_YOffset,x
   sta $02FD,y
   lda CastleSceneDrawHammer_X,x
-  ldx $76
+  ldx PlayerFacing
   bne loc_0CD6DB
   eor #$FF
   inc a
@@ -4579,8 +4566,7 @@ loc_0CD6EA:
   rts
 
 
-; Use: scratch byte $00.
-CastleSceneDrawMop_Scratch:
+MopXOffsets:
   .byte $E7,$E6,$E6,$EA,$E6,$E7
 
 ; Use: sprite buffer, Y.
@@ -4590,24 +4576,21 @@ CastleSceneDrawMop_Y:
 Data_0CD6F7:
   .byte $1B,$0E,$00
 
-; Use: sprite buffer, Y.
-CastleSceneDrawMop_Y2:
+; Use: added to something else to give sprite buffer, Y.
+CastleSceneDrawMop_YOffset:
   .byte $15,$08,$00
 
 ; Use: sprite buffer, tile.
 CastleSceneDrawMop_Tile:
   .byte $8E,$8E,$8C
 
-; Use: $1446.
-CastleSceneDrawMop_To1446:
+MopHandSteps:
   .byte $FC,$04,$FC,$04,$FC,$04,$FC
 
-; Use: compared with a value.
-CastleSceneDrawMop_Limit:
+MopHandTargets:
   .byte $34,$68,$34,$68,$34
 
-; Use: compared with a value.
-CastleSceneDrawMop_Limit2:
+MoppingPlayerXTargets:
   .byte $68,$34,$B0,$00,$C0,$00,$C0
 
 ; Castle 6.
@@ -4630,11 +4613,11 @@ loc_0CD71D:
   inc a
 loc_0CD731:
   tay
-  lda CastleSceneDrawMop_Scratch,y
+  lda MopXOffsets,y
   sta $00
   lda CastleSceneDrawMop_Y,y
   sta $01
-  lda $76
+  lda PlayerFacing
   lsr a
   ror a
   lsr a
@@ -4659,7 +4642,7 @@ loc_0CD758:
   sta $0340,y
   lda $01
   clc
-  adc CastleSceneDrawMop_Y2,x
+  adc CastleSceneDrawMop_YOffset,x
   clc
   adc PlayerY
   sta $0341,y
@@ -4683,7 +4666,7 @@ loc_0CD780:
   bcc loc_0CD78B
   ldy #$38
 loc_0CD78B:
-  sty $13E0
+  sty PlayerPose
   ldy #$00
   dec a
   sta $00
@@ -4712,7 +4695,7 @@ loc_0CD7B0:
   bcc loc_0CD795
   ldx $1445
   lda $1446
-  cmp CastleSceneDrawMop_Limit,x
+  cmp MopHandTargets,x
   bne loc_0CD805
   lda $1449
   beq loc_0CD7D0
@@ -4728,10 +4711,10 @@ loc_0CD7D0:
   and #$04
   beq loc_0CD7E1
   lda #$39
-  sta $13E0
+  sta PlayerPose
 loc_0CD7E1:
   lda PlayerX
-  cmp CastleSceneDrawMop_Limit2,x
+  cmp MoppingPlayerXTargets,x
   beq loc_0CD7F0
   inc a
   sta PlayerX
@@ -4757,7 +4740,7 @@ loc_0CD804:
 
 loc_0CD805:
   clc
-  adc CastleSceneDrawMop_To1446,x
+  adc MopHandSteps,x
   sta $1446
 loc_0CD80C:
   lda #$10
@@ -4765,8 +4748,7 @@ loc_0CD80C:
   rts
 
 
-; Use: $144C.
-CastleScenePlayerWalk_To144C:
+CastleSceneScrollSpeeds:
   .byte $F7,$F6
 
 ScenePlayerWalkFrames:
@@ -4791,7 +4773,7 @@ loc_0CD839:
 loc_0CD83F:
   lda PlayerX
   clc
-  adc CastleScenePlayerWalk_To144C,y
+  adc CastleSceneScrollSpeeds,y
   sta $144C
   tya
   lsr a

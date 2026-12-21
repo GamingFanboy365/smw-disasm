@@ -39,6 +39,10 @@ text tables, which differ or don't exist there; in Europe, the gravity tables, w
 
 ## Inferred tables
 
+The ending of an inferred name says what part the value plays: `Step` is added to a variable again and again, `Offset` is
+added to something else to give it, and `Limit` is what it is compared with. A table that ends in a RAM address without a
+name gets a vague name, so naming the address in `config/ram.txt` improves every table that feeds it.
+
 `tools/infer.py` follows each value read from a table until the code stores it, and names the table after the routine and
 the place it goes: a hardware register, a named variable, or the X, Y, tile or attribute byte of a sprite tile. The result
 is `config/inferred.txt`. These names say where the data goes, not what it means, and only cover the first use of each
@@ -58,6 +62,5 @@ can't link those to their code; they were found by recording reads in an emulato
   Other versions take their names from matching code: first by following both programs in step, then by pairing routines
   with the same instructions in the same order. What still differs is named by hand in `config/versions.txt`.
 - Explain the last bytes with no known reader. Many are spare copies of bit masks, or lie inside longer tables.
-- Give better names to the tables in `config/inferred.txt`, and move them to `config/data.txt`.
+- Describe more of the tables in `config/inferred.txt` by hand, and move them to `config/data.txt`.
 - Check the song and effect names in `docs/sounds.md` by listening; they come from the code that requests them.
-- Find out what sprite `$85` was for.

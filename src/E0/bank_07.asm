@@ -1376,8 +1376,8 @@ InitSpriteTables:
   rtl
 
 
-; Use: WRMPYA. Also read by BallAndChainMain, ClusterSprite_04, ReznorMain.
-RotatePlatformSetup_WRMPYA:
+; A full circle of sine values, 16 bits each, in the first 512 bytes. Used by platforms and wheels that rotate.
+WheelSineTable:
   .byte $00,$00,$03,$00,$06,$00,$09,$00,$0C,$00,$0F,$00,$12,$00,$15,$00
   .byte $19,$00,$1C,$00,$1F,$00,$22,$00,$25,$00,$28,$00,$2B,$00,$2E,$00
   .byte $31,$00,$35,$00,$38,$00,$3B,$00,$3E,$00,$41,$00,$44,$00,$47,$00
@@ -1449,12 +1449,12 @@ RotatePlatformSetup_WRMPYA:
   .byte $FA,$FA,$FA,$FA,$FA,$FA,$FA,$FA,$FA,$FA,$FB,$FB,$FB,$FB,$FB,$FB
   .byte $FB,$FB,$FB,$FB,$FB,$FB,$FB,$FB
 
-; Use: $1747.
-SpawnSpark_To1747:
+; Use: ExtendedSpriteXSpeed.
+SpawnSpark_ExtendedSpriteXSpeed:
   .byte $E0,$20,$E0,$20
 
-; Use: $173D.
-SpawnSpark_To173D:
+; Use: ExtendedSpriteYSpeed.
+SpawnSpark_ExtendedSpriteYSpeed:
   .byte $F0,$F0,$10,$10
 
 ; Four extended sprites ($10) thrown outwards.
@@ -1486,24 +1486,24 @@ loc_07FC52:
   lda SpriteYLow,x
   clc
   adc #$04
-  sta $1715,y
+  sta ExtendedSpriteYLow,y
   lda SpriteYHigh,x
   adc #$00
-  sta $1729,y
+  sta ExtendedSpriteYHigh,y
   lda SpriteXLow,x
   clc
   adc #$04
-  sta $171F,y
+  sta ExtendedSpriteXLow,y
   lda SpriteXHigh,x
   adc #$00
-  sta $1733,y
+  sta ExtendedSpriteXHigh,y
   plx
-  lda f:SpawnSpark_To1747,x
-  sta $1747,y
-  lda f:SpawnSpark_To173D,x
-  sta $173D,y
+  lda f:SpawnSpark_ExtendedSpriteXSpeed,x
+  sta ExtendedSpriteXSpeed,y
+  lda f:SpawnSpark_ExtendedSpriteYSpeed,x
+  sta ExtendedSpriteYSpeed,y
   lda #$17
-  sta $176F,y
+  sta ExtendedSpriteTimer,y
   rtl
 
 

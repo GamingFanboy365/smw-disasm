@@ -457,3 +457,293 @@
 029657 1 GetQuakeHitbox_Offset
 02D210 1 FloatingSpriteAcceleration
 00C29E 144 NetDoorTiles Two pictures of 6 x 6 screen tiles for the turning net door.
+008DF5 4 StatusBarPlayerNameTiles Tiles that replace the player name in the status bar for the second player.
+008E01 5 ReserveItemAttributes Attributes of the item in the reserve box.
+009458 8 CastleSceneBackgroundPalettes Background palette setting ($1930) of each castle scene.
+009B17 3 EraseMenuBits Bit in $0DDE for each save file chosen to be erased.
+009CCE 3 SaveFileOffsetsLow Low byte of each save file's offset in save memory.
+009E7E 4 MenuCursorChoiceBits
+009F2F 2 FadeBrightnessSteps Brightness change per fade step, for fading in and out.
+009F31 2 FadeMosaicSteps Mosaic size change per fade step, in the upper four bits.
+009F33 4 FadeTargets End values of a fade: two brightness values, then two for the mosaic.
+00A1CE 4 ScreenShakeOffsets Vertical offset of layer 1 while the ground shakes, by timer.
+00A1D2 8 ScreenShakeOffsetsHigh High bytes of the above; only the first four are used.
+00A47F 1 PaletteQueueOffsetsLow
+00A481 7 PaletteQueueSources Offset of the pointer for each kind of palette upload.
+00A61D 8 PipeEntranceTimers Length of the pipe exit when riding Yoshi, added to the pipe timer.
+00ABD3 12 PaletteSetOffsets Offset of each 24-byte palette set; the last four are 20-byte steps.
+00ABDF 14 MapPaletteOffsets Offset of each submap's 56-byte palette.
+00AD1E 7 MapPaletteOrder Palette number of each submap.
+00BEAC 4 BlockHighBytePointers Pointer to the table of high-byte screen addresses, for each layer.
+00BFFF 6 ItemMemorySetOffsets Offset of each of the three item memory sets.
+00C470 4 KeyholeWindowTargets Radius at which each stage of the keyhole effect ends.
+00C474 4 KeyholeWindowSteps Radius change per frame in each stage.
+00C478 6 KeyholeWindowMasks
+00C7F9 4 YoshiWingsScreenYTargets Height at which the player leaves the screen, for each way out.
+00CEA9 8 CapePosesInAir
+00D11D 12 GrowingPoses Player poses while changing size.
+00D1FF 2 PipeXTargets Position within a block that lines the player up with a pipe, by facing.
+00D5EE 2 WallRunSlopeTypes
+00D5F0 2 SpinFireballStart Start value that makes the first fireball leave on the right side.
+00D7B9 15 CapeFlightRiseLimits Fastest rise in each phase of cape flight; the phase order table follows.
+00D7C8 7 CapeFlightFallSpeeds Fall speed each phase is held to.
+00D7CF 5 CapeFlightPhaseSteps Change of phase, by held direction.
+00D7D4 5 CapeFlightPhaseTargets Phase that each held direction leads to.
+00D7D9 11 CapeDiveLimits Limit stored in $1409, by falling speed divided by 8.
+00DABD 16 ClimbingFacings Facing in each frame while turning round on a net.
+00DACD 14 ClimbingPoses Poses while turning round on a net.
+00DADB 2 ClimbingStillPoses One for climbing nets, one for vines.
+00DADD 2 ClimbingPunchPoses
+00E911 2 WallRunXTargets Position within a block at which the player sticks to a wall.
+00F3E3 2 PipeEntryXRange
+00F69F 4 VerticalScrollLines Screen heights the player may reach before the camera moves up or down.
+00F6A7 6 VerticalScrollSpeedLimits
+00F6CB 4 LRScrollTargets Camera offset wanted for each scroll direction.
+00F6CF 12 HorizontalScrollMargins
+01A361 2 SpriteDrawHeights Heights below the sprite's position that are tested against the screen edge.
+01A40B 2 SpriteContactYOffsets Added to the Y position before two sprites are compared; the second is for tall sprites.
+01AC0D 2 DespawnYLow Vertical distances at which a sprite is removed, low bytes.
+01AC0F 2 DespawnYHigh High bytes of the above.
+01AE7F 9 FlyingBlockHitYOffsets How far the flying block jumps up when hit.
+01AE88 8 FlyingBlockContents Sprite created, by the block's X position and the player's power.
+01B69F 2 TurnBlockBridgeWidths Width at which the bridge stops opening and closing.
+01B6A1 2 TurnBlockBridgeWidthSteps
+01BAA7 16 NetDoorSwingFrames By timer.
+01CD92 7 KoopalingBossKinds Kind of boss room each Koopaling is fought in.
+01CD99 3 KoopalingFrameSets First picture of each of Morton, Roy and Ludwig.
+01CD9C 9 KoopalingFrameOrder
+01CDA5 2 KoopalingFlipBits
+01CEB4 2 LudwigJumpSpeeds Horizontal speed kept for the jump, by side.
+01D13E 4 WallWalkerTurnPoints Position on each wall at which Morton and Roy turn the corner.
+01D239 2 WallWalkerAngleStepsLow Rotation per frame while turning a corner.
+01D23B 2 WallWalkerAngleStepsHigh
+01D23D 2 WallWalkerSideSteps Moves to the next or previous wall.
+01DE19 4 BonusBlockCornerX X positions at which the moving "!" blocks turn.
+01DE1D 4 BonusBlockCornerY
+01DF10 9 BonusBlockHitYOffsets How far a hit block jumps up.
+01E61A 9 SpringboardPlayerYOffsets Player height above the springboard in each frame.
+01E6FD 3 SpringboardFrameOrder
+01EDE4 10 YoshiPlayerHeights Height of the player above Yoshi in each frame.
+01EDEE 3 YoshiWalkFrameOrder
+01EDF5 4 YoshiWalkFrameTimes Frames each step lasts, by speed.
+01F145 6 YoshiColourOrder Row of shell powers for each Yoshi colour.
+0283C8 4 FlameSpriteOffsets Offset in the sprite buffer of each candle flame.
+0283CC 2 FallingPillarSpriteOffsets
+028789 9 BounceBlockAttributes
+0288A1 2 YoshiEggContents Sprite in the egg: Yoshi, or a 1-Up if one is already on screen.
+02953C 2 CapeHitYOffsets Offset of the block tested by the cape spin.
+02953E 2 CapeHitXOffsets
+029658 2 QuakeHitboxXHigh High byte of the X offset; for hit blocks and Yoshi's stomp.
+02965A 2 QuakeHitboxWidths
+02965C 2 QuakeHitboxYOffsets
+02965E 2 QuakeHitboxYHigh
+029660 3 QuakeHitboxHeights
+0299E9 8 SpinningCoinSpriteOffsets Offset in the sprite buffer of each coin.
+029D5E 16 ExtSprite09Frames By timer.
+029D7A 12 ExtSprite09YOffsets
+029F99 9 FireballBounceSpeeds Upward speed after a bounce, by slope.
+02A153 8 ExtendedSpriteOffsets Offset in the sprite buffer of each extended sprite.
+02A4B3 2 YoshiRunAwaySpeeds Speed at which Yoshi runs off, away from what hurt the player.
+02A7F6 3 SpriteLoadLineLow Distance ahead of or behind the camera at which sprites are loaded, low bytes.
+02A7F9 3 SpriteLoadLineHigh High bytes of the above.
+02AA68 4 EerieGroupXPositions
+02B265 7 DolphinGeneratorLastSlots Slot at which each dolphin generator stops looking for a free one; only some entries are used.
+02B630 6 PokeyHitboxes Value of $1662 (hitbox) for each number of segments left.
+02B665 13 PokeyDropHeights Height still to drop after a segment is lost, by timer.
+02B829 5 PokeyDropOffsets
+02B94E 2 TorpedoTedSmokeXOffsets
+02C1F3 2 ChuckHeadPositions1
+02C213 4 ChuckHeadPositions2 One turn of the head, by frame counter.
+02C373 8 ChuckHeadPositions3
+02C62E 11 ChuckHeadPositions4
+02C639 2 ChuckHeadFacing Head position for looking left and right.
+02C666 2 ChuckHeadSearchSteps
+02CFFE 5 WallSpringboardBend How far the wall springboard bends, by landing spot.
+02D9D2 4 BubbleSpriteOffsets
+02DC37 8 HammerPlatformHitYOffsets How far the platform jumps when hit from below.
+02E3A6 4 GasBubbleYWobble
+02E839 4 GrowingPipeTimes Frames in each state: growing, waiting, shrinking, waiting.
+02E83D 4 GrowingPipeTilesLeft Block written on the left side in each state.
+02E841 4 GrowingPipeTilesRight
+02EFEA 4 WigglerHistoryOffsetsLow Each Wiggler has 128 bytes of position history.
+02EFEE 4 WigglerHistoryOffsetsHigh
+02F33C 4 YoshiHouseBirdHopCounts
+02F3E6 4 YoshiHouseBirdSpriteOffsets
+02F90C 16 CandleFlameStates Used by the disappearing row of ghosts, by timer.
+038007 7 FootballBounceSpeeds Added to X speed on a bounce, by slope.
+039886 4 ReznorAnglesLow Position of each Reznor on the wheel, a quarter turn apart.
+03988A 4 ReznorAnglesHigh
+039BE3 8 ReznorPlatformHitYOffsets How far the platform jumps when hit from below.
+039DA6 4 DinoFlameWidths Hitbox of the flame: two sideways, two upward.
+039DB2 4 DinoFlameHeights
+03A437 10 BowserFramesByTimer1
+03A498 4 BowserIdleFrames
+03A6F0 8 BowserFramesByTimer2
+03A729 2 BowserZoomSteps Size change per step while flying toward or away from the screen.
+03A72D 2 BowserZoomLimits
+03B65C 4 PlayerHitboxYOffsets Top of the player's hitbox: big, small, then the same on Yoshi.
+03B660 4 PlayerHitboxHeights
+03C02B 4 PowerupSpriteIDs Mushroom, flower, feather and star.
+03C112 4 TiltArenaAngleStepsLow Rotation per step of the tilting platform.
+03C116 4 TiltArenaAngleStepsHigh
+03C11A 4 TiltArenaAngleTargets Angles at which it stops to change direction.
+03C48F 2 SpotlightEdgeSteps Movement of the edges of the light.
+03C491 2 SpotlightTurnPoints
+03C4D8 2 SpotlightBackdropLow Backdrop colour with the lights off and on, low bytes.
+03C4DA 2 SpotlightBackdropHigh
+03C6CE 84 FireworkLastSparksX X offsets of the sparks of the fourth firework.
+03C722 84 FireworkLastSparksY
+03C78A 4 FinaleFlashColoursLow Backdrop colour during the ending of the last battle, low bytes.
+03C78E 4 FinaleFlashColoursHigh
+03C792 4 FinaleFlashFlags
+03C83D 4 FireworkExpandSpeeds First expansion speed of each firework.
+03C889 4 FireworkSizeLimits
+03DD6E 5 Mode7BossGraphicsLow Address of the packed Mode 7 graphics of each boss, low bytes.
+03DD73 5 Mode7BossGraphicsHigh
+04894B 4 MapPlayerFrameOffsets
+048F7F 8 SavePromptTiles Map tiles of levels after which the game offers to save.
+049058 8 MapMoveSteps Movement on the map for each direction.
+049060 4 MapExitPathShifts How far to shift the level's settings to get the direction opened by each exit.
+049064 8 MapDirectionIndex
+04906C 12 MapStopTiles Map tiles that are paths but still stop the player.
+049082 2 StarRoadWarpY Position that is treated as a special case when a path ends.
+049084 2 StarRoadWarpX
+04910E 18 MapHardPathStarts First step of each hard-coded path; the levels that use them follow.
+049414 2 MapPathSpeeds Movement speed along a path, walking and climbing.
+049426 10 SubmapCrossingTiles Map tiles at which the player crosses to another submap.
+04944E 15 MapCornerAxis
+04DB08 4 MapWindowXSteps Size change per frame of the window that hides a submap change.
+04DB0C 4 MapWindowXTargets
+04DB10 4 MapWindowYSteps
+04DB14 4 MapWindowYTargets
+04E5A7 5 DestroyableCastleTiles Map tiles that collapse when beaten.
+04E5AC 5 DestroyedCastleTilesTop Tile each one leaves, upper half.
+04E5B1 5 DestroyedCastleTilesBottom
+04E5E6 8 MapEventTiles The same tiles as SavePromptTiles, tested before an event runs.
+04EBDA 7 MapSmokeFrames
+04EBE1 10 MapCastleSmokeTiles
+04F411 2 MapMenuWindowSteps Size change per frame of the map window, opening and closing.
+04F413 2 MapMenuWindowTargets
+04F503 4 LivesArrowTiles1 Tiles of the arrow in the window for trading lives, for each direction.
+04F507 4 LivesArrowTiles2
+04F50B 4 LivesArrowTiles3
+04F50F 4 LivesArrowTiles4
+04F64C 6 MapSprite0AXOffsets By submap.
+04F652 19 MapSprite0AYOffsets By submap; the last bytes are read with other tables.
+04F8A6 8 MapSprite01XOffsets Of its second part.
+04F8AE 8 MapSprite01YOffsets
+04F8B6 8 MapSprite01XRange Distance from the player at which it turns back.
+04F8BE 8 MapSprite01YRange
+04F9B0 4 MapSprite02XOffsets
+04F9B4 4 MapSprite02YOffsets
+04FB85 3 MapSprite06Bits Bit in $0EF5 for each of these sprites.
+04FB95 3 MapSprite06Stops Position within a block at which each one stops.
+058776 8 WholeLevelMap16Pointers Tile definitions swapped in for some tilesets.
+05B106 2 MessageSizeForText Window size at which the text appears or goes.
+05B108 2 MessageSizeTargets
+05B10A 2 MessageSizeSteps
+05BFFD 4 ScrollF3Settings Of scroll command $F3.
+05C001 4 ScrollF3SpeedLimits Of scroll command $F3.
+05C406 2 Layer3TideSpeedSteps
+05C408 2 Layer3TideSpeedLimits
+05C40A 2 Layer3TideTurnPoints
+05C71B 4 SwitchLayerYTargets Height of layer 2 when raised and lowered by an on/off switch.
+05C71F 4 SwitchLayerSpeedLimits
+05C723 4 SwitchLayerSpeedSteps
+05C7F0 12 FallingLayerStarts Camera positions between which layer 2 falls: left edges.
+05C7FC 12 FallingLayerEnds Right edges.
+05C808 3 FallingLayerSettings First of these ranges for each setting.
+05C80B 3 FallingLayerCounts Number of ranges for each setting.
+05C80E 2 FallingLayerResetY
+05C810 4 FallingLayerYTargets
+05C814 4 FallingLayerSpeedLimits
+05C818 4 FallingLayerSpeedSteps
+05C94F 3 ScrollE9Settings1 Of scroll command $E9.
+05C952 3 ScrollE9Settings2
+05C9E5 2 UnusedScrollCommands
+05C9E7 2 UnusedScrollSettings
+05CA08 4 VerticalScrollCommands Layer commands for each setting of scroll command $EB.
+05CA0C 4 VerticalScrollSettings
+05CA10 2 VerticalScrollDirections
+05CA12 4 VerticalScrollStartY
+05CA26 24 HorizontalScrollDirections Of scroll command $F1; later bytes belong to other commands.
+05CA3E 4 Layer2LoopCommands Layer commands for each setting of scroll command $EF.
+05CA42 4 Layer2LoopSettings
+05CA46 2 Layer2LoopDirections
+05CA48 10 Layer2UpDownCommands Layer commands for each setting of scroll command $EA.
+05CA52 10 Layer2UpDownSettings
+05CA5C 5 Layer2UpDownDirections
+05CA61 7 ScrollPathStarts First point of each auto-scroll path.
+05CA68 6 ScrollPathLengths Number of points in each path.
+05CBBB 8 Layer3ScrollSteps
+05CBC3 4 LayerScrollSteps
+05CBEB 2 Layer3ScrollSpeeds
+05CBED 1 Layer2LoopStartValue First value of $1450 for scroll command $EF.
+05CBEE 3 Layer2LoopDistances
+05CBF1 4 LayerScrollMaxSpeeds
+05CBF5 1 Layer2UpDownStartValue First value of $144E for scroll command $EA.
+05CBF6 9 Layer2UpDownDistances
+05CC61 5 SecondPlayerNameTiles
+05CE42 10 TensTable Multiples of ten, for turning the timer into a number.
+05CEC2 4 BonusCountSteps Amount taken from the bonus each frame.
+05CEC6 4 BonusScoreSteps The same amount in tens, added to the score.
+05D78A 6 Layer3SettingsForEntrance
+05DBA9 3 ChocolateIsland2Exits Level number of each second room, low byte.
+07F7DB 1112 WheelSineTable A full circle of sine values, 16 bits each, in the first 512 bytes. Used by platforms and wheels that rotate.
+0C9EAC 5 BlankCreditsRow Stripe image that clears one row.
+0C9FE7 3 CreditsYoshiBob
+0CA30D 4 EndingYoshiHopFrames
+0CA311 4 EndingYoshiRunFrames
+0CA439 3 EndingYoshiCrouchFrames
+0CA52B 7 EndingObjectOrder
+0CA99A 4 EndingCrouchTileOffsets
+0CAB1B 2 SceneWindowSteps
+0CAB1D 2 SceneWindowTargets
+0CABA4 7 CreditsBackdropOrder Backdrop colour of each credits scene.
+0CABAB 7 CreditsPaletteOrder
+0CADB5 13 CastNamePaletteSettings
+0CCC49 4 CastleBlastTimes Frames between flashes of the castle blowing up.
+0CCC4D 4 CastleBlastColours Backdrop colours of the flash.
+0CCCB1 5 CastleBlastFrameOffsets
+0CCED4 7 CastleFizzleFrames
+0CCEDB 7 CastleFizzleTimes
+0CD6C4 6 MopXOffsets
+0CD6D9 7 MopHandSteps
+0CD6E0 5 MopHandTargets
+0CD6E5 7 MoppingPlayerXTargets
+0CD7EB 2 CastleSceneScrollSpeeds
+0DA8A6 8 ObjectBitMasks
+0DA8AE 3 ItemMemorySetLow Address of each item memory set, less $19F8.
+0DA8B1 3 ItemMemorySetHigh
+0DA8B4 15 SolidBlockObjectTiles Block drawn by each of the plain one-block objects.
+0DABF7 3 MergeWithTiles Blocks already in the level that change what a slope edge writes.
+0DABFA 3 MergeTileSteps
+0DB212 3 EdgeRowTilesLeft Left end of a row, for three kinds.
+0DB215 3 EdgeRowTilesMiddle
+0DB218 3 EdgeRowTilesRight
+0DB21B 3 EdgeRowTilesLeft2 Second look, chosen by the size byte of the object.
+0DB21E 3 EdgeRowTilesMiddle2
+0DB221 3 EdgeRowTilesRight2
+0DB4D7 2 GroundTopOverEdgeTiles
+0DB4FC 2 GroundCornerOverEdgeTiles
+0DB91A 2 SwitchBlockTilesOff "!" blocks whose switch flags are $1F29 and $1F2A, before the switch is pressed.
+0DB91C 2 SwitchBlockTilesOn The same after; only the high byte differs.
+0DDEEA 8 ScatteredPicturePositions Screen position of each copy of a picture.
+0DDEF2 8 ScatteredPicturePages
+0DE0AA 4 TilesetObjectSetOffsets Offset of each of four 19-byte pictures.
+009460 8 CastleSceneStripes Stripe image shown in each castle scene; $FF for none.
+018526 2 ChuckStartHeadPositions Head position a Chuck starts with, by side.
+01D717 2 SkidDustXOffsets
+01E091 2 PodobooFallLimits Fastest fall in each state.
+01F8CF 2 ChaseSpeedLimits
+02AF30 3 RotatingPlatformStartValues
+02BFC8 2 RipVanFishSpeedLimits Used for both directions.
+02C22A 2 ChuckFallSteps Added to Y speed each frame, in air and in water.
+02D005 2 DespawnYHigh_Bank2 High bytes of the vertical distance at which a sprite is removed.
+02D0D2 2 YoshiBerryXHigh High byte of the distance at which Yoshi looks for a berry.
+02FEC7 2 Dead_ClusterYLimitsHigh
+02FECB 2 Dead_ClusterXLimitsHigh
+03B83D 2 DespawnYHigh_Bank3 High bytes of the vertical distance at which a sprite is removed.
+03C3D7 3 DryBonesPartOffsets
+03CCE0 2 PipeBossDecoyFrames Animation state each decoy starts with.
+03DEBB 4 Mode7CentreOffsets Distance from the sprite's position to the Mode 7 centre.

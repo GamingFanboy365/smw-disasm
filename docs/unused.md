@@ -81,7 +81,7 @@ The pictures and behaviour below come from placing each one in a level in an emu
 | `$5E` | Wide grassy platform that starts moving right when the player lands on it | works, graphics set not found. Also in the unreferenced rooms |
 | `$69` | Empty: its routine returns at once | does nothing |
 | `$7F` | Winged golden mushroom that flies away; gives the points or lives used for item chains | works |
-| `$85` | Its whole routine (`01AD59`) sets two of its own variables and returns; it draws nothing | shows nothing. What it was for is unknown |
+| `$85` | The remains of an object the player could carry; see below | shows nothing |
 | `$88` | Large winged cage drawn on layer 3, which can carry the player along | scrambles the background in the level tried |
 | `$96` | One more Chargin' Chuck; same routine as `$91`-`$98` | walks up to and attacks the player |
 | `$B5` | Fireball that shares its routine with the Podoboo `$33` | drops out of view; the level tried has no lava |
@@ -91,6 +91,20 @@ The pictures and behaviour below come from placing each one in a level in an emu
 | `$E4` | Group of twenty bats waiting along the ceiling, dropping one by one (cluster sprite `$08`) | works |
 | `$E7`, `$EB`, `$EC`, `$ED` | Scroll commands that work; see below | yes |
 | `$EE`, `$F0`, `$F1` | Scroll commands that are empty or incomplete; see below | yes, no effect or broken |
+
+### Sprite `$85`
+
+Its own routine (`01AD59`) is the set-up of the flying "?" blocks `$83` and `$84`, which only sets two variables. But two
+places in the code for dropped and carried objects still name it, in every version:
+
+- `019558`: when it is dropped it goes straight back to its normal state. Only the springboard (`$2F`) and the P-balloon
+  (`$7D`) share that path.
+- `01A1C0`: it is drawn as one 16x16 picture, tile `$47`.
+
+The second is never reached as the game stands, because the sprite's attributes (`$167A`) lack the bit that marks objects with
+a picture of their own. It is drawn as a shell instead. **Tested (USA):** with the state forced and the bit set, it appears, and
+moves into the player's hands when set to "carried". Tile `$47` then shows pieces of unrelated pictures, so its own
+picture seems to be gone. What the object was is unknown.
 
 ### Scroll commands
 

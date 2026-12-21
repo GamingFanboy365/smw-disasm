@@ -465,12 +465,12 @@ loc_0DA57F:
   cmp #$08
   bne loc_0DA5A7
   lda $1FEE,y
-  and f:TilesetObjects_00_Scratch,x
+  and f:ObjectBitMasks,x
   beq loc_0DA5B1
   bra loc_0DA5B0
 loc_0DA5A7:
   lda $1F3C,y
-  and f:TilesetObjects_00_Scratch,x
+  and f:ObjectBitMasks,x
   beq loc_0DA5B1
 loc_0DA5B0:
   rts
@@ -515,10 +515,10 @@ loc_0DA5F0:
   ldx $13BE
   lda #$F8
   clc
-  adc f:TilesetObjects_00_Scratch2,x
+  adc f:ItemMemorySetLow,x
   sta $08
   lda #$19
-  adc f:TilesetObjects_00_Scratch3,x
+  adc f:ItemMemorySetHigh,x
   sta $09
   lda $1BA1
   asl a
@@ -543,7 +543,7 @@ loc_0DA626:
   tax
   ldy $0E
   lda ($08),y
-  and f:TilesetObjects_00_Scratch,x
+  and f:ObjectBitMasks,x
   sta $0F
   pla
   tay
@@ -913,20 +913,18 @@ ExtObject_95:
   rts
 
 
-; Use: scratch byte $0F. Also read by ExtObject_10, ExtObject_41.
-TilesetObjects_00_Scratch:
+ObjectBitMasks:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 
-; Use: scratch byte $08. Also read by ExtObject_10, ExtObject_41.
-TilesetObjects_00_Scratch2:
+; Address of each item memory set, less $19F8.
+ItemMemorySetLow:
   .byte $00,$80,$00
 
-; Use: scratch byte $09. Also read by ExtObject_10, ExtObject_41.
-TilesetObjects_00_Scratch3:
+ItemMemorySetHigh:
   .byte $00,$00,$01
 
-; Use: scratch byte $0C.
-TilesetObjects_00_Scratch4:
+; Block drawn by each of the plain one-block objects.
+SolidBlockObjectTiles:
   .byte $02,$21,$23,$2A,$2B,$3F,$03,$13,$1E,$24,$2E,$2F,$30,$32,$65
 loc_0DA8C2:
   ldy $57
@@ -951,10 +949,10 @@ loc_0DA8D7:
   ldx $13BE
   lda #$F8
   clc
-  adc f:TilesetObjects_00_Scratch2,x
+  adc f:ItemMemorySetLow,x
   sta $08
   lda #$19
-  adc f:TilesetObjects_00_Scratch3,x
+  adc f:ItemMemorySetHigh,x
   sta $09
   lda $1BA1
   asl a
@@ -979,7 +977,7 @@ loc_0DA911:
   tax
   ldy $0E
   lda ($08),y
-  and f:TilesetObjects_00_Scratch,x
+  and f:ObjectBitMasks,x
   sta $0F
   pla
   tay
@@ -990,7 +988,7 @@ loc_0DA911:
   jsr ObjStepRight
   jmp loc_0DA942
 loc_0DA92D:
-  lda f:TilesetObjects_00_Scratch4,x
+  lda f:SolidBlockObjectTiles,x
   sta $0C
   jsr ObjHighByte0
   cpx #$07
@@ -1422,12 +1420,11 @@ loc_0DABF5:
   rts
 
 
-; Use: compared with a value.
-ObjStoreTileMerging_Limit:
+; Blocks already in the level that change what a slope edge writes.
+MergeWithTiles:
   .byte $3F,$01,$03
 
-; Use: scratch byte $0C.
-ObjStoreTileMerging_Scratch:
+MergeTileSteps:
   .byte $01,$03,$04
 
 ObjStoreTileMerging:
@@ -1437,7 +1434,7 @@ ObjStoreTileMerging:
   ldx #$02
   lda [$6B],y
 loc_0DAC04:
-  cmp f:ObjStoreTileMerging_Limit,x
+  cmp f:MergeWithTiles,x
   beq loc_0DAC10
   dex
   bpl loc_0DAC04
@@ -1445,7 +1442,7 @@ loc_0DAC04:
 loc_0DAC10:
   lda $0C
   clc
-  adc f:ObjStoreTileMerging_Scratch,x
+  adc f:MergeTileSteps,x
   sta $0C
 loc_0DAC19:
   pla
@@ -2253,28 +2250,24 @@ loc_0DB204:
   rts
 
 
-; Use: scratch byte $03.
-TilesetObjects_00_Scratch5:
+; Left end of a row, for three kinds.
+EdgeRowTilesLeft:
   .byte $2F,$25,$32
 
-; Use: scratch byte $03.
-TilesetObjects_00_Scratch6:
+EdgeRowTilesMiddle:
   .byte $30,$25,$33
 
-; Use: scratch byte $03.
-TilesetObjects_00_Scratch7:
+EdgeRowTilesRight:
   .byte $31,$25,$34
 
-; Use: scratch byte $03.
-TilesetObjects_00_Scratch8:
+; Second look, chosen by the size byte of the object.
+EdgeRowTilesLeft2:
   .byte $39,$25,$3C
 
-; Use: scratch byte $03.
-TilesetObjects_00_Scratch9:
+EdgeRowTilesMiddle2:
   .byte $3A,$25,$3D
 
-; Use: scratch byte $03.
-TilesetObjects_00_Scratch10:
+EdgeRowTilesRight2:
   .byte $3B,$25,$3E
 loc_0DB223:
   ldy $57
@@ -2291,11 +2284,11 @@ loc_0DB223:
   jsr ObjSavePointer
   ldx #$00
 loc_0DB23A:
-  lda f:TilesetObjects_00_Scratch5,x
+  lda f:EdgeRowTilesLeft,x
   sta $03
   lda $02
   beq loc_0DB24A
-  lda f:TilesetObjects_00_Scratch8,x
+  lda f:EdgeRowTilesLeft2,x
   sta $03
 loc_0DB24A:
   jsr ObjHighByte0
@@ -2314,11 +2307,11 @@ loc_0DB260:
   dec $01
   beq loc_0DB28E
 loc_0DB264:
-  lda f:TilesetObjects_00_Scratch6,x
+  lda f:EdgeRowTilesMiddle,x
   sta $03
   lda $02
   beq loc_0DB274
-  lda f:TilesetObjects_00_Scratch9,x
+  lda f:EdgeRowTilesMiddle2,x
   sta $03
 loc_0DB274:
   jsr ObjHighByte0
@@ -2337,11 +2330,11 @@ loc_0DB28A:
   dec $01
   bne loc_0DB264
 loc_0DB28E:
-  lda f:TilesetObjects_00_Scratch7,x
+  lda f:EdgeRowTilesRight,x
   sta $03
   lda $02
   beq loc_0DB29E
-  lda f:TilesetObjects_00_Scratch10,x
+  lda f:EdgeRowTilesRight2,x
   sta $03
 loc_0DB29E:
   jsr ObjHighByte0
@@ -2380,15 +2373,15 @@ ExtObject_41:
   and #$07
   tax
   lda $1F2F,y
-  and f:TilesetObjects_00_Scratch,x
+  and f:ObjectBitMasks,x
   bne loc_0DB2C8
   ldx $13BE
   lda #$F8
   clc
-  adc f:TilesetObjects_00_Scratch2,x
+  adc f:ItemMemorySetLow,x
   sta $08
   lda #$19
-  adc f:TilesetObjects_00_Scratch3,x
+  adc f:ItemMemorySetHigh,x
   sta $09
   lda $1BA1
   asl a
@@ -2414,7 +2407,7 @@ loc_0DB313:
   tax
   ldy $0E
   lda ($08),y
-  and f:TilesetObjects_00_Scratch,x
+  and f:ObjectBitMasks,x
   bne loc_0DB334
   ldy $57
   jsr ObjHighByte0
@@ -2448,10 +2441,10 @@ loc_0DB349:
   ldx $13BE
   lda #$F8
   clc
-  adc f:TilesetObjects_00_Scratch2,x
+  adc f:ItemMemorySetLow,x
   sta $08
   lda #$19
-  adc f:TilesetObjects_00_Scratch3,x
+  adc f:ItemMemorySetHigh,x
   sta $09
   lda $1BA1
   asl a
@@ -2476,7 +2469,7 @@ loc_0DB37F:
   tax
   ldy $0E
   lda ($08),y
-  and f:TilesetObjects_00_Scratch,x
+  and f:ObjectBitMasks,x
   sta $0F
   pla
   tax
@@ -2677,8 +2670,7 @@ loc_0DB4C9:
 Data_0DB4D4:
   .byte $07,$09
 
-; Use: scratch byte $0C.
-ObjStoreOverGround_Scratch:
+GroundTopOverEdgeTiles:
   .byte $1A,$19
 
 ; Pick a joined tile where the block already holds $08 or $0E.
@@ -2692,7 +2684,7 @@ ObjStoreOverGround:
 loc_0DB4E7:
   cmp #$0E
   bne loc_0DB4F1
-  lda f:ObjStoreOverGround_Scratch,x
+  lda f:GroundTopOverEdgeTiles,x
 loc_0DB4EF:
   sta $0C
 loc_0DB4F1:
@@ -2705,8 +2697,7 @@ loc_0DB4F1:
 Data_0DB4F9:
   .byte $0D,$0F
 
-; Use: scratch byte $0C.
-TilesetObjects_00_Scratch11:
+GroundCornerOverEdgeTiles:
   .byte $1C,$1B
 loc_0DB4FD:
   sta $0C
@@ -2718,7 +2709,7 @@ loc_0DB4FD:
 loc_0DB50C:
   cmp #$08
   bne loc_0DB516
-  lda f:TilesetObjects_00_Scratch11,x
+  lda f:GroundCornerOverEdgeTiles,x
 loc_0DB514:
   sta $0C
 loc_0DB516:
@@ -3275,12 +3266,12 @@ loc_0DB917:
 loc_0DB919:
   beq loc_0DB921
 
-; Use: scratch byte $0F.
-TilesetObjects_00_Scratch12:
+; "!" blocks whose switch flags are $1F29 and $1F2A, before the switch is pressed.
+SwitchBlockTilesOff:
   .byte $6C,$6D
 
-; Use: scratch byte $0F.
-TilesetObjects_00_Scratch13:
+; The same after; only the high byte differs.
+SwitchBlockTilesOn:
   .byte $6C,$6D
 loc_0DB91F:
   ldx #$01
@@ -3301,12 +3292,12 @@ loc_0DB931:
   jsr ObjSavePointer
 loc_0DB938:
   jsr ObjHighByte0
-  lda f:TilesetObjects_00_Scratch12,x
+  lda f:SwitchBlockTilesOff,x
   sta $0F
   lda $1F29,x
   beq loc_0DB94F
   jsr ObjHighByte1
-  lda f:TilesetObjects_00_Scratch13,x
+  lda f:SwitchBlockTilesOn,x
   sta $0F
 loc_0DB94F:
   lda $0F
@@ -5661,12 +5652,11 @@ Data_0DDEDD:
 Data_0DDEDE:
   .byte $5E,$60,$73,$74,$75,$62,$63,$64,$5F,$76,$76,$76
 
-; Use: $0057.
-TilesetObjects_03_To0057:
+; Screen position of each copy of a picture.
+ScatteredPicturePositions:
   .byte $50,$58,$94,$9C,$D0,$D8,$14,$1C
 
-; Use: $006C.
-TilesetObjects_03_To006C:
+ScatteredPicturePages:
   .byte $C8,$C8,$C8,$C8,$C8,$C8,$C9,$C9
 
 ; Address of each screen, $1B0 apart.
@@ -5719,10 +5709,10 @@ loc_0DDF80:
   lda #$02
   sta $01
   ldx $00
-  lda f:TilesetObjects_03_To0057,x
+  lda f:ScatteredPicturePositions,x
   sta $57
   tay
-  lda f:TilesetObjects_03_To006C,x
+  lda f:ScatteredPicturePages,x
   sta $6C
   sta $05
   sta $6F
@@ -5832,8 +5822,8 @@ ExtObject71_Tiles:
   .byte $73,$74,$75,$7F,$74,$75,$76,$76,$76,$5C,$5D,$5E,$60,$77,$82,$83
   .byte $7A,$85,$86,$81,$78,$79,$84,$7B,$7C,$76,$76,$76
 
-; Use: index into another table.
-ExtObject_71_Index:
+; Offset of each of four 19-byte pictures.
+TilesetObjectSetOffsets:
   .byte $00,$13,$26,$39
 
 ExtObject_71:
@@ -5842,7 +5832,7 @@ ExtObject_71:
   sec
   sbc #$71
   tax
-  lda f:ExtObject_71_Index,x
+  lda f:TilesetObjectSetOffsets,x
   tax
   jsr ObjSavePointer
   lda #$02

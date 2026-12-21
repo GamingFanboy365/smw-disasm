@@ -5,6 +5,9 @@ A value loaded from a table is followed in a straight line until it is stored. I
 buffer, a hardware register or a variable named in config/ram.txt, that is what the table holds. The result
 is config/inferred.txt, in the format of config/data.txt. If it ends anywhere else, the name says how the value is
 used (compared, index, or the RAM address it goes to), which is less but still true.
+
+The ending of a name says what part the value plays: Step is added to the variable again and again, Offset is added
+to something else to get the variable, and Limit is what the variable is compared with.
 """
 import os
 from versions import *
@@ -104,6 +107,39 @@ class Infer:
                 return None
             if nm in ('jsr', 'jsl', 'rts', 'rtl', 'jmp', 'bra'): return None
             a += n
+    def before(s, a):
+        """The variable already in the accumulator when the instruction at a runs: (name, words for the comment)."""
+        for _ in range(8):
+            p = [a - k for k in (1, 2, 3, 4) if a - k in s.t.ins and s.t.ins[a - k][1] == k]
+            if not p: return None
+            a = p[0]; nm, md, n, v = s.op(a)
+            if nm in ('lda', 'sta'): return s.var(md, v)
+            if nm not in ('clc', 'sec', 'sep', 'rep', 'ldx', 'ldy', 'tay', 'tax', 'php', 'pha', 'adc', 'cmp', 'beq', 'bne', 'bmi', 'bpl', 'iny', 'inx'): return None
+    def var(s, md, v):
+        if v is None or md in ('im', 'ix', 'i8') or v & 0x8000 or md == 'dp' and v < 0x10: return None
+        r = role(s.s.eq, v, md, '')
+        return r if r else (f'Var{v & 0xffff:04X}', f'${v & 0xffff:04X}')
+    def part(s, i, r):
+        """Refine (name, use) for the table read at i."""
+        nm, md, n, v = s.op(i); name, use = r
+        if nm == 'cmp':
+            b = s.before(i)
+            return (b[0] + 'Limit', f'compared with {b[1]}') if b else r
+        if name in ('Tile', 'Attributes', 'Size', 'Index', 'Stripe', 'Tiles', 'Bits', 'Limit'): return r
+        if nm in ('adc', 'sbc'): b = s.before(i); known = True
+        elif nm == 'lda':       # table first, then something added to it
+            b = None; known = False; a = i + n
+            for _ in range(6):
+                if a not in s.t.ins: break
+                q, qm, k, w = s.op(a)
+                if q in ('adc', 'sbc') and qm not in ('im', 'i8'): known = True; b = s.var(qm, w); break
+                if q not in ('clc', 'sec', 'phx', 'plx', 'ldx', 'ldy', 'tax'): break
+                a += k
+        else: return r
+        if not known: return r
+        if name in ('Scratch', 'Value'): return (b[0] + 'Offset', f'added to {b[1]}') if b and b[0] not in OAM else r
+        if b and b[0] == name.replace('To', 'Var', 1) or b and b[0] == name: return name + 'Step', f'added to {use} each time'
+        return name + 'Offset', f'added to something else to give {use}'
     def run(s):
         out = []; prev = None; used = set(s.s.lab.values())
         for o, z in s.reg:
@@ -116,7 +152,11 @@ class Infer:
             if not R:       # second choice: say how the value is used
                 R = {weak(s.s.lab, s.op, i, s.t.ins) for i in sorted(s.t.refs.get(a, ()))} - {None}
                 if len(R) > 1: R = {min(R, key=lambda x: (x[0] in ('Scratch', 'Value', 'Index', 'Limit'), x))}
-            out.append([o, z, R, own])
+            if len(R) == 1:
+                P = {s.part(i, next(iter(R))) for i in s.t.refs.get(a, ()) if i in s.own}
+                fine = next(iter(P)) if len(P) == 1 else next(iter(R))
+            else: fine = None
+            out.append([o, z, R, own, fine])
         # tables read as x, x+1, x+2, ... are one table of records
         grp = []
         for r in out:
@@ -131,11 +171,11 @@ class Infer:
             else: parts = [g]
             for p in parts:
                 if any(len(r[2]) != 1 for r in p) or not p[0][3]: continue
-                R = [next(iter(r[2])) for r in p]; w = s.s.lab[min(p[0][3])]
+                R = [r[4] for r in p]; w = s.s.lab[min(p[0][3])]
                 base = f'{w}_{"".join(x[0] for x in R)}'; nm = base; i = 2
                 while nm in used: nm = f'{base}{i}'; i += 1
                 used.add(nm); u = sorted(s.s.lab[q] for r in p[:1] for q in r[3])
-                c = 'Use: ' + '; '.join(x[1] for x in R) + '.' + (f' Also read by {", ".join(x for x in u if x != w)}.' if len(u) > 1 else '')
+                c = 'Use: ' + '; '.join(dict.fromkeys(x[1] for x in R)) + '.' + (f' Also read by {", ".join(x for x in u if x != w)}.' if len(u) > 1 else '')
                 res.append((p[0][0], sum(r[1] for r in p), nm, c))
         return res
 

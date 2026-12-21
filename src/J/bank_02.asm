@@ -66,12 +66,12 @@ loc_028070:
   rtl
 
 
-; Use: sprite buffer, X.
-BobOmbExplosion_X:
+; Use: added to something else to give sprite buffer, X.
+BobOmbExplosion_XOffset:
   .byte $00,$08,$06,$FA,$F8,$06,$08,$00,$F8,$FA
 
-; Use: sprite buffer, Y.
-BobOmbExplosion_Y:
+; Use: added to something else to give sprite buffer, Y.
+BobOmbExplosion_YOffset:
   .byte $F8,$FE,$06,$06,$FE,$FA,$02,$08,$02,$FA
 
 BobOmbExplosion_L:
@@ -138,11 +138,11 @@ loc_0280C4:
 loc_0280ED:
   lda $00
   clc
-  adc BobOmbExplosion_X,y
+  adc BobOmbExplosion_XOffset,y
   sta $00
   lda $01
   clc
-  adc BobOmbExplosion_Y,y
+  adc BobOmbExplosion_YOffset,y
   sta $01
   dec $02
   bpl loc_0280ED
@@ -216,8 +216,8 @@ loc_028177:
   rts
 
 
-; Use: sprite buffer, X.
-DrawBossRoomBackSprites_X:
+; Use: added to something else to give sprite buffer, X.
+DrawBossRoomBackSprites_XOffset:
   .byte $F8,$38,$78,$B8,$00,$10,$20,$D0,$E0,$10,$40,$80,$C0,$10,$10,$20
   .byte $B0,$20,$50,$60,$C0,$F0,$80,$B0,$20,$60,$A0,$E0,$70,$F0,$70,$B0
   .byte $F0,$10,$20,$50,$60,$90,$A0,$D0,$E0,$10,$20,$50,$60,$90,$A0,$D0
@@ -306,10 +306,10 @@ loc_0282D8:
   lda $06
   clc
   ldx $0A
-  adc f:DrawBossRoomBackSprites_X,x
+  adc f:DrawBossRoomBackSprites_XOffset,x
   sta $020C,y
   sta $02
-  lda $1888
+  lda ScreenShakeOffset
   sta $07
   asl a
   ror $07
@@ -408,7 +408,7 @@ loc_028398:
   stz $00
 loc_0283A0:
   ldx $00
-  lda f:DrawBossRoomBackSprites_Index,x
+  lda f:FlameSpriteOffsets,x
   tay
   jsl f:Random
   and #$01
@@ -428,12 +428,11 @@ loc_0283C4:
   rtl
 
 
-; Use: index into another table.
-DrawBossRoomBackSprites_Index:
+; Offset in the sprite buffer of each candle flame.
+FlameSpriteOffsets:
   .byte $00,$04,$08,$0C
 
-; Use: index into another table.
-DrawFallingPillar_Index:
+FallingPillarSpriteOffsets:
   .byte $0C,$30
 
 RunFallingPillars:
@@ -500,7 +499,7 @@ loc_028435:
 
 
 DrawFallingPillar:
-  lda f:DrawFallingPillar_Index,x
+  lda f:FallingPillarSpriteOffsets,x
   tay
   stz $00
 loc_028440:
@@ -510,7 +509,7 @@ loc_028440:
   sec
   sbc Layer1Y
   sec
-  sbc $1888
+  sbc ScreenShakeOffset
   sec
   sbc $00
   cmp #$20
@@ -623,14 +622,14 @@ loc_0284E8:
   and #$F0
   clc
   adc #$03
-  sta $17FC,y
+  sta MinorSpriteYLow,y
   lda SpriteXLow,x
   clc
   adc $02
-  sta $1808,y
+  sta MinorSpriteXLow,y
   lda SpriteXHigh,x
   adc #$00
-  sta $18EA,y
+  sta MinorSpriteXHigh,y
   lda #$07
   sta MinorSpriteID,y
   lda $00
@@ -638,16 +637,16 @@ loc_0284E8:
   rtl
 
 
-; Use: $1747.
-SpawnLavaSplash_To1747:
+; Use: ExtendedSpriteXSpeed.
+SpawnLavaSplash_ExtendedSpriteXSpeed:
   .byte $04,$FC,$06,$FA,$08,$F8,$0A,$F6
 
-; Use: $173D.
-SpawnLavaSplash_To173D:
+; Use: ExtendedSpriteYSpeed.
+SpawnLavaSplash_ExtendedSpriteYSpeed:
   .byte $E0,$E1,$E2,$E3,$E4,$E6,$E8,$EA
 
-; Use: $176F.
-SpawnLavaSplash_To176F:
+; Use: ExtendedSpriteTimer.
+SpawnLavaSplash_ExtendedSpriteTimer:
   .byte $1F,$13,$10,$1C,$17,$1A,$0F,$1E
 
 SpawnLavaSplash:
@@ -668,32 +667,32 @@ loc_02853F:
   lda #$07
   sta ExtendedSpriteID,y
   lda SpriteYLow,x
-  sta $1715,y
+  sta ExtendedSpriteYLow,y
   lda SpriteYHigh,x
-  sta $1729,y
+  sta ExtendedSpriteYHigh,y
   lda SpriteXLow,x
   clc
   adc #$04
-  sta $171F,y
+  sta ExtendedSpriteXLow,y
   lda SpriteXHigh,x
   adc #$00
-  sta $1733,y
+  sta ExtendedSpriteXHigh,y
   jsl f:Random
   phx
   and #$07
   tax
-  lda f:SpawnLavaSplash_To1747,x
-  sta $1747,y
+  lda f:SpawnLavaSplash_ExtendedSpriteXSpeed,x
+  sta ExtendedSpriteXSpeed,y
   lda $148E
   and #$07
   tax
-  lda f:SpawnLavaSplash_To173D,x
-  sta $173D,y
+  lda f:SpawnLavaSplash_ExtendedSpriteYSpeed,x
+  sta ExtendedSpriteYSpeed,y
   jsl f:Random
   and #$07
   tax
-  lda f:SpawnLavaSplash_To176F,x
-  sta $176F,y
+  lda f:SpawnLavaSplash_ExtendedSpriteTimer,x
+  sta ExtendedSpriteTimer,y
   plx
   dec $00
   bpl loc_028536
@@ -738,11 +737,11 @@ loc_0285C5:
   lda #$05
   sta MinorSpriteID,y
   lda #$00
-  sta $1820,y
+  sta MinorSpriteYSpeed,y
   lda $00
-  sta $17FC,y
+  sta MinorSpriteYLow,y
   lda $02
-  sta $1808,y
+  sta MinorSpriteXLow,y
   lda #$17
   sta $1850,y
   rtl
@@ -765,27 +764,27 @@ loc_0285EF:
   lda #$04
   sta MinorSpriteID,y
   lda #$00
-  sta $1820,y
+  sta MinorSpriteYSpeed,y
   lda $148D
   and #$0F
   sec
   sbc #$03
   clc
   adc SpriteXLow,x
-  sta $1808,y
+  sta MinorSpriteXLow,y
   lda SpriteXHigh,x
   adc #$00
-  sta $18EA,y
+  sta MinorSpriteXHigh,y
   lda $148E
   and #$07
   clc
   adc #$07
   clc
   adc SpriteYLow,x
-  sta $17FC,y
+  sta MinorSpriteYLow,y
   lda SpriteYHigh,x
   adc #$00
-  sta $1814,y
+  sta MinorSpriteYHigh,y
   lda #$17
   sta $1850,y
   rtl
@@ -841,22 +840,22 @@ loc_02867F:
   sta MinorSpriteID,x
   lda BlockX
   clc
-  adc SpawnBrickPieces_To1808,y
-  sta $1808,x
+  adc SpawnBrickPieces_MinorSpriteXLowOffset,y
+  sta MinorSpriteXLow,x
   lda $9B
   adc #$00
-  sta $18EA,x
+  sta MinorSpriteXHigh,x
   lda BlockY
   clc
-  adc SpawnBrickPieces_To17FC,y
-  sta $17FC,x
+  adc SpawnBrickPieces_MinorSpriteYLowOffset,y
+  sta MinorSpriteYLow,x
   lda $99
   adc #$00
-  sta $1814,x
-  lda SpawnBrickPieces_To1820,y
-  sta $1820,x
-  lda SpawnBrickPieces_To182C,y
-  sta $182C,x
+  sta MinorSpriteYHigh,x
+  lda SpawnBrickPieces_MinorSpriteYSpeed,y
+  sta MinorSpriteYSpeed,x
+  lda SpawnBrickPieces_MinorSpriteXSpeed,y
+  sta MinorSpriteXSpeed,x
   lda $00
   sta $1850,x
   dey
@@ -933,28 +932,28 @@ loc_02872F:
   rts
 
 
-; Use: $16B1.
-BreakOrBounceBlock_To16B1:
+; Use: BounceBlockYSpeed.
+BreakOrBounceBlock_BounceBlockYSpeed:
   .byte $C0,$00,$00,$40
 
-; Use: $16B5.
-BreakOrBounceBlock_To16B5:
+; Use: BounceBlockXSpeed.
+BreakOrBounceBlock_BounceBlockXSpeed:
   .byte $00,$40,$C0,$00
 
-; Use: $17FC.
-SpawnBrickPieces_To17FC:
+; Use: added to something else to give MinorSpriteYLow.
+SpawnBrickPieces_MinorSpriteYLowOffset:
   .byte $00,$00,$08,$08
 
-; Use: $1808.
-SpawnBrickPieces_To1808:
+; Use: added to something else to give MinorSpriteXLow.
+SpawnBrickPieces_MinorSpriteXLowOffset:
   .byte $00,$08,$00,$08
 
-; Use: $1820.
-SpawnBrickPieces_To1820:
+; Use: MinorSpriteYSpeed.
+SpawnBrickPieces_MinorSpriteYSpeed:
   .byte $FB,$FB,$FD,$FD
 
-; Use: $182C.
-SpawnBrickPieces_To182C:
+; Use: MinorSpriteXSpeed.
+SpawnBrickPieces_MinorSpriteXSpeed:
   .byte $FF,$01,$FF,$01
 
 ; Shatter a turn block for 50 points, or start the bounce animation.
@@ -966,10 +965,10 @@ BreakOrBounceBlock:
   asl a
   adc CurrentPlayer
   tax
-  lda $0F34,x
+  lda PlayerScore,x
   clc
   adc #$05
-  sta $0F34,x
+  sta PlayerScore,x
   bcc loc_028773
   inc $0F35,x
   bne loc_028773
@@ -986,8 +985,7 @@ loc_028773:
   rtl
 
 
-; Use: $1901.
-BreakOrBounceBlock_To1901:
+BounceBlockAttributes:
   .byte $00,$03,$00,$00,$01,$07,$00,$04,$0A
 loc_028792:
   ldy #$03
@@ -1071,7 +1069,7 @@ loc_028818:
   stx SoundPort0
 loc_028823:
   tax
-  lda BreakOrBounceBlock_To1901,x
+  lda BounceBlockAttributes,x
   sta $1901,y
 loc_02882A:
   lda $04
@@ -1092,10 +1090,10 @@ loc_02882A:
   ror a
   sta $08
   ldx $06
-  lda f:BreakOrBounceBlock_To16B1,x
-  sta $16B1,y
-  lda f:BreakOrBounceBlock_To16B5,x
-  sta $16B5,y
+  lda f:BreakOrBounceBlock_BounceBlockYSpeed,x
+  sta BounceBlockYSpeed,y
+  lda f:BreakOrBounceBlock_BounceBlockXSpeed,x
+  sta BounceBlockXSpeed,y
   txa
   ora $08
   sta $16C9,y
@@ -1134,8 +1132,8 @@ loc_0288A2:
   rtl
 
 
-; Use: $151C.
-SpawnBlockContents_To151C:
+; Sprite in the egg: Yoshi, or a 1-Up if one is already on screen.
+YoshiEggContents:
   .byte $35,$78
 
 ; Sprite that comes out of each block. The second half is read when $18E2 is set.
@@ -1312,7 +1310,7 @@ loc_0289F5:
   ldy $18E2
   bne loc_0289F1
 loc_0289FD:
-  lda SpawnBlockContents_To151C,y
+  lda YoshiEggContents,y
   sta $151C,x
 loc_028A03:
   bra loc_028A0F
@@ -1373,11 +1371,11 @@ loc_028A52:
   lda #$01
   sta SmokeSpriteID,x
   lda BlockY
-  sta $17C4,x
+  sta SmokeSpriteY,x
   lda BlockX
-  sta $17C8,x
+  sta SmokeSpriteX,x
   lda #$1B
-  sta $17CC,x
+  sta SmokeSpriteTimer,x
   plx
   rtl
 
@@ -1589,45 +1587,45 @@ loc_028BCD:
   lda SpriteYLow,x
   clc
   adc #$1C
-  sta $17FC,y
+  sta MinorSpriteYLow,y
   lda SpriteYHigh,x
   adc #$00
-  sta $1814,y
+  sta MinorSpriteYHigh,y
   lda PlayerX
   sta $02
   lda $95
   sta $03
   phx
   ldx $00
-  lda SpawnMusicNote_To182C,x
-  sta $182C,y
+  lda SpawnMusicNote_MinorSpriteXSpeed,x
+  sta MinorSpriteXSpeed,y
   lda $02
   clc
-  adc SpawnMusicNote_To1808,x
-  sta $1808,y
+  adc SpawnMusicNote_MinorSpriteXLowOffset,x
+  sta MinorSpriteXLow,y
   lda $03
-  adc SpawnMusicNote_To18EA,x
-  sta $18EA,y
+  adc SpawnMusicNote_MinorSpriteXHighOffset,x
+  sta MinorSpriteXHigh,y
   plx
   rts
 
 
-; Use: $182C.
-SpawnMusicNote_To182C:
+; Use: MinorSpriteXSpeed.
+SpawnMusicNote_MinorSpriteXSpeed:
   .byte $40,$C0
 
-; Use: $1808.
-SpawnMusicNote_To1808:
+; Use: added to something else to give MinorSpriteXLow.
+SpawnMusicNote_MinorSpriteXLowOffset:
   .byte $0C,$FC
 
-; Use: $18EA.
-SpawnMusicNote_To18EA:
+; Use: added to something else to give MinorSpriteXHigh.
+SpawnMusicNote_MinorSpriteXHighOffset:
   .byte $00,$FF
 
 MinorSprite_0B:
   lda $1850,x
   bne loc_028C63
-  lda $182C,x
+  lda MinorSpriteXSpeed,x
   beq loc_028C68
   bpl loc_028C22
   clc
@@ -1637,7 +1635,7 @@ loc_028C22:
   sec
   sbc #$08
 loc_028C25:
-  sta $182C,x
+  sta MinorSpriteXSpeed,x
   jsr MinorSpriteMoveX
   txa
   eor FrameCounter
@@ -1654,15 +1652,15 @@ loc_028C34:
 loc_028C3D:
   lda #$0B
   sta MinorSpriteID,y
-  sta $1820,y
-  lda $1808,x
-  sta $1808,y
-  lda $18EA,x
-  sta $18EA,y
-  lda $17FC,x
-  sta $17FC,y
-  lda $1814,x
-  sta $1814,y
+  sta MinorSpriteYSpeed,y
+  lda MinorSpriteXLow,x
+  sta MinorSpriteXLow,y
+  lda MinorSpriteXHigh,x
+  sta MinorSpriteXHigh,y
+  lda MinorSpriteYLow,x
+  sta MinorSpriteYLow,y
+  lda MinorSpriteYHigh,x
+  sta MinorSpriteYHigh,y
   lda #$10
   sta $1850,y
 loc_028C62:
@@ -1681,18 +1679,18 @@ MinorSprite_0B_Tile:
   .byte $66,$66,$64,$62
 loc_028C70:
   ldy MinorSpriteOAMOffset,x
-  lda $1808,x
+  lda MinorSpriteXLow,x
   sec
   sbc Layer1X
   sta $00
-  lda $18EA,x
+  lda MinorSpriteXHigh,x
   sbc $1B
   bne loc_028C68
-  lda $17FC,x
+  lda MinorSpriteYLow,x
   sec
   sbc Layer1Y
   sta $01
-  lda $1814,x
+  lda MinorSpriteYHigh,x
   sbc $1D
   bne loc_028C68
   lda $00
@@ -1726,18 +1724,18 @@ MinorSprite_0A_Tile:
 MinorSprite_0A:
   lda FreezeSprites
   bne loc_028D01
-  lda $1808,x
+  lda MinorSpriteXLow,x
   clc
   adc #$04
   sta $04
-  lda $18EA,x
+  lda MinorSpriteXHigh,x
   adc #$00
   sta $0A
-  lda $17FC,x
+  lda MinorSpriteYLow,x
   clc
   adc #$04
   sta $05
-  lda $1814,x
+  lda MinorSpriteYHigh,x
   adc #$00
   sta $0B
   lda #$08
@@ -1752,16 +1750,16 @@ loc_028CFC:
   beq loc_028D64
 loc_028D01:
   ldy MinorSpriteOAMOffset,x
-  lda $1808,x
+  lda MinorSpriteXLow,x
   sec
   sbc Layer1X
   sta $00
-  lda $18EA,x
+  lda MinorSpriteXHigh,x
   sbc $1B
   bne loc_028D43
   lda $00
   sta $0200,y
-  lda $17FC,x
+  lda MinorSpriteYLow,x
   sec
   sbc Layer1Y
   cmp #$F0
@@ -1769,7 +1767,7 @@ loc_028D01:
   sta $0201,y
   lda MinorSprite_0A_Tile,x
   sta $0202,y
-  lda $182C,x
+  lda MinorSpriteXSpeed,x
   lsr a
   and #$40
   eor #$40
@@ -1791,9 +1789,9 @@ MinorSprite_07_Tile:
   .byte $68,$68,$6A,$6A,$6A,$62,$62,$62,$64,$64,$64,$64,$66
 
 MinorSprite_07:
-  lda $1808,x
+  lda MinorSpriteXLow,x
   cmp Layer1X
-  lda $18EA,x
+  lda MinorSpriteXHigh,x
   sbc $1B
   bne loc_028D64
   lda $1850,x
@@ -1810,7 +1808,7 @@ loc_028D68:
   and #$01
   ora FreezeSprites
   bne loc_028D77
-  inc $17FC,x
+  inc MinorSpriteYLow,x
 loc_028D77:
   lda $1850,x
   sec
@@ -1828,7 +1826,7 @@ loc_028D8B:
   sta $00
 loc_028D8D:
   ldy MinorSpriteOAMOffset,x
-  lda $1808,x
+  lda MinorSpriteXLow,x
   clc
   adc $00
   sec
@@ -1836,7 +1834,7 @@ loc_028D8D:
   cmp #$F0
   bcs loc_028D64
   sta $0200,y
-  lda $17FC,x
+  lda MinorSpriteYLow,x
   sec
   sbc Layer1Y
   cmp #$E8
@@ -1883,31 +1881,31 @@ loc_028DEA:
   and #$00
   bne loc_028E01
   lda $1850,x
-  inc $182C,x
+  inc MinorSpriteXSpeed,x
   and #$10
   bne loc_028E01
-  dec $182C,x
-  dec $182C,x
+  dec MinorSpriteXSpeed,x
+  dec MinorSpriteXSpeed,x
 loc_028E01:
-  lda $182C,x
+  lda MinorSpriteXSpeed,x
   pha
   ldy MinorSpriteID,x
   cpy #$09
   bne loc_028E12
   eor #$FF
   inc a
-  sta $182C,x
+  sta MinorSpriteXSpeed,x
 loc_028E12:
   jsr MinorSpriteMoveX
   pla
-  sta $182C,x
+  sta MinorSpriteXSpeed,x
   lda $1850,x
   and #$03
   bne loc_028E23
-  dec $17FC,x
+  dec MinorSpriteYLow,x
 loc_028E23:
   ldy MinorSpriteOAMOffset,x
-  lda $1808,x
+  lda MinorSpriteXLow,x
   sec
   sbc Layer1X
   cmp #$08
@@ -1915,7 +1913,7 @@ loc_028E23:
   cmp #$FC
   bcs loc_028E7A
   sta $0200,y
-  lda $17FC,x
+  lda MinorSpriteYLow,x
   sec
   sbc Layer1Y
   cmp #$F0
@@ -1966,16 +1964,16 @@ MinorSprite_03:
   beq loc_028EDB
   jsr MinorSpriteMoveX
   jsr MinorSpriteMoveY
-  inc $1820,x
-  inc $1820,x
+  inc MinorSpriteYSpeed,x
+  inc MinorSpriteYSpeed,x
   ldy MinorSpriteOAMOffset,x
-  lda $17FC,x
+  lda MinorSpriteYLow,x
   sec
   sbc Layer1Y
   cmp #$F0
   bcs loc_028EDB
   sta $0201,y
-  lda $1808,x
+  lda MinorSpriteXLow,x
   sec
   sbc Layer1X
   cmp #$F8
@@ -2012,13 +2010,13 @@ loc_028EDE:
   dec $1850,x
 loc_028EE5:
   ldy MinorSpriteOAMOffset,x
-  lda $1808,x
+  lda MinorSpriteXLow,x
   sec
   sbc Layer1X
   cmp #$F0
   bcs loc_028EDB
   sta $0200,y
-  lda $17FC,x
+  lda MinorSpriteYLow,x
   sec
   sbc Layer1Y
   cmp #$F0
@@ -2058,9 +2056,9 @@ MinorSprite_04_Tile:
   .byte $D7,$C7,$D6,$C6
 
 MinorSprite_04:
-  lda $1808,x
+  lda MinorSpriteXLow,x
   cmp Layer1X
-  lda $18EA,x
+  lda MinorSpriteXHigh,x
   sbc $1B
   bne loc_028F8D
   lda $1850,x
@@ -2069,14 +2067,14 @@ MinorSprite_04:
   bne loc_028F52
   dec $1850,x
   jsr MinorSpriteMoveY
-  inc $1820,x
+  inc MinorSpriteYSpeed,x
 loc_028F52:
   ldy MinorSpriteOAMOffset,x
-  lda $1808,x
+  lda MinorSpriteXLow,x
   sec
   sbc Layer1X
   sta $0200,y
-  lda $17FC,x
+  lda MinorSpriteYLow,x
   cmp #$F0
   bcs loc_028F8D
   sec
@@ -2113,49 +2111,49 @@ MinorSprite_01:
   and #$03
   beq loc_028FB1
   ldy #$00
-  lda $182C,x
+  lda MinorSpriteXSpeed,x
   bpl loc_028FA3
   dey
 loc_028FA3:
   clc
-  adc $1808,x
-  sta $1808,x
+  adc MinorSpriteXLow,x
+  sta MinorSpriteXLow,x
   tya
-  adc $18EA,x
-  sta $18EA,x
+  adc MinorSpriteXHigh,x
+  sta MinorSpriteXHigh,x
 loc_028FB1:
   ldy #$00
-  lda $1820,x
+  lda MinorSpriteYSpeed,x
   bpl loc_028FB9
   dey
 loc_028FB9:
   clc
-  adc $17FC,x
-  sta $17FC,x
+  adc MinorSpriteYLow,x
+  sta MinorSpriteYLow,x
   tya
-  adc $1814,x
-  sta $1814,x
+  adc MinorSpriteYHigh,x
+  sta MinorSpriteYHigh,x
   lda FrameCounter
   and #$03
   bne loc_028FD0
-  inc $1820,x
+  inc MinorSpriteYSpeed,x
 loc_028FD0:
-  lda $17FC,x
+  lda MinorSpriteYLow,x
   sec
   sbc Layer1Y
   sta $00
-  lda $1814,x
+  lda MinorSpriteYHigh,x
   sbc $1D
   beq loc_028FE3
   bpl loc_028F8D
   bmi loc_029034
 loc_028FE3:
   ldy MinorSpriteOAMOffset,x
-  lda $1808,x
+  lda MinorSpriteXLow,x
   sec
   sbc Layer1X
   sta $01
-  lda $18EA,x
+  lda MinorSpriteXHigh,x
   sbc $1B
   bne loc_028F8D
   lda $01
@@ -2234,8 +2232,8 @@ JumpTable_02906A:
   .word .loword(loc_0290E6)
   .word .loword(loc_02907E)
 
-; Use: $16B1.
-RunBounceBlock_To16B1:
+; Use: added to BounceBlockYSpeed each time.
+RunBounceBlock_BounceBlockYSpeedStep:
   .byte $13,$00,$00,$ED
 loc_02907E:
   lda FreezeSprites
@@ -2263,10 +2261,10 @@ loc_02908D:
 loc_0290B0:
   jsr BounceBlockMoveY
   ldy $16C9,x
-  lda $16B1,x
+  lda BounceBlockYSpeed,x
   clc
-  adc RunBounceBlock_To16B1,y
-  sta $16B1,x
+  adc RunBounceBlock_BounceBlockYSpeedStep,y
+  sta BounceBlockYSpeed,x
   jsr BounceBlockDraw
 loc_0290C3:
   lda $18CE,x
@@ -2282,12 +2280,12 @@ loc_0290D5:
   rts
 
 
-; Use: $16B1.
-RunBounceBlock_To16B12:
+; Use: added to BounceBlockYSpeed each time.
+RunBounceBlock_BounceBlockYSpeedStep2:
   .byte $10,$00,$00,$F0
 
-; Use: $16B5.
-RunBounceBlock_To16B5:
+; Use: added to BounceBlockXSpeed each time.
+RunBounceBlock_BounceBlockXSpeedStep:
   .byte $00,$F0,$10,$00
 
 ; Use: PlayerYSpeed.
@@ -2324,14 +2322,14 @@ loc_029113:
   lda $16C9,x
   and #$03
   tay
-  lda $16B1,x
+  lda BounceBlockYSpeed,x
   clc
-  adc RunBounceBlock_To16B12,y
-  sta $16B1,x
-  lda $16B5,x
+  adc RunBounceBlock_BounceBlockYSpeedStep2,y
+  sta BounceBlockYSpeed,x
+  lda BounceBlockXSpeed,x
   clc
-  adc RunBounceBlock_To16B5,y
-  sta $16B5,x
+  adc RunBounceBlock_BounceBlockXSpeedStep,y
+  sta BounceBlockXSpeed,x
   lda $16C9,x
   and #$03
   cmp #$03
@@ -2884,12 +2882,11 @@ loc_029544:
   rts
 
 
-; Use: scratch byte $00.
-CapeHitsBlocks_Scratch:
+; Offset of the block tested by the cape spin.
+CapeHitYOffsets:
   .byte $08,$08
 
-; Use: scratch byte $01.
-CapeHitsBlocks_Scratch2:
+CapeHitXOffsets:
   .byte $02,$0E
 
 CapeHitsBlocks:
@@ -2902,7 +2899,7 @@ CapeHitsBlocks:
   beq loc_0295B7
   lda $13EB
   clc
-  adc CapeHitsBlocks_Scratch,y
+  adc CapeHitYOffsets,y
   and #$F0
   sta $00
   sta BlockY
@@ -2914,7 +2911,7 @@ CapeHitsBlocks:
   sta $99
   lda $13E9
   clc
-  adc CapeHitsBlocks_Scratch2,y
+  adc CapeHitXOffsets,y
   sta $01
   sta BlockX
   lda $13EA
@@ -2953,7 +2950,7 @@ loc_0295B6:
 loc_0295B7:
   lda $13EB
   clc
-  adc CapeHitsBlocks_Scratch,y
+  adc CapeHitYOffsets,y
   and #$F0
   sta $00
   sta BlockY
@@ -2965,7 +2962,7 @@ loc_0295B7:
   sta $99
   lda $13E9
   clc
-  adc CapeHitsBlocks_Scratch2,y
+  adc CapeHitXOffsets,y
   sta $01
   sta BlockX
   lda $13EA
@@ -3040,24 +3037,20 @@ loc_02965C:
 GetQuakeHitbox_Offset:
   .byte $FC
 
-; Use: scratch byte $08.
-GetQuakeHitbox_Scratch:
+; High byte of the X offset; for hit blocks and Yoshi's stomp.
+QuakeHitboxXHigh:
   .byte $E0,$FF
 
-; Use: scratch byte $02.
-GetQuakeHitbox_Scratch2:
+QuakeHitboxWidths:
   .byte $FF,$18
 
-; Use: scratch byte $01.
-GetQuakeHitbox_Scratch3:
+QuakeHitboxYOffsets:
   .byte $50,$FC
 
-; Use: scratch byte $09.
-GetQuakeHitbox_Scratch4:
+QuakeHitboxYHigh:
   .byte $F8,$FF
 
-; Use: scratch byte $03.
-GetQuakeHitbox_Scratch5:
+QuakeHitboxHeights:
   .byte $FF,$18,$10
 
 GetQuakeHitbox:
@@ -3069,18 +3062,18 @@ GetQuakeHitbox:
   adc loc_02965C+3,x
   sta $00
   lda $16D5,y
-  adc GetQuakeHitbox_Scratch,x
+  adc QuakeHitboxXHigh,x
   sta $08
-  lda GetQuakeHitbox_Scratch2,x
+  lda QuakeHitboxWidths,x
   sta $02
   lda $16D9,y
   clc
-  adc GetQuakeHitbox_Scratch3,x
+  adc QuakeHitboxYOffsets,x
   sta $01
   lda $16DD,y
-  adc GetQuakeHitbox_Scratch4,x
+  adc QuakeHitboxYHigh,x
   sta $09
-  lda GetQuakeHitbox_Scratch5,x
+  lda QuakeHitboxHeights,x
   sta $03
   plx
   rts
@@ -3136,14 +3129,14 @@ loc_0296E8:
   rts
 
 loc_0296EC:
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   beq loc_0296E8
   lda SmokeSpriteID,x
   bmi loc_0296FA
   lda FreezeSprites
   bne loc_0296FD
 loc_0296FA:
-  dec $17CC,x
+  dec SmokeSpriteTimer,x
 loc_0296FD:
   lda $A5
   cmp #$A9
@@ -3152,19 +3145,19 @@ loc_0296FD:
   and #$40
   beq loc_029753
   ldy Data_0296C5,x
-  lda $17C8,x
+  lda SmokeSpriteX,x
   sec
   sbc Layer1X
   cmp #$F4
   bcs loc_0296E8
   sta $0300,y
-  lda $17C4,x
+  lda SmokeSpriteY,x
   sec
   sbc Layer1Y
   cmp #$E0
   bcs loc_0296E8
   sta $0301,y
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   cmp #$08
   lda #$00
 loc_02972E:
@@ -3177,7 +3170,7 @@ loc_02972E:
 loc_029736:
   ora $64
   sta $0303,y
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   phy
   lsr a
   lsr a
@@ -3195,19 +3188,19 @@ loc_029736:
 
 loc_029753:
   ldy Data_0296C1,x
-  lda $17C8,x
+  lda SmokeSpriteX,x
   sec
   sbc Layer1X
   cmp #$F4
   bcs loc_02979C
   sta $0200,y
-  lda $17C4,x
+  lda SmokeSpriteY,x
   sec
   sbc Layer1Y
   cmp #$E0
   bcs loc_02979C
   sta $0201,y
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   cmp #$08
   lda #$00
 loc_029777:
@@ -3220,7 +3213,7 @@ loc_029777:
 loc_02977F:
   ora $64
   sta $0203,y
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   phy
   lsr a
   lsr a
@@ -3241,11 +3234,11 @@ loc_02979C:
   rts
 
 loc_0297A0:
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   beq loc_02979C
   ldy FreezeSprites
   bne loc_0297AC
-  dec $17CC,x
+  dec SmokeSpriteTimer,x
 loc_0297AC:
   bit $0D9B
   bvc loc_0297BB
@@ -3255,7 +3248,7 @@ loc_0297AC:
   jmp loc_029841
 loc_0297BB:
   ldy #$F0
-  lda $17C8,x
+  lda SmokeSpriteX,x
   sec
   sbc Layer1X
   cmp #$F0
@@ -3266,7 +3259,7 @@ loc_0297BB:
   adc #$08
   sta $0204,y
   sta $020C,y
-  lda $17C4,x
+  lda SmokeSpriteY,x
   sec
   sbc Layer1Y
   sta $0201,y
@@ -3275,7 +3268,7 @@ loc_0297BB:
   adc #$08
   sta $0209,y
   sta $020D,y
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   asl a
   asl a
   asl a
@@ -3288,7 +3281,7 @@ loc_0297BB:
   eor #$C0
   sta $020B,y
   sta $020F,y
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   and #$02
   bne loc_02981E
   lda #$7C
@@ -3319,7 +3312,7 @@ loc_02982E:
 
 loc_029841:
   ldy #$90
-  lda $17C8,x
+  lda SmokeSpriteX,x
   sec
   sbc Layer1X
   cmp #$F0
@@ -3330,7 +3323,7 @@ loc_029841:
   adc #$08
   sta $0304,y
   sta $030C,y
-  lda $17C4,x
+  lda SmokeSpriteY,x
   sec
   sbc Layer1Y
   sta $0301,y
@@ -3339,7 +3332,7 @@ loc_029841:
   adc #$08
   sta $0309,y
   sta $030D,y
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   asl a
   asl a
   asl a
@@ -3352,7 +3345,7 @@ loc_029841:
   eor #$C0
   sta $030B,y
   sta $030F,y
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   and #$02
   bne loc_0298A4
   lda #$7C
@@ -3386,19 +3379,19 @@ loc_0298C7:
   rts
 
 
-; Use: $1808.
-RunSmokeSprite_To1808:
+; Use: added to something else to give MinorSpriteXLow.
+RunSmokeSprite_MinorSpriteXLowOffset:
   .byte $04,$08,$04,$00
 
-; Use: $17FC.
-RunSmokeSprite_To17FC:
+; Use: added to something else to give MinorSpriteYLow.
+RunSmokeSprite_MinorSpriteYLowOffset:
   .byte $FC,$04,$0C,$04
 loc_0298D3:
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   beq loc_0298C7
   ldy FreezeSprites
   bne loc_02992A
-  dec $17CC,x
+  dec SmokeSpriteTimer,x
   and #$03
   bne loc_02992A
   ldy #$0B
@@ -3416,24 +3409,24 @@ loc_0298F7:
 loc_0298FA:
   lda #$02
   sta MinorSpriteID,y
-  lda $17C4,x
+  lda SmokeSpriteY,x
   sta $01
-  lda $17C8,x
+  lda SmokeSpriteX,x
   sta $00
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   lsr a
   lsr a
   and #$03
   phx
   tax
-  lda RunSmokeSprite_To1808,x
+  lda RunSmokeSprite_MinorSpriteXLowOffset,x
   clc
   adc $00
-  sta $1808,y
-  lda RunSmokeSprite_To17FC,x
+  sta MinorSpriteXLow,y
+  lda RunSmokeSprite_MinorSpriteYLowOffset,x
   clc
   adc $01
-  sta $17FC,y
+  sta MinorSpriteYLow,y
   plx
   lda #$17
   sta $1850,y
@@ -3445,7 +3438,7 @@ loc_02992A:
 RunSmokeSprite_Tile2:
   .byte $66,$66,$64,$62,$62
 loc_029930:
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   bne loc_02994A
   bit $0D9B
   bvc loc_029947
@@ -3459,10 +3452,10 @@ loc_029947:
 loc_02994A:
   ldy FreezeSprites
   bne loc_029958
-  dec $17CC,x
+  dec SmokeSpriteTimer,x
   and #$07
   bne loc_029958
-  dec $17C4,x
+  dec SmokeSpriteY,x
 loc_029958:
   lda $A5
   cmp #$A9
@@ -3481,17 +3474,17 @@ loc_029970:
 loc_029975:
   ldy Data_0296C1,x
 loc_029978:
-  lda $17C8,x
+  lda SmokeSpriteX,x
   sec
   sbc Layer1X
   sta $0200,y
-  lda $17C4,x
+  lda SmokeSpriteY,x
   sec
   sbc Layer1Y
   sta $0201,y
   lda $64
   sta $0203,y
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   lsr a
   lsr a
   tax
@@ -3508,17 +3501,17 @@ loc_029978:
 
 loc_0299A9:
   ldy Data_0296C5,x
-  lda $17C8,x
+  lda SmokeSpriteX,x
   sec
   sbc Layer1X
   sta $0300,y
-  lda $17C4,x
+  lda SmokeSpriteY,x
   sec
   sbc Layer1Y
   sta $0301,y
   lda $64
   sta $0303,y
-  lda $17CC,x
+  lda SmokeSpriteTimer,x
   lsr a
   lsr a
   tax
@@ -3552,8 +3545,8 @@ loc_0299EE:
   rts
 
 
-; Use: scratch byte $0F.
-RunSpinningCoin_Scratch:
+; Offset in the sprite buffer of each coin.
+SpinningCoinSpriteOffsets:
   .byte $30,$38,$40,$48,$EC,$EA,$E8,$EC
 
 RunSpinningCoin:
@@ -3593,7 +3586,7 @@ loc_029A13:
   sec
   sbc $02
   sta $01
-  ldy RunSpinningCoin_Scratch,x
+  ldy SpinningCoinSpriteOffsets,x
   sty $0F
   ldy $0F
   lda $00
@@ -3691,15 +3684,15 @@ loc_029AF0:
   bcc loc_029B01
   sbc $26
 loc_029B01:
-  sta $17C8,y
+  sta SmokeSpriteX,y
   lda $17D4,x
   plp
   bcc loc_029B0C
   sbc $28
 loc_029B0C:
-  sta $17C4,y
+  sta SmokeSpriteY,y
   lda #$10
-  sta $17CC,y
+  sta SmokeSpriteTimer,y
   rts
 
 
@@ -3720,9 +3713,9 @@ RunExtSprite:
   beq ExtSprite_00
   ldy FreezeSprites
   bne loc_029B32
-  ldy $176F,x
+  ldy ExtendedSpriteTimer,x
   beq loc_029B32
-  dec $176F,x
+  dec ExtendedSpriteTimer,x
 loc_029B32:
   jsl f:JumpThroughTable16
 
@@ -3748,19 +3741,19 @@ ExtSpriteTable:
   .word .loword(ExtSprite_12)
 
 ExtSprite_0C:
-  ldy ExtSprite_0C_Scratch,x
-  lda $171F,x
+  ldy ExtendedSpriteOffsets,x
+  lda ExtendedSpriteXLow,x
   sec
   sbc Layer1X
   sta $00
-  lda $1733,x
+  lda ExtendedSpriteXHigh,x
   sbc $1B
   bne loc_029BE5
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   sec
   sbc Layer1Y
   sta $01
-  lda $1729,x
+  lda ExtendedSpriteYHigh,x
   sbc $1D
   beq loc_029B81
   bmi loc_029BB0
@@ -3801,12 +3794,12 @@ loc_029BB0:
   lda FrameCounter
   and #$03
   bne loc_029BCD
-  lda $173D,x
+  lda ExtendedSpriteYSpeed,x
   cmp #$18
   bpl loc_029BCD
-  inc $173D,x
+  inc ExtendedSpriteYSpeed,x
 loc_029BCD:
-  lda $173D,x
+  lda ExtendedSpriteYSpeed,x
   bmi loc_029BE4
   txa
   asl a
@@ -3819,7 +3812,7 @@ loc_029BCD:
   ldy #$F8
 loc_029BE0:
   tya
-  sta $1747,x
+  sta ExtendedSpriteXSpeed,x
 loc_029BE4:
   rts
 
@@ -3828,16 +3821,16 @@ loc_029BE5:
   rts
 
 
-; Use: $171F.
-SpawnStompSmoke_To171F:
+; Use: added to something else to give ExtendedSpriteXLow.
+SpawnStompSmoke_ExtendedSpriteXLowOffset:
   .byte $08,$F8
 
-; Use: $1733.
-SpawnStompSmoke_To1733:
+; Use: added to something else to give ExtendedSpriteXHigh.
+SpawnStompSmoke_ExtendedSpriteXHighOffset:
   .byte $00,$FF
 
-; Use: $1747.
-SpawnStompSmoke_To1747:
+; Use: ExtendedSpriteXSpeed.
+SpawnStompSmoke_ExtendedSpriteXSpeed:
   .byte $18,$E8
 
 StompShakeAndSmoke:
@@ -3864,22 +3857,22 @@ loc_029C0B:
   lda PlayerY
   clc
   adc #$28
-  sta $1715,y
+  sta ExtendedSpriteYLow,y
   lda $97
   adc #$00
-  sta $1729,y
+  sta ExtendedSpriteYHigh,y
   ldx $00
   lda PlayerX
   clc
-  adc SpawnStompSmoke_To171F,x
-  sta $171F,y
+  adc SpawnStompSmoke_ExtendedSpriteXLowOffset,x
+  sta ExtendedSpriteXLow,y
   lda $95
-  adc SpawnStompSmoke_To1733,x
-  sta $1733,y
-  lda SpawnStompSmoke_To1747,x
-  sta $1747,y
+  adc SpawnStompSmoke_ExtendedSpriteXHighOffset,x
+  sta ExtendedSpriteXHigh,y
+  lda SpawnStompSmoke_ExtendedSpriteXSpeed,x
+  sta ExtendedSpriteXSpeed,y
   lda #$15
-  sta $176F,y
+  sta ExtendedSpriteTimer,y
   rts
 
 
@@ -3889,8 +3882,8 @@ ExtSprite_0F_Tile:
 
 ExtSprite_0F:
   jsr DrawFireball
-  ldy ExtSprite_0C_Scratch,x
-  lda $176F,x
+  ldy ExtendedSpriteOffsets,x
+  lda ExtendedSpriteTimer,x
   lsr a
   phx
   tax
@@ -3913,13 +3906,13 @@ ExtSprite_0F:
   plx
   lda FreezeSprites
   bne loc_029C8A
-  lda $176F,x
+  lda ExtendedSpriteTimer,x
   beq loc_029C8B
   cmp #$06
   bne loc_029C87
-  lda $1747,x
+  lda ExtendedSpriteXSpeed,x
   asl a
-  ror $1747,x
+  ror ExtendedSpriteXSpeed,x
 loc_029C87:
   jsr BulletMoveX
 loc_029C8A:
@@ -3931,17 +3924,17 @@ loc_029C8B:
 
 
 ExtSprite_10:
-  lda $176F,x
+  lda ExtendedSpriteTimer,x
   beq loc_029C8B
   jsr DrawFireball
-  ldy ExtSprite_0C_Scratch,x
+  ldy ExtendedSpriteOffsets,x
   lda #$34
   sta $0203,y
   lda #$EF
   sta $0202,y
   lda FreezeSprites
   bne loc_029CBB
-  lda $176F,x
+  lda ExtendedSpriteTimer,x
   lsr a
   lsr a
   tay
@@ -3961,12 +3954,12 @@ ExtSprite_0A:
   lda FreezeSprites
   bne loc_029D04
   jsr BulletMoveY
-  lda $173D,x
+  lda ExtendedSpriteYSpeed,x
   cmp #$30
   bpl loc_029CD5
   clc
   adc #$02
-  sta $173D,x
+  sta ExtendedSpriteYSpeed,x
 loc_029CD5:
   lda ExtendedSpriteID,x
   cmp #$0E
@@ -3978,7 +3971,7 @@ loc_029CD5:
   ldy #$F8
 loc_029CE6:
   tya
-  sta $1747,x
+  sta ExtendedSpriteXSpeed,x
   jsr BulletMoveX
   bra loc_029D04
 loc_029CEF:
@@ -3987,25 +3980,25 @@ loc_029CEF:
   jsr ExtSpriteBlockCollision
   bcc loc_029D01
   lda #$D0
-  sta $173D,x
+  sta ExtendedSpriteYSpeed,x
   inc $1765,x
 loc_029D01:
   jsr ExtSpritePlayerContact
 loc_029D04:
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   sec
   sbc Layer1Y
   cmp #$F0
   bcs loc_029D66
   sta $01
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   cmp Layer1X
-  lda $1733,x
+  lda ExtendedSpriteXHigh,x
   sbc $1B
   bne loc_029D69
-  ldy ExtSprite_0C_Scratch,x
+  ldy ExtendedSpriteOffsets,x
   sty $0F
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   sec
   sbc Layer1X
   sta $00
@@ -4049,16 +4042,15 @@ loc_029D69:
   rts
 
 
-; Use: scratch byte $0F.
-ExtSprite_09_Scratch:
+; By timer.
+ExtSprite09Frames:
   .byte $00,$01,$02,$03,$02,$03,$02,$03,$03,$02,$03,$02,$03,$02,$01,$00
 
-; Use: sprite buffer, X.
-ExtSprite_09_X:
+; Use: added to something else to give sprite buffer, X.
+ExtSprite_09_XOffset:
   .byte $10,$F8,$03,$10,$F8,$03,$10,$F0,$FF,$10,$F0,$FF
 
-; Use: scratch byte $01.
-ExtSprite_09_Scratch2:
+ExtSprite09YOffsets:
   .byte $02,$02,$EE,$02,$02,$EE,$FE,$FE,$E6,$FE,$FE,$E6
 
 ; Use: sprite buffer, tile.
@@ -4079,18 +4071,18 @@ loc_029DA5:
 
 ExtSprite_09:
   jsr ExtSpritePlayerContact
-  ldy $1747,x
+  ldy ExtendedSpriteXSpeed,x
   lda SpriteStatus,y
   cmp #$08
   bne loc_029DA5
-  lda $176F,x
+  lda ExtendedSpriteTimer,x
   beq loc_029DA5
   lsr a
   lsr a
   nop
   nop
   tay
-  lda ExtSprite_09_Scratch,y
+  lda ExtSprite09Frames,y
   sta $0F
   asl a
   adc $0F
@@ -4100,19 +4092,19 @@ ExtSprite_09:
   adc $02
   tay
   sty $03
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   clc
-  adc ExtSprite_09_X,y
+  adc ExtSprite_09_XOffset,y
   sec
   sbc Layer1X
   sta $00
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   clc
-  adc ExtSprite_09_Scratch2,y
+  adc ExtSprite09YOffsets,y
   sec
   sbc Layer1Y
   sta $01
-  ldy ExtSprite_0C_Scratch,x
+  ldy ExtendedSpriteOffsets,x
   cmp #$F0
   bcs loc_029E48
   sta $0201,y
@@ -4158,8 +4150,8 @@ loc_029E44:
   rts
 
 
-; Use: $173D.
-ExtSprite_08_To173D:
+; Use: ExtendedSpriteYSpeed.
+ExtSprite_08_ExtendedSpriteYSpeed:
   .byte $08,$00,$F8
 loc_029E48:
   stz ExtendedSpriteID,x
@@ -4168,7 +4160,7 @@ loc_029E48:
 
 ExtSprite_08:
   ldy #$00
-  lda $176F,x
+  lda ExtendedSpriteTimer,x
   beq loc_029E48
   cmp #$60
   bcs loc_029E5D
@@ -4180,12 +4172,12 @@ loc_029E5D:
   phy
   lda FreezeSprites
   bne loc_029E6B
-  lda ExtSprite_08_To173D,y
-  sta $173D,x
+  lda ExtSprite_08_ExtendedSpriteYSpeed,y
+  sta ExtendedSpriteYSpeed,x
   jsr BulletMoveY
 loc_029E6B:
   jsr DrawFireball
-  ldy ExtSprite_0C_Scratch,x
+  ldy ExtendedSpriteOffsets,x
   pla
   cmp #$01
   lda #$84
@@ -4216,30 +4208,30 @@ ExtSprite_07:
   bne loc_029EAC
   jsr BulletMoveX
   jsr BulletMoveY
-  lda $173D,x
+  lda ExtendedSpriteYSpeed,x
   clc
   adc #$02
-  sta $173D,x
+  sta ExtendedSpriteYSpeed,x
   cmp #$30
   bpl loc_029EF6
 loc_029EAC:
-  ldy ExtSprite_0C_Scratch,x
-  lda $171F,x
+  ldy ExtendedSpriteOffsets,x
+  lda ExtendedSpriteXLow,x
   sec
   sbc Layer1X
   sta $00
-  lda $1733,x
+  lda ExtendedSpriteXHigh,x
   sbc $1B
   bne loc_029EF6
   lda $00
   sta $0200,y
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   sec
   sbc Layer1Y
   cmp #$F0
   bcs loc_029EF6
   sta $0201,y
-  lda $176F,x
+  lda ExtendedSpriteTimer,x
   lsr a
   lsr a
   lsr a
@@ -4277,11 +4269,11 @@ ExtSprite_12:
   lda $1765,x
   and #$30
   beq loc_029F18
-  dec $1715,x
-  ldy $1715,x
+  dec ExtendedSpriteYLow,x
+  ldy ExtendedSpriteYLow,x
   iny
   bne loc_029F18
-  dec $1729,x
+  dec ExtendedSpriteYHigh,x
 loc_029F18:
   txa
   eor FrameCounter
@@ -4302,9 +4294,9 @@ loc_029F18:
 loc_029F37:
   jmp loc_02A223
 loc_029F3A:
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   cmp Layer1Y
-  lda $1729,x
+  lda ExtendedSpriteYHigh,x
   sbc $1D
   bne loc_029F37
   jsr DrawFireball
@@ -4315,7 +4307,7 @@ loc_029F3A:
   tay
   lda ExtSprite_12_X,y
   sta $00
-  ldy ExtSprite_0C_Scratch,x
+  ldy ExtendedSpriteOffsets,x
   lda $0200,y
   clc
   adc $00
@@ -4341,14 +4333,14 @@ loc_029F7E:
   lsr a
   lsr a
   lsr a
-  ldy ExtSprite_0C_Scratch,x
+  ldy ExtendedSpriteOffsets,x
   lda #$04
 loc_029F8B:
   bcc loc_029F8F
   lda #$2B
 loc_029F8F:
   sta $0202,y
-  lda $1747,x
+  lda ExtendedSpriteXSpeed,x
   and #$80
   eor #$80
   lsr a
@@ -4363,12 +4355,12 @@ loc_029F8F:
   rts
 
 
-; Use: $173D.
-ExtSprite_05_To173D:
+; Upward speed after a bounce, by slope.
+FireballBounceSpeeds:
   .byte $00,$B8,$C0,$C8,$D0,$D8,$E0,$E8,$F0
 
-; Use: $1715.
-ExtSprite_05_To1715:
+; Use: added to ExtendedSpriteYLow each time.
+ExtSprite_05_ExtendedSpriteYLowStep:
   .byte $00
 
 Data_029FB3:
@@ -4380,22 +4372,22 @@ ExtSpriteOAMOffset1:
 ExtSprite_05:
   lda FreezeSprites
   bne DrawFireballForRoom
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   cmp Layer1Y
-  lda $1729,x
+  lda ExtendedSpriteYHigh,x
   sbc $1D
   beq loc_029FD2
   jmp loc_02A223
 loc_029FD2:
   inc $1765,x
   jsr FireballHitsSprites
-  lda $173D,x
+  lda ExtendedSpriteYSpeed,x
   cmp #$30
   bpl loc_029FE8
-  lda $173D,x
+  lda ExtendedSpriteYSpeed,x
   clc
   adc #$04
-  sta $173D,x
+  sta ExtendedSpriteYSpeed,x
 loc_029FE8:
   jsr ExtSpriteBlockCollision
   bcc loc_02A020
@@ -4403,7 +4395,7 @@ loc_029FE8:
   lda $175B,x
   cmp #$02
   bcs loc_02A052
-  lda $1747,x
+  lda ExtendedSpriteXSpeed,x
   bpl loc_02A003
   lda $0B
   eor #$FF
@@ -4414,30 +4406,30 @@ loc_02A003:
   clc
   adc #$04
   tay
-  lda ExtSprite_05_To173D,y
-  sta $173D,x
-  lda $1715,x
+  lda FireballBounceSpeeds,y
+  sta ExtendedSpriteYSpeed,x
+  lda ExtendedSpriteYLow,x
   sec
-  sbc ExtSprite_05_To1715,y
-  sta $1715,x
+  sbc ExtSprite_05_ExtendedSpriteYLowStep,y
+  sta ExtendedSpriteYLow,x
   bcs loc_02A01E
-  dec $1729,x
+  dec ExtendedSpriteYHigh,x
 loc_02A01E:
   bra loc_02A023
 loc_02A020:
   stz $175B,x
 loc_02A023:
   ldy #$00
-  lda $1747,x
+  lda ExtendedSpriteXSpeed,x
   bpl loc_02A02B
   dey
 loc_02A02B:
   clc
-  adc $171F,x
-  sta $171F,x
+  adc ExtendedSpriteXLow,x
+  sta ExtendedSpriteXLow,x
   tya
-  adc $1733,x
-  sta $1733,x
+  adc ExtendedSpriteXHigh,x
+  sta ExtendedSpriteXHigh,x
   jsr BulletMoveY
 
 ; Boss rooms use a different set of sprite slots.
@@ -4464,17 +4456,17 @@ FireballHitWall:
   jmp loc_02A4FA
 loc_02A05F:
   ldy ExtSpriteOAMOffset1,x
-  lda $1747,x
+  lda ExtendedSpriteXSpeed,x
   and #$80
   lsr a
   sta $00
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   sec
   sbc Layer1X
   cmp #$F8
   bcs loc_02A0B9
   sta $0300,y
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   sec
   sbc Layer1Y
   cmp #$F0
@@ -4595,8 +4587,8 @@ loc_02A15C:
 FireballHitsSprites_SpriteXSpeed:
   .byte $F0,$10
 
-; Use: scratch byte $0F. Also read by BoneDraw, DrawFireball, ExtSprite_01, ExtSprite_03, ExtSprite_06, ExtSprite_07, ExtSprite_08, ExtSprite_09, ExtSprite_0A, ExtSprite_0F, ExtSprite_10, ExtSprite_11, ExtSprite_12, HammerDraw.
-ExtSprite_0C_Scratch:
+; Offset in the sprite buffer of each extended sprite.
+ExtendedSpriteOffsets:
   .byte $90,$94,$98,$9C,$A0,$A4,$A8,$AC
 
 ; Use: sprite buffer, tile. Also read by DrawFireballInSlot.
@@ -4626,7 +4618,7 @@ HammerDraw:
   lda $0D9B
   bpl DrawFireball
   jsr DrawFireball
-  ldy ExtSprite_0C_Scratch,x
+  ldy ExtendedSpriteOffsets,x
   lda EffectFrame
   lsr a
   lsr a
@@ -4649,26 +4641,26 @@ HammerDraw:
 
 
 DrawFireball:
-  ldy ExtSprite_0C_Scratch,x
+  ldy ExtendedSpriteOffsets,x
 
 DrawFireballInSlot:
-  lda $1747,x
+  lda ExtendedSpriteXSpeed,x
   and #$80
   eor #$80
   lsr a
   sta $00
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   sec
   sbc Layer1X
   sta $01
-  lda $1733,x
+  lda ExtendedSpriteXHigh,x
   sbc $1B
   bne loc_02A223
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   sec
   sbc Layer1Y
   sta $02
-  lda $1729,x
+  lda ExtendedSpriteYHigh,x
   sbc $1D
   bne loc_02A223
   lda $02
@@ -4719,7 +4711,7 @@ ExtSprite_03:
   lda FreezeSprites
   bne loc_02A241
   inc $1765,x
-  lda $176F,x
+  lda ExtendedSpriteTimer,x
   beq loc_02A223
   cmp #$50
   bcs loc_02A241
@@ -4730,7 +4722,7 @@ loc_02A241:
   jsr ExtSpritePlayerContact
 loc_02A244:
   jsr DrawFireball
-  ldy ExtSprite_0C_Scratch,x
+  ldy ExtendedSpriteOffsets,x
   lda $1765,x
   lsr a
   lsr a
@@ -4762,25 +4754,25 @@ loc_02A27D:
   lda ExtendedSpriteID,x
   cmp #$0D
   bne loc_02A2D6
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   sec
   sbc Layer1X
   sta $00
-  lda $1733,x
+  lda ExtendedSpriteXHigh,x
   sbc $1B
   beq loc_02A29A
-  eor $1747,x
+  eor ExtendedSpriteXSpeed,x
   bpl loc_02A2D2
   bmi loc_02A2D1
 loc_02A29A:
-  ldy ExtSprite_0C_Scratch,x
+  ldy ExtendedSpriteOffsets,x
   lda $00
   sta $0200,y
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   sec
   sbc Layer1Y
   sta $01
-  lda $1729,x
+  lda ExtendedSpriteYHigh,x
   sbc $1D
   bne loc_02A2D2
   lda $01
@@ -4838,11 +4830,11 @@ ExtSprite_04:
   bne loc_02A31F
   jsr BulletMoveX
   jsr BulletMoveY
-  lda $173D,x
+  lda ExtendedSpriteYSpeed,x
   cmp #$40
   bpl loc_02A319
-  inc $173D,x
-  inc $173D,x
+  inc ExtendedSpriteYSpeed,x
+  inc ExtendedSpriteYSpeed,x
 loc_02A319:
   jsr ExtSpritePlayerContact
   inc $1765,x
@@ -4856,7 +4848,7 @@ loc_02A31F:
 
 BoneDraw:
   jsr DrawFireball
-  ldy ExtSprite_0C_Scratch,x
+  ldy ExtendedSpriteOffsets,x
   lda $1765,x
   lsr a
   lsr a
@@ -4892,7 +4884,7 @@ ExtSprite_01_Attributes:
   .byte $00,$40,$C0,$80
 
 ExtSprite_01:
-  lda $176F,x
+  lda ExtendedSpriteTimer,x
   beq loc_02A359
   lda $140F
   bne loc_02A377
@@ -4901,24 +4893,24 @@ ExtSprite_01:
   and #$40
   bne loc_02A3C9
 loc_02A377:
-  ldy ExtSprite_0C_Scratch,x
+  ldy ExtendedSpriteOffsets,x
   cpx #$08
   bcc loc_02A381
   ldy Data_029FB3,x
 loc_02A381:
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   sec
   sbc Layer1X
   cmp #$F8
   bcs loc_02A3C5
   sta $0200,y
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   sec
   sbc Layer1Y
   cmp #$F0
   bcs loc_02A3C5
   sta $0201,y
-  lda $176F,x
+  lda ExtendedSpriteTimer,x
   lsr a
   lsr a
   tax
@@ -4945,19 +4937,19 @@ loc_02A3C5:
   jml f:loc_02A223
 loc_02A3C9:
   ldy ExtSpriteOAMOffset1,x
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   sec
   sbc Layer1X
   cmp #$F8
   bcs loc_02A3C5
   sta $0300,y
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   sec
   sbc Layer1Y
   cmp #$F0
   bcs loc_02A3C5
   sta $0301,y
-  lda $176F,x
+  lda ExtendedSpriteTimer,x
   lsr a
   lsr a
   tax
@@ -5005,22 +4997,22 @@ loc_02A438:
 loc_02A441:
   lda #$05
   sta SmokeSpriteID,y
-  lda $171F,x
-  sta $17C8,y
-  lda $1715,x
-  sta $17C4,y
+  lda ExtendedSpriteXLow,x
+  sta SmokeSpriteX,y
+  lda ExtendedSpriteYLow,x
+  sta SmokeSpriteY,y
   lda #$0A
-  sta $17CC,y
+  sta SmokeSpriteTimer,y
   jsl f:FindFreeScoreSlot
   lda #$05
   sta ScoreSpriteID,y
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   sta $16E7,y
-  lda $1729,x
+  lda ExtendedSpriteYHigh,x
   sta $16F9,y
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   sta $16ED,y
-  lda $1733,x
+  lda ExtendedSpriteXHigh,x
   sta $16F3,y
   lda #$30
   sta $16FF,y
@@ -5051,7 +5043,7 @@ loc_02A48D:
   sta PlayerYSpeed
   stz PlayerXSpeed
   ldy $157B,x
-  lda ExtSprite_09_To00B5,y
+  lda YoshiRunAwaySpeeds,y
   sta $B5,x
   stz $1593,x
   stz $151B,x
@@ -5066,32 +5058,32 @@ loc_02A4C8:
   rts
 
 
-; Use: $00B5.
-ExtSprite_09_To00B5:
+; Speed at which Yoshi runs off, away from what hurt the player.
+YoshiRunAwaySpeeds:
   .byte $10,$F0
 loc_02A4CF:
   lda ExtendedSpriteID,x
   cmp #$04
   beq TurnExtSpriteToSmoke
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   sec
   sbc #$04
-  sta $171F,x
-  lda $1733,x
+  sta ExtendedSpriteXLow,x
+  lda ExtendedSpriteXHigh,x
   sbc #$00
-  sta $1733,x
-  lda $1715,x
+  sta ExtendedSpriteXHigh,x
+  lda ExtendedSpriteYLow,x
   sec
   sbc #$04
-  sta $1715,x
-  lda $1729,x
+  sta ExtendedSpriteYLow,x
+  lda ExtendedSpriteYHigh,x
   sbc #$00
-  sta $1729,x
+  sta ExtendedSpriteYHigh,x
 
 TurnExtSpriteToSmoke:
   lda #$07
 loc_02A4FA:
-  sta $176F,x
+  sta ExtendedSpriteTimer,x
   lda #$01
   sta ExtendedSpriteID,x
   rts
@@ -5115,20 +5107,20 @@ GetExtSpriteHitbox_Height:
 
 GetExtSpriteHitbox:
   ldy ExtendedSpriteID,x
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   clc
   adc loc_02A4FA+7,y
   sta $04
-  lda $1733,x
+  lda ExtendedSpriteXHigh,x
   adc #$00
   sta $0A
   lda ExtSpriteHitboxWidth,y
   sta $06
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   clc
   adc ExtSpriteHitboxY,y
   sta $05
-  lda $1729,x
+  lda ExtendedSpriteYHigh,x
   adc #$00
   sta $0B
   lda ExtSpriteHitboxHeight,y
@@ -5137,20 +5129,20 @@ GetExtSpriteHitbox:
 
 
 GetFireballHitbox:
-  lda $171F,y
+  lda ExtendedSpriteXLow,y
   sec
   sbc #$02
   sta $00
-  lda $1733,y
+  lda ExtendedSpriteXHigh,y
   sbc #$00
   sta $08
   lda #$0C
   sta $02
-  lda $1715,y
+  lda ExtendedSpriteYLow,y
   sec
   sbc #$04
   sta $01
-  lda $1729,y
+  lda ExtendedSpriteYHigh,y
   sbc #$00
   sta $09
   lda #$13
@@ -5172,23 +5164,23 @@ ExtSpriteBlockCollision:
   lda $0D9B
   cmp #$C1
   beq loc_02A5D6
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   cmp #$A8
   rts
 
 loc_02A5AC:
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   clc
   adc #$04
   sta $14B4
-  lda $1733,x
+  lda ExtendedSpriteXHigh,x
   adc #$00
   sta $14B5
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   clc
   adc #$08
   sta $14B6
-  lda $1729,x
+  lda ExtendedSpriteYHigh,x
   adc #$00
   sta $14B7
   jsl f:TiltingPlatformContact
@@ -5203,36 +5195,36 @@ loc_02A5D6:
   lda $5B
   bpl loc_02A626
   inc $0F
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   pha
   clc
   adc $26
-  sta $171F,x
-  lda $1733,x
+  sta ExtendedSpriteXLow,x
+  lda ExtendedSpriteXHigh,x
   pha
   adc $27
-  sta $1733,x
-  lda $1715,x
+  sta ExtendedSpriteXHigh,x
+  lda ExtendedSpriteYLow,x
   pha
   clc
   adc $28
-  sta $1715,x
-  lda $1729,x
+  sta ExtendedSpriteYLow,x
+  lda ExtendedSpriteYHigh,x
   pha
   adc $29
-  sta $1729,x
+  sta ExtendedSpriteYHigh,x
   jsr ExtSpriteReadBlock
   rol $0E
   lda $1693
   sta $0D
   pla
-  sta $1729,x
+  sta ExtendedSpriteYHigh,x
   pla
-  sta $1715,x
+  sta ExtendedSpriteYLow,x
   pla
-  sta $1733,x
+  sta ExtendedSpriteXHigh,x
   pla
-  sta $171F,x
+  sta ExtendedSpriteXLow,x
 loc_02A626:
   lda $0E
   cmp #$01
@@ -5244,24 +5236,24 @@ ExtSpriteReadBlock:
   inc a
   and $5B
   beq loc_02A693
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   clc
   adc #$08
   sta BlockY
   and #$F0
   sta $00
-  lda $1729,x
+  lda ExtendedSpriteYHigh,x
   adc #$00
   cmp LevelScreens
   bcs loc_02A691
   sta $03
   sta $99
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   clc
   adc #$04
   sta $01
   sta BlockX
-  lda $1733,x
+  lda ExtendedSpriteXHigh,x
   adc #$00
   cmp #$02
   bcs loc_02A691
@@ -5296,13 +5288,13 @@ loc_02A691:
   rts
 
 loc_02A693:
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   clc
   adc #$08
   sta BlockY
   and #$F0
   sta $00
-  lda $1729,x
+  lda ExtendedSpriteYHigh,x
   adc #$00
   sta $02
   sta $99
@@ -5311,12 +5303,12 @@ loc_02A693:
   sbc Layer1Y
   cmp #$F0
   bcs loc_02A691
-  lda $171F,x
+  lda ExtendedSpriteXLow,x
   clc
   adc #$04
   sta $01
   sta BlockX
-  lda $1733,x
+  lda ExtendedSpriteXHigh,x
   adc #$00
   cmp LevelScreens
   bcs loc_02A691
@@ -5402,13 +5394,13 @@ loc_02A74F:
   and #$0F
   cmp #$06
   bcs loc_02A743
-  lda $1715,x
+  lda ExtendedSpriteYLow,x
   sec
   sbc #$02
-  sta $1715,x
-  lda $1729,x
+  sta ExtendedSpriteYLow,x
+  lda ExtendedSpriteYHigh,x
   sbc #$00
-  sta $1729,x
+  sta ExtendedSpriteYHigh,x
   jmp ExtSpriteReadBlock
 
 InitLevelSprites:
@@ -5464,12 +5456,12 @@ SpecialSprite2:
   .byte $FF,$64,$FF,$FF,$9F,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$9F,$FF,$FF
   .byte $FF,$FF
 
-; Use: scratch byte $00.
-LoadSpritesFromLevel_Scratch:
+; Distance ahead of or behind the camera at which sprites are loaded, low bytes.
+SpriteLoadLineLow:
   .byte $D0,$00,$20
 
-; Use: scratch byte $01.
-LoadSpritesFromLevel_Scratch2:
+; High bytes of the above.
+SpriteLoadLineHigh:
   .byte $FF,$00,$01
 
 LoadSpritesOnScroll:
@@ -5485,7 +5477,7 @@ LoadSpritesFromLevel:
   bcc loc_02A831
   lda Layer1Y
   clc
-  adc LoadSpritesFromLevel_Scratch,y
+  adc SpriteLoadLineLow,y
   and #$F0
   sta $00
   lda $1D
@@ -5493,12 +5485,12 @@ LoadSpritesFromLevel:
 loc_02A831:
   lda Layer1X
   clc
-  adc LoadSpritesFromLevel_Scratch,y
+  adc SpriteLoadLineLow,y
   and #$F0
   sta $00
   lda $1B
 loc_02A83D:
-  adc LoadSpritesFromLevel_Scratch2,y
+  adc SpriteLoadLineHigh,y
   bmi loc_02A865
   sta $01
   ldx #$00
@@ -5803,33 +5795,32 @@ Cluster07Start2:
 loc_02AA4D:
   ldx #$0E
 loc_02AA4F:
-  stz $1E66,x
+  stz ClusterSpriteXSpeed,x
   stz $0F86,x
   lda #$08
   sta ClusterSpriteID,x
   jsl f:Random
   clc
   adc Layer1X
-  sta $1E16,x
+  sta ClusterSpriteXLow,x
   sta $0F4A,x
   lda $1B
   adc #$00
-  sta $1E3E,x
+  sta ClusterSpriteXHigh,x
   ldy $03
   lda [SpriteDataPtr],y
   pha
   and #$F0
-  sta $1E02,x
+  sta ClusterSpriteYLow,x
   pla
   and #$01
-  sta $1E2A,x
+  sta ClusterSpriteYHigh,x
   dex
   bpl loc_02AA4F
   rts
 
 
-; Use: $1E16.
-SpawnClusterGroup_To1E16:
+EerieGroupXPositions:
   .byte $50,$90,$D0,$10
 loc_02AA86:
   lda #$07
@@ -5838,10 +5829,10 @@ loc_02AA86:
 loc_02AA8D:
   lda #$05
   sta ClusterSpriteID,x
-  lda f:SpawnClusterGroup_To1E16,x
-  sta $1E16,x
+  lda f:EerieGroupXPositions,x
+  sta ClusterSpriteXLow,x
   lda #$F0
-  sta $1E02,x
+  sta ClusterSpriteYLow,x
   txa
   asl a
   asl a
@@ -5859,13 +5850,13 @@ loc_02AAAD:
   lda Cluster07Start1,x
   pha
   and #$F0
-  sta $1E66,x
+  sta ClusterSpriteXSpeed,x
   pla
   asl a
   asl a
   asl a
   asl a
-  sta $1E52,x
+  sta ClusterSpriteYSpeed,x
   lda Cluster07Start2,x
   pha
   and #$F0
@@ -5896,27 +5887,27 @@ SpawnClusterGroup:
   bcs loc_02AB2C
   ldx #$13
 loc_02AAF2:
-  stz $1E66,x
+  stz ClusterSpriteXSpeed,x
   stz $0F86,x
   lda #$03
   sta ClusterSpriteID,x
   jsl f:Random
   clc
   adc Layer1X
-  sta $1E16,x
+  sta ClusterSpriteXLow,x
   sta $0F4A,x
   lda $1B
   adc #$00
-  sta $1E3E,x
+  sta ClusterSpriteXHigh,x
   lda $148E
   and #$3F
   adc #$08
   clc
   adc Layer1Y
-  sta $1E02,x
+  sta ClusterSpriteYLow,x
   lda $1D
   adc #$00
-  sta $1E2A,x
+  sta ClusterSpriteYHigh,x
   dex
   bpl loc_02AAF2
   inc $18BA
@@ -6338,10 +6329,10 @@ loc_02AE2D:
   asl a
   adc CurrentPlayer
   tax
-  lda $0F34,x
+  lda PlayerScore,x
   clc
   adc ScorePopupPointsLow,y
-  sta $0F34,x
+  sta PlayerScore,x
   lda $0F35,x
   adc ScorePopupPointsHigh,y
   sta $0F35,x
@@ -6488,8 +6479,7 @@ loc_02AF19:
 SpawnRotatingPlatforms_SpriteFrame:
   .byte $00,$AA,$54
 
-; Use: $151C.
-SpawnRotatingPlatforms_To151C:
+RotatingPlatformStartValues:
   .byte $00,$00,$01
 
 SpawnRotatingPlatforms:
@@ -6523,7 +6513,7 @@ loc_02AF62:
   ldy $04
   lda SpawnRotatingPlatforms_SpriteFrame,y
   sta SpriteFrame,x
-  lda SpawnRotatingPlatforms_To151C,y
+  lda RotatingPlatformStartValues,y
   sta $151C,x
   cpy #$02
   bne loc_02AF9F
@@ -6536,12 +6526,12 @@ loc_02AFA3:
   rts
 
 
-; Use: SpriteXLow.
-SpawnEerieGroup_SpriteXLow:
+; Use: added to something else to give SpriteXLow.
+SpawnEerieGroup_SpriteXLowOffset:
   .byte $E0,$F0,$00,$10,$20
 
-; Use: SpriteXHigh.
-SpawnEerieGroup_SpriteXHigh:
+; Use: added to something else to give SpriteXHigh.
+SpawnEerieGroup_SpriteXHighOffset:
   .byte $FF,$FF,$00,$00,$00
 
 ; Use: SpriteYSpeed.
@@ -6579,10 +6569,10 @@ loc_02AFCC:
   ldy $04
   lda $00
   clc
-  adc SpawnEerieGroup_SpriteXLow,y
+  adc SpawnEerieGroup_SpriteXLowOffset,y
   sta SpriteXLow,x
   lda $01
-  adc SpawnEerieGroup_SpriteXHigh,y
+  adc SpawnEerieGroup_SpriteXHighOffset,y
   sta SpriteXHigh,x
   lda $08
   sta SpriteYLow,x
@@ -6705,10 +6695,10 @@ loc_02B099:
   tay
   lda Layer1X
   clc
-  adc RunGenerator_SpriteXLow2,y
+  adc RunGenerator_SpriteXLowOffset,y
   sta SpriteXLow,x
   lda $1B
-  adc RunGenerator_SpriteXHigh,y
+  adc RunGenerator_SpriteXHighOffset,y
   sta SpriteXHigh,x
   tya
   sta SpriteState,x
@@ -6743,12 +6733,12 @@ loc_02B116:
   rts
 
 
-; Use: SpriteXLow.
-GeneratorSpawnBulletBill_SpriteXLow:
+; Use: added to something else to give SpriteXLow.
+GeneratorSpawnBulletBill_SpriteXLowOffset:
   .byte $00,$00,$40,$C0,$F0,$00,$00,$F0,$F0
 
-; Use: SpriteYLow.
-GeneratorSpawnBulletBill_SpriteYLow:
+; Use: added to something else to give SpriteYLow.
+GeneratorSpawnBulletBill_SpriteYLowOffset:
   .byte $50,$B0,$E0,$E0,$80,$00,$E0,$E0,$00
 
 ; Use: SpriteState.
@@ -6765,14 +6755,14 @@ GeneratorSpawnBulletBill:
   tyx
   jsl f:InitSpriteTables
   ldx $0D
-  lda GeneratorSpawnBulletBill_SpriteXLow,x
+  lda GeneratorSpawnBulletBill_SpriteXLowOffset,x
   clc
   adc Layer1X
   sta a:SpriteXLow,y
   lda $1B
   adc #$00
   sta SpriteXHigh,y
-  lda GeneratorSpawnBulletBill_SpriteYLow,x
+  lda GeneratorSpawnBulletBill_SpriteYLowOffset,x
   clc
   adc Layer1Y
   sta a:SpriteYLow,y
@@ -6844,12 +6834,12 @@ loc_02B1D4:
   rts
 
 
-; Use: SpriteXLow.
-RunGenerator_SpriteXLow2:
+; Use: added to something else to give SpriteXLow.
+RunGenerator_SpriteXLowOffset:
   .byte $E0,$10
 
-; Use: SpriteXHigh.
-RunGenerator_SpriteXHigh:
+; Use: added to something else to give SpriteXHigh.
+RunGenerator_SpriteXHighOffset:
   .byte $FF,$01
 loc_02B1D9:
   lda EffectFrame
@@ -6879,10 +6869,10 @@ loc_02B1D9:
   tay
   lda Layer1X
   clc
-  adc RunGenerator_SpriteXLow2,y
+  adc RunGenerator_SpriteXLowOffset,y
   sta SpriteXLow,x
   lda $1B
-  adc RunGenerator_SpriteXHigh,y
+  adc RunGenerator_SpriteXHighOffset,y
   sta SpriteXHigh,x
   tya
   sta SpriteFacing,x
@@ -6915,24 +6905,24 @@ loc_02B224:
   tay
   lda Layer1X
   clc
-  adc RunGenerator_SpriteXLow2,y
+  adc RunGenerator_SpriteXLowOffset,y
   sta SpriteXLow,x
   lda $1B
-  adc RunGenerator_SpriteXHigh,y
+  adc RunGenerator_SpriteXHighOffset,y
   sta SpriteXHigh,x
   tya
   sta SpriteFacing,x
   jsl f:Random
   and #$03
   tay
-  lda RunGenerator_SpriteStateSpriteXHigh,y
+  lda RunGenerator_SpriteStateSpriteXHighOffset,y
   sta SpriteState,x
 loc_02B276:
   rts
 
 
-; Use: SpriteState; SpriteXHigh.
-RunGenerator_SpriteStateSpriteXHigh:
+; Use: SpriteState; added to something else to give SpriteXHigh.
+RunGenerator_SpriteStateSpriteXHighOffset:
   .byte $00
 
 Data_02B278:
@@ -6949,8 +6939,8 @@ Data_02B280:
 RunGenerator_SpriteYSpeed:
   .byte $F0
 
-; Use: scratch byte $00.
-RunGenerator_Scratch:
+; Slot at which each dolphin generator stops looking for a free one; only some entries are used.
+DolphinGeneratorLastSlots:
   .byte $E0,$00,$10,$04,$09,$FF,$04
 loc_02B289:
   lda EffectFrame
@@ -6958,7 +6948,7 @@ loc_02B289:
   bne loc_02B2EC
   ldy $18B9
   ldx Data_02B280,y
-  lda RunGenerator_Scratch,y
+  lda DolphinGeneratorLastSlots,y
   sta $00
 loc_02B29A:
   lda SpriteStatus,x
@@ -7002,12 +6992,12 @@ loc_02B2EC:
   rts
 
 
-; Use: SpriteXLow.
-RunGenerator_SpriteXLow3:
+; Use: added to something else to give SpriteXLow.
+RunGenerator_SpriteXLowOffset2:
   .byte $F0,$FF
 
-; Use: SpriteXHigh.
-RunGenerator_SpriteXHigh2:
+; Use: added to something else to give SpriteXHigh.
+RunGenerator_SpriteXHighOffset2:
   .byte $FF,$00
 
 ; Use: SpriteXSpeed.
@@ -7036,12 +7026,12 @@ loc_02B2F3:
   lda $148E
   and #$01
   tay
-  lda RunGenerator_SpriteXLow3,y
+  lda RunGenerator_SpriteXLowOffset2,y
   clc
   adc Layer1X
   sta SpriteXLow,x
   lda $1B
-  adc RunGenerator_SpriteXHigh2,y
+  adc RunGenerator_SpriteXHighOffset2,y
   sta SpriteXHigh,x
   lda RunGenerator_SpriteXSpeed3,y
   sta SpriteXSpeed,x
@@ -7203,29 +7193,29 @@ loc_02B44A:
   lda $179B,x
   clc
   adc #$08
-  sta $171F,y
+  sta ExtendedSpriteXLow,y
   lda $17A3,x
   adc #$00
-  sta $1733,y
+  sta ExtendedSpriteXHigh,y
   lda $178B,x
   sec
   sbc #$09
-  sta $1715,y
+  sta ExtendedSpriteYLow,y
   lda $1793,x
   sbc #$00
-  sta $1729,y
+  sta ExtendedSpriteYHigh,y
   lda #$90
-  sta $176F,y
+  sta ExtendedSpriteTimer,y
   phx
   ldx $00
-  lda RunShooter_To1747,x
-  sta $1747,y
+  lda RunShooter_ExtendedSpriteXSpeed,x
+  sta ExtendedSpriteXSpeed,y
   plx
   rts
 
 
-; Use: $1747.
-RunShooter_To1747:
+; Use: ExtendedSpriteXSpeed.
+RunShooter_ExtendedSpriteXSpeed:
   .byte $01,$FF
 loc_02B483:
   lda $17AB,x
@@ -7293,16 +7283,16 @@ loc_02B4FD:
   rts
 
 
-; Use: $17C8.
-SpawnShooterSmoke_To17C8:
+; Use: added to something else to give SmokeSpriteX.
+SpawnShooterSmoke_SmokeSpriteXOffset:
   .byte $F4,$0C
 loc_02B508:
   lda #$01
   sta SmokeSpriteID,y
   lda $178B,x
-  sta $17C4,y
+  sta SmokeSpriteY,y
   lda #$1B
-  sta $17CC,y
+  sta SmokeSpriteTimer,y
   lda $179B,x
   pha
   lda PlayerX
@@ -7316,8 +7306,8 @@ loc_02B528:
 loc_02B52B:
   pla
   clc
-  adc f:SpawnShooterSmoke_To17C8,x
-  sta $17C8,y
+  adc f:SpawnShooterSmoke_SmokeSpriteXOffset,x
+  sta SmokeSpriteX,y
   ldx CurrentSprite
   rts
 
@@ -7333,7 +7323,7 @@ BounceBlockMoveX:
 
 
 BounceBlockMoveY:
-  lda $16B1,x
+  lda BounceBlockYSpeed,x
   asl a
   asl a
   asl a
@@ -7342,7 +7332,7 @@ BounceBlockMoveY:
   adc $16B9,x
   sta $16B9,x
   php
-  lda $16B1,x
+  lda BounceBlockYSpeed,x
   lsr a
   lsr a
   lsr a
@@ -7375,7 +7365,7 @@ BulletMoveX:
 
 ; The same routine for the $16xx-$17xx shooter tables.
 BulletMoveY:
-  lda $173D,x
+  lda ExtendedSpriteYSpeed,x
   asl a
   asl a
   asl a
@@ -7385,7 +7375,7 @@ BulletMoveY:
   sta $1751,x
   php
   ldy #$00
-  lda $173D,x
+  lda ExtendedSpriteYSpeed,x
   lsr a
   lsr a
   lsr a
@@ -7396,11 +7386,11 @@ BulletMoveY:
   dey
 loc_02B59D:
   plp
-  adc $1715,x
-  sta $1715,x
+  adc ExtendedSpriteYLow,x
+  sta ExtendedSpriteYLow,x
   tya
-  adc $1729,x
-  sta $1729,x
+  adc ExtendedSpriteYHigh,x
+  sta ExtendedSpriteYHigh,x
   rts
 
 
@@ -7445,7 +7435,7 @@ MinorSpriteMoveX:
 
 
 MinorSpriteMoveY:
-  lda $1820,x
+  lda MinorSpriteYSpeed,x
   asl a
   asl a
   asl a
@@ -7454,7 +7444,7 @@ MinorSpriteMoveY:
   adc $1838,x
   sta $1838,x
   php
-  lda $1820,x
+  lda MinorSpriteYSpeed,x
   lsr a
   lsr a
   lsr a
@@ -7464,15 +7454,15 @@ MinorSpriteMoveY:
   ora #$F0
 loc_02B602:
   plp
-  adc $17FC,x
-  sta $17FC,x
+  adc MinorSpriteYLow,x
+  sta MinorSpriteYLow,x
   rts
 
 
   .res 38,$FF  ; free space
 
-; Use: $1662.
-Pokey_L_To1662:
+; Value of $1662 (hitbox) for each number of segments left.
+PokeyHitboxes:
   .byte $1B,$1B,$1A,$19,$18,$17
 
 Pokey_L:
@@ -7492,7 +7482,7 @@ loc_02B647:
   dex
   bpl loc_02B643
   plx
-  lda Pokey_L_To1662,y
+  lda PokeyHitboxes,y
   sta $1662,x
   plb
   rtl
@@ -7509,16 +7499,16 @@ PokeyMain_SpriteState:
 PokeyMain_SpriteState2:
   .byte $FF,$FE,$FC,$F8
 
-; Use: sprite buffer, X.
-PokeyMain_X:
+; Use: added to something else to give sprite buffer, X.
+PokeyMain_XOffset:
   .byte $00,$01,$00,$FF
 
 ; Use: SpriteXSpeed.
 PokeyMain_SpriteXSpeed:
   .byte $02,$FE
 
-; Use: scratch byte $03.
-PokeyMain_Scratch:
+; Height still to drop after a segment is lost, by timer.
+PokeyDropHeights:
   .byte $00,$05,$09,$0C,$0E,$0F,$10,$10,$10,$10,$10,$10,$10
 
 ; Sprite $70.
@@ -7628,7 +7618,7 @@ loc_02B726:
   lda $151C,x
   sta $04
   ldy SpriteTimerA,x
-  lda PokeyMain_Scratch,y
+  lda PokeyDropHeights,y
   sta $03
   stz $05
   ldy SpriteOAMIndex,x
@@ -7651,7 +7641,7 @@ loc_02B74B:
 loc_02B760:
   lda $00
   clc
-  adc PokeyMain_X,x
+  adc PokeyMain_XOffset,x
   sta $0300,y
   ldx $06
   lda $01
@@ -7759,7 +7749,7 @@ loc_02B803:
   and PokeyRemoveSegment_SpriteState,y
   sta SpriteState,x
   sta $151C,x
-  lda PokeyRemoveSegment_Scratch,y
+  lda PokeyDropOffsets,y
   sta $0D
   lda #$0C
   sta SpriteTimerA,x
@@ -7781,8 +7771,7 @@ PokeyRemoveSegment_L:
 PokeyRemoveSegment_SpriteState:
   .byte $EF,$F7,$FB,$FD,$FE
 
-; Use: scratch byte $0D.
-PokeyRemoveSegment_Scratch:
+PokeyDropOffsets:
   .byte $E0,$F0,$F8,$FC,$FE
 
 PokeySpawnLooseSegment:
@@ -7860,12 +7849,12 @@ loc_02B8B7:
   rts
 
 
-; Use: compared with a value.
-TorpedoTedMain_Limit:
+; Use: compared with SpriteXSpeed.
+TorpedoTedMain_SpriteXSpeedLimit:
   .byte $20,$F0
 
-; Use: SpriteXSpeed.
-TorpedoTedMain_SpriteXSpeed:
+; Use: added to SpriteXSpeed each time.
+TorpedoTedMain_SpriteXSpeedStep:
   .byte $01,$FF
 loc_02B8BC:
   lda FrameCounter
@@ -7873,10 +7862,10 @@ loc_02B8BC:
   bne loc_02B8D2
   ldy SpriteFacing,x
   lda SpriteXSpeed,x
-  cmp TorpedoTedMain_Limit,y
+  cmp TorpedoTedMain_SpriteXSpeedLimit,y
   beq loc_02B8D2
   clc
-  adc TorpedoTedMain_SpriteXSpeed,y
+  adc TorpedoTedMain_SpriteXSpeedStep,y
   sta SpriteXSpeed,x
 loc_02B8D2:
   jsr SpriteMoveX_Bank2
@@ -7898,8 +7887,8 @@ loc_02B8EF:
   rts
 
 
-; Use: sprite buffer, X; sprite buffer, X.
-TorpedoTedDraw_XX:
+; Use: added to something else to give sprite buffer, X.
+TorpedoTedDraw_XOffsetXOffset:
   .byte $10
 
 Data_02B8F1:
@@ -7922,7 +7911,7 @@ TorpedoTedDraw:
   tax
   lda $00
   clc
-  adc f:TorpedoTedDraw_XX,x
+  adc f:TorpedoTedDraw_XOffsetXOffset,x
   sta $0300,y
   lda $00
   clc
@@ -7953,8 +7942,7 @@ loc_02B947:
   ldy #$02
   jmp FinishOAM_Bank2
 
-; Use: scratch byte $02.
-TorpedoTedSmoke_Scratch:
+TorpedoTedSmokeXOffsets:
   .byte $F4,$1C
 
 Data_02B953:
@@ -7983,7 +7971,7 @@ loc_02B96C:
   tax
   lda $00
   clc
-  adc TorpedoTedSmoke_Scratch,x
+  adc TorpedoTedSmokeXOffsets,x
   sta $02
   lda $01
   adc Data_02B953,x
@@ -7997,11 +7985,11 @@ loc_02B96C:
   lda #$01
   sta SmokeSpriteID,y
   lda $02
-  sta $17C8,y
+  sta SmokeSpriteX,y
   lda SpriteYLow,x
-  sta $17C4,y
+  sta SmokeSpriteY,y
   lda #$0F
-  sta $17CC,y
+  sta SmokeSpriteTimer,y
 loc_02B9A6:
   rts
 
@@ -8203,15 +8191,15 @@ loc_02BAC3:
   rtl
 
 
-; Use: sprite buffer, X.
-YoshiDrawWing_X:
+; Use: added to something else to give sprite buffer, X.
+YoshiDrawWing_XOffset:
   .byte $02,$FA,$06,$06
 
 Data_02BB12:
   .byte $00,$FF,$00,$00
 
-; Use: sprite buffer, Y.
-YoshiDrawWing_Y:
+; Use: added to something else to give sprite buffer, Y.
+YoshiDrawWing_YOffset:
   .byte $10,$08,$10,$08
 
 ; Use: sprite buffer, tile.
@@ -8244,7 +8232,7 @@ YoshiDrawWing:
   tax
   lda $00
   clc
-  adc f:YoshiDrawWing_X,x
+  adc f:YoshiDrawWing_XOffset,x
   sta $00
   lda $04
   adc f:Data_02BB12,x
@@ -8260,7 +8248,7 @@ YoshiDrawWing:
   sec
   sbc Layer1Y
   clc
-  adc f:YoshiDrawWing_Y,x
+  adc f:YoshiDrawWing_YOffset,x
   sta $0201,y
   lda f:YoshiDrawWing_Tile,x
   sta $0202,y
@@ -8279,12 +8267,12 @@ loc_02BB8A:
   rtl
 
 
-; Use: SpriteXSpeed.
-DolphinMain_SpriteXSpeed:
+; Use: added to SpriteXSpeed each time.
+DolphinMain_SpriteXSpeedStep:
   .byte $FF,$01,$FF,$01,$00,$00
 
-; Use: compared with a value.
-DolphinMain_Limit:
+; Use: compared with SpriteXSpeed.
+DolphinMain_SpriteXSpeedLimit:
   .byte $E8,$18,$F8,$08,$00,$00
 
 ; Sprites $41-$43.
@@ -8337,9 +8325,9 @@ loc_02BBDA:
   tay
   lda SpriteXSpeed,x
   clc
-  adc DolphinMain_SpriteXSpeed,y
+  adc DolphinMain_SpriteXSpeedStep,y
   sta SpriteXSpeed,x
-  cmp DolphinMain_Limit,y
+  cmp DolphinMain_SpriteXSpeedLimit,y
   bne loc_02BBFE
   inc SpriteState,x
 loc_02BBFA:
@@ -8454,8 +8442,8 @@ WallFollowerMain_SpriteYSpeed2:
 WallFollowBlockedBits:
   .byte $01,$04,$02,$08,$02,$04,$01,$08
 
-; Use: SpriteFrame.
-WallFollowerMain_SpriteFrame:
+; Use: added to something else to give SpriteFrame.
+WallFollowerMain_SpriteFrameOffset:
   .byte $00,$02,$00,$02,$00,$02,$00,$02,$05,$04,$05,$04,$05,$04,$05,$04
 
 ; Use: SpriteAttributes.
@@ -8496,7 +8484,7 @@ loc_02BD07:
   and #$01
 loc_02BD0E:
   clc
-  adc WallFollowerMain_SpriteFrame,y
+  adc WallFollowerMain_SpriteFrameOffset,y
   sta SpriteFrame,x
   lda SpriteAttributes,x
   and #$3F
@@ -8709,12 +8697,12 @@ loc_02BE7C:
   rts
 
 
-; Use: sprite buffer, X.
-WallFollowerDraw_X:
+; Use: added to something else to give sprite buffer, X.
+WallFollowerDraw_XOffset:
   .byte $F8,$08,$F8,$08
 
-; Use: sprite buffer, Y.
-WallFollowerDraw_Y:
+; Use: added to something else to give sprite buffer, Y.
+WallFollowerDraw_YOffset:
   .byte $F8,$F8,$08,$08
 
 ; Use: sprite buffer, tile.
@@ -8725,12 +8713,12 @@ WallFollowerDraw_Tile:
 WallFollowerDraw_Attributes2:
   .byte $05,$05,$C5,$C5,$45,$45,$85,$85
 
-; Use: sprite buffer, X.
-WallFollowerDraw_X2:
+; Use: added to something else to give sprite buffer, X.
+WallFollowerDraw_XOffset2:
   .byte $07,$07,$01,$01,$01,$01,$07,$07
 
-; Use: sprite buffer, Y.
-WallFollowerDraw_Y2:
+; Use: added to something else to give sprite buffer, Y.
+WallFollowerDraw_YOffset2:
   .byte $00,$08,$08,$00,$00,$08,$08,$00
 loc_02BEB8:
   jsr GetSpriteDrawInfo_Bank2
@@ -8747,11 +8735,11 @@ loc_02BEB8:
 loc_02BECC:
   lda $00
   clc
-  adc WallFollowerDraw_X,x
+  adc WallFollowerDraw_XOffset,x
   sta $0300,y
   lda $01
   clc
-  adc WallFollowerDraw_Y,x
+  adc WallFollowerDraw_YOffset,x
   sta $0301,y
   phx
   txa
@@ -8797,11 +8785,11 @@ loc_02BF16:
   tax
   lda $00
   clc
-  adc WallFollowerDraw_X2,x
+  adc WallFollowerDraw_XOffset2,x
   sta $0300,y
   lda $01
   clc
-  adc WallFollowerDraw_Y2,x
+  adc WallFollowerDraw_YOffset2,x
   sta $0301,y
   lda $02
   sta $0302,y
@@ -8813,12 +8801,12 @@ loc_02BF16:
   lda #$00
   jmp FinishOAM_Bank2
 
-; Use: sprite buffer, X.
-UrchinDraw_X:
+; Use: added to something else to give sprite buffer, X.
+UrchinDraw_XOffset:
   .byte $08,$00,$10,$00,$10
 
-; Use: sprite buffer, Y.
-UrchinDraw_Y:
+; Use: added to something else to give sprite buffer, Y.
+UrchinDraw_YOffset:
   .byte $08,$00,$00,$10,$10
 
 ; Use: sprite buffer, attributes.
@@ -8851,11 +8839,11 @@ loc_02BF87:
   ldx $05
   lda $00
   clc
-  adc f:UrchinDraw_X,x
+  adc f:UrchinDraw_XOffset,x
   sta $0300,y
   lda $01
   clc
-  adc f:UrchinDraw_Y,x
+  adc f:UrchinDraw_YOffset,x
   sta $0301,y
   lda f:UrchinDraw_Attributes,x
   sta $0303,y
@@ -8884,8 +8872,8 @@ loc_02BFB8:
   ldy #$02
   jmp loc_02C832
 
-; Use: compared with a value.
-RipVanFishMain_Limit:
+; Used for both directions.
+RipVanFishSpeedLimits:
   .byte $10,$F0
 
 Data_02BFD1:
@@ -9008,7 +8996,7 @@ loc_02C09C:
   bne loc_02C0C2
   jsr FacePlayerX_Bank2b
   lda SpriteXSpeed,x
-  cmp RipVanFishMain_Limit,y
+  cmp RipVanFishSpeedLimits,y
   beq loc_02C0B2
   clc
   adc Data_02BFD1,y
@@ -9016,7 +9004,7 @@ loc_02C09C:
 loc_02C0B2:
   jsr FacePlayerY
   lda SpriteYSpeed,x
-  cmp RipVanFishMain_Limit,y
+  cmp RipVanFishSpeedLimits,y
   beq loc_02C0C2
   clc
   adc Data_02BFD1,y
@@ -9076,15 +9064,15 @@ loc_02C10E:
   lda SpriteXLow,x
   clc
   adc #$06
-  sta $1808,y
+  sta MinorSpriteXLow,y
   lda SpriteYLow,x
   clc
   adc #$00
-  sta $17FC,y
+  sta MinorSpriteYLow,y
   lda #$7F
   sta $1850,y
   lda #$FA
-  sta $182C,y
+  sta MinorSpriteXSpeed,y
 loc_02C12C:
   rtl
 
@@ -9148,17 +9136,17 @@ loc_02C188:
   lda ChuckMain_SpriteFrame,y
   sta SpriteFrame,x
   ldy SpriteFacing,x
-  lda ChuckMain_To151C,y
+  lda ChuckHeadPositions1,y
   sta $151C,x
   rts
 
 
-; Use: SpriteXLow.
-ChuckThrowRock_SpriteXLow:
+; Use: added to something else to give SpriteXLow.
+ChuckThrowRock_SpriteXLowOffset:
   .byte $14,$EC
 
-; Use: SpriteXHigh.
-ChuckThrowRock_SpriteXHigh:
+; Use: added to something else to give SpriteXHigh.
+ChuckThrowRock_SpriteXHighOffset:
   .byte $00,$FF
 
 ; Use: SpriteXSpeed.
@@ -9184,10 +9172,10 @@ ChuckThrowRock:
   ldx $02
   lda $00
   clc
-  adc ChuckThrowRock_SpriteXLow,x
+  adc ChuckThrowRock_SpriteXLowOffset,x
   sta a:SpriteXLow,y
   lda $01
-  adc ChuckThrowRock_SpriteXHigh,x
+  adc ChuckThrowRock_SpriteXHighOffset,x
   sta SpriteXHigh,y
   lda ChuckThrowRock_SpriteXSpeed,x
   sta a:SpriteXSpeed,y
@@ -9207,8 +9195,7 @@ loc_02C1F9:
   rts
 
 
-; Use: $151C.
-ChuckMain_To151C:
+ChuckHeadPositions1:
   .byte $01,$03
 
 Chuck_L:
@@ -9231,8 +9218,8 @@ loc_02C218:
   rtl
 
 
-; Use: $151C.
-ChuckMain_To151C2:
+; One turn of the head, by frame counter.
+ChuckHeadPositions2:
   .byte $01,$02,$03,$02
 loc_02C21E:
   lda EffectFrame
@@ -9240,7 +9227,7 @@ loc_02C21E:
   lsr a
   and #$03
   tay
-  lda ChuckMain_To151C2,y
+  lda ChuckHeadPositions2,y
   sta $151C,x
   jsr ChuckDraw
   rts
@@ -9250,8 +9237,8 @@ loc_02C21E:
 ChuckMain_SpriteYSpeed:
   .byte $40,$10
 
-; Use: compared with other values.
-ChuckMain_Value:
+; Added to Y speed each frame, in air and in water.
+ChuckFallSteps:
   .byte $03,$01
 
 ; Sprites $46 and $91-$98.
@@ -9376,7 +9363,7 @@ loc_02C308:
   lda #$E0
 loc_02C321:
   clc
-  adc ChuckMain_Value,y
+  adc ChuckFallSteps,y
   bmi loc_02C32F
   cmp ChuckMain_SpriteYSpeed,y
   bcc loc_02C32F
@@ -9424,8 +9411,7 @@ loc_02C35D:
 loc_02C377:
   jmp ChuckFacePlayer
 
-; Use: $151C.
-ChuckMain_To151C3:
+ChuckHeadPositions3:
   .byte $05,$05,$05,$02,$02,$06,$06,$06
 loc_02C382:
   lda EffectFrame
@@ -9447,7 +9433,7 @@ loc_02C397:
   lsr a
   and #$07
   tay
-  lda ChuckMain_To151C3,y
+  lda ChuckHeadPositions3,y
   sta $151C,x
   lda SpriteXLow,x
   lsr a
@@ -9561,16 +9547,16 @@ loc_02C463:
   rts
 
 
-; Use: $171F.
-ChuckThrowBaseball_To171F:
+; Use: added to something else to give ExtendedSpriteXLow.
+ChuckThrowBaseball_ExtendedSpriteXLowOffset:
   .byte $10,$F8
 
-; Use: $1733.
-ChuckThrowBaseball_To1733:
+; Use: added to something else to give ExtendedSpriteXHigh.
+ChuckThrowBaseball_ExtendedSpriteXHighOffset:
   .byte $00,$FF
 
-; Use: $1747.
-ChuckThrowBaseball_To1747:
+; Use: ExtendedSpriteXSpeed.
+ChuckThrowBaseball_ExtendedSpriteXSpeed:
   .byte $18,$E8
 
 ChuckThrowBaseball:
@@ -9595,22 +9581,22 @@ loc_02C480:
   lda SpriteYLow,x
   clc
   adc #$00
-  sta $1715,y
+  sta ExtendedSpriteYLow,y
   lda SpriteYHigh,x
   adc #$00
-  sta $1729,y
+  sta ExtendedSpriteYHigh,y
   phx
   lda SpriteFacing,x
   tax
   lda $00
   clc
-  adc ChuckThrowBaseball_To171F,x
-  sta $171F,y
+  adc ChuckThrowBaseball_ExtendedSpriteXLowOffset,x
+  sta ExtendedSpriteXLow,y
   lda $01
-  adc ChuckThrowBaseball_To1733,x
-  sta $1733,y
-  lda ChuckThrowBaseball_To1747,x
-  sta $1747,y
+  adc ChuckThrowBaseball_ExtendedSpriteXHighOffset,x
+  sta ExtendedSpriteXHigh,y
+  lda ChuckThrowBaseball_ExtendedSpriteXSpeed,x
+  sta ExtendedSpriteXSpeed,y
   plx
   rts
 
@@ -9706,7 +9692,7 @@ ChuckFacePlayer:
   jsr FacePlayerX_Bank2b
   tya
   sta SpriteFacing,x
-  lda ChuckMain_To151C5,y
+  lda ChuckHeadFacing,y
   sta $151C,x
   rts
 
@@ -9824,12 +9810,11 @@ ChuckSetTurnTimer:
   rts
 
 
-; Use: $151C.
-ChuckMain_To151C4:
+ChuckHeadPositions4:
   .byte $00,$00,$00,$00,$01,$02,$03,$04,$04,$04,$04
 
-; Use: $151C. Also read by ChuckFacePlayer.
-ChuckMain_To151C5:
+; Head position for looking left and right.
+ChuckHeadFacing:
   .byte $00,$04
 loc_02C642:
   lda #$03
@@ -9854,8 +9839,7 @@ loc_02C663:
   rts
 
 
-; Use: $1594.
-ChuckMain_To1594:
+ChuckHeadSearchSteps:
   .byte $01,$FF
 loc_02C66F:
   lda SpriteTimerA,x
@@ -9873,13 +9857,13 @@ loc_02C67E:
   tay
   lda $1594,x
   clc
-  adc ChuckMain_To1594,y
+  adc ChuckHeadSearchSteps,y
   cmp #$0B
   bcs loc_02C6A2
   sta $1594,x
 loc_02C698:
   ldy $1594,x
-  lda ChuckMain_To151C4,y
+  lda ChuckHeadPositions4,y
   sta $151C,x
   rts
 
@@ -9932,7 +9916,7 @@ loc_02C6DE:
   sta SpriteTimerA,x
 loc_02C6F3:
   ldy SpriteFacing,x
-  lda ChuckMain_To151C5,y
+  lda ChuckHeadFacing,y
   sta $151C,x
   lda SpriteBlocked,x
   and #$04
@@ -10114,8 +10098,8 @@ ChuckDrawHead_X:
   .byte $F8,$F8,$F8,$00,$00,$FE,$00,$00,$FA,$00,$00,$00,$00,$00,$00,$FD
   .byte $FD,$F9,$F6,$F6,$F8,$FE,$FC,$FA,$F8,$FA
 
-; Use: sprite buffer, Y.
-ChuckDrawHead_Y:
+; Use: added to something else to give sprite buffer, Y.
+ChuckDrawHead_YOffset:
   .byte $F8,$F9,$F7,$F8,$FC,$F8,$F4,$F5,$F5,$FC,$FD,$00,$F9,$F5,$F8,$FA
   .byte $F6,$F6,$F4,$F4,$F8,$F6,$F6,$F8,$F8,$F5
 
@@ -10182,7 +10166,7 @@ loc_02C8E0:
   ldx $04
   lda $01
   clc
-  adc f:ChuckDrawHead_Y,x
+  adc f:ChuckDrawHead_YOffset,x
   sec
   sbc $07
   sta $0301,y
@@ -10202,22 +10186,22 @@ loc_02C8E0:
   rts
 
 
-; Use: sprite buffer, X.
-ChuckDrawBody_X:
+; Use: added to something else to give sprite buffer, X.
+ChuckDrawBody_XOffset:
   .byte $F8,$F8,$F8,$FC,$FC,$FC,$FC,$F8,$01,$FC,$FC,$FC,$FC,$FC,$FC,$FC
   .byte $FC,$F8,$F8,$F8,$F8,$08,$06,$F8,$F8,$01,$10,$10,$10,$04,$04,$04
   .byte $04,$08,$07,$04,$04,$04,$04,$04,$04,$04,$04,$10,$08,$08,$10,$00
   .byte $02,$10,$10,$07
 
-; Use: sprite buffer, X.
-ChuckDrawBody_X2:
+; Use: added to something else to give sprite buffer, X.
+ChuckDrawBody_XOffset2:
   .byte $00,$00,$00,$04,$04,$04,$04,$08,$00,$04,$04,$04,$04,$04,$04,$04
   .byte $04,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FC,$FC,$FC
   .byte $FC,$F8,$00,$FC,$FC,$FC,$FC,$FC,$FC,$FC,$FC,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00
 
-; Use: sprite buffer, Y.
-ChuckDrawBody_Y:
+; Use: added to something else to give sprite buffer, Y.
+ChuckDrawBody_YOffset:
   .byte $06,$06,$06,$00,$00,$00,$00,$00,$F8,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$03,$00,$00,$06,$F8,$F8,$00,$00,$F8
 
@@ -10268,16 +10252,16 @@ loc_02CA41:
   tay
   lda $00
   clc
-  adc f:ChuckDrawBody_X,x
+  adc f:ChuckDrawBody_XOffset,x
   sta $0300,y
   lda $00
   clc
-  adc f:ChuckDrawBody_X2,x
+  adc f:ChuckDrawBody_XOffset2,x
   sta $0304,y
   ldx $04
   lda $01
   clc
-  adc f:ChuckDrawBody_Y,x
+  adc f:ChuckDrawBody_YOffset,x
   sta $0301,y
   lda $01
   sta $0305,y
@@ -10305,20 +10289,20 @@ loc_02CA41:
   rts
 
 
-; Use: sprite buffer, X.
-ChuckDrawArms_X:
+; Use: added to something else to give sprite buffer, X.
+ChuckDrawArms_XOffset:
   .byte $FA,$00
 
-; Use: sprite buffer, X.
-ChuckDrawArms_X2:
+; Use: added to something else to give sprite buffer, X.
+ChuckDrawArms_XOffset2:
   .byte $0E,$00
 
 ; Use: sprite buffer, tile.
 ChuckDrawArms_Tile:
   .byte $0C,$44
 
-; Use: sprite buffer, Y.
-ChuckDrawArms_Y:
+; Use: added to something else to give sprite buffer, Y.
+ChuckDrawArms_YOffset:
   .byte $F8,$F0
 
 ; Use: sprite buffer, size bit and ninth bit of X.
@@ -10343,15 +10327,15 @@ loc_02CAB9:
   ldy $05
   lda $00
   clc
-  adc f:ChuckDrawArms_X,x
+  adc f:ChuckDrawArms_XOffset,x
   sta $0300,y
   lda $00
   clc
-  adc f:ChuckDrawArms_X2,x
+  adc f:ChuckDrawArms_XOffset2,x
   sta $0304,y
   lda $01
   clc
-  adc f:ChuckDrawArms_Y,x
+  adc f:ChuckDrawArms_YOffset,x
   sta $0301,y
   sta $0305,y
   lda f:ChuckDrawArms_Tile,x
@@ -10458,16 +10442,16 @@ loc_02CBA6:
   rts
 
 
-; Use: sprite buffer, X.
-ChuckDrawShovel_X:
+; Use: added to something else to give sprite buffer, X.
+ChuckDrawShovel_XOffset:
   .byte $FC,$04,$10,$F0,$12,$EE
 
 ; Use: sprite buffer, attributes.
 ChuckDrawShovel_Attributes:
   .byte $47,$07
 
-; Use: sprite buffer, Y.
-ChuckDrawShovel_Y:
+; Use: added to something else to give sprite buffer, Y.
+ChuckDrawShovel_YOffset:
   .byte $F8,$00,$F8
 
 ; Use: sprite buffer, tile.
@@ -10505,7 +10489,7 @@ loc_02CBD1:
   tax
   lda $00
   clc
-  adc ChuckDrawShovel_X,x
+  adc ChuckDrawShovel_XOffset,x
   sta $0300,y
   txa
   and #$01
@@ -10516,7 +10500,7 @@ loc_02CBD1:
   ldx $02
   lda $01
   clc
-  adc ChuckDrawShovel_Y,x
+  adc ChuckDrawShovel_YOffset,x
   sta $0301,y
   lda ChuckDrawShovel_Tile,x
   sta $0302,y
@@ -10637,12 +10621,12 @@ loc_02CCC6:
   rtl
 
 
-; Use: sprite buffer, X.
-WingedCageDraw_X:
+; Use: added to something else to give sprite buffer, X.
+WingedCageDraw_XOffset:
   .byte $00,$30,$60,$90
 
-; Use: sprite buffer, Y.
-WingedCageDraw_Y:
+; Use: added to something else to give sprite buffer, Y.
+WingedCageDraw_YOffset:
   .byte $F8,$00,$F8,$00
 
 WingedCageDraw:
@@ -10663,12 +10647,12 @@ loc_02CCE8:
   ldx $08
   lda $00
   clc
-  adc f:WingedCageDraw_X,x
+  adc f:WingedCageDraw_XOffset,x
   sta $0300,y
   sta $0304,y
   lda $01
   clc
-  adc f:WingedCageDraw_Y,x
+  adc f:WingedCageDraw_YOffset,x
   sta $0301,y
   clc
   adc #$08
@@ -10720,12 +10704,12 @@ FlatSwitch_L:
   rtl
 
 
-; Use: sprite buffer, X.
-FlatSwitchMain_X:
+; Use: added to something else to give sprite buffer, X.
+FlatSwitchMain_XOffset:
   .byte $00,$08,$10,$18,$00,$08,$10,$18
 
-; Use: sprite buffer, Y.
-FlatSwitchMain_Y:
+; Use: added to something else to give sprite buffer, Y.
+FlatSwitchMain_YOffset:
   .byte $00,$00,$00,$00,$08,$08,$08,$08
 
 ; Use: sprite buffer, tile.
@@ -10770,11 +10754,11 @@ loc_02CD99:
 loc_02CDAB:
   lda $00
   clc
-  adc FlatSwitchMain_X,x
+  adc FlatSwitchMain_XOffset,x
   sta $0300,y
   lda $01
   clc
-  adc FlatSwitchMain_Y,x
+  adc FlatSwitchMain_YOffset,x
   sta $0301,y
   lda FlatSwitchMain_Tile,x
   sta $0302,y
@@ -11085,7 +11069,7 @@ loc_02D006:
 loc_02D007:
   stz PlayerXSpeed
   ldy $02
-  lda WallSpringboardPlayerContact_To151C,y
+  lda WallSpringboardBend,y
   sta $151C,x
   lda #$01
   sta $1528,x
@@ -11094,16 +11078,16 @@ loc_02D019:
   rts
 
 
-; Use: $151C.
-WallSpringboardPlayerContact_To151C:
+; How far the wall springboard bends, by landing spot.
+WallSpringboardBend:
   .byte $01,$01,$03,$05,$07
 
-; Use: compared with other values.
-DespawnOffscreen_Bank2Far6_Value:
+; Use: added to Layer1Y.
+DespawnOffscreen_Bank2Far6_Layer1YOffset:
   .byte $40,$B0
 
-; Use: scratch byte $00.
-DespawnOffscreen_Bank2Far6_Scratch:
+; High bytes of the vertical distance at which a sprite is removed.
+DespawnYHigh_Bank2:
   .byte $01,$FF
 
 DespawnXLow_Bank2:
@@ -11199,13 +11183,13 @@ loc_02D0AD:
   tay
   lda Layer1Y
   clc
-  adc DespawnOffscreen_Bank2Far6_Value,y
+  adc DespawnOffscreen_Bank2Far6_Layer1YOffset,y
   rol $00
   cmp SpriteYLow,x
   php
   lda a:$001D
   lsr $00
-  adc DespawnOffscreen_Bank2Far6_Scratch,y
+  adc DespawnYHigh_Bank2,y
   plp
   sbc SpriteYHigh,x
   sta $00
@@ -11224,12 +11208,12 @@ SpriteOffscreen_Bank2b:
   rts
 
 
-; Use: scratch byte $01. Also read by Dead_ReadBlockAhead.
-YoshiFindBerryInFront_Scratch:
+; Use: added to SpriteXLow. Also read by Dead_ReadBlockAhead.
+YoshiFindBerryInFront_SpriteXLowOffset:
   .byte $14,$FC
 
-; Use: $18B1. Also read by Dead_ReadBlockAhead.
-YoshiFindBerryInFront_To18B1:
+; High byte of the distance at which Yoshi looks for a berry.
+YoshiBerryXHigh:
   .byte $00,$FF
 
 YoshiFindBerryInFront_L:
@@ -11268,10 +11252,10 @@ Dead_ReadBlockAhead:
   ldy SpriteFacing,x
   lda SpriteXLow,x
   clc
-  adc YoshiFindBerryInFront_Scratch,y
+  adc YoshiFindBerryInFront_SpriteXLowOffset,y
   sta $01
   lda SpriteXHigh,x
-  adc YoshiFindBerryInFront_To18B1,y
+  adc YoshiBerryXHigh,y
   cmp #$02
   bcs loc_02D164
   sta $02
@@ -11318,11 +11302,11 @@ loc_02D165:
   ldy SpriteFacing,x
   lda SpriteXLow,x
   clc
-  adc YoshiFindBerryInFront_Scratch,y
+  adc YoshiFindBerryInFront_SpriteXLowOffset,y
   sta $01
   sta $18B0
   lda SpriteXHigh,x
-  adc YoshiFindBerryInFront_To18B1,y
+  adc YoshiBerryXHigh,y
   cmp LevelScreens
   bcs loc_02D164
   sta $18B1
@@ -11407,8 +11391,8 @@ RemoveBerryTile:
 FloatingSpriteAcceleration:
   .byte $01
 
-; Use: compared with a value.
-SteerFloatingSprite_Limit:
+; Use: compared with SpriteXSpeed.
+SteerFloatingSprite_SpriteXSpeedLimit:
   .byte $FF,$10,$F0
 
 SteerFloatingSprite:
@@ -11430,13 +11414,13 @@ loc_02D244:
   cpy #$01
   bne loc_02D254
   lda SpriteXSpeed,x
-  cmp SteerFloatingSprite_Limit,y
+  cmp SteerFloatingSprite_SpriteXSpeedLimit,y
   beq loc_02D263
   bpl loc_02D236
   bra loc_02D25D
 loc_02D254:
   lda SpriteXSpeed,x
-  cmp SteerFloatingSprite_Limit,y
+  cmp SteerFloatingSprite_SpriteXSpeedLimit,y
   beq loc_02D263
   bmi loc_02D236
 loc_02D25D:
@@ -11642,8 +11626,8 @@ loc_02D38D:
   rts
 
 
-; Use: compared with other values.
-GetSpriteDrawInfo_Bank2_Value:
+; Use: added to SpriteYLow.
+GetSpriteDrawInfo_Bank2_SpriteYLowOffset:
   .byte $0C,$1C
 
 ; Use: SpriteOffscreenY.
@@ -11686,7 +11670,7 @@ loc_02D3A8:
 loc_02D3CE:
   lda SpriteYLow,x
   clc
-  adc GetSpriteDrawInfo_Bank2_Value,y
+  adc GetSpriteDrawInfo_Bank2_SpriteYLowOffset,y
   php
   cmp Layer1Y
   rol $00
@@ -11945,12 +11929,12 @@ loc_02D5A3:
   rts
 
 
-; Use: sprite buffer, X.
-BanzaiBillDraw_X:
+; Use: added to something else to give sprite buffer, X.
+BanzaiBillDraw_XOffset:
   .byte $00,$10,$20,$30,$00,$10,$20,$30,$00,$10,$20,$30,$00,$10,$20,$30
 
-; Use: sprite buffer, Y.
-BanzaiBillDraw_Y:
+; Use: added to something else to give sprite buffer, Y.
+BanzaiBillDraw_YOffset:
   .byte $00,$00,$00,$00,$10,$10,$10,$10,$20,$20,$20,$20,$30,$30,$30,$30
 
 ; Use: sprite buffer, tile.
@@ -11968,11 +11952,11 @@ BanzaiBillDraw:
 loc_02D5EA:
   lda $00
   clc
-  adc BanzaiBillDraw_X,x
+  adc BanzaiBillDraw_XOffset,x
   sta $0300,y
   lda $01
   clc
-  adc BanzaiBillDraw_Y,x
+  adc BanzaiBillDraw_YOffset,x
   sta $0301,y
   lda BanzaiBillDraw_Tile,x
   sta $0302,y
@@ -12046,13 +12030,13 @@ loc_02D653:
   and #$00FF
   asl a
   tax
-  lda f:RotatePlatformSetup_WRMPYA,x
+  lda f:WheelSineTable,x
   sta $04
   lda $02
   and #$00FF
   asl a
   tax
-  lda f:RotatePlatformSetup_WRMPYA,x
+  lda f:WheelSineTable,x
   sta $06
   sep #$30
 .a8
@@ -12271,12 +12255,12 @@ loc_02D806:
   rts
 
 
-; Use: sprite buffer, X.
-BallAndChainDrawBall_X:
+; Use: added to something else to give sprite buffer, X.
+BallAndChainDrawBall_XOffset:
   .byte $F8,$08,$F8,$08
 
-; Use: sprite buffer, Y.
-BallAndChainDrawBall_Y:
+; Use: added to something else to give sprite buffer, Y.
+BallAndChainDrawBall_YOffset:
   .byte $F8,$F8,$08,$08
 
 ; Use: sprite buffer, attributes.
@@ -12290,11 +12274,11 @@ BallAndChainDrawBall:
 loc_02D819:
   lda $00
   clc
-  adc BallAndChainDrawBall_X,x
+  adc BallAndChainDrawBall_XOffset,x
   sta $0300,y
   lda $01
   clc
-  adc BallAndChainDrawBall_Y,x
+  adc BallAndChainDrawBall_YOffset,x
   sta $0301,y
   lda WaitForDivider,x
   sta $0302,y
@@ -12310,8 +12294,8 @@ loc_02D819:
   rts
 
 
-; Use: sprite buffer, X.
-RotatingPlatformDraw_X:
+; Use: added to something else to give sprite buffer, X.
+RotatingPlatformDraw_XOffset:
   .byte $00,$F0,$00,$10
 
 ; Use: sprite buffer, tile.
@@ -12325,7 +12309,7 @@ RotatingPlatformDraw:
 loc_02D84E:
   lda $00
   clc
-  adc RotatingPlatformDraw_X,x
+  adc RotatingPlatformDraw_XOffset,x
   sta $0300,y
   lda $01
   sta $0301,y
@@ -12398,12 +12382,12 @@ Bubble_L:
 BubbleMain_SpriteXSpeed:
   .byte $08,$F8
 
-; Use: SpriteYSpeed.
-BubbleMain_SpriteYSpeed:
+; Use: added to SpriteYSpeed each time.
+BubbleMain_SpriteYSpeedStep:
   .byte $01,$FF
 
-; Use: compared with a value.
-BubbleMain_Limit:
+; Use: compared with SpriteYSpeed.
+BubbleMain_SpriteYSpeedLimit:
   .byte $0C,$F4
 
 ; Sprite $9D.
@@ -12477,9 +12461,9 @@ loc_02D91D:
   tay
   lda SpriteYSpeed,x
   clc
-  adc BubbleMain_SpriteYSpeed,y
+  adc BubbleMain_SpriteYSpeedStep,y
   sta SpriteYSpeed,x
-  cmp BubbleMain_Limit,y
+  cmp BubbleMain_SpriteYSpeedLimit,y
   bne loc_02D958
   inc $151C,x
 loc_02D958:
@@ -12528,12 +12512,12 @@ loc_02D9A0:
 BubbleMain_SpriteID:
   .byte $0F,$0D,$15,$74
 
-; Use: sprite buffer, X.
-BubbleDraw_X:
+; Use: added to something else to give sprite buffer, X.
+BubbleDraw_XOffset:
   .byte $F8,$08,$F8,$08,$FF,$F9,$07,$F9,$07,$00,$FA,$06,$FA,$06,$00
 
-; Use: sprite buffer, Y.
-BubbleDraw_Y:
+; Use: added to something else to give sprite buffer, Y.
+BubbleDraw_YOffset:
   .byte $F6,$F6,$02,$02,$FC,$F5,$F5,$03,$03,$FC,$F4,$F4,$04,$04,$FB
 
 ; Use: sprite buffer, tile.
@@ -12548,8 +12532,7 @@ BubbleDraw_Attributes:
 BubbleDraw_Size:
   .byte $02,$02,$02,$02,$00
 
-; Use: scratch byte $02.
-BubbleDraw_Scratch:
+BubbleSpriteOffsets:
   .byte $00,$05,$0A,$05
 
 BubbleDraw:
@@ -12560,7 +12543,7 @@ BubbleDraw:
   lsr a
   and #$03
   tay
-  lda BubbleDraw_Scratch,y
+  lda BubbleSpriteOffsets,y
   sta $02
   lda SpriteOAMIndex,x
   sec
@@ -12579,11 +12562,11 @@ loc_02D9F8:
   tax
   lda $00
   clc
-  adc BubbleDraw_X,x
+  adc BubbleDraw_XOffset,x
   sta $0300,y
   lda $01
   clc
-  adc BubbleDraw_Y,x
+  adc BubbleDraw_YOffset,x
   sta $0301,y
   plx
   lda BubbleDraw_Tile,x
@@ -12693,27 +12676,27 @@ loc_02DAC3:
   lda #$04
   sta ExtendedSpriteID,y
   lda SpriteXLow,x
-  sta $171F,y
+  sta ExtendedSpriteXLow,y
   lda SpriteXHigh,x
-  sta $1733,y
+  sta ExtendedSpriteXHigh,y
   lda SpriteYLow,x
-  sta $1715,y
+  sta ExtendedSpriteYLow,y
   lda SpriteYHigh,x
-  sta $1729,y
+  sta ExtendedSpriteYHigh,y
   lda #$D0
-  sta $173D,y
+  sta ExtendedSpriteYSpeed,y
   lda $00
-  sta $1747,y
+  sta ExtendedSpriteXSpeed,y
 loc_02DAE8:
   rts
 
 
-; Use: sprite buffer, X.
-HammerBroDraw_X:
+; Use: added to something else to give sprite buffer, X.
+HammerBroDraw_XOffset:
   .byte $08,$10,$00,$10
 
-; Use: sprite buffer, Y.
-HammerBroDraw_Y:
+; Use: added to something else to give sprite buffer, Y.
+HammerBroDraw_YOffset:
   .byte $F8,$F8,$00,$00
 
 ; Use: sprite buffer, tile.
@@ -12733,11 +12716,11 @@ HammerBroDraw:
 loc_02DB08:
   lda $00
   clc
-  adc HammerBroDraw_X,x
+  adc HammerBroDraw_XOffset,x
   sta $0300,y
   lda $01
   clc
-  adc HammerBroDraw_Y,x
+  adc HammerBroDraw_YOffset,x
   sta $0301,y
   phx
   lda $02
@@ -12783,20 +12766,20 @@ HammerBroPlatform_L:
   rtl
 
 
-; Use: SpriteXSpeed.
-HammerBroPlatformMain_SpriteXSpeed:
+; Use: added to SpriteXSpeed each time.
+HammerBroPlatformMain_SpriteXSpeedStep:
   .byte $01,$FF
 
-; Use: compared with a value.
-HammerBroPlatformMain_Limit:
+; Use: compared with SpriteXSpeed.
+HammerBroPlatformMain_SpriteXSpeedLimit:
   .byte $20,$E0
 
-; Use: SpriteYSpeed.
-HammerBroPlatformMain_SpriteYSpeed:
+; Use: added to SpriteYSpeed each time.
+HammerBroPlatformMain_SpriteYSpeedStep:
   .byte $02,$FE
 
-; Use: compared with a value.
-HammerBroPlatformMain_Limit2:
+; Use: compared with SpriteYSpeed.
+HammerBroPlatformMain_SpriteYSpeedLimit:
   .byte $20,$E0
 
 ; Sprite $9C.
@@ -12846,9 +12829,9 @@ loc_02DB9E:
   tay
   lda SpriteXSpeed,x
   clc
-  adc HammerBroPlatformMain_SpriteXSpeed,y
+  adc HammerBroPlatformMain_SpriteXSpeedStep,y
   sta SpriteXSpeed,x
-  cmp HammerBroPlatformMain_Limit,y
+  cmp HammerBroPlatformMain_SpriteXSpeedLimit,y
   bne loc_02DBC1
   inc $1534,x
 loc_02DBC1:
@@ -12857,9 +12840,9 @@ loc_02DBC1:
   tay
   lda SpriteYSpeed,x
   clc
-  adc HammerBroPlatformMain_SpriteYSpeed,y
+  adc HammerBroPlatformMain_SpriteYSpeedStep,y
   sta SpriteYSpeed,x
-  cmp HammerBroPlatformMain_Limit2,y
+  cmp HammerBroPlatformMain_SpriteYSpeedLimit,y
   bne loc_02DBD7
   inc $151C,x
 loc_02DBD7:
@@ -12891,12 +12874,12 @@ loc_02DC0E:
   rts
 
 
-; Use: sprite buffer, X.
-HammerBroPlatformDraw_X:
+; Use: added to something else to give sprite buffer, X.
+HammerBroPlatformDraw_XOffset:
   .byte $00,$10,$F2,$1E,$00,$10,$FA,$1E
 
-; Use: sprite buffer, Y.
-HammerBroPlatformDraw_Y:
+; Use: added to something else to give sprite buffer, Y.
+HammerBroPlatformDraw_YOffset:
   .byte $00,$00,$F6,$F6,$00,$00,$FE,$FE
 
 ; Use: sprite buffer, tile.
@@ -12911,8 +12894,8 @@ HammerBroPlatformDraw_Attributes:
 HammerBroPlatformDraw_Size:
   .byte $02,$02,$02,$02,$02,$02,$00,$00
 
-; Use: scratch byte $05.
-HammerBroPlatformDraw_Scratch:
+; How far the platform jumps when hit from below.
+HammerPlatformHitYOffsets:
   .byte $00,$04,$06,$08,$08,$06,$04,$00
 
 HammerBroPlatformDraw:
@@ -12922,7 +12905,7 @@ HammerBroPlatformDraw:
   lda SpriteTimerB,x
   lsr a
   tay
-  lda HammerBroPlatformDraw_Scratch,y
+  lda HammerPlatformHitYOffsets,y
   sta $05
   ldy SpriteOAMIndex,x
   phx
@@ -12938,11 +12921,11 @@ loc_02DC5D:
   tax
   lda $00
   clc
-  adc HammerBroPlatformDraw_X,x
+  adc HammerBroPlatformDraw_XOffset,x
   sta $0300,y
   lda $01
   clc
-  adc HammerBroPlatformDraw_Y,x
+  adc HammerBroPlatformDraw_YOffset,x
   sta $0301,y
   phx
   ldx $06
@@ -13145,14 +13128,14 @@ loc_02DDC5:
   rts
 
 
-; Use: sprite buffer, X.
-SumoBroDraw_X:
+; Use: added to something else to give sprite buffer, X.
+SumoBroDraw_XOffset:
   .byte $FF,$07,$FC,$04,$FF,$07,$FC,$04,$FF,$FF,$FC,$04,$FF,$FF,$FC,$04
   .byte $02,$02,$F4,$04,$02,$02,$F4,$04,$09,$01,$04,$FC,$09,$01,$04,$FC
   .byte $01,$01,$04,$FC,$01,$01,$04,$FC,$FF,$FF,$0C,$FC,$FF,$FF,$0C,$FC
 
-; Use: sprite buffer, Y.
-SumoBroDraw_Y:
+; Use: added to something else to give sprite buffer, Y.
+SumoBroDraw_YOffset:
   .byte $F8,$F8,$00,$00,$F8,$F8,$00,$00,$F8,$F0,$00,$00,$F8,$F8,$00,$00
   .byte $F8,$F8,$01,$00,$F8,$F8,$FF,$00
 
@@ -13194,12 +13177,12 @@ loc_02DE5B:
 loc_02DE65:
   lda $00
   clc
-  adc SumoBroDraw_X,x
+  adc SumoBroDraw_XOffset,x
   sta $0300,y
   plx
   lda $01
   clc
-  adc SumoBroDraw_Y,x
+  adc SumoBroDraw_YOffset,x
   sta $0301,y
   lda SumoBroDraw_Tile,x
   sta $0302,y
@@ -13295,12 +13278,12 @@ loc_02DF21:
   rts
 
 
-; Use: $1E16.
-SpawnClusterSprite_To1E16:
+; Use: added to something else to give ClusterSpriteXLow.
+SpawnClusterSprite_ClusterSpriteXLowOffset:
   .byte $FC,$0C,$EC,$1C,$DC
 
-; Use: $1E3E.
-SpawnClusterSprite_To1E3E:
+; Use: added to something else to give ClusterSpriteXHigh.
+SpawnClusterSprite_ClusterSpriteXHighOffset:
   .byte $FF,$00,$FF,$00,$FF
 
 SpawnClusterSprite:
@@ -13326,25 +13309,25 @@ loc_02DF4C:
   tax
   lda $00
   clc
-  adc SpawnClusterSprite_To1E16,x
-  sta $1E16,y
+  adc SpawnClusterSprite_ClusterSpriteXLowOffset,x
+  sta ClusterSpriteXLow,y
   lda $01
-  adc SpawnClusterSprite_To1E3E,x
-  sta $1E3E,y
+  adc SpawnClusterSprite_ClusterSpriteXHighOffset,x
+  sta ClusterSpriteXHigh,y
   plx
   lda SpriteYLow,x
   sec
   sbc #$10
-  sta $1E02,y
+  sta ClusterSpriteYLow,y
   lda SpriteYHigh,x
   sec
   sbc #$00
-  sta $1E2A,y
+  sta ClusterSpriteYHigh,y
   lda #$7F
   sta $0F4A,y
-  lda $1E16,y
+  lda ClusterSpriteXLow,y
   cmp Layer1X
-  lda $1E3E,y
+  lda ClusterSpriteXHigh,y
   sbc $1B
   bne loc_02DF8A
   lda #$06
@@ -13488,12 +13471,12 @@ loc_02E05B:
   lda #$01
   jmp FinishOAM_Bank2
 
-; Use: $1747.
-VolcanoLotusSpit_To1747:
+; Use: ExtendedSpriteXSpeed.
+VolcanoLotusSpit_ExtendedSpriteXSpeed:
   .byte $10,$F0,$06,$FA
 
-; Use: $173D.
-VolcanoLotusSpit_To173D:
+; Use: ExtendedSpriteYSpeed.
+VolcanoLotusSpit_ExtendedSpriteYSpeed:
   .byte $EC,$EC,$E8,$E8
 
 VolcanoLotusSpit:
@@ -13517,20 +13500,20 @@ loc_02E090:
   lda SpriteXLow,x
   clc
   adc #$04
-  sta $171F,y
+  sta ExtendedSpriteXLow,y
   lda SpriteXHigh,x
   adc #$00
-  sta $1733,y
+  sta ExtendedSpriteXHigh,y
   lda SpriteYLow,x
-  sta $1715,y
+  sta ExtendedSpriteYLow,y
   lda SpriteYHigh,x
-  sta $1729,y
+  sta ExtendedSpriteYHigh,y
   phx
   ldx $00
-  lda VolcanoLotusSpit_To1747,x
-  sta $1747,y
-  lda VolcanoLotusSpit_To173D,x
-  sta $173D,y
+  lda VolcanoLotusSpit_ExtendedSpriteXSpeed,x
+  sta ExtendedSpriteXSpeed,y
+  lda VolcanoLotusSpit_ExtendedSpriteYSpeed,x
+  sta ExtendedSpriteYSpeed,y
   plx
   dec $00
   bpl loc_02E085
@@ -13693,18 +13676,18 @@ loc_02E1CD:
   lda SpriteXLow,x
   clc
   adc #$04
-  sta $171F,y
+  sta ExtendedSpriteXLow,y
   lda SpriteXHigh,x
   adc #$00
-  sta $1733,y
+  sta ExtendedSpriteXHigh,y
   lda SpriteYLow,x
-  sta $1715,y
+  sta ExtendedSpriteYLow,y
   lda SpriteYHigh,x
-  sta $1729,y
+  sta ExtendedSpriteYHigh,y
   lda #$D0
-  sta $173D,y
+  sta ExtendedSpriteYSpeed,y
   lda $00
-  sta $1747,y
+  sta ExtendedSpriteXSpeed,y
 loc_02E1F7:
   bra loc_02E17F
 
@@ -13868,12 +13851,12 @@ GasBubble_L:
 GasBubbleMain_SpriteXSpeed:
   .byte $10,$F0
 
-; Use: SpriteYSpeed.
-GasBubbleMain_SpriteYSpeed:
+; Use: added to SpriteYSpeed each time.
+GasBubbleMain_SpriteYSpeedStep:
   .byte $01,$FF
 
-; Use: compared with a value.
-GasBubbleMain_Limit:
+; Use: compared with SpriteYSpeed.
+GasBubbleMain_SpriteYSpeedLimit:
   .byte $10,$F0
 
 ; Sprite $90.
@@ -13896,9 +13879,9 @@ GasBubbleMain:
   tay
   lda SpriteYSpeed,x
   clc
-  adc GasBubbleMain_SpriteYSpeed,y
+  adc GasBubbleMain_SpriteYSpeedStep,y
   sta SpriteYSpeed,x
-  cmp GasBubbleMain_Limit,y
+  cmp GasBubbleMain_SpriteYSpeedLimit,y
   bne loc_02E344
   inc SpriteState,x
 loc_02E344:
@@ -13932,8 +13915,7 @@ GasBubbleWobble:
 GasBubbleDraw_X:
   .byte $00,$01,$02,$01
 
-; Use: scratch byte $03.
-GasBubbleDraw_Scratch:
+GasBubbleYWobble:
   .byte $02,$01,$00,$01
 
 GasBubbleDraw:
@@ -13946,7 +13928,7 @@ GasBubbleDraw:
   tay
   lda GasBubbleDraw_X,y
   sta $02
-  lda GasBubbleDraw_Scratch,y
+  lda GasBubbleYWobble,y
   sta $03
   ldy SpriteOAMIndex,x
   phx
@@ -14315,7 +14297,7 @@ MovingHoleDraw:
 loc_02E63D:
   lda $00
   clc
-  adc MovingHoleDraw_X,x
+  adc MovingHoleDraw_XOffset,x
   sta $0300,y
   lda $01
   sta $0301,y
@@ -14334,8 +14316,8 @@ loc_02E63D:
   ldy #$02
   jmp FinishOAM_Bank2
 
-; Use: sprite buffer, X.
-MovingHoleDraw_X:
+; Use: added to something else to give sprite buffer, X.
+MovingHoleDraw_XOffset:
   .byte $00,$08,$18,$20
 
 ; Use: sprite buffer, tile.
@@ -14616,16 +14598,15 @@ GrowingPipe_L:
 GrowingPipeMain_SpriteYSpeed:
   .byte $00,$F0,$00,$10
 
-; Use: compared with a value.
-GrowingPipeMain_Limit:
+; Frames in each state: growing, waiting, shrinking, waiting.
+GrowingPipeTimes:
   .byte $20,$40,$20,$40
 
-; Use: $185E.
-GrowingPipeSetTiles_To185E:
+; Block written on the left side in each state.
+GrowingPipeTilesLeft:
   .byte $00,$14,$00,$02
 
-; Use: $18B6.
-GrowingPipeSetTiles_To18B6:
+GrowingPipeTilesRight:
   .byte $00,$15,$00,$02
 
 ; Sprite $49.
@@ -14670,7 +14651,7 @@ loc_02E872:
   tay
   inc $1570,x
   lda $1570,x
-  cmp GrowingPipeMain_Limit,y
+  cmp GrowingPipeTimes,y
   bne loc_02E8A2
   stz $1570,x
   inc SpriteState,x
@@ -14691,9 +14672,9 @@ loc_02E8B5:
 
 
 GrowingPipeSetTiles:
-  lda GrowingPipeSetTiles_To185E,y
+  lda GrowingPipeTilesLeft,y
   sta $185E
-  lda GrowingPipeSetTiles_To18B6,y
+  lda GrowingPipeTilesRight,y
   sta $18B6
   lda $185E
   sta BlockToMake
@@ -15117,8 +15098,8 @@ JumpTable_02EB83:
 SuperKoopaMain_SpriteXSpeed2:
   .byte $18,$E8
 
-; Use: SpriteXSpeed.
-SuperKoopaMain_SpriteXSpeed3:
+; Use: added to SpriteXSpeed each time.
+SuperKoopaMain_SpriteXSpeedStep:
   .byte $01,$FF
 loc_02EB8D:
   lda FrameCounter
@@ -15130,7 +15111,7 @@ loc_02EB8D:
   cmp SuperKoopaMain_SpriteXSpeed2,y
   beq loc_02EBAB
   clc
-  adc SuperKoopaMain_SpriteXSpeed3,y
+  adc SuperKoopaMain_SpriteXSpeedStep,y
   ldy $01
   bne loc_02EBA9
   sta SpriteXSpeed,x
@@ -15200,16 +15181,16 @@ loc_02EC01:
   rts
 
 
-; Use: sprite buffer, X.
-SuperKoopaDraw_X:
+; Use: added to something else to give sprite buffer, X.
+SuperKoopaDraw_XOffset:
   .byte $08,$08,$10,$00,$08,$08,$10,$00,$08,$10,$10,$00,$08,$10,$10,$00
   .byte $09,$09,$00,$00,$09,$09,$00,$00,$08,$10,$00,$00,$08,$10,$00,$00
   .byte $08,$10,$00,$00,$00,$00,$F8,$00,$00,$00,$F8,$00,$00,$F8,$F8,$00
   .byte $00,$F8,$F8,$00,$FF,$FF,$00,$00,$FF,$FF,$00,$00,$00,$F8,$00,$00
   .byte $00,$F8,$00,$00,$00,$F8,$00,$00
 
-; Use: sprite buffer, Y.
-SuperKoopaDraw_Y:
+; Use: added to something else to give sprite buffer, Y.
+SuperKoopaDraw_YOffset:
   .byte $00,$08,$08,$00,$00,$08,$08,$00,$03,$03,$08,$00,$03,$03,$08,$00
   .byte $FF,$07,$00,$00,$FF,$07,$00,$00,$FD,$FD,$00,$00,$FD,$FD,$00,$00
   .byte $FD,$FD,$00,$00
@@ -15252,7 +15233,7 @@ loc_02ECF7:
   tax
   lda $01
   clc
-  adc SuperKoopaDraw_Y,x
+  adc SuperKoopaDraw_YOffset,x
   sta $0301,y
   lda SuperKoopaDraw_Tile,x
   sta $0302,y
@@ -15315,7 +15296,7 @@ loc_02ED5F:
   sta $0303,y
   lda $00
   clc
-  adc SuperKoopaDraw_X,x
+  adc SuperKoopaDraw_XOffset,x
   sta $0300,y
   iny
   iny
@@ -15330,8 +15311,8 @@ loc_02ED5F:
   lda #$03
   jmp FinishOAM_Bank2
 
-; Use: SpriteXLow.
-SkullRaftInit_SpriteXLow:
+; Use: added to SpriteXLow each time.
+SkullRaftInit_SpriteXLowStep:
   .byte $10,$20,$30
 
 SkullRaftInit_L:
@@ -15361,7 +15342,7 @@ loc_02ED93:
   lda SpriteYHigh,x
   sta SpriteYHigh,y
   ldx $00
-  lda f:SkullRaftInit_SpriteXLow,x
+  lda f:SkullRaftInit_SpriteXLowStep,x
   ldx CurrentSprite
   clc
   adc SpriteXLow,x
@@ -15514,12 +15495,12 @@ CoinCloud_L:
   rtl
 
 
-; Use: SpriteYSpeed.
-CoinCloudMain_SpriteYSpeed:
+; Use: added to SpriteYSpeed each time.
+CoinCloudMain_SpriteYSpeedStep:
   .byte $01,$FF
 
-; Use: compared with a value.
-CoinCloudMain_Limit:
+; Use: compared with SpriteYSpeed.
+CoinCloudMain_SpriteYSpeedLimit:
   .byte $10,$F0
 
 ; Sprite $6A.
@@ -15571,10 +15552,10 @@ loc_02EEFA:
   ldy #$01
 loc_02EF06:
   lda SpriteYSpeed,x
-  cmp CoinCloudMain_Limit,y
+  cmp CoinCloudMain_SpriteYSpeedLimit,y
   beq loc_02EF13
   clc
-  adc CoinCloudMain_SpriteYSpeed,y
+  adc CoinCloudMain_SpriteYSpeedStep,y
   sta SpriteYSpeed,x
 loc_02EF13:
   jsr SpriteMoveY_Bank2
@@ -15673,28 +15654,27 @@ loc_02EFBD:
   lda SpriteXLow,x
   clc
   adc #$04
-  sta $171F,y
+  sta ExtendedSpriteXLow,y
   lda SpriteXHigh,x
   adc #$00
-  sta $1733,y
+  sta ExtendedSpriteXHigh,y
   lda SpriteYLow,x
-  sta $1715,y
+  sta ExtendedSpriteYLow,y
   lda SpriteYHigh,x
-  sta $1729,y
+  sta ExtendedSpriteYHigh,y
   lda #$D0
-  sta $173D,y
+  sta ExtendedSpriteYSpeed,y
   lda #$00
-  sta $1747,y
+  sta ExtendedSpriteXSpeed,y
   sta $1765,y
   rts
 
 
-; Use: $00D5.
-WigglerGetHistoryPointer_To00D5:
+; Each Wiggler has 128 bytes of position history.
+WigglerHistoryOffsetsLow:
   .byte $00,$80,$00,$80
 
-; Use: $00D6.
-WigglerGetHistoryPointer_To00D6:
+WigglerHistoryOffsetsHigh:
   .byte $00,$00,$01,$01
 
 ; Sprite $86.
@@ -15727,10 +15707,10 @@ WigglerGetHistoryPointer:
   tay
   lda #$7B
   clc
-  adc WigglerGetHistoryPointer_To00D5,y
+  adc WigglerHistoryOffsetsLow,y
   sta $D5
   lda #$9A
-  adc WigglerGetHistoryPointer_To00D6,y
+  adc WigglerHistoryOffsetsHigh,y
   sta $D6
   lda #$7F
   sta $D7
@@ -15862,8 +15842,8 @@ WigglerShiftHistory:
 Data_02F104:
   .byte $00,$1E,$3E,$5E,$7E
 
-; Use: sprite buffer, Y.
-WigglerMain_Y:
+; Use: added to something else to give sprite buffer, Y.
+WigglerMain_YOffset:
   .byte $00,$01,$02,$01
 
 ; Use: sprite buffer, tile.
@@ -15923,7 +15903,7 @@ loc_02F14E:
   sbc Layer1Y
   ldx $06
   sec
-  sbc f:WigglerMain_Y,x
+  sbc f:WigglerMain_YOffset,x
   sta $0301,y
   plx
   phx
@@ -15966,7 +15946,7 @@ loc_02F189:
   tax
   lda $0304,y
   clc
-  adc WigglerMain_X2,x
+  adc WigglerMain_XStep2,x
   plx
   sta $0300,y
   lda $0305,y
@@ -15982,7 +15962,7 @@ loc_02F1CA:
   tax
   lda $0304,y
   clc
-  adc WigglerMain_X,x
+  adc WigglerMain_XStep,x
   plx
   sta $0300,y
   lda $0305,y
@@ -16118,12 +16098,12 @@ loc_02F2D5:
   rts
 
 
-; Use: sprite buffer, X.
-WigglerMain_X:
+; Use: added to sprite buffer, X each time.
+WigglerMain_XStep:
   .byte $00,$08
 
-; Use: sprite buffer, X.
-WigglerMain_X2:
+; Use: added to sprite buffer, X each time.
+WigglerMain_XStep2:
   .byte $04,$04
 
 WigglerDropFlower:
@@ -16141,19 +16121,19 @@ loc_02F2E5:
   lda #$01
   sta $1765,y
   lda SpriteXLow,x
-  sta $171F,y
+  sta ExtendedSpriteXLow,y
   lda SpriteXHigh,x
-  sta $1733,y
+  sta ExtendedSpriteXHigh,y
   lda SpriteYLow,x
-  sta $1715,y
+  sta ExtendedSpriteYLow,y
   lda SpriteYLow,x
-  sta $1729,y
+  sta ExtendedSpriteYHigh,y
   lda #$D0
-  sta $173D,y
+  sta ExtendedSpriteYSpeed,y
   lda SpriteXSpeed,x
   eor #$FF
   inc a
-  sta $1747,y
+  sta ExtendedSpriteXSpeed,y
   rts
 
 
@@ -16189,8 +16169,7 @@ JumpTable_02F33A:
 ; 02F33E: no direct reference found
   .byte $60
 
-; Use: $1570.
-YoshiHouseBirdMain_To1570:
+YoshiHouseBirdHopCounts:
   .byte $02,$03,$05,$01
 
 ; Use: SpriteXSpeed.
@@ -16226,7 +16205,7 @@ loc_02F374:
   jsl f:Random
   and #$03
   tay
-  lda YoshiHouseBirdMain_To1570,y
+  lda YoshiHouseBirdHopCounts,y
   sta $1570,x
   rts
 
@@ -16286,15 +16265,14 @@ loc_02F3D1:
 YoshiHouseBirdDraw_Tile:
   .byte $D2,$D3,$D0,$D1,$9B
 
-; Use: sprite buffer, attributes; sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 YoshiHouseBirdDraw_AttributesAttributes:
   .byte $71,$31
 
 Data_02F3E5:
   .byte $08,$04,$06,$0A
 
-; Use: index into another table.
-YoshiHouseBirdDraw_Index:
+YoshiHouseBirdSpriteOffsets:
   .byte $30,$34,$48,$3C
 
 YoshiHouseBirdDraw:
@@ -16308,7 +16286,7 @@ YoshiHouseBirdDraw:
   txa
   and #$03
   tay
-  lda YoshiHouseBirdDraw_Index,y
+  lda YoshiHouseBirdSpriteOffsets,y
   tay
   lda SpriteXLow,x
   sec
@@ -16572,8 +16550,8 @@ GhostHouseExit_L:
   rtl
 
 
-; Use: sprite buffer, X.
-GhostHouseExitDraw_X:
+; Use: added to something else to give sprite buffer, X.
+GhostHouseExitDraw_XOffset:
   .byte $08,$18,$F8,$F8,$F8,$F8,$28,$28,$28,$28
 
 GhostHouseExitXHigh:
@@ -16600,7 +16578,7 @@ GhostHouseExitDraw:
   ldy #$A0
 loc_02F5E0:
   stz $02
-  lda GhostHouseExitDraw_X,x
+  lda GhostHouseExitDraw_XOffset,x
   sec
   sbc Layer1X
   sta $00
@@ -16636,12 +16614,12 @@ loc_02F61E:
   rts
 
 
-; Use: sprite buffer, X.
-EntranceSignDraw_X:
+; Use: added to something else to give sprite buffer, X.
+EntranceSignDraw_XOffset:
   .byte $F8,$08,$F8,$08,$00,$00,$00,$00
 
-; Use: sprite buffer, Y.
-EntranceSignDraw_Y:
+; Use: added to something else to give sprite buffer, Y.
+EntranceSignDraw_YOffset:
   .byte $00,$00,$10,$10,$20,$30,$40,$08
 
 ; Use: sprite buffer, tile.
@@ -16658,11 +16636,11 @@ EntranceSignDraw:
 loc_02F643:
   lda #$C0
   clc
-  adc f:EntranceSignDraw_X,x
+  adc f:EntranceSignDraw_XOffset,x
   sta $0300,y
   lda #$70
   clc
-  adc f:EntranceSignDraw_Y,x
+  adc f:EntranceSignDraw_YOffset,x
   sta $0301,y
   lda f:EntranceSignDraw_Tile,x
   sta $0302,y
@@ -16717,12 +16695,12 @@ loc_02F6A4:
   rts
 
 
-; Use: sprite buffer, X.
-CastleEntranceDoorDraw_X:
+; Use: added to something else to give sprite buffer, X.
+CastleEntranceDoorDraw_XOffset:
   .byte $00,$10,$20,$00,$10,$20,$00,$10,$20,$00,$10,$20
 
-; Use: sprite buffer, Y.
-CastleEntranceDoorDraw_Y:
+; Use: added to something else to give sprite buffer, Y.
+CastleEntranceDoorDraw_YOffset:
   .byte $00,$00,$00,$10,$10,$10,$20,$20,$20,$30,$30,$30
 
 CastleEntranceDoorDraw:
@@ -16731,7 +16709,7 @@ CastleEntranceDoorDraw:
 loc_02F6C6:
   lda #$B8
   clc
-  adc f:CastleEntranceDoorDraw_X,x
+  adc f:CastleEntranceDoorDraw_XOffset,x
   sta $0200,y
   lda #$50
   sec
@@ -16739,7 +16717,7 @@ loc_02F6C6:
   sec
   sbc $00
   clc
-  adc f:CastleEntranceDoorDraw_Y,x
+  adc f:CastleEntranceDoorDraw_YOffset,x
   sta $0201,y
   lda #$A5
   sta $0202,y
@@ -16762,13 +16740,13 @@ loc_02F6C6:
   rts
 
 
-; Use: sprite buffer, X.
-GhostHouseEntranceDoor_X:
+; Use: added to something else to give sprite buffer, X.
+GhostHouseEntranceDoor_XOffset:
   .byte $00,$00,$00,$00,$10,$10,$10,$10,$00,$00,$00,$00,$10,$10,$10,$10
   .byte $00,$00,$00,$00,$10,$10,$10,$10,$F2,$F2,$F2,$F2,$1E,$1E,$1E,$1E
 
-; Use: sprite buffer, Y.
-GhostHouseEntranceDoor_Y:
+; Use: added to something else to give sprite buffer, Y.
+GhostHouseEntranceDoor_YOffset:
   .byte $00,$08,$18,$20,$00,$08,$18,$20
 
 ; Use: sprite buffer, attributes.
@@ -16830,14 +16808,14 @@ loc_02F798:
   bmi loc_02F7E0
   lda $00
   clc
-  adc f:GhostHouseEntranceDoor_X,x
+  adc f:GhostHouseEntranceDoor_XOffset,x
   sta $0300,y
   lda f:GhostHouseEntranceDoor_Tile,x
   sta $0302,y
   ldx $02
   lda $01
   clc
-  adc f:GhostHouseEntranceDoor_Y,x
+  adc f:GhostHouseEntranceDoor_YOffset,x
   sta $0301,y
   lda $03
   cmp #$03
@@ -16856,14 +16834,14 @@ loc_02F7D2:
 loc_02F7E0:
   lda $00
   clc
-  adc f:GhostHouseEntranceDoor_X,x
+  adc f:GhostHouseEntranceDoor_XOffset,x
   sta $0200,y
   lda f:GhostHouseEntranceDoor_Tile,x
   sta $0202,y
   ldx $02
   lda $01
   clc
-  adc f:GhostHouseEntranceDoor_Y,x
+  adc f:GhostHouseEntranceDoor_YOffset,x
   sta $0201,y
   lda $03
   cmp #$03
@@ -16925,8 +16903,8 @@ ClusterSpriteTable:
   .word .loword(ClusterSprite_03)
   .word .loword(ClusterSprite_09)
 
-; Use: $1E2A.
-ClusterSprite_07_To1E2A:
+; Use: added to ClusterSpriteYHigh each time.
+ClusterSprite_07_ClusterSpriteYHighStep:
   .byte $00,$FF,$02,$0E
 
 ClusterSprite_07:
@@ -16950,9 +16928,9 @@ loc_02F869:
   rts
 
 loc_02F879:
-  lda $1E66,x
+  lda ClusterSpriteXSpeed,x
   sta $00
-  lda $1E52,x
+  lda ClusterSpriteYSpeed,x
   sta $01
   lda $18BA
   and #$01
@@ -16965,17 +16943,17 @@ loc_02F894:
   lda $00
   clc
   adc Layer1X
-  sta $1E16,x
+  sta ClusterSpriteXLow,x
   lda $1B
   adc #$00
-  sta $1E3E,x
+  sta ClusterSpriteXHigh,x
   lda $01
   clc
   adc Layer1Y
-  sta $1E02,x
+  sta ClusterSpriteYLow,x
   lda $1D
   adc #$00
-  sta $1E2A,x
+  sta ClusterSpriteYHigh,x
 loc_02F8B2:
   txa
   asl a
@@ -16993,13 +16971,13 @@ loc_02F8B2:
   lsr a
   lsr a
   tay
-  lda $1E02,x
+  lda ClusterSpriteYLow,x
   clc
   adc ClusterSpriteTable+18,y
-  sta $1E02,x
-  lda $1E2A,x
-  adc ClusterSprite_07_To1E2A,y
-  sta $1E2A,x
+  sta ClusterSpriteYLow,x
+  lda ClusterSpriteYHigh,x
+  adc ClusterSprite_07_ClusterSpriteYHighStep,y
+  sta ClusterSpriteYHigh,x
 loc_02F8DC:
   ldy $185E
   cpy #$20
@@ -17043,8 +17021,8 @@ Cluster06Draw_Y:
 Cluster06Draw_Tile:
   .byte $DC,$EC,$CC,$EC,$CC,$DC,$00,$CC
 
-; Use: $185E.
-ClusterSprite_06_To185E:
+; Used by the disappearing row of ghosts, by timer.
+CandleFlameStates:
   .byte $03,$03,$03,$03,$02,$01,$00,$00,$00,$00,$00,$00,$01,$02,$03,$03
 
 ClusterSprite_06:
@@ -17058,7 +17036,7 @@ loc_02F93C:
   lsr a
   lsr a
   tay
-  lda ClusterSprite_06_To185E,y
+  lda CandleFlameStates,y
   asl a
   sta $185E
   jsr Cluster06PlayerContact
@@ -17078,13 +17056,13 @@ Cluster06Draw:
   tay
   lda loc_02FF63+6,y
   sta SpriteOAMIndex
-  lda $1E16,x
+  lda ClusterSpriteXLow,x
   sta SpriteXLow
-  lda $1E3E,x
+  lda ClusterSpriteXHigh,x
   sta SpriteXHigh
-  lda $1E02,x
+  lda ClusterSpriteYLow,x
   sta SpriteYLow
-  lda $1E2A,x
+  lda ClusterSpriteYHigh,x
   sta SpriteYHigh
   tay
   ldx #$00
@@ -17133,8 +17111,8 @@ loc_02F9BA:
   rts
 
 
-; Use: scratch byte $05.
-Cluster06PlayerContact_Scratch:
+; Use: added to ClusterSpriteYLow.
+Cluster06PlayerContact_ClusterSpriteYLowOffset:
   .byte $02,$0A,$12,$1A
 
 Cluster06PlayerContact:
@@ -17145,23 +17123,23 @@ Cluster06PlayerContact:
   lda $0F4A,x
   cmp #$10
   bcc loc_02FA12
-  lda $1E16,x
+  lda ClusterSpriteXLow,x
   clc
   adc #$02
   sta $04
-  lda $1E3E,x
+  lda ClusterSpriteXHigh,x
   adc #$00
   sta $0A
   lda #$0C
   sta $06
   ldy $185E
-  lda $1E02,x
+  lda ClusterSpriteYLow,x
   clc
-  adc Cluster06PlayerContact_Scratch,y
+  adc Cluster06PlayerContact_ClusterSpriteYLowOffset,y
   sta $05
   lda #$14
   sta $07
-  lda $1E2A,x
+  lda ClusterSpriteYHigh,x
   adc #$00
   sta $0B
   jsl f:GetPlayerHitbox
@@ -17206,11 +17184,11 @@ ClusterSprite_05:
   inc $0F4A,x
 loc_02FA3F:
   ldy Data_02FA1E,x
-  lda $1E16,x
+  lda ClusterSpriteXLow,x
   sec
   sbc Layer2X
   sta $0300,y
-  lda $1E02,x
+  lda ClusterSpriteYLow,x
   sec
   sbc Layer2Y
   sta $0301,y
@@ -17248,8 +17226,8 @@ loc_02FA99:
   rts
 
 
-; Use: scratch byte $00; scratch byte $01.
-ClusterSprite_04_ScratchScratch:
+; Use: added to $0FAE; added to $0FB0.
+ClusterSprite_04_Var0FAEOffsetVar0FB0Offset:
   .byte $00
 
 Data_02FA9B:
@@ -17308,7 +17286,7 @@ loc_02FB06:
   lda $0F72,x
   asl a
   tax
-  lda f:ClusterSprite_04_ScratchScratch,x
+  lda f:ClusterSprite_04_Var0FAEOffsetVar0FB0Offset,x
   clc
   adc $0FAE,y
   sta $00
@@ -17329,13 +17307,13 @@ loc_02FB06:
   and #$00FF
   asl a
   tax
-  lda f:RotatePlatformSetup_WRMPYA,x
+  lda f:WheelSineTable,x
   sta $04
   lda $02
   and #$00FF
   asl a
   tax
-  lda f:RotatePlatformSetup_WRMPYA,x
+  lda f:WheelSineTable,x
   sta $06
   sep #$30
 .a8
@@ -17389,10 +17367,10 @@ loc_02FB8F:
 loc_02FB9F:
   clc
   adc $0FB2,y
-  sta $1E16,x
+  sta ClusterSpriteXLow,x
   lda $0FB4,y
   adc $00
-  sta $1E3E,x
+  sta ClusterSpriteXHigh,x
   stz $01
   lda $06
   bpl loc_02FBB6
@@ -17400,10 +17378,10 @@ loc_02FB9F:
 loc_02FBB6:
   clc
   adc $0FB6,y
-  sta $1E02,x
+  sta ClusterSpriteYLow,x
   lda $0FB8,y
   adc $01
-  sta $1E2A,x
+  sta ClusterSpriteYHigh,x
   jsr Cluster04Draw
 
 Cluster07PlayerContact:
@@ -17416,12 +17394,12 @@ loc_02FBD2:
   rts
 
 
-; Use: $1E66.
-ClusterSprite_03_To1E66:
+; Use: added to ClusterSpriteXSpeed each time.
+ClusterSprite_03_ClusterSpriteXSpeedStep:
   .byte $01,$FF
 
-; Use: compared with a value.
-ClusterSprite_03_Limit:
+; Use: compared with ClusterSpriteXSpeed.
+ClusterSprite_03_ClusterSpriteXSpeedLimit:
   .byte $08,$F8
 
 ; Use: sprite buffer, tile.
@@ -17450,29 +17428,29 @@ loc_02FBFA:
   lda #$20
   sta $0F9A,x
   stz $00
-  lda $1E16,x
+  lda ClusterSpriteXLow,x
   sbc Layer1X
   adc Layer1X
   php
   adc $00
-  sta $1E16,x
+  sta ClusterSpriteXLow,x
   sta SpriteXLow
   lda $1B
   adc #$00
   plp
   adc #$00
-  sta $1E3E,x
+  sta ClusterSpriteXHigh,x
   sta SpriteXHigh
-  lda $1E02,x
+  lda ClusterSpriteYLow,x
   sbc Layer1Y
   adc Layer1Y
-  sta $1E02,x
+  sta ClusterSpriteYLow,x
   sta SpriteYLow
   and #$FC
   sta $0F72,x
   lda $1D
   adc #$00
-  sta $1E2A,x
+  sta ClusterSpriteYHigh,x
   sta SpriteYHigh
   phx
   ldx #$00
@@ -17481,9 +17459,9 @@ loc_02FBFA:
   plx
   lda $00
   adc #$09
-  sta $1E52,x
+  sta ClusterSpriteYSpeed,x
   lda $01
-  sta $1E66,x
+  sta ClusterSpriteXSpeed,x
 loc_02FC56:
   ldx CurrentSprite
 loc_02FC59:
@@ -17508,24 +17486,24 @@ loc_02FC6D:
   and #$03
   bne loc_02FC90
   jsr ClusterSpritePlayerContact
-  lda $1E52,x
+  lda ClusterSpriteYSpeed,x
   cmp #$E1
   bmi loc_02FC90
-  dec $1E52,x
+  dec ClusterSpriteYSpeed,x
 loc_02FC90:
-  lda $1E02,x
+  lda ClusterSpriteYLow,x
   and #$FC
   cmp $0F72,x
   bne Cluster04Draw
-  lda $1E52,x
+  lda ClusterSpriteYSpeed,x
   bpl Cluster04Draw
   stz $0F86,x
-  stz $1E66,x
+  stz ClusterSpriteXSpeed,x
 
 Cluster04Draw:
-  lda $1E16,x
+  lda ClusterSpriteXLow,x
   sta $00
-  lda $1E3E,x
+  lda ClusterSpriteXHigh,x
   sta $01
   rep #$20
 .a16
@@ -17542,19 +17520,19 @@ Cluster04Draw:
   bcs loc_02FCF0
   lda #$02
   jsr ClusterSpriteDraw
-  lda $1E02,x
+  lda ClusterSpriteYLow,x
   clc
   adc #$10
   php
   cmp Layer1Y
-  lda $1E2A,x
+  lda ClusterSpriteYHigh,x
   sbc $1D
   plp
   adc #$00
   bne loc_02FCF1
-  lda $1E16,x
+  lda ClusterSpriteXLow,x
   cmp Layer1X
-  lda $1E3E,x
+  lda ClusterSpriteXHigh,x
   sbc $1B
   beq loc_02FCF0
   lda loc_02FF63+6,x
@@ -17586,11 +17564,11 @@ loc_02FCFA:
   lda $0F4A,x
   and #$01
   tay
-  lda $1E66,x
+  lda ClusterSpriteXSpeed,x
   clc
-  adc ClusterSprite_03_To1E66,y
-  sta $1E66,x
-  cmp ClusterSprite_03_Limit,y
+  adc ClusterSprite_03_ClusterSpriteXSpeedStep,y
+  sta ClusterSpriteXSpeed,x
+  cmp ClusterSprite_03_ClusterSpriteXSpeedLimit,y
   bne loc_02FD32
   inc $0F4A,x
   lda $148D
@@ -17617,22 +17595,22 @@ loc_02FD32:
 loc_02FD4E:
   tya
   clc
-  adc $1E02,x
-  sta $1E02,x
+  adc ClusterSpriteYLow,x
+  sta ClusterSpriteYLow,x
   lda $00
-  adc $1E2A,x
-  sta $1E2A,x
+  adc ClusterSpriteYHigh,x
+  sta ClusterSpriteYHigh,x
 loc_02FD5E:
   lda #$0E
 
 ClusterSpriteDraw:
   sta $02
   ldy loc_02FF63+6,x
-  lda $1E16,x
+  lda ClusterSpriteXLow,x
   sec
   sbc Layer1X
   sta $0300,y
-  lda $1E02,x
+  lda ClusterSpriteYLow,x
   sec
   sbc Layer1Y
   sta $0301,y
@@ -17651,7 +17629,7 @@ ClusterSpriteDraw:
   lda f:ClusterSpriteDraw_Tile,x
   sta $0302,y
   plx
-  lda $1E66,x
+  lda ClusterSpriteXSpeed,x
   asl a
   lda #$00
 loc_02FD96:
@@ -17696,48 +17674,48 @@ ClusterSpriteDraw_Tile2:
 
 ClusterSprite_01:
   jsr ClusterMoveY
-  lda $1E52,x
+  lda ClusterSpriteYSpeed,x
   cmp #$40
   bpl loc_02FDE5
   clc
   adc #$03
-  sta $1E52,x
+  sta ClusterSpriteYSpeed,x
 loc_02FDE5:
-  lda $1E2A,x
+  lda ClusterSpriteYHigh,x
   beq loc_02FDF9
-  lda $1E02,x
+  lda ClusterSpriteYLow,x
   cmp #$80
   bcc loc_02FDF9
   and #$F0
-  sta $1E02,x
-  stz $1E52,x
+  sta ClusterSpriteYLow,x
+  stz ClusterSpriteYSpeed,x
 loc_02FDF9:
   txa
   eor FrameCounter
   lsr a
   bcc loc_02FE61
-  lda $1E52,x
+  lda ClusterSpriteYSpeed,x
   bne loc_02FE29
-  lda $1E66,x
+  lda ClusterSpriteXSpeed,x
   clc
-  adc $1E16,x
-  sta $1E16,x
-  lda $1E16,x
-  eor $1E66,x
+  adc ClusterSpriteXLow,x
+  sta ClusterSpriteXLow,x
+  lda ClusterSpriteXLow,x
+  eor ClusterSpriteXSpeed,x
   bpl loc_02FE29
-  lda $1E16,x
+  lda ClusterSpriteXLow,x
   clc
   adc #$20
   cmp #$30
   bcs loc_02FE29
-  lda $1E66,x
+  lda ClusterSpriteXSpeed,x
   eor #$FF
   inc a
-  sta $1E66,x
+  sta ClusterSpriteXSpeed,x
 loc_02FE29:
   lda PlayerX
   sec
-  sbc $1E16,x
+  sbc ClusterSpriteXLow,x
   clc
   adc #$0C
   cmp #$1E
@@ -17752,7 +17730,7 @@ loc_02FE42:
   sta $00
   lda PlayerY
   sec
-  sbc $1E02,x
+  sbc ClusterSpriteYLow,x
   clc
   adc #$20
   cmp $00
@@ -17765,11 +17743,11 @@ loc_02FE42:
   sta $14AB
 loc_02FE61:
   ldy Cluster01OAMOffset,x
-  lda $1E16,x
+  lda ClusterSpriteXLow,x
   sec
   sbc Layer1X
   sta $0200,y
-  lda $1E02,x
+  lda ClusterSpriteYLow,x
   sec
   sbc Layer1Y
   sta $0201,y
@@ -17796,9 +17774,9 @@ Dead_02FE75:
 loc_02FE90:
   sta $02
   stz $03
-  lda $1E16,x
+  lda ClusterSpriteXLow,x
   sta $00
-  lda $1E3E,x
+  lda ClusterSpriteXHigh,x
   sta $01
   rep #$20
 .a16
@@ -17813,10 +17791,10 @@ loc_02FE90:
 .a8
 .i8
   bcs loc_02FEDD
-  lda $1E02,x
+  lda ClusterSpriteYLow,x
   adc #$03
   sta $02
-  lda $1E2A,x
+  lda ClusterSpriteYHigh,x
   adc #$00
   sta $03
   rep #$20
@@ -17843,20 +17821,18 @@ loc_02FEDD:
   rts
 
 
-; Use: compared with other values.
-Dead_ClusterOffscreen_Value:
+; Use: added to Layer1X.
+Dead_ClusterOffscreen_Layer1XOffset:
   .byte $40,$B0
 
-; Use: scratch byte $00.
-Dead_ClusterOffscreen_Scratch:
+Dead_ClusterYLimitsHigh:
   .byte $01,$FF
 
-; Use: compared with other values.
-Dead_ClusterOffscreen_Value2:
+; Use: added to Layer1X.
+Dead_ClusterOffscreen_Layer1XOffset2:
   .byte $30,$C0
 
-; Use: scratch byte $00.
-Dead_ClusterOffscreen_Scratch2:
+Dead_ClusterXLimitsHigh:
   .byte $01,$FF
 
 ; UNREACHABLE. Remove cluster sprites that leave the screen area.
@@ -17864,10 +17840,10 @@ Dead_ClusterOffscreen:
   lda $5B
   and #$01
   bne loc_02FF37
-  lda $1E02,x
+  lda ClusterSpriteYLow,x
   clc
   adc #$50
-  lda $1E2A,x
+  lda ClusterSpriteYHigh,x
   adc #$00
   cmp #$02
   bpl loc_02FF27
@@ -17879,15 +17855,15 @@ ClusterSprite_09:
   tay
   lda Layer1X
   clc
-  adc Dead_ClusterOffscreen_Value2,y
+  adc Dead_ClusterOffscreen_Layer1XOffset2,y
   rol $00
-  cmp $1E16,x
+  cmp ClusterSpriteXLow,x
   php
   lda $1B
   lsr $00
-  adc Dead_ClusterOffscreen_Scratch2,y
+  adc Dead_ClusterXLimitsHigh,y
   plp
-  sbc $1E3E,x
+  sbc ClusterSpriteXHigh,x
   sta $00
   lsr $01
   bcc loc_02FF23
@@ -17916,15 +17892,15 @@ loc_02FF37:
   tay
   lda Layer1X
   clc
-  adc Dead_ClusterOffscreen_Value,y
+  adc Dead_ClusterOffscreen_Layer1XOffset,y
   rol $00
-  cmp $1E02,x
+  cmp ClusterSpriteYLow,x
   php
   lda a:$001D
   lsr $00
-  adc Dead_ClusterOffscreen_Scratch,y
+  adc Dead_ClusterYLimitsHigh,y
   plp
-  sbc $1E2A,x
+  sbc ClusterSpriteYHigh,x
   sta $00
   ldy $01
   beq loc_02FF63
@@ -17950,16 +17926,16 @@ ClusterSpriteGive1Up:
   jsl f:FindFreeScoreSlot
   lda #$0D
   sta ScoreSpriteID,y
-  lda $1E02,x
+  lda ClusterSpriteYLow,x
   sec
   sbc #$08
   sta $16E7,y
-  lda $1E2A,x
+  lda ClusterSpriteYHigh,x
   sbc #$00
   sta $16F9,y
-  lda $1E16,x
+  lda ClusterSpriteXLow,x
   sta $16ED,y
-  lda $1E3E,x
+  lda ClusterSpriteXHigh,x
   sta $16F3,y
   lda #$30
   sta $16FF,y
@@ -17978,7 +17954,7 @@ ClusterMoveX:
 
 
 ClusterMoveY:
-  lda $1E52,x
+  lda ClusterSpriteYSpeed,x
   asl a
   asl a
   asl a
@@ -17987,7 +17963,7 @@ ClusterMoveY:
   adc $1E7A,x
   sta $1E7A,x
   php
-  lda $1E52,x
+  lda ClusterSpriteYSpeed,x
   lsr a
   lsr a
   lsr a
@@ -18000,11 +17976,11 @@ loc_02FFD6:
   dey
 loc_02FFDB:
   plp
-  adc $1E02,x
-  sta $1E02,x
+  adc ClusterSpriteYLow,x
+  sta ClusterSpriteYLow,x
   tya
-  adc $1E2A,x
-  sta $1E2A,x
+  adc ClusterSpriteYHigh,x
+  sta ClusterSpriteYHigh,x
   rts
 
 

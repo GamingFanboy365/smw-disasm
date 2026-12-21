@@ -338,7 +338,7 @@ loc_008237:
   sta BG1HOFS
   lda Layer1Y
   clc
-  adc $1888
+  adc ScreenShakeOffset
   sta BG1VOFS
   lda $1D
   adc $1889
@@ -358,7 +358,7 @@ loc_00826B:
   ldy $13C6
   cpy #$08
   bne loc_008292
-  ldy $0DAE
+  ldy ScreenBrightness
   sty INIDISP
   ldy $0D9F
   sty HDMAEN
@@ -377,7 +377,7 @@ loc_008292:
   stz BG3HOFS
   stz BG3VOFS
   stz BG3VOFS
-  lda $0DAE
+  lda ScreenBrightness
   sta INIDISP
   lda $0D9F
   sta HDMAEN
@@ -456,7 +456,7 @@ loc_0082E8:
   lda $0D9B
   lsr a
   bcc loc_00834D
-  lda $0DAE
+  lda ScreenBrightness
   sta INIDISP
   lda $0D9F
   sta HDMAEN
@@ -541,7 +541,7 @@ loc_0083C1:
   lda TIMEUP
   lda #$AE
   sec
-  sbc $1888
+  sbc ScreenShakeOffset
   sta VTIMEL
   stz VTIMEH
   lda #$A1
@@ -581,7 +581,7 @@ SetLayer1Registers:
   sta BG1HOFS
   lda Layer1Y
   clc
-  adc $1888
+  adc ScreenShakeOffset
   sta BG1VOFS
   lda $1D
   sta BG1VOFS
@@ -1350,7 +1350,7 @@ UpdateMode7Matrix:
   jsr ComputeMode7Rotation
 .a8
 .i8
-  lda $38
+  lda Mode7ScaleX
   sta $00
   rep #$30
 .a16
@@ -1363,7 +1363,7 @@ UpdateMode7Matrix:
   sta $32
 
 ComputeMode7Rotation:
-  lda $36
+  lda Mode7Angle
   asl a
   pha
   xba
@@ -1607,8 +1607,8 @@ UploadStatusBar_DMAP1:
 UploadStatusBar_DMAP12:
   .byte $00,$18,$15,$0F,$00,$1B,$00
 
-; Use: $0EF9.
-UpdateStatusBar_To0EF9:
+; Tiles that replace the player name in the status bar for the second player.
+StatusBarPlayerNameTiles:
   .byte $40,$41,$42,$43
 
 ; Use: sprite buffer, tile.
@@ -1619,8 +1619,8 @@ DrawReserveItem_Tile:
 DrawReserveItem_Attributes:
   .byte $00,$02,$04
 
-; Use: scratch byte $00.
-DrawReserveItem_Scratch:
+; Attributes of the item in the reserve box.
+ReserveItemAttributes:
   .byte $02,$08,$0A,$00,$04
 
 ; Top and bottom tile of each large digit.
@@ -1697,7 +1697,7 @@ loc_008E2C:
   rep #$20
 .a16
 .i8
-  lda $0F34,x
+  lda PlayerScore,x
   sec
   sbc #$423F
   lda $00
@@ -1711,7 +1711,7 @@ loc_008E2C:
   lda #$42
   sta $0F35,x
   lda #$3F
-  sta $0F34,x
+  sta PlayerScore,x
 loc_008E54:
   sep #$20
   dex
@@ -1723,7 +1723,7 @@ loc_008E54:
   stz $01
   lda $0F35
   sta $03
-  lda $0F34
+  lda PlayerScore
   sta $02
   ldx #$14
   ldy #$00
@@ -1844,7 +1844,7 @@ loc_008F44:
   beq loc_008F6D
   ldx #$04
 loc_008F64:
-  lda UpdateStatusBar_To0EF9,x
+  lda StatusBarPlayerNameTiles,x
   sta $0EF9,x
   dex
   bpl loc_008F64
@@ -1983,7 +1983,7 @@ loc_009023:
   sty $01
   ldy $0DC2
   beq loc_009065
-  lda DrawReserveItem_Scratch,y
+  lda ReserveItemAttributes,y
   sta $00
   cpy #$03
   bne loc_009040
@@ -2379,12 +2379,12 @@ loc_009333:
   sta $1DF5
 loc_00935F:
   lda #$0F
-  sta $0DAE
+  sta ScreenBrightness
   lda #$01
-  sta $0DAF
+  sta FadeDirection
   stz $192E
   jsr LoadLevelPalette
-  stz $0701
+  stz BackdropColour
   stz $0702
   jsr UploadPalette
   stz $1B92
@@ -2436,14 +2436,14 @@ loc_0093C3:
   dec $1DF5
   bne loc_0093AF
   inc $1DF5
-  lda $1433
+  lda CircleWindowRadius
   clc
   adc #$04
   cmp #$F0
   bcs loc_0093AC
 
 SetIrisRadiusAndDraw:
-  sta $1433
+  sta CircleWindowRadius
 
 DrawIrisAtScreenCentre:
   jsr SetKeyholeWindowCentre
@@ -2457,12 +2457,12 @@ DrawIrisAtScreenCentre:
 CastleSceneTo192F:
   .byte $02,$00,$04,$01,$00,$06,$04
 
-; Use: $1930.
-GameMode_19_To1930:
+; Background palette setting ($1930) of each castle scene.
+CastleSceneBackgroundPalettes:
   .byte $03,$06,$05,$06,$03,$03,$06,$06
 
-; Use: StripeImage.
-GameMode_19_StripeImage:
+; Stripe image shown in each castle scene; $FF for none.
+CastleSceneStripes:
   .byte $03,$AB,$AB,$75,$0F,$AB,$78,$75
 
 GameMode_19:
@@ -2476,7 +2476,7 @@ GameMode_19:
   sta $192B
   lda DrawIrisAtScreenCentre+13,x
   sta $192F
-  lda GameMode_19_To1930,x
+  lda CastleSceneBackgroundPalettes,x
   sta $1930
   stz $192E
   lda #$01
@@ -2496,7 +2496,7 @@ GameMode_19:
 loc_009447:
   lda #$15
   sta MusicPort
-  lda GameMode_19_StripeImage,x
+  lda CastleSceneStripes,x
   sta StripeImage
   jsr UploadStripe
   lda #$7B
@@ -2525,7 +2525,7 @@ loc_009477:
   lda #$20
   sta $64
   jsr ResumeLevelMusic
-  stz $76
+  stz PlayerFacing
   stz PlayerInAir
   jsl f:AnimateCape
   ldx #$17
@@ -2824,8 +2824,8 @@ loc_0096D0:
   and #$BF
   sta $0DDA
 loc_0096D5:
-  stz $0DAE
-  stz $0DAF
+  stz ScreenBrightness
+  stz FadeDirection
   inc GameMode
   jmp loc_00938C
 
@@ -2894,13 +2894,13 @@ loc_009743:
 
 LoadMode7BossRoom:
   lda #$0F
-  sta $0DAE
-  stz $0DB0
+  sta ScreenBrightness
+  stz MosaicSize
   jsr StepMosaicFade
   lda #$20
-  sta $38
+  sta Mode7ScaleX
   sta $39
-  stz $1888
+  stz ScreenShakeOffset
   jsr ClearLayer3
   lda #$FF
   sta Tileset
@@ -3326,8 +3326,8 @@ loc_009AAB:
   rts
 
 
-; Use: $0DDE.
-GameMode_09_To0DDE:
+; Bit in $0DDE for each save file chosen to be erased.
+EraseMenuBits:
   .byte $04,$02,$01
 
 GameMode_09:
@@ -3360,7 +3360,7 @@ loc_009AD8:
   phy
   lda Data_009C65,y
   xba
-  lda GameMode_09_Index,y
+  lda SaveFileOffsetsLow,y
   rep #$10
 .a8
 .i16
@@ -3383,7 +3383,7 @@ loc_009AFC:
   jmp GoToGameMode02
 loc_009B02:
   stx $1B92
-  lda GameMode_09_To0DDE,x
+  lda EraseMenuBits,x
   ora $0DDE
   sta $0DDE
   sta $05
@@ -3452,7 +3452,7 @@ SaveGame:
   ldx $010A
   lda Data_009C65,x
   xba
-  lda GameMode_09_Index,x
+  lda SaveFileOffsetsLow,x
   rep #$10
 .a8
 .i16
@@ -3581,8 +3581,8 @@ loc_009C64:
 Data_009C65:
   .byte $00,$00,$01
 
-; Use: index into another table. Also read by CheckSaveFile, SaveGame.
-GameMode_09_Index:
+; Low byte of each save file's offset in save memory.
+SaveFileOffsetsLow:
   .byte $00,$8F,$1E
 
 GameMode_08:
@@ -3646,7 +3646,7 @@ QueueStripe:
 SetBackdropColour:
 .a16
 .i8
-  sta $0701
+  sta BackdropColour
   sty $40
   sep #$20
 .a8
@@ -3734,7 +3734,7 @@ loc_009D44:
 CheckSaveFile:
   lda Data_009C65,x
   xba
-  lda GameMode_09_Index,x
+  lda SaveFileOffsetsLow,x
   rep #$30
 .a16
 .i16
@@ -3823,7 +3823,7 @@ loc_009DC4:
   stz MapYoshiColour
   stz $0DC2
   stz $0F48
-  stz $0F34
+  stz PlayerScore
   stz $0F37
   sep #$20
 .a8
@@ -3844,13 +3844,12 @@ MenuCursorCount:
 MenuCursorAddress:
   .byte $CC,$51,$08,$52,$28,$52,$08,$52,$08,$52
 
-; Use: index into another table.
-DrawMenuCursor_Index:
+MenuCursorChoiceBits:
   .byte $01,$02,$04,$08
 
 DrawMenuCursor:
   ldx $1B92
-  lda DrawMenuCursor_Index,x
+  lda MenuCursorChoiceBits,x
   tax
   lda $1B91
   eor #$1F
@@ -3942,62 +3941,62 @@ SetFadeDelay1:
   lda #$01
 
 SetFadeDelay:
-  sta $0DB1
+  sta FadeDelay
   rts
 
 
-; Use: $0DAE. Also read by MapProcess_06.
-GameMode_0F_To0DAE:
+; Brightness change per fade step, for fading in and out.
+FadeBrightnessSteps:
   .byte $01,$FF
 
-; Use: $0DB0.
-GameMode_0F_To0DB0:
+; Mosaic size change per fade step, in the upper four bits.
+FadeMosaicSteps:
   .byte $F0,$10
 
-; Use: compared with a value. Also read by MapProcess_06.
-GameMode_0F_Limit:
+; End values of a fade: two brightness values, then two for the mosaic.
+FadeTargets:
   .byte $0F,$00,$00,$F0
 
 GameMode_0F:
-  dec $0DB1
+  dec FadeDelay
   bpl loc_009F0C
   jsr SetFadeDelay1
-  ldy $0DAF
-  lda $0DB0
+  ldy FadeDirection
+  lda MosaicSize
   clc
-  adc GameMode_0F_To0DB0,y
-  sta $0DB0
+  adc FadeMosaicSteps,y
+  sta MosaicSize
 loc_009EEA:
-  lda $0DAE
+  lda ScreenBrightness
   clc
-  adc GameMode_0F_To0DAE,y
-  sta $0DAE
-  cmp GameMode_0F_Limit,y
+  adc FadeBrightnessSteps,y
+  sta ScreenBrightness
+  cmp FadeTargets,y
   bne loc_009F04
 
 StepMosaicFade:
   inc GameMode
-  lda $0DAF
+  lda FadeDirection
   eor #$01
-  sta $0DAF
+  sta FadeDirection
 loc_009F04:
   lda #$03
-  ora $0DB0
+  ora MosaicSize
   sta MOSAIC
 loc_009F0C:
   rts
 
 
 GameMode_02:
-  dec $0DB1
+  dec FadeDelay
   bpl loc_009F0C
   jsr SetFadeDelay1
 loc_009F15:
-  ldy $0DAF
+  ldy FadeDirection
   bra loc_009EEA
 
 GameMode_28:
-  dec $0DB1
+  dec FadeDelay
   bpl loc_009F0C
   lda #$08
   jsr SetFadeDelay
@@ -4144,7 +4143,7 @@ loc_00A031:
   sta $1DF5
   stz $1F11
   lda #$F0
-  sta $0DB0
+  sta MosaicSize
   lda #$10
   sta GameMode
   jmp loc_00938C
@@ -4187,7 +4186,7 @@ loc_00A09F:
 .a16
 .i8
   lda #$318C
-  sta $0701
+  sta BackdropColour
   sep #$20
 .a8
 .i8
@@ -4300,12 +4299,12 @@ GameMode_0E:
   jsl f:MapMain
   jmp PackOAMHighTable
 
-; Use: $1888.
-GameMode_14_To1888:
+; Vertical offset of layer 1 while the ground shakes, by timer.
+ScreenShakeOffsets:
   .byte $FE,$00,$02,$00
 
-; Use: $1889.
-GameMode_14_To1889:
+; High bytes of the above; only the first four are used.
+ScreenShakeOffsetsHigh:
   .byte $FF,$00,$00,$00,$12,$22,$12,$02
 
 GameMode_14:
@@ -4422,19 +4421,19 @@ loc_00A247:
   pha
   lda $1D
   pha
-  stz $1888
+  stz ScreenShakeOffset
   stz $1889
   lda $1887
   beq loc_00A273
   dec $1887
   and #$03
   tay
-  lda GameMode_14_To1888,y
-  sta $1888
+  lda ScreenShakeOffsets,y
+  sta ScreenShakeOffset
   clc
   adc Layer1Y
   sta Layer1Y
-  lda GameMode_14_To1889,y
+  lda ScreenShakeOffsetsHigh,y
   sta $1889
   adc $1D
   sta $1D
@@ -4644,28 +4643,27 @@ loc_00A41C:
   rts
 
 
-; Use: index into another table.
-UploadPaletteChanges_Index:
+PaletteQueueOffsetsLow:
   .byte $82
 
 Data_00A41E:
   .byte $06
 
-; Use: scratch byte $02.
-UploadPaletteChanges_Scratch:
+; Offset of the pointer for each kind of palette upload.
+PaletteQueueSources:
   .byte $00,$05,$09,$00,$03,$07,$00
 
 ; Run through a list of queued colour blocks.
 UploadPaletteChanges:
   ldy $0680
-  ldx UploadPaletteChanges_Scratch,y
+  ldx PaletteQueueSources,y
   stx $02
   stz $01
   stz $00
   stz $04
   lda Data_00A41E,y
   xba
-  lda UploadPaletteChanges_Index,y
+  lda PaletteQueueOffsetsLow,y
   rep #$10
 .a8
 .i16
@@ -4742,12 +4740,12 @@ UploadMapAnimatedTiles:
   lda #$7D
   jmp loc_00A3BC
 
-; Use: VMADDH.
-UploadMapTilemapPart_VMADDH:
+; Use: added to something else to give VMADDH.
+UploadMapTilemapPart_VMADDHOffset:
   .byte $00,$04,$08,$0C
 
-; Use: A1TH1.
-UploadMapTilemapPart_A1TH1:
+; Use: added to A1TH1 each time.
+UploadMapTilemapPart_A1TH1Step:
   .byte $00,$08,$10,$18
 
 UploadMapTilemapPart:
@@ -4756,7 +4754,7 @@ UploadMapTilemapPart:
   stz VMADDL
   lda #$30
   clc
-  adc UploadMapTilemapPart_VMADDH,y
+  adc UploadMapTilemapPart_VMADDHOffset,y
   sta VMADDH
   ldx #$06
 loc_00A4DA:
@@ -4775,7 +4773,7 @@ loc_00A4DA:
 loc_00A4F3:
   lda A1TH1
   clc
-  adc UploadMapTilemapPart_A1TH1,y
+  adc UploadMapTilemapPart_A1TH1Step,y
   sta A1TH1
   lda #$02
   sta MDMAEN
@@ -4784,7 +4782,7 @@ loc_00A4F3:
   stz VMADDL
   lda #$20
   clc
-  adc UploadMapTilemapPart_VMADDH,y
+  adc UploadMapTilemapPart_VMADDHOffset,y
   sta VMADDH
   ldx #$06
 loc_00A515:
@@ -4846,7 +4844,7 @@ loc_00A56D:
   lda #$01EF
   mvn #$00,#$00
   plb
-  ldx $0701
+  ldx BackdropColour
   stx $0903
   sep #$30
 .a8
@@ -4873,12 +4871,12 @@ loc_00A59B:
 EntrancePlayerFacing:
   .byte $00,$01,$01,$01
 
-; Use: PlayerY.
-ResumeLevelMusic_PlayerY:
+; Use: added to PlayerY each time.
+ResumeLevelMusic_PlayerYStep:
   .byte $0D,$00,$F3,$FF,$FE,$FF,$FE,$FF,$00,$00,$00,$00
 
-; Use: $0088.
-ResumeLevelMusic_To0088:
+; Length of the pipe exit when riding Yoshi, added to the pipe timer.
+PipeEntranceTimers:
   .byte $0A,$00,$00,$00,$1A,$1A,$0A,$0A
 
 ; Bits 7 and 6 pick the entrance scene (castle, ghost house, sign); the rest is the entrance music.
@@ -4946,8 +4944,8 @@ loc_00A61B:
   bra loc_00A66A
 loc_00A654:
   stz PlayerInAir
-  sty $76
-  sty $89
+  sty PlayerFacing
+  sty PipeAction
   ldx #$0A
   ldy #$00
   lda HasYoshi
@@ -4957,7 +4955,7 @@ loc_00A654:
 ; X: player state, Y: timer.
 SetPlayerEntrance:
   stx PlayerState
-  sty $88
+  sty PipeTimer
   rts
 
 loc_00A66A:
@@ -4972,7 +4970,7 @@ loc_00A673:
   bne loc_00A6B4
   ror $86
 loc_00A67E:
-  sty $76
+  sty PlayerFacing
   lda #$24
   sta PlayerInAir
   stz FreezeSprites
@@ -5004,8 +5002,8 @@ loc_00A6B4:
   cmp #$06
   bcc loc_00A6DE
   bne loc_00A6D2
-  sty $76
-  sty $13DF
+  sty PlayerFacing
+  sty CapePose
   lda #$FF
   sta $1419
   lda #$08
@@ -5024,13 +5022,13 @@ loc_00A6D2:
 loc_00A6DE:
   clc
   adc #$03
-  sta $89
+  sta PipeAction
   tay
   lsr a
   dec a
   sta $1419
   lda loc_00A59B+12,y
-  sta $76
+  sta PlayerFacing
   ldx #$05
   cpy #$06
   bcc loc_00A706
@@ -5051,11 +5049,11 @@ loc_00A708:
   jsr SetPlayerEntrance
   lda RidingYoshi
   beq loc_00A733
-  ldx $89
-  lda $88
+  ldx PipeAction
+  lda PipeTimer
   clc
-  adc ResumeLevelMusic_To0088,x
-  sta $88
+  adc PipeEntranceTimers,x
+  sta PipeTimer
   txa
   asl a
   tax
@@ -5068,7 +5066,7 @@ loc_00A708:
   sta PlayerX
   lda PlayerY
   clc
-  adc ResumeLevelMusic_PlayerY,x
+  adc ResumeLevelMusic_PlayerYStep,x
   sta PlayerY
   sep #$20
 loc_00A733:
@@ -5607,12 +5605,12 @@ SplitPaletteIndex:
   rts
 
 
-; Use: scratch byte $00.
-LoadLevelPalette_Scratch:
+; Offset of each 24-byte palette set; the last four are 20-byte steps.
+PaletteSetOffsets:
   .byte $00,$18,$30,$48,$60,$78,$90,$A8,$00,$14,$28,$3C
 
-; Use: scratch byte $00.
-LoadMapPalette_Scratch:
+; Offset of each submap's 56-byte palette.
+MapPaletteOffsets:
   .byte $00,$00,$38,$00,$70,$00,$A8,$00,$E0,$00,$18,$01,$50,$01
 
 LoadLevelPalette:
@@ -5652,13 +5650,13 @@ LoadLevelPalette:
   asl a
   tay
   lda BackdropColours,y
-  sta $0701
+  sta BackdropColour
   lda #$B130
   sta $00
   lda $192D
   and #$000F
   tay
-  lda LoadLevelPalette_Scratch,y
+  lda PaletteSetOffsets,y
   and #$00FF
   clc
   adc $00
@@ -5675,7 +5673,7 @@ LoadLevelPalette:
   lda $192E
   and #$000F
   tay
-  lda LoadLevelPalette_Scratch,y
+  lda PaletteSetOffsets,y
   and #$00FF
   clc
   adc $00
@@ -5692,7 +5690,7 @@ LoadLevelPalette:
   lda $1930
   and #$000F
   tay
-  lda LoadLevelPalette_Scratch,y
+  lda PaletteSetOffsets,y
   and #$00FF
   clc
   adc $00
@@ -5765,8 +5763,8 @@ loc_00ACA1:
   rts
 
 
-; Use: index into another table.
-LoadMapPalette_Index:
+; Palette number of each submap.
+MapPaletteOrder:
   .byte $01,$00,$03,$04,$03,$05,$02
 
 LoadMapPalette:
@@ -5785,11 +5783,11 @@ loc_00ACD0:
   and #$000F
   dec a
   tay
-  lda LoadMapPalette_Index,y
+  lda MapPaletteOrder,y
   and #$00FF
   asl a
   tay
-  lda LoadMapPalette_Scratch,y
+  lda MapPaletteOffsets,y
   clc
   adc $00
   sta $00
@@ -5867,7 +5865,7 @@ LoadTiltArenaPalette:
 .a16
 .i16
   lda #$0017
-  sta $0701
+  sta BackdropColour
   lda #$B110
   sta $00
   lda #$0010
@@ -5902,7 +5900,7 @@ LoadMode7BossPalette:
 .a16
 .i16
   lda #$0017
-  sta $0701
+  sta BackdropColour
   lda #$B594
   sta $00
   lda #$0018
@@ -5930,7 +5928,7 @@ loc_00ADE7:
   rep #$20
 .a16
 .i8
-  lda $0701
+  lda BackdropColour
   ldy Data_00ADDF,x
 loc_00ADEF:
   dey
@@ -6035,12 +6033,12 @@ loc_00AF12:
   dex
   dex
   bpl loc_00AF12
-  lda $0701
+  lda BackdropColour
   sta $02
   lda $0903
   jsr FadeColour
   lda $04
-  sta $0701
+  sta BackdropColour
   sep #$30
 .a8
 .i8
@@ -6342,7 +6340,7 @@ MapLayer3Palettes:
   .byte $93,$73,$00,$00,$FF,$03,$3B,$57,$93,$73,$75,$3E,$12,$32,$AF,$25
   .byte $93,$73,$3B,$57,$FF,$7F,$00,$00,$93,$73,$00,$00,$3B,$57,$6C,$7E
 
-; Use: CGDATA; CGDATA.
+; Use: CGDATA.
 UploadFlashingColour_CGDATACGDATA:
   .byte $DF
 
@@ -6774,15 +6772,15 @@ Data_00BE09:
   .byte $00,$10,$BC,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10,$BC,$10,$BC
 
-; Use: Layer1Ptr; Layer1Ptr. Also read by LoadObjects.
+; Use: Layer1Ptr. Also read by LoadObjects.
 ChangeBlock_Layer1PtrLayer1Ptr:
   .byte $48
 
 Data_00BE49:
   .byte $BD,$88,$BD
 
-; Use: scratch byte $06.
-LoadObjects_Scratch:
+; Pointer to the table of high-byte screen addresses, for each layer.
+BlockHighBytePointers:
   .byte $C8,$BD,$08,$BE
 
 ; Replace the level tile at $98/$9A with block type $9C and queue the redraw.
@@ -6989,8 +6987,8 @@ JumpTable_00BF69:
   .word .loword(loc_00C2D4)
   .word .loword(loc_00C371)
 
-; Use: scratch byte $04.
-MarkItemMemory_Scratch:
+; Offset of each of the three item memory sets.
+ItemMemorySetOffsets:
   .byte $00,$00,$80,$00,$00,$01
 
 ItemMemoryBits:
@@ -7032,7 +7030,7 @@ loc_00BFDA:
   and #$000F
   asl a
   tax
-  lda f:MarkItemMemory_Scratch,x
+  lda f:ItemMemorySetOffsets,x
   clc
   adc $04
   sta $04
@@ -7551,16 +7549,15 @@ loc_00C3AC:
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$80,$40,$20
   .byte $10,$08,$04,$02,$01,$80,$40,$20,$10,$08,$04,$02,$01
 
-; Use: compared with a value.
-RunPlayer_Limit:
+; Radius at which each stage of the keyhole effect ends.
+KeyholeWindowTargets:
   .byte $90,$00,$90,$00
 
-; Use: $1433.
-RunPlayer_To1433:
+; Radius change per frame in each stage.
+KeyholeWindowSteps:
   .byte $04,$FC,$04,$FC
 
-; Use: $0043.
-RunPlayer_To0043:
+KeyholeWindowMasks:
   .byte $30,$33,$33,$30,$01,$00
 
 ; Per-frame entry for the player, including the frozen states.
@@ -7578,8 +7575,8 @@ loc_00C42C:
   sty $13FB
   sty FreezeSprites
   ldx $1435
-  lda $1433
-  cmp RunPlayer_Limit,x
+  lda CircleWindowRadius
+  cmp KeyholeWindowTargets,x
   bne loc_00C45C
   dey
   bne loc_00C457
@@ -7598,13 +7595,13 @@ loc_00C45A:
   bra loc_00C498
 loc_00C45C:
   clc
-  adc RunPlayer_To1433,x
-  sta $1433
+  adc KeyholeWindowSteps,x
+  sta CircleWindowRadius
   lda #$22
   sta $41
   lda #$02
   sta $42
-  lda RunPlayer_To0043,x
+  lda KeyholeWindowMasks,x
   sta $43
   lda #$12
   sta $44
@@ -7816,7 +7813,7 @@ PlayerState_0C:
   sec
   sbc Layer1Y
   ldx #$D0
-  ldy $76
+  ldy PlayerFacing
   beq loc_00C6D0
   ldy #$00
   bra loc_00C6CE
@@ -7847,14 +7844,14 @@ loc_00C6DF:
   clc
   adc CastleSceneInputStart,x
   tax
-  lda $88
+  lda PipeTimer
   bne loc_00C704
   inc $8F
   inc $8F
   inx
   inx
   lda Data_00C589,x
-  sta $88
+  sta PipeTimer
   lda CastleSceneInput,x
   cmp #$2D
   bne loc_00C704
@@ -7937,17 +7934,17 @@ loc_00C77F:
 loc_00C789:
   tay
   lda loc_00C571+9,y
-  sta $13E0
+  sta PlayerPose
   stz HeldItem
   jsr HandleCapeFlight
 loc_00C796:
-  dec $88
+  dec PipeTimer
 loc_00C798:
   rts
 
 
-; Use: compared with a value.
-PlayerState_08_Limit:
+; Height at which the player leaves the screen, for each way out.
+YoshiWingsScreenYTargets:
   .byte $C0,$FF,$A0,$00
 
 PlayerState_08:
@@ -7982,7 +7979,7 @@ loc_00C7C7:
 .i8
   ldy $1B95
   lda PlayerScreenY
-  cmp PlayerState_08_Limit,y
+  cmp YoshiWingsScreenYTargets,y
   sep #$20
 .a8
 .i8
@@ -8017,19 +8014,19 @@ loc_00C823:
 loc_00C829:
   jsl f:CastleEntranceDoor_L
 loc_00C82D:
-  ldx $88
+  ldx PipeTimer
   lda PadPressedA
   ora PadPressedB
   jsr ClearPadInput
   bmi loc_00C89B
   stz $13DE
-  dec $89
+  dec PipeAction
   bne loc_00C848
   inx
   inx
-  stx $88
+  stx PipeTimer
   lda loc_00C7E5+2,x
-  sta $89
+  sta PipeAction
 loc_00C848:
   lda loc_00C7E5+1,x
   cmp #$FF
@@ -8142,7 +8139,7 @@ loc_00C90B:
   cmp #$28
   bcc loc_00C924
   lda #$01
-  sta $76
+  sta PlayerFacing
   sta PadHeldA
   lda #$05
   sta PlayerXSpeed
@@ -8181,7 +8178,7 @@ loc_00C962:
   lda #$01
   sta PadHeldA
   jsr PlayerMoveAndCollide
-  lda $1433
+  lda CircleWindowRadius
   bne loc_00C9D0
   lda $141C
   inc a
@@ -8197,13 +8194,13 @@ loc_00C97F:
   ldx #$FF
   stx $1425
   ldx #$F0
-  stx $0DB0
+  stx MosaicSize
   stz LevelEndTimer
   stz $0DDA
   ldy #$10
 loc_00C998:
-  stz $0DAE
-  stz $0DAF
+  stz ScreenBrightness
+  stz FadeDirection
 
 ; Set the exit taken and the next game mode; a castle exit goes to its scene.
 ExitLevel:
@@ -8244,18 +8241,18 @@ SetVictoryPose:
   beq loc_00C9DA
   lda #$14
 loc_00C9DA:
-  sta $13E0
+  sta PlayerPose
   rts
 
 
 ResetIrisRadius:
   lda #$F0
-  sta $1433
+  sta CircleWindowRadius
   rts
 
 
 ShrinkKeyholeWindow:
-  lda $1433
+  lda CircleWindowRadius
   bne loc_00C9EA
   rts
 
@@ -8288,8 +8285,8 @@ SetKeyholeWindowCentre:
 
 CentreWindowOnPlayer:
   clc
-  adc $1433
-  sta $1433
+  adc CircleWindowRadius
+  sta CircleWindowRadius
   lda PlayerScreenX
   clc
   adc #$08
@@ -8318,7 +8315,7 @@ DrawCircleWindow:
   ldx #$0000
 loc_00CA36:
   lda $01
-  cmp $1433
+  cmp CircleWindowRadius
   bcc loc_00CA5D
   lda #$FF
   sta $04A0,x
@@ -8419,7 +8416,7 @@ CircleWindowWidth:
   lda $01
   sta WRDIVH
   stz WRDIVL
-  lda $1433
+  lda CircleWindowRadius
   sta WRDIVB
   nop
   nop
@@ -8438,7 +8435,7 @@ CircleWindowWidth:
 .i16
   lda ($06),y
   sta WRMPYA
-  lda $1433
+  lda CircleWindowRadius
   sta WRMPYB
   nop
   nop
@@ -8448,7 +8445,7 @@ CircleWindowWidth:
   sta $03
   lda ($04),y
   sta WRMPYA
-  lda $1433
+  lda CircleWindowRadius
   sta WRMPYB
   nop
   nop
@@ -8460,8 +8457,8 @@ CircleWindowWidth:
   rts
 
 
-; Use: PlayerX.
-DebugMoveAxis_PlayerX:
+; Use: added to PlayerX each time.
+DebugMoveAxis_PlayerXStep:
   .byte $00,$00,$00,$00,$02,$00,$06,$00,$FE,$FF,$FA,$FF
 
 PlayerState_00:
@@ -8509,7 +8506,7 @@ loc_00CC45:
 .i8
   lda PlayerX,x
   clc
-  adc DebugMoveAxis_PlayerX,y
+  adc DebugMoveAxis_PlayerXStep,y
   sta PlayerX,x
   sep #$20
 .a8
@@ -8535,7 +8532,7 @@ loc_00CC63:
   dec $18BD
   stz PlayerXSpeed
   lda #$0F
-  sta $13E0
+  sta PlayerPose
 loc_00CC7F:
   rts
 
@@ -8653,7 +8650,7 @@ loc_00CD3D:
   sty $13F3
   lda #$0F
 loc_00CD45:
-  sta $13E0
+  sta PlayerPose
   rts
 
 
@@ -8674,7 +8671,7 @@ loc_00CD5A:
   beq loc_00CD66
   lda #$1D
 loc_00CD66:
-  sta $13E0
+  sta PlayerPose
   lda $141E
   cmp #$01
   bne loc_00CD7C
@@ -8721,7 +8718,7 @@ loc_00CD96:
 .a16
 .i8
   lda $142A
-  cmp ScrollCameraLR_Limit,x
+  cmp LRScrollTargets,x
   sep #$20
 .a8
 .i8
@@ -8756,14 +8753,14 @@ loc_00CDE9:
   stz $1401
 loc_00CDEC:
   ldx #$00
-  lda $76
+  lda PlayerFacing
   asl a
   sta $13FF
   rep #$20
 .a16
 .i8
   lda $142A
-  cmp ScrollCameraLR_Limit,y
+  cmp LRScrollTargets,y
   beq loc_00CE0D
   clc
   adc CameraScrollSteps,y
@@ -8798,14 +8795,13 @@ CapeSpinPose:
 CapeSpinFacing:
   .byte $00,$00,$00,$00,$01,$01,$01,$01
 
-; Use: $13DF.
-AnimateCape_To13DF:
+CapePosesInAir:
   .byte $02,$07,$06,$09,$02,$07,$06,$09
 
 AnimateCape:
   lda $14A2
   bne loc_00CEB6
-  ldx $13DF
+  ldx CapePose
   lda PlayerInAir
   beq loc_00CE7E
   ldy #$04
@@ -8860,7 +8856,7 @@ loc_00CEA4:
   bcc loc_00CEAA
   ldx #$03
 loc_00CEAA:
-  stx $13DF
+  stx CapePose
   tya
   ldy $75
   beq loc_00CEB3
@@ -8882,14 +8878,14 @@ loc_00CEB6:
   bmi loc_00CECF
   iny
 loc_00CECF:
-  lda AnimateCape_To13DF,y
-  sta $13DF
+  lda CapePosesInAir,y
+  sta CapePose
   lda Powerup
   beq loc_00CEDA
   inx
 loc_00CEDA:
   lda CapeSpinFacing,x
-  sta $76
+  sta PlayerFacing
   ldy Powerup
   cpy #$02
   bne loc_00CEE8
@@ -8904,7 +8900,7 @@ loc_00CEEE:
   lda $13E1
   lsr a
   lsr a
-  ora $76
+  ora PlayerFacing
   tay
   lda PlayerSlidePose,y
   bra loc_00CF25
@@ -8943,7 +8939,7 @@ loc_00CF28:
   beq loc_00CF57
   ldy $14A0
   bne PlayerWalkFrame
-  ldy $1407
+  ldy CapeFlightPhase
   beq loc_00CF4E
   lda loc_00CE10+8,y
 loc_00CF4E:
@@ -9016,7 +9012,7 @@ loc_00CFBA:
   beq loc_00CFD0
   tya
   and #$01
-  sta $76
+  sta PlayerFacing
   lda #$10
   cpy #$06
   bcc loc_00CFD0
@@ -9024,7 +9020,7 @@ loc_00CFBA:
   clc
   adc #$11
 loc_00CFD0:
-  sta $13E0
+  sta PlayerPose
   rtl
 
 
@@ -9093,7 +9089,7 @@ loc_00D021:
   beq loc_00D048
   iny
 loc_00D048:
-  sty $76
+  sty PlayerFacing
 loc_00D04A:
   jsr ThrowFireball
 loc_00D04D:
@@ -9105,7 +9101,7 @@ loc_00D04D:
 PlayerState_09:
   stz Powerup
   lda #$3E
-  sta $13E0
+  sta PlayerPose
   lda FrameCounter
   and #$03
   bne loc_00D066
@@ -9153,13 +9149,13 @@ loc_00D0A8:
   lsr a
   lsr a
   and #$01
-  sta $76
+  sta PlayerFacing
 loc_00D0BC:
   rts
 
 
-; Use: $13E0.
-PlayerState_01_To13E0:
+; Player poses while changing size.
+GrowingPoses:
   .byte $00,$3D,$00,$3D,$00,$3D,$46,$3D,$46,$3D,$46,$3D
 
 PlayerState_01:
@@ -9169,8 +9165,8 @@ PlayerState_01:
   lsr a
 loc_00D0D0:
   tay
-  lda PlayerState_01_To13E0,y
-  sta $13E0
+  lda GrowingPoses,y
+  sta PlayerPose
 loc_00D0D7:
   lda $1496
   beq loc_00D0DF
@@ -9216,13 +9212,13 @@ PlayerState_03:
 PlayerState_04:
   lda $13ED
   and #$80
-  ora $1407
+  ora CapeFlightPhase
   beq loc_00D127
-  stz $1407
+  stz CapeFlightPhase
   lda $13ED
   and #$7F
   sta $13ED
-  stz $13E0
+  stz PlayerPose
 loc_00D127:
   dec $149B
   beq loc_00D0F8
@@ -9252,7 +9248,7 @@ PlayerState_05:
   lda RidingYoshi
   beq loc_00D152
   lda #$29
-  sta $13E0
+  sta PlayerPose
 loc_00D152:
   rep #$20
 .a16
@@ -9266,7 +9262,7 @@ loc_00D152:
   sep #$20
 .a8
 .i8
-  lda $89
+  lda PipeAction
   lsr a
   tay
   iny
@@ -9278,7 +9274,7 @@ loc_00D152:
   bpl loc_00D17B
   inc $1499
 loc_00D17B:
-  ldx $88
+  ldx PipeTimer
   cpx #$1D
   bcs loc_00D190
   cpy #$03
@@ -9304,49 +9300,49 @@ TickCapeTimers:
 loc_00D19C:
   jmp loc_00D0D7
 
-; Use: compared with a value.
-PlayerState_06_Limit:
+; Position within a block that lines the player up with a pipe, by facing.
+PipeXTargets:
   .byte $0A,$06
 
-; Use: PlayerX.
-PlayerState_06_PlayerX:
+; Use: added to PlayerX each time.
+PlayerState_06_PlayerXStep:
   .byte $FF,$01
 
 PlayerState_06:
   jsr ClearPadInput
-  stz $13DF
+  stz CapePose
   lda #$0F
   ldy RidingYoshi
   beq loc_00D1CA
   ldx #$00
-  ldy $76
+  ldy PlayerFacing
   lda PlayerX
   and #$0F
-  cmp PlayerState_06_Limit,y
+  cmp PipeXTargets,y
   beq loc_00D1C8
   bpl loc_00D1C0
   inx
 loc_00D1C0:
   lda PlayerX
   clc
-  adc PlayerState_06_PlayerX,x
+  adc PlayerState_06_PlayerXStep,x
   sta PlayerX
 loc_00D1C8:
   lda #$21
 loc_00D1CA:
-  sta $13E0
+  sta PlayerPose
 loc_00D1CD:
   lda #$40
   sta PadHeldA
   lda #$02
   sta $13F9
-  lda $89
+  lda PipeAction
   cmp #$04
-  ldy $88
+  ldy PipeTimer
   beq loc_00D208
   and #$03
   tay
-  dec $88
+  dec PipeTimer
   bne loc_00D1EE
   bcs loc_00D1EE
   lda #$7F
@@ -9389,11 +9385,11 @@ PlayerState_07:
   lda #$0C
   sta PlayerInAir
   jsr AnimatePlayerAndRide
-  dec $88
+  dec PipeTimer
   bne loc_00D23D
   jmp loc_00D20A
 loc_00D23D:
-  lda $88
+  lda PipeTimer
   cmp #$18
   bcc loc_00D24A
   bne loc_00D252
@@ -9494,12 +9490,11 @@ Data_00D56A:
 Data_00D58B:
   .byte $FF,$FF,$02
 
-; Use: $13E1.
-PlayerGroundControl_To13E1:
+WallRunSlopeTypes:
   .byte $68,$70
 
-; Use: $13E2.
-PlayerGroundControl_To13E2:
+; Start value that makes the first fireball leave on the right side.
+SpinFireballStart:
   .byte $1C,$0C
 
 PlayerGroundControl:
@@ -9553,8 +9548,8 @@ loc_00D5D7:
   sta $140D
   lda #$04
   sta SoundPort3
-  ldy $76
-  lda PlayerGroundControl_To13E2,y
+  ldy PlayerFacing
+  lda SpinFireballStart,y
   sta $13E2
   lda RidingYoshi
   bne loc_00D622
@@ -9609,15 +9604,15 @@ loc_00D64E:
 loc_00D651:
   stz $13ED
   and #$01
-  ldy $1407
+  ldy CapeFlightPhase
   beq loc_00D675
-  cmp $76
+  cmp PlayerFacing
   beq loc_00D663
   ldy PadPressedA
   bpl loc_00D62D
 loc_00D663:
-  ldx $76
-  ldy PlayerGroundControl_To13E1,x
+  ldx PlayerFacing
+  ldy WallRunSlopeTypes,x
   sty $13E1
   sta $01
   asl a
@@ -9626,8 +9621,8 @@ loc_00D663:
   tax
   bra loc_00D6B3
 loc_00D675:
-  ldy $76
-  cmp $76
+  ldy PlayerFacing
+  cmp PlayerFacing
   beq loc_00D68C
   ldy HeldItem
   beq loc_00D68A
@@ -9636,7 +9631,7 @@ loc_00D675:
   ldy #$08
   sty $1499
 loc_00D68A:
-  sta $76
+  sta PlayerFacing
 loc_00D68C:
   sta $01
   asl a
@@ -9763,36 +9758,36 @@ loc_00D744:
   rts
 
 
-; Use: PlayerYSpeed.
-HandleCapeFlight_PlayerYSpeed:
+; Use: added to something else to give PlayerYSpeed.
+HandleCapeFlight_PlayerYSpeedOffset:
   .byte $06,$03,$04,$10,$F4,$01,$03,$04,$05,$06
 
 ; Use: PlayerYSpeed.
-HandleCapeFlight_PlayerYSpeed2:
+HandleCapeFlight_PlayerYSpeed:
   .byte $40,$40,$20,$40,$40,$40,$40,$40,$40,$40
 
-; Use: compared with a value.
-HandleCapeFlight_Limit:
+; Fastest rise in each phase of cape flight; the phase order table follows.
+CapeFlightRiseLimits:
   .byte $10,$C8,$E0,$02,$03,$03,$04,$03,$02,$00,$01,$00,$00,$00,$00
 
-; Use: compared with a value.
-HandleCapeFlight_Limit2:
+; Fall speed each phase is held to.
+CapeFlightFallSpeeds:
   .byte $01,$10,$30,$30,$38,$38,$40
 
-; Use: $1407.
-HandleCapeFlight_To1407:
+; Change of phase, by held direction.
+CapeFlightPhaseSteps:
   .byte $FF,$01,$01,$FF,$FF
 
-; Use: compared with a value.
-HandleCapeFlight_Limit3:
+; Phase that each held direction leads to.
+CapeFlightPhaseTargets:
   .byte $01,$06,$03,$01,$00
 
-; Use: $1409.
-SetGlideSpeed_To1409:
+; Limit stored in $1409, by falling speed divided by 8.
+CapeDiveLimits:
   .byte $00,$00,$00,$F8,$F8,$F8,$F4,$F0,$C8,$02,$01
 
 HandleCapeFlight:
-  ldy $1407
+  ldy CapeFlightPhase
   bne loc_00D7C4
   lda PlayerInAir
   beq loc_00D7B1
@@ -9837,14 +9832,14 @@ loc_00D7CB:
   and #$03
   tay
   bne loc_00D7E9
-  lda $1407
+  lda CapeFlightPhase
   cmp #$04
   bcs loc_00D7F6
   dex
   bra loc_00D7F6
 loc_00D7E9:
   lsr a
-  ldy $76
+  ldy PlayerFacing
   beq loc_00D7F0
   eor #$01
 loc_00D7F0:
@@ -9859,12 +9854,12 @@ loc_00D7FB:
   bvs loc_00D801
   ldx #$04
 loc_00D801:
-  lda $1407
-  cmp HandleCapeFlight_Limit3,x
+  lda CapeFlightPhase
+  cmp CapeFlightPhaseTargets,x
   beq loc_00D81E
   clc
-  adc HandleCapeFlight_To1407,x
-  sta $1407
+  adc CapeFlightPhaseSteps,x
+  sta CapeFlightPhase
   lda #$08
   ldy $1409
   cpy #$C8
@@ -9874,7 +9869,7 @@ loc_00D81B:
   sta $14A4
 loc_00D81E:
   stx $1408
-  ldy $1407
+  ldy CapeFlightPhase
   beq loc_00D86D
   lda PlayerYSpeed
   bpl loc_00D832
@@ -9883,9 +9878,9 @@ loc_00D81E:
   lda #$C8
   bra loc_00D83A
 loc_00D832:
-  cmp HandleCapeFlight_Limit2,y
+  cmp CapeFlightFallSpeeds,y
   bcc loc_00D83A
-  lda HandleCapeFlight_Limit2,y
+  lda CapeFlightFallSpeeds,y
 loc_00D83A:
   pha
   cpy #$01
@@ -9903,7 +9898,7 @@ loc_00D84F:
   stx PlayerYSpeed
   stz $1409
 loc_00D859:
-  ldx $76
+  ldx PlayerFacing
   lda PlayerXSpeed
   beq loc_00D864
   eor PlayerTopSpeed,x
@@ -9954,12 +9949,12 @@ loc_00D89F:
 loc_00D8AD:
   lda PlayerYSpeed
   bpl loc_00D8BB
-  ldx HandleCapeFlight_Limit,y
+  ldx CapeFlightRiseLimits,y
   bpl loc_00D8C4
-  cmp HandleCapeFlight_Limit,y
+  cmp CapeFlightRiseLimits,y
   bcc loc_00D8C4
 loc_00D8BB:
-  lda HandleCapeFlight_Limit,y
+  lda CapeFlightRiseLimits,y
   cmp PlayerYSpeed
   beq loc_00D8EC
   bmi loc_00D8EC
@@ -9976,9 +9971,9 @@ PlayerGravity:
 loc_00D8D0:
   lda PlayerYSpeed
   bmi loc_00D8E8
-  cmp HandleCapeFlight_PlayerYSpeed2,y
+  cmp HandleCapeFlight_PlayerYSpeed,y
   bcc loc_00D8DC
-  lda HandleCapeFlight_PlayerYSpeed2,y
+  lda HandleCapeFlight_PlayerYSpeed,y
 loc_00D8DC:
   ldx PlayerInAir
   beq loc_00D8E8
@@ -9988,7 +9983,7 @@ loc_00D8DC:
   stx PlayerInAir
 loc_00D8E8:
   clc
-  adc HandleCapeFlight_PlayerYSpeed,y
+  adc HandleCapeFlight_PlayerYSpeedOffset,y
 loc_00D8EC:
   sta PlayerYSpeed
   rts
@@ -10004,7 +9999,7 @@ loc_00D8F8:
   lsr a
   lsr a
   tay
-  lda SetGlideSpeed_To1409,y
+  lda CapeDiveLimits,y
   cmp $1409
   bpl loc_00D907
   sta $1409
@@ -10031,8 +10026,8 @@ loc_00D91C:
   rts
 
 
-; Use: $13E0.
-PlayerSwimControl_To13E0:
+; Use: PlayerPose.
+PlayerSwimControl_PlayerPose:
   .byte $16,$1A,$1A,$18
 
 ; Use: PlayerYSpeed.
@@ -10042,7 +10037,7 @@ PlayerSwimControl_PlayerYSpeed:
 PlayerSwimControl:
   stz $13ED
   stz PlayerDucking
-  stz $1407
+  stz CapeFlightPhase
   stz $140D
   ldy PlayerYSpeed
   lda HeldItem
@@ -10094,7 +10089,7 @@ loc_00D97D:
   lda PadHeldA
   and #$03
   bne loc_00D9E8
-  lda $76
+  lda PlayerFacing
   bra loc_00D9E6
 loc_00D98B:
   lda PadPressedA
@@ -10155,7 +10150,7 @@ loc_00D9E6:
 loc_00D9E8:
   sty $00
   and #$01
-  sta $76
+  sta PlayerFacing
   pha
   asl a
   asl a
@@ -10206,13 +10201,13 @@ loc_00DA2D:
   lsr a
   and #$03
   tay
-  lda PlayerSwimControl_To13E0,y
+  lda PlayerSwimControl_PlayerPose,y
 loc_00DA3F:
   ldy HeldItem
   beq loc_00DA45
   inc a
 loc_00DA45:
-  sta $13E0
+  sta PlayerPose
   rts
 
 
@@ -10232,20 +10227,19 @@ Data_00DA57:
 PlayerControl_PlayerYSpeed:
   .byte $B0,$F0
 
-; Use: $0076.
-PlayerControl_To0076:
+; Facing in each frame while turning round on a net.
+ClimbingFacings:
   .byte $00,$01,$00,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
 
-; Use: $13E0.
-PlayerControl_To13E0:
+; Poses while turning round on a net.
+ClimbingPoses:
   .byte $22,$15,$22,$15,$21,$1F,$20,$20,$20,$20,$1F,$21,$1F,$21
 
-; Use: $13E0.
-PlayerControl_To13E02:
+; One for climbing nets, one for vines.
+ClimbingStillPoses:
   .byte $15,$22
 
-; Use: $13E0.
-PlayerControl_To13E03:
+ClimbingPunchPoses:
   .byte $1E,$23
 
 ; Use: PlayerXSpeed.
@@ -10263,7 +10257,7 @@ NetDoorXSpeed:
 loc_00DAB7:
   stz PlayerInAir
   stz PlayerYSpeed
-  stz $13DF
+  stz CapePose
   stz $140D
   ldy $149D
   beq loc_00DB1D
@@ -10313,13 +10307,13 @@ loc_00DAFD:
   and #$0E
   ora $13F0
   tay
-  lda PlayerControl_To0076,y
+  lda ClimbingFacings,y
   bit $1878
   bmi loc_00DB16
   eor #$01
 loc_00DB16:
-  sta $76
-  lda PlayerControl_To13E0,y
+  sta PlayerFacing
+  lda ClimbingPoses,y
   bra loc_00DB32
 loc_00DB1D:
   stz PlayerXSpeed
@@ -10331,9 +10325,9 @@ loc_00DB1D:
   inc a
   inc a
   jsr SetCapeSpinHitbox
-  lda PlayerControl_To13E03,x
+  lda ClimbingPunchPoses,x
 loc_00DB32:
-  sta $13E0
+  sta PlayerPose
   rts
 
 loc_00DB36:
@@ -10360,12 +10354,12 @@ loc_00DB4C:
   lsr a
   lsr a
   eor #$01
-  sta $76
+  sta PlayerFacing
   lda #$08
   sta $149E
 loc_00DB6A:
-  lda PlayerControl_To13E02,x
-  sta $13E0
+  lda ClimbingStillPoses,x
+  sta PlayerPose
   lda PadHeldA
   and #$03
   beq loc_00DB92
@@ -10419,9 +10413,9 @@ loc_00DBB6:
   sta $1496
   and #$07
   bne loc_00DBCC
-  lda $76
+  lda PlayerFacing
   eor #$01
-  sta $76
+  sta PlayerFacing
 loc_00DBCC:
   rts
 
@@ -10729,7 +10723,7 @@ loc_00E2BA:
   sep #$20
 .a8
 .i8
-  ldx $13E0
+  ldx PlayerPose
   lda #$05
   cmp $13E3
   bcs loc_00E2DE
@@ -10802,12 +10796,12 @@ loc_00E32D:
   ldx #$20
 loc_00E339:
   lda PlayerPoseLayout,x
-  ora $76
+  ora PlayerFacing
   tay
   lda PlayerLayoutStart,y
   sta $05
   ldy Powerup
-  lda $13E0
+  lda PlayerPose
   cmp #$3D
   bcs loc_00E350
   adc PlayerPowerupPoseStart,y
@@ -10825,7 +10819,7 @@ loc_00E350:
   lda DrawPlayer_Attributes2,x
 loc_00E36A:
   ldy Data_00E252,x
-  ldx $76
+  ldx PlayerFacing
   ora DrawPlayer_Attributes,x
   sta $0303,y
   sta $0307,y
@@ -10849,7 +10843,7 @@ loc_00E38C:
   phy
   lda #$2C
   sta $06
-  ldx $13E0
+  ldx PlayerPose
   lda PlayerPoseCape,x
   tax
   lda Data_00E177,x
@@ -10860,7 +10854,7 @@ loc_00E38C:
   sta $0C
   cmp #$04
   bcs loc_00E3D2
-  lda $13DF
+  lda CapePose
   asl a
   asl a
   ora $0C
@@ -10872,7 +10866,7 @@ loc_00E38C:
 loc_00E3D2:
   lda Data_00E176,x
 loc_00E3D5:
-  ora $76
+  ora PlayerFacing
   tay
   lda CapeLayoutStart,y
   sta $05
@@ -11077,16 +11071,16 @@ Data_00E8AD:
 Data_00E8AE:
   .byte $FF,$01,$00
 
-; Use: compared with a value.
-PlayerWallRun_Limit:
+; Position within a block at which the player sticks to a wall.
+WallRunXTargets:
   .byte $02,$0D
 
-; Use: PlayerX.
-MovePlayerByConveyor_PlayerX:
+; Use: added to PlayerX each time.
+MovePlayerByConveyor_PlayerXStep:
   .byte $01,$00,$FF,$FF,$01,$00,$01,$00,$FF,$FF,$FF,$FF
 
-; Use: PlayerY.
-MovePlayerByConveyor_PlayerY:
+; Use: added to PlayerY each time.
+MovePlayerByConveyor_PlayerYStep:
   .byte $00,$00,$00,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00
 
 PlayerBlockCollision:
@@ -11333,8 +11327,8 @@ Data_00EA59:
 PlayerWallRun_PlayerXSpeed:
   .byte $20,$E0
 
-; Use: PlayerX.
-PlayerWallRun_PlayerX:
+; Use: added to PlayerX each time.
+PlayerWallRun_PlayerXStep:
   .byte $08,$00,$F8,$FF
 
 SubmergedSlopeBlocks:
@@ -11416,7 +11410,7 @@ loc_00EAE8:
 .i8
   lda PlayerX
   clc
-  adc PlayerWallRun_PlayerX,y
+  adc PlayerWallRun_PlayerXStep,y
   sta PlayerX
   lda #$0008
   ldy Powerup
@@ -11562,7 +11556,7 @@ loc_00EBE6:
   cpy #$6E
   bcs loc_00EC2A
 loc_00EBEE:
-  lda $76
+  lda PlayerFacing
   cmp $93
   beq loc_00EBFF
   jsr EnterHorizontalPipe
@@ -11576,7 +11570,7 @@ loc_00EBFF:
   ldy $93
   lda PlayerX
   and #$0F
-  cmp PlayerWallRun_Limit,y
+  cmp WallRunXTargets,y
   beq loc_00EC2A
 loc_00EC0F:
   lda $1402
@@ -12039,7 +12033,7 @@ loc_00EF08:
   stz $140D
   lda #$04
   tsb PlayerBlocked
-  ldy $1407
+  ldy CapeFlightPhase
   bne loc_00EF39
   lda RidingYoshi
   beq loc_00EF35
@@ -12056,7 +12050,7 @@ loc_00EF35:
 
 loc_00EF39:
   stz $1697
-  stz $1407
+  stz CapeFlightPhase
   cpy #$05
   bcs loc_00EF4E
   lda Powerup
@@ -12098,11 +12092,11 @@ MovePlayerByConveyor:
 .i8
   lda PlayerX
   clc
-  adc MovePlayerByConveyor_PlayerX,x
+  adc MovePlayerByConveyor_PlayerXStep,x
   sta PlayerX
   lda PlayerY
   clc
-  adc MovePlayerByConveyor_PlayerY,x
+  adc MovePlayerByConveyor_PlayerYStep,x
   sta PlayerY
   sep #$20
 loc_00EF87:
@@ -12137,7 +12131,7 @@ StartWallRun:
   cmp #$02
   bcs loc_00EFEC
   eor #$01
-  cmp $76
+  cmp PlayerFacing
   bne loc_00EFEC
   tax
   lsr a
@@ -12669,8 +12663,7 @@ loc_00F379:
   ldy #$05
   bra loc_00F3AA
 
-; Use: index into another table.
-EnterVerticalPipe_Index:
+PipeEntryXRange:
   .byte $0A,$FF
 
 ; Use: FreezeSprites.
@@ -12686,7 +12679,7 @@ EnterVerticalPipe:
   bcs loc_00F3E2
   tay
   lda $92
-  sbc EnterVerticalPipe_Index,y
+  sbc PipeEntryXRange,y
   cmp #$05
   bcs loc_00F3DF
   phx
@@ -12699,23 +12692,23 @@ EnterVerticalPipe:
 loc_00F3A8:
   ldy #$06
 loc_00F3AA:
-  sta $88
+  sta PipeTimer
   lda PadHeldA
   and EnterHorizontalPipe_FreezeSprites,x
   beq loc_00F3DE
   sta FreezeSprites
   and #$01
-  sta $76
-  stx $89
+  sta PlayerFacing
+  stx PipeAction
   txa
   lsr a
   tax
   bne loc_00F3D0
   lda HeldItem
   beq loc_00F3D0
-  lda $76
+  lda PlayerFacing
   eor #$01
-  sta $76
+  sta PlayerFacing
   lda #$08
   sta $1499
 loc_00F3D0:
@@ -13002,7 +12995,7 @@ loc_00F575:
   beq KillPlayer
   cmp #$02
   bne loc_00F593
-  lda $1407
+  lda CapeFlightPhase
   beq loc_00F593
   ldy #$0F
   sty SoundPort0
@@ -13038,7 +13031,7 @@ loc_00F5BD:
   sta $1496
   sta FreezeSprites
 loc_00F5C2:
-  stz $1407
+  stz CapeFlightPhase
   stz $188A
 loc_00F5C8:
   rtl
@@ -13114,15 +13107,14 @@ loc_00F602:
   rts
 
 
-; Use: scratch byte $02.
-ScrollVertically_Scratch:
+; Screen heights the player may reach before the camera moves up or down.
+VerticalScrollLines:
   .byte $64,$00,$7C,$00
 
 Data_00F643:
   .byte $00,$00,$FF,$FF
 
-; Use: compared with other values.
-ScrollVertically_Value:
+VerticalScrollSpeedLimits:
   .byte $FD,$FF,$05,$00,$FA,$FF
 
 ; Use: Layer1Y.
@@ -13136,12 +13128,11 @@ CameraScrollTargets:
 CameraScrollSteps:
   .byte $00,$00,$FE,$FF,$02,$00,$00,$00,$FE,$FF,$02,$00
 
-; Use: compared with a value.
-ScrollCameraLR_Limit:
+; Camera offset wanted for each scroll direction.
+LRScrollTargets:
   .byte $00,$00,$20,$00
 
-; Use: scratch byte $02.
-ScrollHorizontally_Scratch:
+HorizontalScrollMargins:
   .byte $D0,$00,$00,$00,$20,$00,$D0,$00,$01,$00,$FF,$FF
 
 UpdateCamera:
@@ -13323,7 +13314,7 @@ loc_00F7AC:
   sty $55
   sty $56
   sec
-  sbc ScrollVertically_Scratch,y
+  sbc VerticalScrollLines,y
   sta $02
   eor Data_00F643,y
   bmi loc_00F7BF
@@ -13387,12 +13378,12 @@ loc_00F821:
   lda $02
 loc_00F823:
   sec
-  sbc ScrollVertically_Value,y
-  eor ScrollVertically_Value,y
+  sbc VerticalScrollSpeedLimits,y
+  eor VerticalScrollSpeedLimits,y
   asl a
   lda $02
   bcs loc_00F832
-  lda ScrollVertically_Value,y
+  lda VerticalScrollSpeedLimits,y
 loc_00F832:
   clc
   adc Layer1Y
@@ -13434,7 +13425,7 @@ loc_00F863:
   bpl loc_00F87E
   lda $02
   clc
-  adc ScrollHorizontally_Scratch,y
+  adc HorizontalScrollMargins,y
   beq loc_00F87E
   sta $02
   sty $1400
@@ -13543,7 +13534,7 @@ loc_00F902:
 loc_00F923:
 .a8
 .i8
-  lda $36
+  lda Mode7Angle
   clc
   adc #$48
   lsr a
@@ -13598,11 +13589,11 @@ TiltedFloorContact:
 PlayerOnTiltedFloor:
 .a16
 .i8
-  lda $36
+  lda Mode7Angle
   pha
   eor #$FFFF
   inc a
-  sta $36
+  sta Mode7Angle
   jsr TiltedFloorContact
 .a8
 .i8
@@ -13610,7 +13601,7 @@ PlayerOnTiltedFloor:
 .a16
 .i8
   pla
-  sta $36
+  sta Mode7Angle
   lda $14B8
   and #$00FF
   sec
@@ -13842,11 +13833,11 @@ loc_00FB2A:
   lda #$01
   sta SmokeSpriteID,x
   lda a:SpriteYLow,y
-  sta $17C4,x
+  sta SmokeSpriteY,x
   lda a:SpriteXLow,y
-  sta $17C8,x
+  sta SmokeSpriteX,x
   lda #$1B
-  sta $17CC,x
+  sta SmokeSpriteTimer,x
   rts
 
 
@@ -14011,7 +14002,7 @@ loc_00FC35:
 loc_00FC72:
   inc RidingYoshi
   inc SpriteState,x
-  lda $76
+  lda PlayerFacing
   eor #$01
   sta SpriteFacing,x
   dec $160E,x
@@ -14062,20 +14053,20 @@ loc_00FCC0:
   rts
 
 
-; Use: $171F.
-PlayerBlockCollision_To171F:
+; Use: added to something else to give ExtendedSpriteXLow.
+PlayerBlockCollision_ExtendedSpriteXLowOffset:
   .byte $02,$0A
 loc_00FCC3:
   lda #$12
   sta ExtendedSpriteID,x
-  ldy $76
+  ldy PlayerFacing
   lda PlayerX
   clc
-  adc PlayerBlockCollision_To171F,y
-  sta $171F,x
+  adc PlayerBlockCollision_ExtendedSpriteXLowOffset,y
+  sta ExtendedSpriteXLow,x
   lda $95
   adc #$00
-  sta $1733,x
+  sta ExtendedSpriteXHigh,x
   lda Powerup
   beq loc_00FCE4
   lda #$04
@@ -14086,11 +14077,11 @@ loc_00FCE4:
 loc_00FCE6:
   clc
   adc PlayerY
-  sta $1715,x
+  sta ExtendedSpriteYLow,x
   lda $97
   adc #$00
-  sta $1729,x
-  stz $176F,x
+  sta ExtendedSpriteYHigh,x
+  stz ExtendedSpriteTimer,x
   rts
 
 
@@ -14112,34 +14103,34 @@ loc_00FD08:
   sta SmokeSpriteID,y
   lda BlockX
   and #$F0
-  sta $17C8,y
+  sta SmokeSpriteX,y
   lda BlockY
   and #$F0
-  sta $17C4,y
+  sta SmokeSpriteY,y
   lda $1933
   beq loc_00FD34
   lda BlockX
   sec
   sbc $26
   and #$F0
-  sta $17C8,y
+  sta SmokeSpriteX,y
   lda BlockY
   sec
   sbc $28
   and #$F0
-  sta $17C4,y
+  sta SmokeSpriteY,y
 loc_00FD34:
   lda #$10
-  sta $17CC,y
+  sta SmokeSpriteTimer,y
   rts
 
 
-; Use: $17FC.
-SpawnWaterSplash_To17FC:
+; Use: added to something else to give MinorSpriteYLow.
+SpawnWaterSplash_MinorSpriteYLowOffset:
   .byte $08,$FC,$10,$04
 
-; Use: $1814.
-SpawnWaterSplash_To1814:
+; Use: added to something else to give MinorSpriteYHigh.
+SpawnWaterSplash_MinorSpriteYHighOffset:
   .byte $00,$FF,$00,$00
 
 SpawnWaterSplash:
@@ -14167,22 +14158,22 @@ loc_00FD59:
 loc_00FD60:
   lda PlayerY
   clc
-  adc SpawnWaterSplash_To17FC,x
+  adc SpawnWaterSplash_MinorSpriteYLowOffset,x
   php
   and #$F0
   clc
   adc #$03
-  sta $17FC,y
+  sta MinorSpriteYLow,y
   lda $97
   adc #$00
   plp
-  adc SpawnWaterSplash_To1814,x
-  sta $1814,y
+  adc SpawnWaterSplash_MinorSpriteYHighOffset,x
+  sta MinorSpriteYHigh,y
   plx
   lda PlayerX
-  sta $1808,y
+  sta MinorSpriteXLow,y
   lda $95
-  sta $18EA,y
+  sta MinorSpriteXHigh,y
   lda #$07
   sta MinorSpriteID,y
   lda #$00
@@ -14208,12 +14199,12 @@ loc_00FDAA:
   rts
 
 
-; Use: $1715.
-SpawnWaterSplash_To1715:
+; Use: added to something else to give ExtendedSpriteYLow.
+SpawnWaterSplash_ExtendedSpriteYLowOffset:
   .byte $10,$16,$13,$1C
 
-; Use: $171F.
-SpawnWaterSplash_To171F:
+; Use: added to something else to give ExtendedSpriteXLow.
+SpawnWaterSplash_ExtendedSpriteXLowOffset:
   .byte $00,$04,$0A,$07
 loc_00FDB3:
   lda #$12
@@ -14225,19 +14216,19 @@ loc_00FDB3:
   adc #$F7
   sta $1765,y
   lda PlayerY
-  adc SpawnWaterSplash_To1715,y
-  sta $1715,y
+  adc SpawnWaterSplash_ExtendedSpriteYLowOffset,y
+  sta ExtendedSpriteYLow,y
   lda $97
   adc #$00
-  sta $1729,y
+  sta ExtendedSpriteYHigh,y
   lda PlayerX
-  adc SpawnWaterSplash_To171F,y
-  sta $171F,y
+  adc SpawnWaterSplash_ExtendedSpriteXLowOffset,y
+  sta ExtendedSpriteXLow,y
   lda $95
   adc #$00
-  sta $1733,y
+  sta ExtendedSpriteXHigh,y
   lda #$00
-  sta $176F,y
+  sta ExtendedSpriteTimer,y
   jmp loc_00FDA7
 
 SpawnSkidDust:
@@ -14271,7 +14262,7 @@ loc_00FE0F:
   sta SmokeSpriteID,y
   lda PlayerX
   adc #$04
-  sta $17C8,y
+  sta SmokeSpriteX,y
   lda PlayerY
   adc #$1A
   phx
@@ -14279,27 +14270,27 @@ loc_00FE0F:
   beq loc_00FE27
   adc #$10
 loc_00FE27:
-  sta $17C4,y
+  sta SmokeSpriteY,y
   plx
   lda #$13
-  sta $17CC,y
+  sta SmokeSpriteTimer,y
   rts
 
 
-; Use: $1747.
-ThrowFireball_To1747:
+; Use: ExtendedSpriteXSpeed.
+ThrowFireball_ExtendedSpriteXSpeed:
   .byte $FD,$03
 
-; Use: $171F.
-ThrowFireball_To171F:
+; Use: added to something else to give ExtendedSpriteXLow.
+ThrowFireball_ExtendedSpriteXLowOffset:
   .byte $00,$08,$F8,$10,$F8,$10
 
-; Use: $1733.
-ThrowFireball_To1733:
+; Use: added to something else to give ExtendedSpriteXHigh.
+ThrowFireball_ExtendedSpriteXHighOffset:
   .byte $00,$00,$FF,$00,$FF,$00
 
-; Use: $1715.
-ThrowFireball_To1715:
+; Use: added to something else to give ExtendedSpriteYLow.
+ThrowFireball_ExtendedSpriteYLowOffset:
   .byte $08,$08,$0C,$0C,$14,$14
 
 ; Needs one of the last two extended sprite slots.
@@ -14321,10 +14312,10 @@ loc_00FE52:
   lda #$05
   sta ExtendedSpriteID,x
   lda #$30
-  sta $173D,x
-  ldy $76
-  lda ThrowFireball_To1747,y
-  sta $1747,x
+  sta ExtendedSpriteYSpeed,x
+  ldy PlayerFacing
+  lda ThrowFireball_ExtendedSpriteXSpeed,y
+  sta ExtendedSpriteXSpeed,x
   lda RidingYoshi
   beq loc_00FE7C
   iny
@@ -14336,18 +14327,18 @@ loc_00FE52:
 loc_00FE7C:
   lda PlayerX
   clc
-  adc ThrowFireball_To171F,y
-  sta $171F,x
+  adc ThrowFireball_ExtendedSpriteXLowOffset,y
+  sta ExtendedSpriteXLow,x
   lda $95
-  adc ThrowFireball_To1733,y
-  sta $1733,x
+  adc ThrowFireball_ExtendedSpriteXHighOffset,y
+  sta ExtendedSpriteXHigh,x
   lda PlayerY
   clc
-  adc ThrowFireball_To1715,y
-  sta $1715,x
+  adc ThrowFireball_ExtendedSpriteYLowOffset,y
+  sta ExtendedSpriteYLow,x
   lda $97
   adc #$00
-  sta $1729,x
+  sta ExtendedSpriteYHigh,x
   lda $13F9
   sta $1779,x
   rts
@@ -14448,7 +14439,7 @@ loc_00FF13:
   sec
   sbc $00
   clc
-  adc $1888
+  adc ScreenShakeOffset
   sta $24
   sep #$20
 .a8
