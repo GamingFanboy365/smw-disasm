@@ -220,13 +220,14 @@ Stripe07:
 Stripe08:
   .incbin "baserom.sfc",$201E0,49  ; tilemap
 
-Data_048211:
+MapScrollStep:
   .byte $00,$00,$02,$00,$FE,$FF,$02,$00,$00,$00,$02,$00,$FE,$FF,$02,$00
 
-Data_048221:
+MapScrollLimit:
   .byte $00,$00,$11,$01,$EF,$FF,$11,$01,$00,$00,$32,$01,$D7,$FF,$32,$01
 
-Data_048231:
+; Frames on which the map shakes.
+MapQuakeMasks:
   .byte $0F,$0F,$07,$07,$07,$03,$03,$03,$01,$01,$03,$03,$03,$07,$07,$07
 
 MapMain:
@@ -485,7 +486,7 @@ loc_0483D6:
   lsr a
   tay
   lda FrameCounter
-  and Data_048231,y
+  and MapQuakeMasks,y
   bne loc_0483F3
   lda Layer1X
   eor #$01
@@ -525,11 +526,11 @@ ScrollMapAxis:
 .i8
   lda Layer1X,x
   clc
-  adc Data_048211,y
+  adc MapScrollStep,y
   pha
   sec
-  sbc Data_048221,y
-  eor Data_048211,y
+  sbc MapScrollLimit,y
+  eor MapScrollStep,y
   asl a
   pla
   bcc loc_04842E
@@ -1007,7 +1008,8 @@ MapPlayerTiles_Walk:
   .byte $46,$24,$47,$24,$56,$24,$57,$24,$47,$64,$46,$64,$57,$64,$56,$64
   .byte $46,$24,$47,$24,$56,$24,$57,$24,$47,$64,$46,$64,$57,$64,$56,$64
 
-Data_04894B:
+; Use: index into another table.
+DrawMapPlayerFrame_Index:
   .byte $20,$60,$00,$40
 
 DrawMapPlayerFrame:
@@ -1063,7 +1065,7 @@ loc_04898B:
   lsr a
   lsr a
   tay
-  lda Data_04894B,y
+  lda DrawMapPlayerFrame_Index,y
   and #$00FF
   tay
 loc_0489A7:
@@ -1160,7 +1162,7 @@ MapPlayerY_Yoshi:
   .byte $FB,$FB,$03,$03,$00,$00,$08,$08,$FA,$FA,$02,$02,$00,$00,$08,$08
   .byte $FB,$FB,$03,$03,$00,$00,$08,$08,$FA,$FA,$02,$02,$00,$00,$08,$08
 
-Data_048CDE:
+MapPlayerDirectionBits:
   .byte $00,$00,$00,$02,$00,$04,$00,$06
 loc_048CE6:
 .a8
@@ -1192,7 +1194,7 @@ loc_048CE6:
   lsr a
   lsr a
   tay
-  lda Data_04894B,y
+  lda DrawMapPlayerFrame_Index,y
   and #$00FF
   tay
 loc_048D1B:
@@ -1230,7 +1232,7 @@ loc_048D1B:
   tay
   pla
   and #$F0FF
-  ora Data_048CDE,y
+  ora MapPlayerDirectionBits,y
   pha
   ldy $08
   bra loc_048D63
@@ -1377,10 +1379,11 @@ loc_048E47:
   rtl
 
 
-Data_048E49:
+; Map position set by InitMapPlayer when bit 7 of $0DD5 is set.
+MapSwapX:
   .byte $28,$01,$00,$00,$88,$01
 
-Data_048E4F:
+MapSwapY:
   .byte $C8,$01,$00,$00,$D8,$01
 
 InitMapPlayer:
@@ -1440,9 +1443,9 @@ loc_048E9E:
 .a16
 .i8
   ldy $0DD6
-  lda Data_048E49,x
+  lda MapSwapX,x
   sta $1F17,y
-  lda Data_048E4F,x
+  lda MapSwapY,x
   sta $1F19,y
   sep #$20
 .a8
@@ -1450,7 +1453,7 @@ loc_048E9E:
   bra loc_048EE1
 loc_048ECD:
   tax
-  lda Data_04FB85,x
+  lda InitMapPlayer_To0EF5,x
   ora $0EF5
   sta $0EF5
   bra loc_048EE1
@@ -1556,7 +1559,8 @@ loc_048F7A:
 .i16
   jmp CentreMapOnPlayer
 
-Data_048F7F:
+; Use: compared with a value.
+MapProcess_02_Limit:
   .byte $58,$59,$5D,$63,$77,$79,$7E,$80
 
 MapProcess_02:
@@ -1566,7 +1570,7 @@ MapProcess_02:
   ldx #$07
 loc_048F8C:
   lda $13C1
-  cmp Data_048F7F,x
+  cmp MapProcess_02_Limit,x
   bne loc_049000
   ldx #$2C
 loc_048F96:
@@ -1694,26 +1698,32 @@ loc_049054:
   rts
 
 
-Data_049058:
+; Use: $0000. Also read by MapProcess_04.
+MapProcess_03_To0000:
   .byte $FF,$FF,$01,$00,$FF,$FF,$01,$00
 
-Data_049060:
+; Use: scratch byte $08. Also read by MapCheckExitPath.
+MapProcess_03_Scratch:
   .byte $05,$03,$01,$00
 
-Data_049064:
+; Use: index into another table.
+MapProcess_03_Index:
   .byte $00,$00,$02,$00,$04,$00,$06,$00
 
-Data_04906C:
+; Use: compared with a value.
+MapProcess_03_Limit:
   .byte $28,$00,$08,$00,$14,$00,$36,$00,$3F,$00,$45,$00
 
 ; Levels whose exit follows a scripted path instead of the tiles.
 MapScriptedLevels:
   .byte $09,$15,$23,$1B,$43,$44,$24,$FF,$30,$31
 
-Data_049082:
+; Use: compared with a value.
+MapProcess_03_Limit2:
   .byte $78,$01
 
-Data_049084:
+; Use: compared with a value.
+MapProcess_03_Limit3:
   .byte $28,$01
 
 ; Path tiles to pretend to walk on, in order, for the scripted paths.
@@ -1732,7 +1742,8 @@ MapScriptedDirections:
   .byte $02,$06,$02,$06,$06,$02,$06,$02,$02,$02,$04,$04,$00,$00,$06,$06
   .byte $06,$04,$04,$04
 
-Data_04910E:
+; Use: index into another table.
+MapProcess_03_Index2:
   .byte $00,$06,$0C,$10,$14,$1A,$20,$2F,$3E,$41,$08,$00,$04,$00,$02,$00
   .byte $01,$00
 
@@ -1870,7 +1881,7 @@ loc_0491E9:
   ldx $0DD5
   beq loc_04925A
   dex
-  lda Data_049060,x
+  lda MapProcess_03_Scratch,x
   sta $08
   stz $09
   rep #$30
@@ -1881,7 +1892,7 @@ loc_0491E9:
   and #$00FF
   ldy #$000A
 loc_04922A:
-  cmp Data_04906C,y
+  cmp MapProcess_03_Limit,y
   bne loc_04923B
   lda #$0005
   sta MapProcess
@@ -1903,7 +1914,7 @@ loc_04924E:
   and #$0003
   asl a
   tax
-  lda Data_049064,x
+  lda MapProcess_03_Index,x
   tay
   jmp loc_0492BC
 loc_04925A:
@@ -1978,7 +1989,7 @@ loc_0492CB:
   sta $08
   lda $00,x
   clc
-  adc Data_049058,y
+  adc MapProcess_03_To0000,y
   sta $00,x
   lda $0DD6
   lsr a
@@ -2015,10 +2026,10 @@ loc_049315:
   phx
   ldx $0DD6
   lda $1F19,x
-  cmp Data_049082
+  cmp MapProcess_03_Limit2
   bne loc_049346
   lda $1F17,x
-  cmp Data_049084
+  cmp MapProcess_03_Limit3
   bne loc_049346
   lda CurrentPlayer
   and #$00FF
@@ -2036,7 +2047,7 @@ loc_049349:
   bne loc_049374
 loc_04934D:
   stx $00
-  lda Data_04910E,x
+  lda MapProcess_03_Index2,x
   and #$00FF
   tax
   dec a
@@ -2074,7 +2085,7 @@ loc_04938E:
   and #$00FF
   cmp $00
   bne loc_0493B5
-  lda Data_04A0E4,x
+  lda MapPathExitDirections,x
   clc
   adc $0DD6
   pha
@@ -2082,7 +2093,7 @@ loc_04938E:
   asl a
   asl a
   tax
-  lda Data_04A084,x
+  lda MapPathExitPlaces,x
   sta $00
   lda Data_04A086,x
   sta $02
@@ -2141,33 +2152,36 @@ loc_0493DA:
 loc_049411:
   jmp CentreMapOnPlayer
 
-; To: WRMPYA.
+; Use: WRMPYA.
 MapProcess_04_WRMPYA:
   .byte $0D,$08
 
-; To: Layer1X.
+; Use: Layer1X.
 CentreMapOnPlayer_Layer1X:
   .byte $EF,$FF,$D7,$FF
 
-; To: Layer1X.
+; Use: Layer1X.
 CentreMapOnPlayer_Layer1X2:
   .byte $11,$01,$31,$01
 
-; To: LevelFlags. Also read by MapCheckExitPath.
+; Use: LevelFlags. Also read by MapCheckExitPath.
 MapProcess_04_LevelFlags:
   .byte $08,$00,$04,$00,$02,$00,$01,$00
 
-Data_049426:
+; Use: compared with a value.
+MapProcess_04_Limit:
   .byte $44,$43,$45,$46,$47,$48,$25,$40,$42,$4D
 
-Data_049430:
+; Use: compared with a value; compared with a value.
+MapProcess_04_LimitLimit:
   .byte $0C
 
 Data_049431:
   .byte $00,$0E,$00,$10,$06,$12,$00,$18,$04,$1A,$02,$20,$06,$42,$06,$4E
   .byte $04,$50,$02,$58,$06,$5A,$00,$70,$06,$90,$00,$A0,$06
 
-Data_04944E:
+; Use: index into another table.
+MapProcess_04_Index:
   .byte $01,$01,$00,$01,$01,$00,$00,$00,$01,$00,$00,$01,$00,$01,$00
 
 MapProcess_04:
@@ -2352,7 +2366,7 @@ loc_049582:
 loc_04959A:
   lda $00,x
   clc
-  adc Data_049058,y
+  adc MapProcess_03_To0000,y
   sta $00,x
   lda $0DD6
   lsr a
@@ -2411,7 +2425,7 @@ loc_0495FF:
 .i8
   ldx #$09
 loc_049616:
-  cmp Data_049426,x
+  cmp MapProcess_04_Limit,x
   bne loc_049645
   phy
   jsr MapSwitchSubmap
@@ -2555,7 +2569,7 @@ loc_049728:
 .i16
   ldx #$001C
 loc_049730:
-  cmp Data_049430,x
+  cmp MapProcess_04_LimitLimit,x
   beq loc_04973B
   dex
   dex
@@ -2568,7 +2582,7 @@ loc_04973B:
   txa
   lsr a
   tax
-  lda Data_04944E,x
+  lda MapProcess_04_Index,x
   tax
   bra loc_049755
 loc_04974A:
@@ -2829,7 +2843,7 @@ MapCheckExitPath:
   beq loc_0498C5
   bmi loc_0498C5
   dex
-  lda Data_049060,x
+  lda MapProcess_03_Scratch,x
   sta $08
   stz $09
   rep #$20
@@ -3244,9 +3258,9 @@ MapProcess_06:
   ldx $0DAF
   lda $0DAE
   clc
-  adc f:Data_009F34,x
+  adc f:GameMode_0F_To0DAE,x
   sta $0DAE
-  cmp f:Data_009F38,x
+  cmp f:GameMode_0F_Limit,x
   bne loc_049E4B
   inc MapProcess
   lda $0DAF
@@ -3370,7 +3384,8 @@ MapPathExceptionSteps:
   .byte $04,$08,$04,$00,$04,$08,$04,$00,$FC,$08,$00,$00,$FC,$08,$FC,$08
   .byte $04,$00,$04,$00,$00,$00,$08,$FC,$08,$04,$08,$04,$FC,$08,$08,$FC
 
-Data_04A084:
+; Four bytes per exception: how far the player is moved, X and Y.
+MapPathExitPlaces:
   .byte $04,$00
 
 Data_04A086:
@@ -3381,7 +3396,7 @@ Data_04A086:
   .byte $04,$00,$00,$00,$00,$00,$04,$00,$04,$00,$04,$00,$F8,$FF,$04,$00
   .byte $08,$00,$FC,$FF,$F8,$FF,$F8,$FF,$04,$00,$FC,$FF,$08,$00
 
-Data_04A0E4:
+MapPathExitDirections:
   .byte $02,$02,$02,$02,$02,$00,$02,$02,$02,$00,$02,$00,$02,$00,$02,$02
   .byte $00,$00,$00,$02,$02,$02,$02,$02
 
@@ -3751,7 +3766,7 @@ LoadMapTilemaps:
   rtl
 
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadMapLayer1_DMAP1:
   .byte $01,$18,$00,$40,$7F,$00,$20
 
@@ -3809,16 +3824,20 @@ JumpTable_04DAF8:
   .word .loword(loc_04DB18)
   .word .loword(loc_04DBCF)
 
-Data_04DB08:
+; Use: $1B8D.
+MapProcess_0A_To1B8D:
   .byte $00,$F9,$00,$07
 
-Data_04DB0C:
+; Use: $1B8D.
+MapProcess_0A_To1B8D2:
   .byte $00,$00,$00,$70
 
-Data_04DB10:
+; Use: $1B8F.
+MapProcess_0A_To1B8F:
   .byte $C0,$FA,$40,$05
 
-Data_04DB14:
+; Use: $1B8F.
+MapProcess_0A_To1B8F2:
   .byte $00,$00,$00,$54
 loc_04DB18:
   rep #$20
@@ -3827,24 +3846,24 @@ loc_04DB18:
   ldx $1B8C
   lda $1B8D
   clc
-  adc Data_04DB08,x
+  adc MapProcess_0A_To1B8D,x
   sta $1B8D
   sec
-  sbc Data_04DB0C,x
-  eor Data_04DB08,x
+  sbc MapProcess_0A_To1B8D2,x
+  eor MapProcess_0A_To1B8D,x
   bpl loc_04DB43
   lda $1B8F
   clc
-  adc Data_04DB10,x
+  adc MapProcess_0A_To1B8F,x
   sta $1B8F
   sec
-  sbc Data_04DB14,x
-  eor Data_04DB10,x
+  sbc MapProcess_0A_To1B8F2,x
+  eor MapProcess_0A_To1B8F,x
   bmi loc_04DB5F
 loc_04DB43:
-  lda Data_04DB0C,x
+  lda MapProcess_0A_To1B8D2,x
   sta $1B8D
-  lda Data_04DB14,x
+  lda MapProcess_0A_To1B8F2,x
   sta $1B8F
   inc $1DE8
   txa
@@ -3917,7 +3936,7 @@ loc_04DB9D:
   rts
 
 
-; To: MusicPort.
+; Use: MusicPort.
 MapProcess_0A_MusicPort:
   .byte $02,$03,$04,$06,$07,$09,$05
 loc_04DBCF:
@@ -3948,7 +3967,7 @@ loc_04DC01:
   rts
 
 
-; To: Tileset. Also read by LoadMapLayer1.
+; Use: Tileset. Also read by LoadMapLayer1.
 MapProcess_0A_Tileset:
   .byte $11,$12,$13,$14,$15,$16,$17
 
@@ -4536,13 +4555,16 @@ CastleRuinVRAM:
   .byte $20,$52,$22,$DA,$28,$58,$24,$C0,$24,$94,$23,$42,$28,$94,$2A,$98
   .byte $25,$0E,$25,$52,$25,$C4,$2A,$DE,$2A,$98,$28,$44,$2C,$50,$2C,$0C
 
-Data_04E5A7:
+; Use: compared with a value.
+DestroyMapCastle_Limit:
   .byte $77,$79,$58,$4C,$A6
 
-Data_04E5AC:
+; Use: $000A.
+DestroyMapCastle_To000A:
   .byte $85,$86,$00,$10,$00
 
-Data_04E5B1:
+; Use: $000A.
+DestroyMapCastle_To000A2:
   .byte $85,$86,$81,$81,$81
 
 ; Grid index of each of those castles.
@@ -4554,7 +4576,8 @@ CastleRuinTile:
 CastleRuinLevel:
   .byte $06,$0F,$1C,$21,$24,$28,$29,$37,$40,$41,$43,$4A,$4D,$02,$61,$35
 
-Data_04E5E6:
+; Use: compared with other values.
+MapProcess_01_Value:
   .byte $58,$59,$5D,$63,$77,$79,$7E,$80
 loc_04E5EE:
   lda $0DD5
@@ -4581,7 +4604,7 @@ loc_04E5F8:
 loc_04E61A:
   ldx #$07
 loc_04E61C:
-  lda Data_04E5E6,x
+  lda MapProcess_01_Value,x
   cmp $13C1
   bne loc_04E632
   inc MapProcess
@@ -4664,7 +4687,7 @@ loc_04E68A:
   ldx #$0004
   lda [$0A],y
 loc_04E6A7:
-  cmp f:Data_04E5A7,x
+  cmp f:DestroyMapCastle_Limit,x
   beq loc_04E6B3
   dex
   bpl loc_04E6A7
@@ -4674,7 +4697,7 @@ loc_04E6B3:
   sta $13D0
   cpx #$0003
   bmi loc_04E6CA
-  lda f:Data_04E5AC,x
+  lda f:DestroyMapCastle_To000A,x
   sta [$0A],y
   rep #$20
 .a16
@@ -4687,7 +4710,7 @@ loc_04E6CA:
   sep #$20
 .a8
 .i16
-  lda f:Data_04E5B1,x
+  lda f:DestroyMapCastle_To000A2,x
   sta [$0A],y
   rts
 
@@ -5244,28 +5267,30 @@ loc_04EB48:
   bne loc_04EB48
   jmp loc_04EA8B
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 MapProcess_01_X:
   .byte $F5,$11,$F2,$15,$F5,$11,$F3,$14,$F5,$11,$F3,$14,$F6,$10,$F4,$13
   .byte $F7,$0F,$F5,$12,$F8,$0E,$F7,$11,$FA,$0D,$F9,$10,$FC,$0C,$FB,$0D
   .byte $FF,$0A,$FE,$0B,$01,$07,$01,$07,$00,$08,$00,$08
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 MapProcess_01_Y:
   .byte $F8,$F8,$11,$12,$F8,$F8,$10,$11,$F8,$F8,$10,$11,$F9,$F9,$0F,$10
   .byte $FA,$FA,$0E,$0F,$FB,$FB,$0C,$0D,$FC,$FC,$0B,$0B,$FE,$FE,$0A,$0A
   .byte $00,$00,$08,$08,$01,$01,$07,$07,$00,$00,$08,$08
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 MapProcess_01_Attributes:
   .byte $F6,$B6,$76,$36,$F6,$B6,$76,$36,$36,$76,$B6,$F6,$36,$76,$B6,$F6
   .byte $36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36,$36
   .byte $36,$36,$36,$36,$36,$36,$36,$36,$30,$70,$B0,$F0
 
-Data_04EBDA:
+; Use: scratch byte $02.
+MapProcess_01_Scratch:
   .byte $22,$23,$32,$33,$32,$23,$22
 
-Data_04EBE1:
+; Use: scratch byte $02.
+MapProcess_01_Scratch2:
   .byte $73,$73,$72,$72,$5F,$5F,$28,$28,$28,$28
 loc_04EBEB:
   dec $1B84
@@ -5287,7 +5312,7 @@ loc_04EC07:
   lsr a
   lsr a
   tax
-  lda Data_04EBDA,x
+  lda MapProcess_01_Scratch,x
   sta $02
   jsr MapEventScreenPosition
   ldx #$28
@@ -5304,7 +5329,7 @@ loc_04EC20:
   lsr a
   lsr a
   tay
-  lda Data_04EBE1,y
+  lda MapProcess_01_Scratch2,y
   sta $02
   jsr MapEventScreenPosition
 loc_04EC2E:
@@ -5689,14 +5714,14 @@ loc_04EF3B:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 04F260: no direct reference found
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
-Data_04F280:
+  .res 32,$00  ; free space
+
+; Speeds of the blocks thrown from a switch palace.
+SwitchBurstXSpeed:
   .byte $00,$D8,$28,$D0,$30,$D8,$28,$00
 
-Data_04F288:
+SwitchBurstYSpeed:
   .byte $D0,$D8,$D8,$00,$00,$28,$28,$30
 
 MapSwitchBlockBurst:
@@ -5732,9 +5757,9 @@ loc_04F2B0:
   sta f:$7EB9C8,x
   sta f:$7EB950,x
   ldy $00
-  lda Data_04F280,y
+  lda SwitchBurstXSpeed,y
   sta f:$7EB9F0,x
-  lda Data_04F288,y
+  lda SwitchBurstYSpeed,y
   sta f:$7EBA18,x
   lda #$D0
   sta f:$7EBA40,x
@@ -5915,10 +5940,12 @@ CloseMapWindow:
   rts
 
 
-Data_04F411:
+; Use: $1B89.
+RunMapMenu_To1B89:
   .byte $04,$FC
 
-Data_04F413:
+; Use: compared with a value.
+RunMapMenu_Limit:
   .byte $68,$00
 loc_04F415:
   ldx #$00
@@ -5930,7 +5957,7 @@ loc_04F420:
   stx $1B8A
   ldx $1B88
   lda $1B89
-  cmp f:Data_04F413,x
+  cmp f:RunMapMenu_Limit,x
   bne loc_04F44B
   inc $1B87
   lda $1B87
@@ -5950,7 +5977,7 @@ loc_04F44A:
 
 loc_04F44B:
   clc
-  adc f:Data_04F411,x
+  adc f:RunMapMenu_To1B89,x
   sta $1B89
   clc
   adc #$80
@@ -6002,7 +6029,8 @@ loc_04F47F:
 Stripe09:
   .incbin "baserom.sfc",$27499,25  ; tilemap
 
-Data_04F4B2:
+; Stripe image.
+MapWindowText:
   .byte $52,$49,$00,$09,$16,$28,$0A,$28,$1B,$28,$12,$28,$18,$28,$52,$52
   .byte $00,$09,$15,$28,$1E,$28,$12,$28,$10,$28,$12,$28,$52,$0B,$00,$05
   .byte $26,$28,$00,$28,$00,$28,$52,$14,$00,$05,$26,$28,$00,$28,$00,$28
@@ -6010,16 +6038,20 @@ Data_04F4B2:
   .byte $51,$C9,$00,$03,$85,$29,$85,$69,$51,$D2,$00,$03,$85,$29,$85,$69
   .byte $FF
 
-Data_04F503:
+; Use: part of a stripe image.
+RunMapMenu_Stripe:
   .byte $7D,$38,$7E,$78
 
-Data_04F507:
+; Use: part of a stripe image.
+RunMapMenu_Stripe2:
   .byte $7E,$38,$7D,$78
 
-Data_04F50B:
+; Use: part of a stripe image.
+RunMapMenu_Stripe3:
   .byte $7D,$B8,$7E,$F8
 
-Data_04F50F:
+; Use: part of a stripe image.
+RunMapMenu_Stripe4:
   .byte $7E,$B8,$7D,$F8
 loc_04F513:
   lda $0DA6
@@ -6092,7 +6124,7 @@ loc_04F56C:
   sta f:$7F837B
   tax
 loc_04F5A1:
-  lda Data_04F4B2,y
+  lda MapWindowText,y
   sta f:$7F837D,x
   dex
   dey
@@ -6126,13 +6158,13 @@ loc_04F5CF:
   rep #$20
 .a16
 .i8
-  lda Data_04F503,y
+  lda RunMapMenu_Stripe,y
   sta f:$7F83B1,x
-  lda Data_04F507,y
+  lda RunMapMenu_Stripe2,y
   sta f:$7F83B3,x
-  lda Data_04F50B,y
+  lda RunMapMenu_Stripe3,y
   sta f:$7F83B9,x
-  lda Data_04F50F,y
+  lda RunMapMenu_Stripe4,y
   sta f:$7F83BB,x
   sep #$20
 loc_04F600:
@@ -6161,19 +6193,24 @@ loc_04F619:
   sta f:$7F839F,x
   rts
 
-; 04F625: no direct reference found
+
+; Five bytes each: sprite number, X, Y.
+MapSpriteStart:
   .byte $00,$00,$01,$E0,$00,$00,$00,$01,$60,$00,$06,$70,$01,$20,$00,$07
   .byte $38,$00,$8A,$01,$00,$58,$00,$7A,$00,$08,$88,$01,$18,$00,$09,$48
   .byte $01,$FC,$FF,$00,$80,$00,$00
 
-Data_04F64C:
+; Use: scratch byte $00.
+MapSprite_0A_Scratch:
   .byte $01,$00,$50,$00,$40,$01
 
-Data_04F652:
+; Use: scratch byte $02.
+MapSprite_0A_Scratch2:
   .byte $03,$00,$00,$00,$00,$0A,$40,$00,$98,$00,$0A,$60,$00,$F8,$00,$0A
   .byte $40,$01,$58
 
-Data_04F665:
+; How many times each map sprite is run before the map is shown.
+MapSpriteWarmup:
   .byte $01,$30,$00,$00,$01,$10,$FF,$20,$00,$70,$FF,$10,$00,$01,$40,$80
 
 InitMapSprites:
@@ -6210,10 +6247,10 @@ loc_04F68F:
   ldx #$0D
 loc_04F6B1:
   stz $0E25,x
-  lda Data_04FD22
+  lda InitMapSprites_To0EB5
   dec a
   sta $0EB5,x
-  lda Data_04F665,x
+  lda MapSpriteWarmup,x
 loc_04F6BE:
   pha
   stx $0DDE
@@ -6228,7 +6265,7 @@ loc_04F6BE:
   rtl
 
 
-Data_04F6D0:
+MapLightningTimes:
   .byte $70,$7F,$78,$7F,$70,$7F,$78,$7F
 
 ; Positions from the screen edge.
@@ -6238,10 +6275,12 @@ LightningX:
 LightningY:
   .byte $70,$00,$60,$01,$58,$01,$B0,$00,$60,$01,$60,$01,$70,$00,$60,$01
 
-Data_04F6F8:
+; Frames to the next flash, by random number.
+BossLightningWait:
   .byte $20,$58,$43,$CF,$18,$34,$A2,$5E
 
-Data_04F700:
+; Brightness at which a flash starts.
+BossLightningStart:
   .byte $07,$05,$06,$07,$04,$06,$07,$05
 
 RunMapLightning:
@@ -6259,9 +6298,9 @@ RunMapLightning:
   lda RunMapLightning,y
   and #$07
   tax
-  lda Data_04F6F8,x
+  lda BossLightningWait,x
   sta $1FFC
-  ldy Data_04F700,x
+  ldy BossLightningStart,x
   sty $1FFB
   lda #$08
   sta $1FFD
@@ -6301,7 +6340,7 @@ loc_04F770:
   jsr MapSpriteFrameCounter
   and #$07
   tay
-  lda Data_04F6D0,y
+  lda MapLightningTimes,y
   sta $0E55,x
   tya
   asl a
@@ -6406,13 +6445,16 @@ loc_04F825:
 MapSprite_00:
   rts
 
-; 04F829: no direct reference found
+
+; Submaps on which each map sprite is shown, one bit each.
+MapSpriteSubmaps:
   .byte $7F,$21,$7F,$7F,$7F,$77,$3F,$F7,$F7,$00
 
-Data_04F833:
+; Keeps map sprites out of step with each other.
+MapSpriteFrameOffset:
   .byte $00,$52,$31,$19,$45,$2A,$03,$8B,$94,$3C,$78,$0D,$36,$5E,$87,$1F
 
-Data_04F843:
+MapSpriteOAMOffset:
   .byte $F4,$F4,$F4,$F4,$F4,$9C,$3C,$48,$C8,$CC,$A0,$A4,$D8,$DC,$E0,$E4
 
 RunMapSprite:
@@ -6434,7 +6476,7 @@ MapSpriteTable:
   .word .loword(MapSprite_09)
   .word .loword(MapSprite_0A)
 
-Data_04F875:
+SubmapBits:
   .byte $80,$40,$20,$10,$08,$04,$02
 
 MapSpriteOnThisMap:
@@ -6456,7 +6498,7 @@ loc_04F892:
   tay
   lda $1F11,y
   tay
-  lda Data_04F875,y
+  lda SubmapBits,y
   and $00
   beq loc_04F8A5
 loc_04F8A3:
@@ -6465,25 +6507,32 @@ loc_04F8A5:
   rts
 
 
-Data_04F8A6:
+; Use: scratch byte $00.
+MapSprite_01_Scratch:
   .byte $01,$01,$03,$01,$01,$01,$01,$02
 
-Data_04F8AE:
+; Use: scratch byte $02.
+MapSprite_01_Scratch2:
   .byte $0C,$0C,$12,$12,$12,$12,$0C,$0C
 
-Data_04F8B6:
+; Use: compared with a value.
+MapSprite_01_Limit:
   .byte $10,$00,$08,$00,$20,$00,$20,$00
 
-Data_04F8BE:
+; Use: compared with a value.
+MapSprite_01_Limit2:
   .byte $10,$00,$30,$00,$08,$00,$10,$00
 
-Data_04F8C6:
+; Use: $0E95. Also read by MapSpriteAccelerate, MapSprite_02.
+MapSprite_01_To0E95:
   .byte $01,$FF
 
-Data_04F8C8:
+; Use: compared with a value. Also read by MapSprite_02.
+MapSpriteAccelerate_Limit:
   .byte $10,$F0
 
-Data_04F8CA:
+; Use: compared with a value.
+MapSprite_01_Limit3:
   .byte $10,$F0
 
 MapSprite_01:
@@ -6508,14 +6557,14 @@ loc_04F8E8:
   stx $06
   lda $00
   clc
-  adc Data_04F8A6,x
+  adc MapSprite_01_Scratch,x
   sta $00
   bcc loc_04F8F6
   inc $01
 loc_04F8F6:
   lda $04
   clc
-  adc Data_04F8AE,x
+  adc MapSprite_01_Scratch2,x
   sta $02
   lda $05
   adc #$00
@@ -6543,9 +6592,9 @@ loc_04F928:
   tay
   lda $0EB5,x
   clc
-  adc Data_04F8C6,y
+  adc MapSprite_01_To0E95,y
   sta $0EB5,x
-  cmp Data_04F8CA,y
+  cmp MapSprite_01_Limit3,y
   bne loc_04F945
   lda $0E05,x
   eor #$01
@@ -6560,7 +6609,7 @@ loc_04F945:
   eor $00
   bpl loc_04F95D
   lda $06
-  cmp Data_04F8B6,y
+  cmp MapSprite_01_Limit,y
   lda #$0040
 loc_04F95B:
   bcs loc_04F96D
@@ -6570,7 +6619,7 @@ loc_04F95D:
   asl a
   bcc loc_04F96D
   lda $08
-  cmp Data_04F8BE,y
+  cmp MapSprite_01_Limit2,y
   lda #$0080
 loc_04F96D:
   sep #$20
@@ -6603,8 +6652,8 @@ loc_04F995:
 loc_04F998:
   lda $0E95,x
   clc
-  adc Data_04F8C6,y
-  cmp Data_04F8C8,y
+  adc MapSprite_01_To0E95,y
+  cmp MapSpriteAccelerate_Limit,y
   beq loc_04F9A7
   sta $0E95,x
 loc_04F9A7:
@@ -6617,10 +6666,12 @@ Data_04F9A8:
 Data_04F9AC:
   .byte $08,$07,$04,$07
 
-Data_04F9B0:
+; Use: scratch byte $00.
+MapSprite_02_Scratch:
   .byte $00,$01,$04,$01
 
-Data_04F9B4:
+; Use: scratch byte $02.
+MapSprite_02_Scratch2:
   .byte $01,$07,$09,$07
 
 MapSprite_02:
@@ -6639,8 +6690,8 @@ MapSprite_02:
 loc_04F9C8:
   lda $0E95,x
   clc
-  adc Data_04F8C6,y
-  cmp Data_04F8C8,y
+  adc MapSprite_01_To0E95,y
+  cmp MapSpriteAccelerate_Limit,y
   beq loc_04F9D7
   sta $0E95,x
 loc_04F9D7:
@@ -6671,7 +6722,7 @@ loc_04F9F5:
   lda Data_04F9AC,y
   bit $0E95,x
   bmi loc_04FA12
-  lda Data_04F9B0,y
+  lda MapSprite_02_Scratch,y
 loc_04FA12:
   clc
   adc $00
@@ -6679,7 +6730,7 @@ loc_04FA12:
   bcc loc_04FA1B
   inc $01
 loc_04FA1B:
-  lda Data_04F9B4,y
+  lda MapSprite_02_Scratch2,y
   clc
   adc $02
   sta $02
@@ -6690,16 +6741,20 @@ loc_04FA27:
   clc
   jmp DrawMapSpriteNext
 
-Data_04FA2E:
+; Use: $0E35.
+MapSprite_03_To0E35:
   .byte $70,$50,$B0
 
-Data_04FA31:
+; Use: $0E65.
+MapSprite_03_To0E65:
   .byte $00,$01,$00
 
-Data_04FA34:
+; Use: $0E45.
+MapSprite_03_To0E45:
   .byte $CF,$8F,$7F
 
-Data_04FA37:
+; Use: $0E75.
+MapSprite_03_To0E75:
   .byte $00,$00,$01
 
 Data_04FA3A:
@@ -6714,13 +6769,13 @@ MapSprite_03:
   cmp #$03
   bcs loc_04FA82
   tay
-  lda Data_04FA2E,y
+  lda MapSprite_03_To0E35,y
   sta $0E35,x
-  lda Data_04FA31,y
+  lda MapSprite_03_To0E65,y
   sta $0E65,x
-  lda Data_04FA34,y
+  lda MapSprite_03_To0E45,y
   sta $0E45,x
-  lda Data_04FA37,y
+  lda MapSprite_03_To0E75,y
   sta $0E75,x
   jsr MapSpriteFrameCounter
   lsr a
@@ -6822,7 +6877,7 @@ loc_04FB02:
 
 DrawMapSpriteTileLarge:
   sec
-  ldy Data_04F843,x
+  ldy MapSpriteOAMOffset,x
 
 DrawMapSpriteTile:
   sta $0242,y
@@ -6911,25 +6966,31 @@ loc_04FB84:
   rts
 
 
-Data_04FB85:
+; Use: $0EF5. Also read by MapSprite_06.
+InitMapPlayer_To0EF5:
   .byte $80,$40,$20
 
-Data_04FB88:
+; Use: $0E35.
+MapSprite_06_To0E35:
   .byte $30,$10,$C0
 
-Data_04FB8B:
+; Use: $0E65.
+MapSprite_06_To0E65:
   .byte $01,$01,$01
 
-Data_04FB8E:
+; Use: $0E45.
+MapSprite_06_To0E45:
   .byte $7F,$7F,$8F
 
-Data_04FB91:
+; Use: $0E75.
+MapSprite_06_To0E75:
   .byte $01,$00
 
 Data_04FB93:
   .byte $01,$08
 
-Data_04FB95:
+; Use: compared with a value.
+MapSprite_06_Limit:
   .byte $02,$0F,$00
 
 MapSprite_06:
@@ -6943,15 +7004,15 @@ MapSprite_06:
   tay
   sta $0EF6
   lda $0EF5
-  and Data_04FB85,y
+  and InitMapPlayer_To0EF5,y
   bne loc_04FB84
-  lda Data_04FB88,y
+  lda MapSprite_06_To0E35,y
   sta $0E35,x
-  lda Data_04FB8B,y
+  lda MapSprite_06_To0E65,y
   sta $0E65,x
-  lda Data_04FB8E,y
+  lda MapSprite_06_To0E45,y
   sta $0E45,x
-  lda Data_04FB91,y
+  lda MapSprite_06_To0E75,y
   sta $0E75,x
   lda #$02
   sta $0DF5,x
@@ -6967,7 +7028,7 @@ loc_04FBD8:
   ldy $0DF5,x
   lda $0E35,x
   and #$0F
-  cmp Data_04FB95,y
+  cmp MapSprite_06_Limit,y
   bne loc_04FC00
   dec $0DF5,x
   lda #$04
@@ -6993,22 +7054,25 @@ loc_04FC1D:
   rts
 
 
-Data_04FC1E:
+; Use: $0E35; $0E65.
+MapSprite_07_To0E35To0E65:
   .byte $38
 
 Data_04FC1F:
   .byte $00,$68,$00
 
-Data_04FC22:
+; Use: $0E45; $0E75.
+MapSprite_07_To0E45To0E75:
   .byte $8A
 
 Data_04FC23:
   .byte $01,$6A,$00
 
-Data_04FC26:
+; Drift of the smoke, by its age.
+MapSmokeX:
   .byte $01,$02,$03,$04,$03,$02,$01,$00,$01,$02,$03,$04,$03,$02,$01,$00
 
-Data_04FC36:
+MapSmokeY:
   .byte $FF,$FF,$FE,$FD,$FD,$FC,$FB,$FB,$FA,$F9,$F9,$F8,$F7,$F7,$F6,$F5
 
 MapSprite_07:
@@ -7019,11 +7083,11 @@ MapSprite_07:
   lda $1F11,y
   asl a
   tay
-  lda Data_04FC1E,y
+  lda MapSprite_07_To0E35To0E65,y
   sta $0E35,x
   lda Data_04FC1F,y
   sta $0E65,x
-  lda Data_04FC22,y
+  lda MapSprite_07_To0E45To0E75,y
   sta $0E45,x
   lda Data_04FC23,y
   sta $0E75,x
@@ -7043,7 +7107,7 @@ loc_04FC7C:
   lda FrameCounter
   sta $06
   stz $07
-  ldy Data_04F843,x
+  ldy MapSpriteOAMOffset,x
   lda $0DF5,x
   tax
 loc_04FC8D:
@@ -7054,7 +7118,7 @@ loc_04FC8D:
   plx
   lda $07
   clc
-  adc Data_04FC36,x
+  adc MapSmokeY,x
   clc
   adc $02
   sta $02
@@ -7063,7 +7127,7 @@ loc_04FC8D:
 loc_04FCA5:
   lda $00
   clc
-  adc Data_04FC26,x
+  adc MapSmokeX,x
   sta $00
   bcc loc_04FCB1
   inc $01
@@ -7105,7 +7169,7 @@ MapSprite_08:
   sta $04
   lda #$6F
   sta $05
-  ldy Data_04F843,x
+  ldy MapSpriteOAMOffset,x
 loc_04FCEF:
   lda FrameCounter
   lsr a
@@ -7123,16 +7187,20 @@ loc_04FCEF:
   bne loc_04FCEF
   rts
 
-; 04FD0A: no direct reference found
+
+MapSpriteSwingMask:
   .byte $07,$07,$03,$03,$5F,$5F
 
-Data_04FD10:
+; Use: $0E95.
+MapSpriteSwing_To0E95:
   .byte $01,$FF,$01,$FF,$01,$FF,$01,$FF,$01,$FF
 
-Data_04FD1A:
+; Use: compared with a value.
+MapSpriteSwing_Limit:
   .byte $18,$E8,$0A,$F6,$08,$F8,$03,$FD
 
-Data_04FD22:
+; Use: $0EB5.
+InitMapSprites_To0EB5:
   .byte $01,$FF
 
 MapSprite_09:
@@ -7163,9 +7231,9 @@ loc_04FD36:
 MapSpriteSwing:
   lda $0E95,x
   clc
-  adc Data_04FD10,y
+  adc MapSpriteSwing_To0E95,y
   sta $0E95,x
-  cmp Data_04FD1A,y
+  cmp MapSpriteSwing_Limit,y
   bne loc_04FD68
   tya
   eor #$01
@@ -7200,11 +7268,11 @@ loc_04FD8E:
 .i8
   lda $00
   clc
-  adc Data_04F64C,y
+  adc MapSprite_0A_Scratch,y
   sta $00
   lda $02
   clc
-  adc Data_04F652,y
+  adc MapSprite_0A_Scratch2,y
   sta $02
   sep #$20
 loc_04FDA5:
@@ -7243,10 +7311,11 @@ MapSprite_0ASwing:
   bne loc_04FD68
   jmp MapSpriteSwing
 
-Data_04FDE0:
+; Offsets of the two halves of a shadow, by height.
+MapShadowXLeft:
   .byte $00,$00,$00,$00,$01,$02,$02,$02,$00,$00,$01,$01,$02,$02,$03,$03
 
-Data_04FDF0:
+MapShadowXRight:
   .byte $08,$08,$08,$08,$07,$06,$05,$05,$00,$00,$0E,$0E,$0C,$0C,$0A,$0A
 
 DrawMapSpriteShadow:
@@ -7270,19 +7339,19 @@ loc_04FE1A:
   sty $06
   lda $00
   clc
-  adc Data_04FDE0,y
+  adc MapShadowXLeft,y
   sta $00
   bcc loc_04FE2B
   inc $01
 loc_04FE2B:
   lda #$32
-  ldy Data_04F843,x
+  ldy MapSpriteOAMOffset,x
   jsr DrawMapShadowHalf
   phy
   ldy $06
   lda $00
   clc
-  adc Data_04FDF0,y
+  adc MapShadowXRight,y
   sta $00
   bcc loc_04FE42
   inc $01
@@ -7311,7 +7380,7 @@ loc_04FE5A:
 MapSpriteFrameCounter:
   lda FrameCounter
   clc
-  adc Data_04F833,x
+  adc MapSpriteFrameOffset,x
   rts
 
 

@@ -128,7 +128,7 @@ loc_0580BD:
   tay
   lda #$0007
   sta $00
-  lda f:Data_058776,x
+  lda f:LoadWholeLevel_To0FBE,x
 loc_0580EC:
   sta $0FBE,y
   iny
@@ -816,7 +816,7 @@ loc_05863E:
   tax
   lda f:ChangeBlock_Layer1PtrLayer1Ptr,x
   sta $03
-  lda f:Data_00BE4C,x
+  lda f:LoadObjects_Scratch,x
   sta $06
   lda LevelMode
   and #$001F
@@ -999,7 +999,8 @@ loc_058774:
   rtl
 
 
-Data_058776:
+; Use: $0FBE. Also read by UpdateScrollColumns.
+LoadWholeLevel_To0FBE:
   .byte $B0,$8A,$E0,$84,$F0,$8A,$30,$8B
 
 ; Work out which column or row to draw next.
@@ -1048,7 +1049,7 @@ UpdateScrollColumns:
   tay
   lda #$0007
   sta $00
-  lda f:Data_058776,x
+  lda f:LoadWholeLevel_To0FBE,x
 loc_0587BB:
   sta $0FBE,y
   iny
@@ -1584,11 +1585,11 @@ loc_058B8D:
   ldy #$1000
 loc_058BA7:
   sty $03
-  lda f:Data_00BD88,x
+  lda f:LevelModePtrs1Layer2,x
   sta $0A
   lda f:Data_00BD89,x
   sta $0B
-  lda f:Data_00BE08,x
+  lda f:LevelModePtrs2Layer2,x
   sta $0D
   lda f:Data_00BE09,x
   sta $0E
@@ -1719,11 +1720,11 @@ loc_058C71:
   ldy #$1000
 loc_058C8B:
   sty $03
-  lda f:Data_00BD88,x
+  lda f:LevelModePtrs1Layer2,x
   sta $0A
   lda f:Data_00BD89,x
   sta $0B
-  lda f:Data_00BE08,x
+  lda f:LevelModePtrs2Layer2,x
   sta $0D
   lda f:Data_00BE09,x
   sta $0E
@@ -2016,13 +2017,16 @@ Text_Messages:
 Stripe03:
   .incbin "baserom.sfc",$2ACA8,7  ; tilemap
 
-Data_05ACAF:
+; Use: compared with a value.
+RunMessageBox_Limit:
   .byte $4C,$50
 
-Data_05ACB1:
+; Use: compared with a value.
+RunMessageBox_Limit2:
   .byte $50,$00
 
-Data_05ACB3:
+; Use: $1B89.
+RunMessageBox_To1B89:
   .byte $04,$FC
 
 RunMessageBox:
@@ -2031,7 +2035,7 @@ RunMessageBox:
   plb
   ldx $1B88
   lda $1B89
-  cmp Data_05ACB1,x
+  cmp RunMessageBox_Limit2,x
   bne loc_05AD2F
   txa
   beq loc_05ACDB
@@ -2091,7 +2095,7 @@ loc_05AD29:
 loc_05AD2C:
   jmp loc_05AE50
 loc_05AD2F:
-  cmp Data_05ACAF,x
+  cmp RunMessageBox_Limit,x
   bne loc_05AD3E
   txa
   beq loc_05AD41
@@ -2217,7 +2221,7 @@ loc_05AE07:
   ldx $1B88
   lda $1B89
   clc
-  adc Data_05ACB3,x
+  adc RunMessageBox_To1B89,x
   sta $1B89
   clc
   adc #$80
@@ -2261,14 +2265,14 @@ loc_05AE50:
   rtl
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 DrawSwitchMessageBlocks_Tile:
   .byte $AD,$35,$AD,$75,$AD,$B5,$AD,$F5,$A7,$35,$A7,$75,$B7,$35,$B7,$75
   .byte $BD,$37,$BD,$77,$BD,$B7,$BD,$F7,$A7,$37,$A7,$77,$B7,$37,$B7,$77
   .byte $AD,$39,$AD,$79,$AD,$B9,$AD,$F9,$A7,$39,$A7,$79,$B7,$39,$B7,$79
   .byte $BD,$3B,$BD,$7B,$BD,$BB,$BD,$FB,$A7,$3B,$A7,$7B,$B7,$3B,$B7,$7B
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 DrawSwitchMessageBlocks_X:
   .byte $38,$4B,$40,$4B,$38,$53,$40,$53,$60,$4B,$68,$4B,$60,$53,$68,$53
 
@@ -2713,9 +2717,9 @@ loc_05BC36:
   rep #$20
 .a16
 .i8
-  lda Data_05C8D1,y
+  lda ScrollCommandSettings1,y
   sta $143E
-  lda Data_05C8DB,y
+  lda ScrollCommandSettings2,y
   sta $1440
 loc_05BC4C:
   ldx $1456
@@ -2736,9 +2740,9 @@ loc_05BC4C:
   beq loc_05BC6E
   ldy $1441
 loc_05BC6E:
-  lda Data_05C961,y
+  lda InitFirstScrollCommand_To14425,y
   sta $1442,x
-  lda Data_05C968,y
+  lda InitFirstScrollCommand_To14442,y
   sta $1444,x
   rts
 
@@ -2751,9 +2755,9 @@ Dead_ScrollSetup:
   rep #$20
 .a16
 .i8
-  lda Data_05C8E5,y
+  lda Dead_ScrollSetup_To143E,y
   sta $143E
-  lda Data_05C8E7,y
+  lda Dead_ScrollSetup_To1440,y
   sta $1440
   rep #$20
   ldy $1440
@@ -2767,9 +2771,9 @@ loc_05BC9E:
   lsr a
   lsr a
   tax
-  lda Data_05C8E9,y
+  lda ScrollCommandDirections,y
   sta $1442,x
-  lda Data_05CAC7,y
+  lda ScrollDistances,y
   and #$00FF
   beq loc_05BCB9
   eor #$FFFF
@@ -2804,9 +2808,9 @@ loc_05BCDD:
   rep #$20
 .a16
 .i8
-  lda Data_05C908,y
+  lda InitFirstScrollCommand_To143E,y
   sta $143E
-  lda Data_05C90C,y
+  lda InitFirstScrollCommand_To14403,y
   sta $1440
 loc_05BCF0:
   rep #$20
@@ -2821,13 +2825,13 @@ loc_05BD00:
   lsr a
   lsr a
   tax
-  lda Data_05C910,y
+  lda InitFirstScrollCommand_To1442,y
   sta $1442,x
   pha
   tya
   asl a
   tay
-  lda Data_05C912,y
+  lda InitFirstScrollCommand_Scratch,y
   sta $00
   pla
   tay
@@ -2856,9 +2860,9 @@ loc_05BD3A:
   rep #$20
 .a16
 .i8
-  lda Data_05C916,y
+  lda ScrollCommandSettings3,y
   sta $143E
-  lda Data_05C91E,y
+  lda ScrollCommandSettings4,y
   sta $1440
 loc_05BD4D:
   rep #$20
@@ -2873,7 +2877,7 @@ loc_05BD5D:
   lsr a
   lsr a
   tax
-  lda Data_05C926,y
+  lda InitFirstScrollCommand_To14422,y
   sta $1442,x
   tay
   ldx $1456
@@ -2900,7 +2904,7 @@ InitLayer3Position:
   rep #$20
 .a16
 .i8
-  lda Data_05C926
+  lda InitFirstScrollCommand_To14422
   sta $1460
   stz $1458
   stz $145A
@@ -2921,9 +2925,9 @@ loc_05BDA6:
   rep #$20
 .a16
 .i8
-  lda Data_05C93E,y
+  lda InitFirstScrollCommand_To143E2,y
   sta $143E
-  lda Data_05C942,y
+  lda InitFirstScrollCommand_To14404,y
   sta $1440
   stz Layer1X
   stz $1462
@@ -2942,13 +2946,13 @@ loc_05BDD6:
   lsr a
   lsr a
   tax
-  lda Data_05C946,y
+  lda InitFirstScrollCommand_To14423,y
   sta $1442,x
   tax
   tya
   asl a
   tay
-  lda Data_05CAED,y
+  lda InitFirstScrollCommand_To1450,y
   and #$00FF
   cpx #$01
   beq loc_05BDF7
@@ -2972,9 +2976,9 @@ loc_05BE0A:
   rep #$20
 .a16
 .i8
-  lda Data_05C948,y
+  lda InitFirstScrollCommand_To143E3,y
   sta $143E
-  lda Data_05C952,y
+  lda InitFirstScrollCommand_To14405,y
   sta $1440
 loc_05BE20:
   rep #$20
@@ -2989,13 +2993,13 @@ loc_05BE30:
   lsr a
   lsr a
   tax
-  lda Data_05C95C,y
+  lda InitFirstScrollCommand_To14424,y
   sta $1442,x
   tax
   tya
   asl a
   tay
-  lda Data_05CAF5,y
+  lda InitFirstScrollCommand_To144E,y
   and #$00FF
   cpx #$01
   beq loc_05BE51
@@ -3015,9 +3019,9 @@ loc_05BE6A:
 .a8
 .i8
   ldy $1440
-  lda Data_05C84F,y
+  lda InitFirstScrollCommand_To14402,y
   sta $1440
-  lda Data_05C852,y
+  lda InitFirstScrollCommand_To1441,y
   sta $1441
   rep #$20
 .a16
@@ -3099,10 +3103,12 @@ loc_05BEF6:
   lda #$0B00
   bra ResetLayerScroll
 
-Data_05BEFD:
+; Use: $1440.
+InitFirstScrollCommand_To1440:
   .byte $00,$00,$02,$00
 
-Data_05BF01:
+; Use: compared with a value.
+RunFirstScrollCommand_Limit:
   .byte $80,$00,$00,$01
 loc_05BF05:
 .a8
@@ -3114,7 +3120,7 @@ loc_05BF05:
   rep #$20
 .a16
 .i8
-  lda Data_05BEFD,y
+  lda InitFirstScrollCommand_To1440,y
   sta $1440
   lda #$000C
   bra ResetLayerScroll
@@ -3144,9 +3150,9 @@ loc_05BF22:
 
 loc_05BF36:
   ldy $1440
-  lda Data_05C708,y
+  lda InitFirstScrollCommand_To1444,y
   sta $1444
-  lda Data_05C70B,y
+  lda InitFirstScrollCommand_To1445,y
   sta $1445
   rep #$20
 .a16
@@ -3347,7 +3353,7 @@ loc_05C06F:
 loc_05C083:
   lda $1446,x
   clc
-  adc Data_05CA5F,y
+  adc ScrollAcceleration1,y
   sta $1446,x
 loc_05C08D:
   jsr ScrollLayerBySpeed
@@ -3445,7 +3451,7 @@ loc_05C0EF:
   beq loc_05C11F
   ldy $1441
 loc_05C11F:
-  lda Data_05CAC7,y
+  lda ScrollDistances,y
   and #$00FF
   sta $00
   txa
@@ -3491,7 +3497,7 @@ loc_05C168:
 loc_05C176:
   lda $1448,x
   clc
-  adc Data_05CA7B,y
+  adc ScrollAcceleration2,y
   sta $1448,x
 loc_05C180:
   jmp loc_05C21D
@@ -3582,7 +3588,7 @@ loc_05C205:
 loc_05C213:
   lda $1448,x
   clc
-  adc Data_05CA9B,y
+  adc ScrollAcceleration3,y
   sta $1448,x
 loc_05C21D:
   lda $1456
@@ -3713,7 +3719,7 @@ loc_05C2E5:
 loc_05C2F3:
   lda $1446,x
   clc
-  adc Data_05CAA3,y
+  adc ScrollAcceleration4,y
   sta $1446,x
 loc_05C2FD:
   ldx $1456
@@ -3724,13 +3730,16 @@ loc_05C2FD:
   rts
 
 
-Data_05C306:
+; Use: $145A.
+ScrollLayer3_To145A:
   .byte $FF,$01
 
-Data_05C308:
+; Use: compared with a value.
+ScrollLayer3_Limit:
   .byte $FC,$04
 
-Data_05C30A:
+; Use: compared with a value.
+ScrollLayer3_Limit2:
   .byte $30,$A0
 
 ScrollLayer3:
@@ -3757,7 +3766,7 @@ loc_05C328:
   lda $1460
   and #$00FF
   tay
-  lda Data_05CAEB
+  lda ScrollLayer3_Value
   and #$00FF
   asl a
   asl a
@@ -3776,7 +3785,7 @@ loc_05C346:
 loc_05C351:
   lda $1458
   clc
-  adc Data_05CABB,y
+  adc ScrollLayer3_To1458,y
   sta $1458
 loc_05C35B:
   lda $145C
@@ -3826,17 +3835,17 @@ loc_05C394:
   dec $1B9D
   bne loc_05C3EC
 loc_05C3AF:
-  cmp Data_05C308,y
+  cmp ScrollLayer3_Limit,y
   beq loc_05C3BB
   clc
-  adc Data_05C306,y
+  adc ScrollLayer3_To145A,y
   sta $145A
 loc_05C3BB:
   lda #$4B
   sta $1B9D
 loc_05C3C0:
   lda $24
-  cmp Data_05C30A,y
+  cmp ScrollLayer3_Limit2,y
   bne loc_05C3CD
   tya
   eor #$01
@@ -3928,7 +3937,7 @@ loc_05C44F:
   tya
   asl a
   tay
-  lda Data_05CAEE,y
+  lda RunFirstScrollCommand_Scratch,y
   and #$00FF
   sta $00
   lda $1456
@@ -3959,7 +3968,7 @@ loc_05C485:
   tax
   lda $1442,x
   tax
-  lda Data_05CAF1,x
+  lda RunFirstScrollCommand_Value,x
   and #$00FF
   cpx #$01
   beq loc_05C4A0
@@ -3975,7 +3984,7 @@ loc_05C4A0:
 loc_05C4AE:
   lda $1446,x
   clc
-  adc Data_05CAC3,y
+  adc RunFirstScrollCommand_To1446,y
   sta $1446,x
 loc_05C4B8:
   jmp loc_05C228
@@ -4013,7 +4022,7 @@ loc_05C4EB:
   tya
   asl a
   tay
-  lda Data_05CAF6,y
+  lda RunSecondScrollCommand_Scratch,y
   and #$00FF
   sta $00
   lda $1456
@@ -4044,7 +4053,7 @@ loc_05C521:
   tax
   lda $1442,x
   tax
-  lda Data_05CAF1,x
+  lda RunFirstScrollCommand_Value,x
   and #$00FF
   cpx #$01
   beq loc_05C53C
@@ -4060,7 +4069,7 @@ loc_05C53C:
 loc_05C54A:
   lda $1448,x
   clc
-  adc Data_05CAC3,y
+  adc RunFirstScrollCommand_To1446,y
   sta $1448,x
 loc_05C554:
   inx
@@ -4177,13 +4186,16 @@ loc_05C611:
   sty $5B
   jmp loc_05C22B
 
-Data_05C61B:
+; Use: compared with a value.
+RunFirstScrollCommand_Limit2:
   .byte $20,$00,$C1,$00
 
-Data_05C61F:
+; Use: compared with a value.
+RunFirstScrollCommand_Limit3:
   .byte $C0,$FF,$40,$00
 
-Data_05C623:
+; Use: $144C.
+RunFirstScrollCommand_To144C:
   .byte $FF,$FF,$01,$00
 loc_05C627:
 .a8
@@ -4212,7 +4224,7 @@ loc_05C64A:
 .a16
 .i8
   lda $1468
-  cmp Data_05C61B,x
+  cmp RunFirstScrollCommand_Limit2,x
   bne loc_05C670
   cpx #$00
   bne loc_05C669
@@ -4226,10 +4238,10 @@ loc_05C669:
   bra loc_05C684
 loc_05C670:
   lda $144C
-  cmp Data_05C61F,x
+  cmp RunFirstScrollCommand_Limit3,x
   beq loc_05C67F
   clc
-  adc Data_05C623,x
+  adc RunFirstScrollCommand_To144C,x
   sta $144C
 loc_05C67F:
   ldx #$06
@@ -4252,7 +4264,7 @@ loc_05C687:
 .a16
 .i8
   lda $1446,x
-  cmp Data_05BF01,y
+  cmp RunFirstScrollCommand_Limit,y
   beq loc_05C6A4
   inc a
 loc_05C6A4:
@@ -4298,28 +4310,36 @@ loc_05C6E6:
 loc_05C6ED:
   jmp loc_05C22B
 
-Data_05C6F0:
+; Use: compared with a value.
+RunSecondScrollCommand_Limit:
   .byte $00,$00,$F0,$02,$B0,$08,$00,$00,$00,$00,$70,$03
 
-Data_05C6FC:
+; Use: compared with a value.
+RunSecondScrollCommand_Limit2:
   .byte $D0,$00,$50,$03,$30,$0A,$08,$00,$40,$00,$80,$03
 
-Data_05C708:
+; Use: $1444.
+InitFirstScrollCommand_To1444:
   .byte $00,$06,$08
 
-Data_05C70B:
+; Use: $1445.
+InitFirstScrollCommand_To1445:
   .byte $03,$01,$02
 
-Data_05C70E:
+; Use: $1468.
+RunSecondScrollCommand_To1468:
   .byte $C0,$00
 
-Data_05C710:
+; Use: compared with a value.
+RunSecondScrollCommand_Limit3:
   .byte $00,$00,$B0,$00
 
-Data_05C714:
+; Use: compared with a value.
+RunSecondScrollCommand_Limit4:
   .byte $80,$FF,$C0,$00
 
-Data_05C718:
+; Use: $144C.
+RunSecondScrollCommand_To144C:
   .byte $FF,$FF,$01,$00
 loc_05C71C:
 .a8
@@ -4337,12 +4357,12 @@ loc_05C71C:
   ldy #$02
 loc_05C730:
   lda $1466
-  cmp Data_05C6F0,x
+  cmp RunSecondScrollCommand_Limit,x
   bcc loc_05C74C
-  cmp Data_05C6FC,x
+  cmp RunSecondScrollCommand_Limit2,x
   bcs loc_05C74C
   stz $1442
-  lda Data_05C70E,y
+  lda RunSecondScrollCommand_To1468,y
   sta $1468
   stz $144C
   stz $1454
@@ -4362,13 +4382,13 @@ loc_05C74C:
 .a16
 .i8
   lda $1468
-  cmp Data_05C710,y
+  cmp RunSecondScrollCommand_Limit3,y
   beq loc_05C77D
   lda $144C
-  cmp Data_05C714,y
+  cmp RunSecondScrollCommand_Limit4,y
   beq loc_05C775
   clc
-  adc Data_05C718,y
+  adc RunSecondScrollCommand_To144C,y
 loc_05C775:
   sta $144C
   ldx #$06
@@ -4408,10 +4428,12 @@ Layer2RangeWait:
   .byte $80,$40,$01,$80,$00,$00,$80,$00,$40,$00,$00,$20,$40,$00,$20,$00
   .byte $00,$20,$80,$80,$20,$80,$80,$20,$00,$00,$A0
 
-Data_05C84F:
+; Use: $1440.
+InitFirstScrollCommand_To14402:
   .byte $00,$0C,$18
 
-Data_05C852:
+; Use: $1441.
+InitFirstScrollCommand_To1441:
   .byte $05,$05,$05
 loc_05C855:
   ldx $1440
@@ -4488,66 +4510,82 @@ loc_05C8CD:
   rts
 
 
-Data_05C8D1:
+; Start values, by scroll command setting.
+ScrollCommandSettings1:
   .byte $01,$01,$01,$00,$01,$01,$01,$00,$01,$09
 
-Data_05C8DB:
+ScrollCommandSettings2:
   .byte $01,$00,$02,$00,$04,$03,$05,$00,$06,$00
 
-Data_05C8E5:
+; Use: $143E.
+Dead_ScrollSetup_To143E:
   .byte $00,$01
 
-Data_05C8E7:
+; Use: $1440.
+Dead_ScrollSetup_To1440:
   .byte $00,$00
 
-Data_05C8E9:
+ScrollCommandDirections:
   .byte $00,$00,$02,$02,$02,$00,$02,$05,$02,$02,$05,$00,$00,$02,$01,$00
   .byte $03,$02,$03,$04,$03,$01,$00,$01,$00,$00,$03,$00,$00,$00,$00
 
-Data_05C908:
+; Use: $143E.
+InitFirstScrollCommand_To143E:
   .byte $00,$04,$00,$04
 
-Data_05C90C:
+; Use: $1440.
+InitFirstScrollCommand_To14403:
   .byte $00,$00,$00,$01
 
-Data_05C910:
+; Use: $1442.
+InitFirstScrollCommand_To1442:
   .byte $00,$01
 
-Data_05C912:
+; Use: scratch byte $00.
+InitFirstScrollCommand_Scratch:
   .byte $40,$01,$E0,$00
 
-Data_05C916:
+ScrollCommandSettings3:
   .byte $05,$00,$00,$05,$05,$02,$02,$05
 
-Data_05C91E:
+ScrollCommandSettings4:
   .byte $00,$00,$00,$01,$02,$03,$04,$03
 
-Data_05C926:
+; Use: $1442. Also read by InitLayer3Position.
+InitFirstScrollCommand_To14422:
   .byte $01,$00,$01,$01,$00,$06,$00,$06,$00,$00,$00,$01,$00,$01,$08,$00
   .byte $00,$08,$00,$00,$00,$01,$01,$00
 
-Data_05C93E:
+; Use: $143E.
+InitFirstScrollCommand_To143E2:
   .byte $00,$08,$00,$08
 
-Data_05C942:
+; Use: $1440.
+InitFirstScrollCommand_To14404:
   .byte $00,$00,$00,$01
 
-Data_05C946:
+; Use: $1442.
+InitFirstScrollCommand_To14423:
   .byte $01,$01
 
-Data_05C948:
+; Use: $143E.
+InitFirstScrollCommand_To143E3:
   .byte $00,$03,$00,$03,$00,$03,$00,$03,$00,$03
 
-Data_05C952:
+; Use: $1440.
+InitFirstScrollCommand_To14405:
   .byte $00,$00,$00,$01,$00,$02,$00,$03,$00,$04
 
-Data_05C95C:
+; Use: $1442.
+InitFirstScrollCommand_To14424:
   .byte $01,$00,$00,$00,$00
 
-Data_05C961:
+; Use: $1442.
+InitFirstScrollCommand_To14425:
   .byte $01,$18,$1E,$29,$2D,$35,$47
 
-Data_05C968:
+; Use: $1444.
+InitFirstScrollCommand_To14442:
   .byte $16,$05,$0A,$03,$07,$11
 
 ; Camera path points for automatic scrolling, in tiles.
@@ -4581,57 +4619,66 @@ ScrollPathSpeed:
   .byte $07,$07,$07,$07,$08,$08,$08,$08,$08,$08,$10,$08,$40,$08,$04,$08
   .byte $10,$08,$08,$10,$10,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08
 
-Data_05CA5F:
+; Pairs: minus and plus.
+ScrollAcceleration1:
   .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF
   .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF
 
-Data_05CA7B:
+ScrollAcceleration2:
   .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF
   .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF,$04,$00,$FC,$FF
 
-Data_05CA9B:
+ScrollAcceleration3:
   .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF
 
-Data_05CAA3:
+ScrollAcceleration4:
   .byte $04,$00,$FC,$FF,$04,$00,$FC,$FF,$04,$00,$FC,$FF,$04,$00,$FC,$FF
   .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF
 
-Data_05CABB:
+; Use: $1458.
+ScrollLayer3_To1458:
   .byte $04,$00,$FC,$FF,$04,$00,$FC,$FF
 
-Data_05CAC3:
+; Use: $1446. Also read by RunSecondScrollCommand.
+RunFirstScrollCommand_To1446:
   .byte $01,$00,$FF,$FF
 
-Data_05CAC7:
+ScrollDistances:
   .byte $30
 
 Data_05CAC8:
   .byte $70,$80,$10,$28,$30,$30,$30,$30,$14,$02,$30,$30,$30,$30,$70,$80
   .byte $70,$80,$70,$80,$70,$80,$70,$80,$70,$80,$18
 
-; To: WRDIVB; WRDIVB.
+; Use: WRDIVB; WRDIVB.
 RunFirstScrollCommand_WRDIVBWRDIVB:
   .byte $18,$18
 
 Data_05CAE5:
   .byte $18,$18,$08,$20,$06,$06
 
-Data_05CAEB:
+; Use: compared with other values.
+ScrollLayer3_Value:
   .byte $04,$04
 
-Data_05CAED:
+; Use: $1450.
+InitFirstScrollCommand_To1450:
   .byte $60
 
-Data_05CAEE:
+; Use: scratch byte $00.
+RunFirstScrollCommand_Scratch:
   .byte $42,$D0,$B2
 
-Data_05CAF1:
+; Use: compared with other values. Also read by RunSecondScrollCommand.
+RunFirstScrollCommand_Value:
   .byte $80,$80,$80,$80
 
-Data_05CAF5:
+; Use: $144E.
+InitFirstScrollCommand_To144E:
   .byte $90
 
-Data_05CAF6:
+; Use: scratch byte $00.
+RunSecondScrollCommand_Scratch:
   .byte $72,$60,$42,$20,$10,$40,$22,$20,$10
 
 CourseClearScreen_L:
@@ -4661,7 +4708,8 @@ CourseClearText:
   .byte $76,$38,$FC,$38,$FC,$38,$FC,$38,$26,$38,$05,$38,$00,$38,$77,$38
   .byte $FC,$38,$FC,$38,$FC,$38,$FC,$38,$FC,$38,$FF
 
-Data_05CB61:
+; Use: part of a stripe image.
+CourseClearScreen_Stripe:
   .byte $40,$41,$42,$43,$44
 loc_05CB66:
   ldy #$00
@@ -4711,7 +4759,7 @@ loc_05CB9D:
   beq loc_05CBC8
   ldy #$0000
 loc_05CBB9:
-  lda Data_05CB61,y
+  lda CourseClearScreen_Stripe,y
   sta f:$7F8381,x
   inx
   inx
@@ -4900,10 +4948,11 @@ loc_05CD31:
   rts
 
 
-Data_05CD3C:
+; Hundreds of seconds as words.
+TimeHundreds:
   .byte $00,$00,$64,$00,$C8,$00,$2C,$01
 
-; To: WRMPYA.
+; Use: WRMPYA.
 CalculateTimeBonus_WRMPYA:
   .byte $00,$0A,$14,$1E,$28,$32,$3C,$46,$50,$5A
 
@@ -4916,7 +4965,7 @@ CalculateTimeBonus:
   lda TimerHundreds
   asl a
   tax
-  lda Data_05CD3C,x
+  lda TimeHundreds,x
   sta $00
   lda TimerTens
   tax
@@ -4965,10 +5014,12 @@ TimeBonusText:
   .byte $51,$B1,$00,$09,$FC,$38,$FC,$38,$FC,$38,$FC,$38,$00,$38,$51,$F3
   .byte $00,$03,$FC,$38,$FC,$38,$52,$13,$00,$03,$FC,$38,$FC,$38,$FF
 
-Data_05CDC4:
+; Use: $0F40.
+CourseClearScreen_To0F40:
   .byte $0A,$00,$64,$00
 
-Data_05CDC8:
+; Use: $0F34.
+CourseClearScreen_To0F34:
   .byte $01,$00,$0A,$00
 loc_05CDCC:
   phb
@@ -4991,10 +5042,10 @@ loc_05CDDD:
   ldy #$00
 loc_05CDEB:
   sec
-  sbc Data_05CDC4,y
+  sbc CourseClearScreen_To0F40,y
   sta $0F40
   sta $02
-  lda Data_05CDC8,y
+  lda CourseClearScreen_To0F34,y
   clc
   adc $0F34,x
   sta $0F34,x
@@ -5169,7 +5220,7 @@ EntrancePlayerX:
 Data_05D758:
   .byte $00,$00,$00,$00,$01,$01,$01,$01
 
-; To: Tileset.
+; Use: Tileset.
 SetupLevelEntrance_Tileset:
   .byte $05,$01,$02,$06,$08,$01
 
@@ -5192,10 +5243,11 @@ Data_05D779:
 Data_05D77A:
   .byte $07,$00,$D9,$FF,$00,$D9,$FF,$84,$E6,$FF,$59,$DF,$FF,$EE,$E8,$FF
 
-Data_05D78A:
+; Use: $1BE3.
+SetupLevelEntrance_To1BE3:
   .byte $03,$00,$00,$00,$00,$00
 
-; To: PlayerY.
+; Use: PlayerY.
 SetupLevelEntrance_PlayerY:
   .byte $70,$70,$60,$70,$70,$70
 
@@ -5618,7 +5670,7 @@ loc_05DA60:
   stz $1414
   stz $1411
   stz $5B
-  lda f:Data_05D78A,x
+  lda f:SetupLevelEntrance_To1BE3,x
   sta $1BE3
   stx $00
   txa
@@ -5673,17 +5725,17 @@ JumpTable_05DAFF:
   .faraddr loc_05DB6E
   .faraddr loc_05DB82
 
-; To: Layer1Ptr.
+; Use: Layer1Ptr.
 PickChocolateIsland2Room_Layer1Ptr:
   .byte $24,$EC,$7E,$EC,$7E,$EC,$85,$E9,$FB,$E9,$B0,$EA,$0B,$EB,$72,$EB
   .byte $BE,$EB
 
-; To: SpriteDataPtr.
+; Use: SpriteDataPtr.
 PickChocolateIsland2Room_SpriteDataPtr:
   .byte $99,$D8,$A1,$D8,$A1,$D8,$E5,$D7,$EA,$D7,$25,$D8,$4B,$D8,$6E,$D8
   .byte $88,$D8
 
-; To: Layer2Ptr.
+; Use: Layer2Ptr.
 PickChocolateIsland2Room_Layer2Ptr:
   .byte $59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF,$59,$DF
   .byte $59,$DF
@@ -5746,7 +5798,8 @@ loc_05DB9B:
 loc_05DBA6:
   jmp loc_05DB49
 
-Data_05DBA9:
+; Use: $19B8.
+OverrideScreenExit_To19B8:
   .byte $00,$C8,$00
 
 OverrideScreenExit:
@@ -5761,7 +5814,7 @@ loc_05DBB5:
   beq loc_05DBBF
   ldx $97
 loc_05DBBF:
-  lda Data_05DBA9,y
+  lda OverrideScreenExit_To19B8,y
   sta $19B8,x
   inc $141A
   rts

@@ -4,7 +4,7 @@
 .include "common.inc"
 .segment "BANK01"
 
-Data_018000:
+BitMasks:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 
 SpriteTouchingWall:
@@ -501,7 +501,7 @@ loc_018330:
   rts
 
 
-; To: SpriteAttributes.
+; Use: SpriteAttributes.
 SpriteInit_2C_SpriteAttributes:
   .byte $09,$07,$05,$07
 
@@ -519,7 +519,7 @@ SpriteInit_2C:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteInit_B0_SpriteXSpeed:
   .byte $10,$F0
 
@@ -592,7 +592,7 @@ loc_01839C:
   rts
 
 
-; To: SpriteState.
+; Use: SpriteState.
 SpriteInit_4C_SpriteState:
   .byte $15,$0F,$00,$04
 
@@ -609,7 +609,7 @@ SpriteInit_4C:
   rts
 
 
-; To: SpriteState.
+; Use: SpriteState.
 SpriteInit_8F_SpriteState:
   .byte $80,$40
 
@@ -652,7 +652,7 @@ SpriteInit_47:
   rts
 
 
-; To: SpriteXSpeed; SpriteYSpeed.
+; Use: SpriteXSpeed; SpriteYSpeed.
 SetWallFollowerSpeed_SpriteXSpeedSpriteYSpeed:
   .byte $08
 
@@ -748,7 +748,7 @@ SpriteInit_3E:
   rts
 
 
-; To: SpriteAttributes.
+; Use: SpriteAttributes.
 SpriteInit_3E_SpriteAttributes:
   .byte $06,$02
 loc_018468:
@@ -860,12 +860,13 @@ SpriteInit_46:
 loc_01851A:
   sta SpriteState,x
   jsr SpriteInit_21
-  lda Data_018526,y
+  lda SpriteInit_95_To151C,y
   sta $151C,x
   rts
 
 
-Data_018526:
+; Use: $151C.
+SpriteInit_95_To151C:
   .byte $00,$04
 
 SpriteInit_71:
@@ -1526,7 +1527,7 @@ loc_0188EB:
   rts
 
 
-; To: SpriteXSpeed. Also read by SpriteMain_08, UpdateBobOmbFuse.
+; Use: SpriteXSpeed. Also read by SpriteMain_08, UpdateBobOmbFuse.
 SpriteMain_00_SpriteXSpeed:
   .byte $08,$F8,$0C,$F4
 
@@ -2040,11 +2041,12 @@ loc_018CAE:
 DrawFlyingKoopa:
   jmp DrawWalkingEnemy
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 SpriteMain_0B_SpriteYSpeed:
   .byte $FF,$01
 
-Data_018CBC:
+; Use: compared with a value.
+SpriteMain_0B_Limit:
   .byte $F0,$10
 
 SpriteMain_0B:
@@ -2096,7 +2098,7 @@ loc_018CFD:
   adc SpriteMain_0B_SpriteYSpeed,y
   sta SpriteYSpeed,x
   sta SpriteXSpeed,x
-  cmp Data_018CBC,y
+  cmp SpriteMain_0B_Limit,y
   bne loc_018D27
   inc $151C,x
   lda #$30
@@ -2190,23 +2192,23 @@ loc_018DC4:
   rts
 
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 DrawGoombaWings_X:
   .byte $F7,$0B,$F6,$0D,$FD,$0C,$FC,$0D,$0B,$F5,$0A,$F3,$0B,$FC,$0C,$FB
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 DrawGoombaWings_Y:
   .byte $F7,$F7,$F8,$F8,$01,$01,$02,$02
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 DrawGoombaWings_Attributes:
   .byte $46,$06
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 DrawGoombaWings_Tile:
   .byte $C6,$C6,$5D,$5D
 
-; To: sprite buffer, size bit and ninth bit of X.
+; Use: sprite buffer, size bit and ninth bit of X.
 DrawGoombaWings_Size:
   .byte $02,$02,$00,$00
 
@@ -2292,11 +2294,11 @@ AnimateTwoFrames:
   rts
 
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 SpriteMain_1A_SpriteYSpeed:
   .byte $00,$F0,$00,$10
 
-; To: SpriteTimerA.
+; Use: SpriteTimerA.
 SpriteMain_1A_SpriteTimerA:
   .byte $20,$30,$20,$30
 
@@ -2482,19 +2484,19 @@ SpriteAndPlayerContact:
   jsr SpriteSpriteContact
   jmp PlayerSpriteContact
 
-; To: SpriteAttributes.
+; Use: SpriteAttributes.
 SpriteMain_1C_SpriteAttributes:
   .byte $42,$02,$03,$83,$03,$43,$03,$43
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 SpriteMain_1C_SpriteFrame:
   .byte $00,$00,$01,$01,$02,$03,$03,$02
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteMain_1C_SpriteXSpeed:
   .byte $20,$E0,$00,$00,$18,$18,$E8,$E8
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 SpriteMain_1C_SpriteYSpeed:
   .byte $00,$00,$E0,$20,$E8,$18,$18,$E8
 
@@ -2531,11 +2533,11 @@ loc_019023:
 loc_01902B:
   jmp DrawSprite16x16
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 SpriteMoveWithGravity_SpriteYSpeed:
   .byte $40,$10
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 SpriteMoveWithGravity_SpriteYSpeed2:
   .byte $03,$01
 
@@ -2644,7 +2646,7 @@ SpriteCollisionPointsY:
   .byte $08,$08,$0F,$00,$08,$08,$10,$00,$48,$48,$50,$42,$04,$04,$08,$00
   .byte $00,$00,$00,$00,$08,$08,$10,$00,$08,$08,$10,$00,$04
 
-; To: SpriteBlocked.
+; Use: SpriteBlocked.
 SetBlockedBit_SpriteBlocked:
   .byte $01,$02,$04,$08
 
@@ -2817,10 +2819,11 @@ loc_01926F:
   jsr SpriteWallCheck
   rts
 
-; 019284: no direct reference found
+
+SpriteBlockCollision_Offset:
   .byte $FC
 
-; To: SpriteXHigh.
+; Use: SpriteXHigh.
 SpriteBlockCollision_SpriteXHigh:
   .byte $04,$FF,$00
 loc_019288:
@@ -2857,11 +2860,11 @@ loc_0192C0:
 ; 0192C1: no direct reference found
   .byte $FE,$02,$FF,$00
 
-; To: SpriteXLow.
+; Use: SpriteXLow.
 SpriteFloorCeilingCheck_SpriteXLow:
   .byte $01,$FF
 
-; To: SpriteXHigh.
+; Use: SpriteXHigh.
 SpriteFloorCeilingCheck_SpriteXHigh:
   .byte $00,$FF
 
@@ -3112,18 +3115,18 @@ SpriteReadBlock:
   ora $00
   sta $00
   ldx $0D
-  lda f:Data_00BA20,x
+  lda f:Layer1ScreenLowVertical,x
   ldy $185E
   beq loc_01949A
-  lda f:Data_00BA2E,x
+  lda f:Layer2ScreenLowVertical,x
 loc_01949A:
   clc
   adc $00
   sta $05
-  lda f:Data_00BA5C,x
+  lda f:Layer1ScreenHighVertical,x
   ldy $185E
   beq loc_0194AC
-  lda f:Data_00BA6A,x
+  lda f:Layer2ScreenHighVertical,x
 loc_0194AC:
   adc $0B
   sta $06
@@ -3313,7 +3316,7 @@ loc_0195F5:
   .byte $00,$00,$00,$00,$04,$05,$06,$07,$00,$00,$00,$00,$04,$05,$06,$07
   .byte $00,$00,$00,$00,$04,$05,$06,$07,$00,$00,$00,$00,$04,$05,$06,$07
 
-; To: SpriteID.
+; Use: SpriteID.
 UpdateBobOmbFuse_SpriteID:
   .byte $00,$00,$00,$00,$00,$01,$02,$03
 
@@ -3515,11 +3518,11 @@ loc_019776:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 UpdateBobOmbFuse_SpriteXSpeed:
   .byte $C0,$40
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 HalveXSpeed_SpriteYSpeed:
   .byte $00,$00,$00,$F8,$F8,$F8,$F8,$F8,$F8,$F7,$F6,$F5,$F4,$F3,$F2,$E8
   .byte $E8,$E8,$E8,$00,$00,$00,$00,$FE,$FC,$F8,$EC,$EC,$EC,$E8,$E4,$E0
@@ -3646,7 +3649,8 @@ loc_01988A:
 loc_0198A6:
   rts
 
-; 0198A7: no direct reference found
+
+DrawShellFrame_XSpeed:
   .byte $E0,$20
 loc_0198A9:
   lda FreezeSprites
@@ -3869,7 +3873,7 @@ loc_019A21:
 Data_019A22:
   .byte $06,$07,$08,$07
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 SpriteStatus_0A_Attributes:
   .byte $00,$00,$00,$40
 loc_019A2A:
@@ -3892,7 +3896,7 @@ loc_019A2A:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 SpriteStatus_04_Tile:
   .byte $64,$62,$60,$62
 
@@ -4077,7 +4081,7 @@ loc_019B78:
   rts
 
 
-; To: sprite buffer, tile; sprite buffer, tile. Also read by DrawSprite16x16WithFlip, DrawSprite16x32, DrawSprite16x32UpsideDown.
+; Use: sprite buffer, tile; sprite buffer, tile. Also read by DrawSprite16x16WithFlip, DrawSprite16x32, DrawSprite16x32UpsideDown.
 DrawSpriteTilesAtOffset_TileTile:
   .byte $82
 
@@ -4108,15 +4112,15 @@ SpriteTileStart:
   .byte $29,$E6,$E6,$E6,$00,$E8,$00,$8A,$E8,$00,$ED,$EA,$7F,$EA,$EA,$3A
   .byte $3A,$FA,$71,$7F
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 DrawSpriteTilesAtOffset_X:
   .byte $00,$08,$00,$08
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 DrawSpriteTilesAtOffset_Y:
   .byte $00,$00,$08,$08
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 DrawSpriteTilesAtOffset_Attributes:
   .byte $00,$00,$00,$00,$00,$40,$00,$40,$00,$40,$80,$C0,$40,$40,$00,$00
   .byte $40,$00,$C0,$80,$40,$40,$40,$40
@@ -4281,26 +4285,26 @@ DrawSprite16x32UpsideDown:
   sta $0305,y
   jmp loc_019DA9
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 DrawWingTile_X:
   .byte $FF,$F7,$09,$09
 
 Data_019E14:
   .byte $FF,$FF,$00,$00
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 DrawWingTile_Y:
   .byte $FC,$F4,$FC,$F4
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 DrawWingTile_Tile:
   .byte $5D,$C6,$5D,$C6
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 DrawWingTile_Attributes:
   .byte $46,$46,$06,$06
 
-; To: sprite buffer, size bit and ninth bit of X.
+; Use: sprite buffer, size bit and ninth bit of X.
 DrawWingTile_Size:
   .byte $00,$02,$00,$02
 
@@ -4474,23 +4478,23 @@ loc_019F44:
   rts
 
 
-; To: SpriteXLow.
+; Use: SpriteXLow.
 CarrySpriteWithPlayer_SpriteXLow:
   .byte $0B,$F5,$04,$FC,$04,$00
 
-; To: SpriteXHigh.
+; Use: SpriteXHigh.
 CarrySpriteWithPlayer_SpriteXHigh:
   .byte $00,$FF,$00,$FF,$00,$00
 
-; To: SpriteXLow.
+; Use: SpriteXLow.
 CarriedSpriteMain_SpriteXLow:
   .byte $F3,$0D
 
-; To: SpriteXHigh.
+; Use: SpriteXHigh.
 CarriedSpriteMain_SpriteXHigh:
   .byte $FF,$00
 
-; To: SpriteXSpeed. Also read by GrabOrBounce.
+; Use: SpriteXSpeed. Also read by GrabOrBounce.
 CarriedSpriteMain_SpriteXSpeed:
   .byte $D2,$2E,$CC,$34,$00,$10
 
@@ -4518,7 +4522,7 @@ loc_019F92:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 CarriedSpriteMain_SpriteXSpeed2:
   .byte $FC,$04
 
@@ -5040,14 +5044,15 @@ loc_01A34F:
   rts
 
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 StunnedSpriteByID_SpriteFrame:
   .byte $00,$03,$02,$02,$01,$01,$01
 
-Data_01A361:
+; Use: compared with other values.
+GetSpriteDrawInfo_Value:
   .byte $10,$20
 
-; To: SpriteOffscreenY.
+; Use: SpriteOffscreenY.
 GetSpriteDrawInfo_SpriteOffscreenY:
   .byte $01,$02
 
@@ -5091,7 +5096,7 @@ loc_01A379:
 loc_01A3A6:
   lda SpriteYLow,x
   clc
-  adc Data_01A361,y
+  adc GetSpriteDrawInfo_Value,y
   php
   cmp Layer1Y
   rol $00
@@ -5157,7 +5162,8 @@ loc_01A40A:
   rts
 
 
-Data_01A40B:
+; Use: scratch byte $00.
+SpriteSpriteContact_Scratch:
   .byte $02,$0A
 
 ; Test against the other sprites, on alternate frames.
@@ -5214,7 +5220,7 @@ loc_01A421:
 loc_01A46C:
   lda SpriteYLow,x
   clc
-  adc Data_01A40B,y
+  adc SpriteSpriteContact_Scratch,y
   sta $00
   lda SpriteYHigh,x
   adc #$00
@@ -5228,7 +5234,7 @@ loc_01A46C:
 loc_01A488:
   lda a:SpriteYLow,y
   clc
-  adc f:Data_01A40B,x
+  adc f:SpriteSpriteContact_Scratch,x
   sta $02
   lda SpriteYHigh,y
   adc #$00
@@ -5458,7 +5464,9 @@ loc_01A619:
   jsl f:GiveScoreAtSpriteY
   rts
 
-; 01A61F: no direct reference found
+
+; Sound for each enemy stomped in a row, read by ScoreForStompChain.
+StompChainSounds:
   .byte $13,$14,$15,$16,$17,$18,$19
 loc_01A626:
   lda SpriteID,x
@@ -5561,7 +5569,7 @@ loc_01A6D0:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteMain_00_SpriteXSpeed2:
   .byte $30,$D0
 
@@ -5654,11 +5662,11 @@ loc_01A779:
   rts
 
 
-; To: SpriteXLow.
+; Use: SpriteXLow.
 KoopaEntersShell_SpriteXLow:
   .byte $10,$F0
 
-; To: SpriteXHigh.
+; Use: SpriteXHigh.
 KoopaEntersShell_SpriteXHigh:
   .byte $00,$FF
 
@@ -5701,7 +5709,7 @@ loc_01A7C4:
   rts
 
 
-; To: SpriteID. Also read by HitSpriteFromBelow, YoshiMouthState.
+; Use: SpriteID. Also read by HitSpriteFromBelow, YoshiMouthState.
 PlayerHitboxContact_SpriteID:
   .byte $00,$01,$02,$03,$04,$05,$06,$07,$04,$04,$05,$05,$07,$00,$00,$0F
   .byte $0F,$0F,$0D
@@ -5765,7 +5773,7 @@ loc_01A824:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 KillSpriteInChain_SpriteXSpeed:
   .byte $F0,$10
 loc_01A83D:
@@ -6174,7 +6182,7 @@ loc_01AB2F:
   rts
 
 
-; To: PlayerX.
+; Use: PlayerX.
 PushPlayerAway_PlayerX:
   .byte $01,$00,$FF,$FF
 
@@ -6334,16 +6342,19 @@ loc_01AC0C:
   rts
 
 
-Data_01AC10:
+; Use: compared with other values.
+DespawnOffscreen_Far6_Value:
   .byte $40,$B0
 
-Data_01AC12:
+; Use: scratch byte $00.
+DespawnOffscreen_Far6_Scratch:
   .byte $01,$FF
 
-Data_01AC14:
+; Distance from the screen edge at which sprites are removed.
+DespawnXLow:
   .byte $30,$C0,$A0,$C0,$A0,$F0,$60,$90
 
-Data_01AC1C:
+DespawnXHigh:
   .byte $01,$FF,$01,$FF,$01,$FF,$01,$FF
 
 DespawnOffscreen_Far6:
@@ -6387,13 +6398,13 @@ loc_01AC36:
   tay
   lda Layer1X
   clc
-  adc Data_01AC14,y
+  adc DespawnXLow,y
   rol $00
   cmp SpriteXLow,x
   php
   lda $1B
   lsr $00
-  adc Data_01AC1C,y
+  adc DespawnXHigh,y
   plp
   sbc SpriteXHigh,x
   sta $00
@@ -6454,13 +6465,13 @@ loc_01ACA8:
 loc_01ACD5:
   lda Layer1Y
   clc
-  adc Data_01AC10,y
+  adc DespawnOffscreen_Far6_Value,y
   rol $00
   cmp SpriteYLow,x
   php
   lda a:$001D
   lsr $00
-  adc Data_01AC12,y
+  adc DespawnOffscreen_Far6_Scratch,y
   plp
   sbc SpriteYHigh,x
   sta $00
@@ -6555,10 +6566,12 @@ SpriteInit_83:
 Data_01AD68:
   .byte $FF,$01
 
-Data_01AD6A:
+; Use: compared with a value.
+SpriteMain_83_Limit:
   .byte $F4,$0C
 
-Data_01AD6C:
+; Use: compared with a value.
+SpriteMain_83_Limit2:
   .byte $F0,$10
 
 SpriteMain_83:
@@ -6591,7 +6604,7 @@ loc_01AD80:
   clc
   adc Data_01AD68,y
   sta SpriteYSpeed,x
-  cmp Data_01AD6A,y
+  cmp SpriteMain_83_Limit,y
   bne loc_01ADB7
   inc $1594,x
 loc_01ADB7:
@@ -6611,7 +6624,7 @@ loc_01ADB7:
   clc
   adc Data_01AD68,y
   sta SpriteXSpeed,x
-  cmp Data_01AD6C,y
+  cmp SpriteMain_83_Limit2,y
   bne loc_01ADE6
   inc $1534,x
   lda #$20
@@ -6658,7 +6671,7 @@ loc_01ADF8:
   iny
   iny
 loc_01AE38:
-  lda Data_01AE88,y
+  lda SpriteMain_83_Scratch2,y
   sta $05
   phb
   lda #$02
@@ -6681,7 +6694,7 @@ loc_01AE5C:
 loc_01AE5E:
   lsr a
   tay
-  lda Data_01AE7F,y
+  lda SpriteMain_83_Scratch,y
   sta $00
   ldy SpriteOAMIndex,x
   lda $0301,y
@@ -6699,10 +6712,12 @@ loc_01AE7B:
   rts
 
 
-Data_01AE7F:
+; Use: scratch byte $00.
+SpriteMain_83_Scratch:
   .byte $00,$03,$05,$07,$08,$08,$07,$05,$03
 
-Data_01AE88:
+; Use: scratch byte $05.
+SpriteMain_83_Scratch2:
   .byte $06,$02,$04,$05,$06,$01,$01,$05
 
 SpriteInit_60:
@@ -6814,18 +6829,18 @@ loc_01AF3F:
   rts
 
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 ThwompDraw_X:
   .byte $FC,$04,$FC,$04,$00
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 ThwompDraw_Y:
   .byte $00,$00,$10,$10,$08
 
-Data_01AF4A:
+Thwomp_Tiles:
   .byte $8E,$8E,$AE,$AE,$C8
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 ThwompDraw_Attributes:
   .byte $03,$43,$03,$43,$03
 
@@ -6850,7 +6865,7 @@ loc_01AF64:
   lda ThwompDraw_Attributes,x
   ora $64
   sta $0303,y
-  lda Data_01AF4A,x
+  lda Thwomp_Tiles,x
   cpx #$04
   bne loc_01AF8F
   phx
@@ -6939,7 +6954,7 @@ SpriteInit_15:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteInit_17_SpriteXSpeed:
   .byte $10,$F0
 
@@ -6950,23 +6965,23 @@ SpriteInit_17:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteMain_15_SpriteXSpeed:
   .byte $08,$F8
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 SpriteMain_15_SpriteYSpeed:
   .byte $00,$00,$08,$F8
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 KickStunnedSprite_SpriteXSpeed:
   .byte $F0,$10
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 SpriteMain_15_SpriteYSpeed2:
   .byte $E0,$E8,$D0,$D8
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteMain_15_SpriteXSpeed2:
   .byte $08,$F8,$10,$F0,$04,$FC,$14,$EC
 
@@ -7167,7 +7182,7 @@ loc_01B1B0:
   rts
 
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 SpriteMain_18_SpriteYSpeed:
   .byte $D0,$D0,$B0
 
@@ -7220,7 +7235,7 @@ JumpingFishContact:
   jsr FaceMovement
   jmp loc_01B10A
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteInit_A4_SpriteXSpeed:
   .byte $08,$F8,$10,$F0
 
@@ -7283,11 +7298,12 @@ SpriteInit_59:
   rts
 
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 SpriteMain_55_SpriteYSpeed:
   .byte $FF,$01
 
-Data_01B26A:
+; Use: compared with a value.
+SpriteMain_55_Limit:
   .byte $F0,$10
 
 SpriteMain_55:
@@ -7308,7 +7324,7 @@ SpriteMain_55:
   adc SpriteMain_55_SpriteYSpeed,y
   sta SpriteYSpeed,x
   sta SpriteXSpeed,x
-  cmp Data_01B26A,y
+  cmp SpriteMain_55_Limit,y
   bne loc_01B2A5
   inc $151C,x
   lda #$18
@@ -7336,7 +7352,8 @@ loc_01B2C2:
   rts
 
 
-Data_01B2C3:
+; 0 = flat platform, 1 = the other drawing routine, for sprites from $55 on.
+PlatformStyle:
   .byte $00,$01,$00,$01,$00,$00,$00,$00,$01,$01,$00,$00,$00,$00
 
 DrawPlatformByID:
@@ -7344,7 +7361,7 @@ DrawPlatformByID:
   sec
   sbc #$55
   tay
-  lda Data_01B2C3,y
+  lda PlatformStyle,y
   beq DrawFlatPlatform
   jmp loc_01B395
 
@@ -7426,7 +7443,7 @@ FinishOAM16x16:
   ldy #$02
   jmp FinishOAM
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 DrawPlatformByID_Tile:
   .byte $CB,$E4,$CC,$E5,$CC,$E5,$CC,$E4,$CB,$85,$88,$86,$89,$86,$89,$86
   .byte $88,$85
@@ -7644,11 +7661,11 @@ loc_01B4F8:
   rts
 
 
-; To: PlayerX.
+; Use: PlayerX.
 SolidSpriteTop_PlayerX:
   .byte $0E,$F1,$10,$E0,$1F,$F1
 
-; To: PlayerX.
+; Use: PlayerX.
 SolidSpriteTop_PlayerX2:
   .byte $00,$FF,$00,$FF,$00,$FF
 loc_01B506:
@@ -7849,15 +7866,15 @@ loc_01B64F:
   beq loc_01B667
   jmp DrawPlatformByID
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 SpriteMain_A4_X:
   .byte $F8,$08,$F8,$08
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 SpriteMain_A4_Y:
   .byte $F8,$F8,$08,$08
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 SpriteMain_A4_Attributes:
   .byte $31,$71,$A1,$F1
 loc_01B667:
@@ -7893,13 +7910,15 @@ loc_01B66D:
   lda #$03
   jmp FinishOAM
 
-Data_01B6A0:
+; Use: compared with a value. Also read by HorizontalBridgeExtend.
+TurnBlockBridgeExtend_Limit:
   .byte $20,$00
 
-Data_01B6A2:
+; Use: $151C. Also read by HorizontalBridgeExtend.
+TurnBlockBridgeExtend_To151C:
   .byte $01,$FF
 
-; To: SpriteTimerA. Also read by HorizontalBridgeExtend.
+; Use: SpriteTimerA. Also read by HorizontalBridgeExtend.
 TurnBlockBridgeExtend_SpriteTimerA:
   .byte $40,$40
 
@@ -7916,14 +7935,14 @@ TurnBlockBridgeExtend:
   and #$01
   tay
   lda $151C,x
-  cmp Data_01B6A0,y
+  cmp TurnBlockBridgeExtend_Limit,y
   beq loc_01B6D2
   lda SpriteTimerA,x
   ora FreezeSprites
   bne loc_01B6D1
   lda $151C,x
   clc
-  adc Data_01B6A2,y
+  adc TurnBlockBridgeExtend_To151C,y
   sta $151C,x
 loc_01B6D1:
   rts
@@ -7946,14 +7965,14 @@ SpriteMain_5A:
 HorizontalBridgeExtend:
   ldy SpriteState,x
   lda $151C,x
-  cmp Data_01B6A0,y
+  cmp TurnBlockBridgeExtend_Limit,y
   beq loc_01B704
   lda SpriteTimerA,x
   ora FreezeSprites
   bne loc_01B703
   lda $151C,x
   clc
-  adc Data_01B6A2,y
+  adc TurnBlockBridgeExtend_To151C,y
   sta $151C,x
 loc_01B703:
   rts
@@ -8304,7 +8323,7 @@ PlatformHitboxContact:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteInit_24_SpriteXSpeed:
   .byte $08,$F8
 
@@ -8337,11 +8356,11 @@ loc_01B969:
   rts
 
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 SpriteMain_22_SpriteFrame:
   .byte $02,$02,$03,$04,$03,$02,$02,$02,$01,$02
 
-; To: SpriteAttributes.
+; Use: SpriteAttributes.
 SpriteMain_22_SpriteAttributes:
   .byte $01,$01,$00,$00,$00,$01,$01,$01,$01,$01
 
@@ -8510,14 +8529,15 @@ SpriteInit_54:
 ; 01BA96: no direct reference found
   .byte $30,$54
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 SpriteMain_54_X:
   .byte $00,$01,$02,$04,$06,$09,$0C,$0D,$14,$0D,$0C,$09,$06,$04,$02,$01
 
-Data_01BAA8:
+; Use: scratch byte $06.
+SpriteMain_54_Scratch:
   .byte $00,$00,$00,$00,$00,$01,$01,$01,$02,$01,$01,$01,$00,$00,$00,$00
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 SpriteMain_54_Tile:
   .byte $00,$10,$00,$00,$10,$00,$01,$11,$01,$05,$15,$05,$05,$15,$05,$00
   .byte $00,$00,$03,$13,$03
@@ -8588,7 +8608,7 @@ loc_01BB34:
   lsr a
   sta $02
   tax
-  lda f:Data_01BAA8,x
+  lda f:SpriteMain_54_Scratch,x
   sta $06
   lda $00
   clc
@@ -8711,7 +8731,7 @@ MagicHitbox:
   rts
 
 
-; To: SpriteAttributes.
+; Use: SpriteAttributes.
 SpriteMain_20_SpriteAttributes:
   .byte $05,$07,$09,$0B
 
@@ -8799,7 +8819,8 @@ loc_01BCE4:
   rts
 
 
-Data_01BCE5:
+; Offsets on a circle, shared by X and Y.
+MagicCircle:
   .byte $00,$01,$02,$05,$08,$0B,$0E,$0F,$10,$0F,$0E,$0B,$08,$05,$02,$01
 
 MagicDraw:
@@ -8823,12 +8844,12 @@ MagicDraw:
   ldx $02
   lda $01
   clc
-  adc f:Data_01BCE5,x
+  adc f:MagicCircle,x
   sta $0301,y
   ldx $03
   lda $00
   clc
-  adc f:Data_01BCE5,x
+  adc f:MagicCircle,x
   sta $0300,y
   lda $02
   clc
@@ -8838,7 +8859,7 @@ MagicDraw:
   tax
   lda $01
   clc
-  adc f:Data_01BCE5,x
+  adc f:MagicCircle,x
   sta $0305,y
   lda $03
   clc
@@ -8848,7 +8869,7 @@ MagicDraw:
   tax
   lda $00
   clc
-  adc f:Data_01BCE5,x
+  adc f:MagicCircle,x
   sta $0304,y
   lda $02
   clc
@@ -8858,7 +8879,7 @@ MagicDraw:
   tax
   lda $01
   clc
-  adc f:Data_01BCE5,x
+  adc f:MagicCircle,x
   sta $0309,y
   lda $03
   clc
@@ -8868,7 +8889,7 @@ MagicDraw:
   tax
   lda $00
   clc
-  adc f:Data_01BCE5,x
+  adc f:MagicCircle,x
   sta $0308,y
   ldx CurrentSprite
   lda SpriteAttributes,x
@@ -9004,11 +9025,11 @@ loc_01BE6A:
   rts
 
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 SpriteMain_1F_SpriteFrame:
   .byte $04,$02,$00
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 SpriteMain_1F_X:
   .byte $10,$F8
 loc_01BE79:
@@ -9335,7 +9356,7 @@ loc_01C0AF:
   rts
 
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 SpriteMain_7B_SpriteYSpeed:
   .byte $10,$F0
 loc_01C0B2:
@@ -9507,11 +9528,12 @@ loc_01C1F8:
   rts
 
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 SpriteMain_7D_SpriteYSpeed:
   .byte $FF,$01
 
-Data_01C1FB:
+; Use: compared with a value.
+SpriteMain_7D_Limit:
   .byte $F0,$10
 
 SpriteMain_7D:
@@ -9548,7 +9570,7 @@ loc_01C228:
   clc
   adc SpriteMain_7D_SpriteYSpeed,y
   sta SpriteYSpeed,x
-  cmp Data_01C1FB,y
+  cmp SpriteMain_7D_Limit,y
   bne loc_01C244
   inc $151C,x
 loc_01C244:
@@ -9672,7 +9694,7 @@ loc_01C31A:
   rts
 
 
-; To: SpriteID. Also read by SpriteMain_81, YoshiMouthState.
+; Use: SpriteID. Also read by SpriteMain_81, YoshiMouthState.
 StunnedSpriteByID_SpriteID:
   .byte $74,$75,$77,$76
 
@@ -9702,7 +9724,7 @@ loc_01C32F:
   rts
 
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 SpriteMain_21_Attributes:
   .byte $02,$02,$04,$06
 
@@ -9958,11 +9980,13 @@ loc_01C507:
   rts
 
 
-Data_01C51C:
+; Item put in reserve, by item touched and power-up held.
+PowerupReserve:
   .byte $00,$01,$01,$01,$00,$01,$04,$02,$00,$00,$00,$00,$00,$01,$04,$02
   .byte $00,$00,$00,$00
 
-Data_01C530:
+; Which effect runs, by item touched and power-up held.
+PowerupEffect:
   .byte $00,$01,$01,$01,$04,$04,$04,$01,$02,$02,$02,$02,$03,$03,$01,$03
   .byte $05,$05,$05,$05
 loc_01C544:
@@ -9972,13 +9996,13 @@ loc_01C544:
   asl a
   ora Powerup
   tay
-  lda Data_01C51C,y
+  lda PowerupReserve,y
   beq loc_01C559
   sta $0DC2
   lda #$0B
   sta SoundPort3
 loc_01C559:
-  lda Data_01C530,y
+  lda PowerupEffect,y
   jsl f:JumpThroughTable16
 
 JumpTable_01C560:
@@ -10085,11 +10109,11 @@ GiveItemChainScore:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 PowerupDraw_Tile:
   .byte $24,$26,$48,$0E,$24,$00,$00,$00,$00,$E4,$E8,$24,$EC
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 PowerupDraw_Attributes:
   .byte $00,$04,$08,$04
 
@@ -10139,7 +10163,8 @@ DrawCoinSprite:
   bne loc_01C67C
   ldy #$02
   bra loc_01C6A6
-; 01C679: no direct reference found
+
+CoinTiles_Small:
   .byte $EA,$FA,$EA
 loc_01C67C:
   phx
@@ -10206,14 +10231,15 @@ loc_01C6D3:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteMain_77_SpriteXSpeed:
   .byte $02,$FE
 
-Data_01C6F4:
+; Use: compared with a value.
+SpriteMain_77_Limit:
   .byte $20,$E0
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 SpriteMain_77_SpriteYSpeed:
   .byte $0A,$F6,$08
 
@@ -10245,7 +10271,7 @@ loc_01C721:
   clc
   adc SpriteMain_77_SpriteXSpeed,y
   sta SpriteXSpeed,x
-  cmp Data_01C6F4,y
+  cmp SpriteMain_77_Limit,y
   bne loc_01C737
   inc $1528,x
 loc_01C737:
@@ -10590,11 +10616,11 @@ loc_01C9C2:
   rts
 
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 SpriteMain_5F_X:
   .byte $E0,$F0,$00,$10
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 SpriteMain_5F_Tile:
   .byte $60,$61,$61,$62
 
@@ -10619,10 +10645,12 @@ loc_01C9E1:
   rts
 
 
-Data_01C9E2:
+; Use: $1504.
+SpriteMain_5F_To1504:
   .byte $01,$FF
 
-Data_01C9E4:
+; Use: compared with a value.
+SpriteMain_5F_Limit:
   .byte $40,$C0
 loc_01C9E6:
   lda $160E,x
@@ -10725,10 +10753,10 @@ loc_01CA85:
   and #$01
   tay
   lda $1504,x
-  cmp Data_01C9E4,y
+  cmp SpriteMain_5F_Limit,y
   beq loc_01CAA7
   clc
-  adc Data_01C9E2,y
+  adc SpriteMain_5F_To1504,y
   sta $1504,x
 loc_01CAA7:
   rts
@@ -11147,7 +11175,7 @@ loc_01CD5E:
   sta $39
   jsl f:LoadMode7BossGraphics
   ldy SpriteState,x
-  lda Data_01CD92,y
+  lda SpriteInit_29_To187B,y
   sta $187B,x
   cmp #$01
   beq loc_01CD87
@@ -11168,16 +11196,20 @@ loc_01CD87:
   rts
 
 
-Data_01CD92:
+; Use: $187B.
+SpriteInit_29_To187B:
   .byte $01,$01,$00,$02,$02,$03,$03
 
-Data_01CD99:
+; Use: $1BA2.
+SpriteMain_29_To1BA2:
   .byte $00,$09,$12
 
-Data_01CD9C:
+; Use: $1BA2.
+SpriteMain_29_To1BA22:
   .byte $00,$01,$02,$03,$04,$05,$06,$07,$08
 
-Data_01CDA5:
+; Use: scratch byte $00.
+SpriteMain_29_Scratch:
   .byte $00,$80
 
 WallBossGetDrawInfo:
@@ -11192,16 +11224,16 @@ loc_01CDAB:
   lda SpriteTurnTimer,x
   cmp #$08
   ldy SpriteFacing,x
-  lda Data_01CDA5,y
+  lda SpriteMain_29_Scratch,y
   bcs loc_01CDC4
   eor #$80
 loc_01CDC4:
   sta $00
   ldy SpriteState,x
-  lda Data_01CD99,y
+  lda SpriteMain_29_To1BA2,y
   ldy SpriteFrame,x
   clc
-  adc Data_01CD9C,y
+  adc SpriteMain_29_To1BA22,y
   clc
   adc $00
 loc_01CDD5:
@@ -11324,14 +11356,16 @@ loc_01CEA8:
   rts
 
 
-Data_01CEAE:
+; Use: compared with a value.
+SpriteMain_29_Limit:
   .byte $30,$D0
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 SpriteMain_29_SpriteFrame:
   .byte $1B,$1C,$1D,$1B
 
-Data_01CEB4:
+; Use: $160E.
+SpriteMain_29_To160E:
   .byte $14,$EC
 loc_01CEB6:
   lda SpriteTimerA,x
@@ -11341,7 +11375,7 @@ loc_01CEB6:
   cmp SpriteXHigh,x
   bne loc_01CEDC
   inc $1528,x
-  lda Data_01CEB4,y
+  lda SpriteMain_29_To160E,y
   sta $160E,x
   lda #$30
   sta SpriteTimerA,x
@@ -11354,7 +11388,7 @@ loc_01CEB6:
 loc_01CEDC:
   jsr FacePlayerX
   lda SpriteXSpeed,x
-  cmp Data_01CEAE,y
+  cmp SpriteMain_29_Limit,y
   beq loc_01CEEC
   clc
   adc SpriteMain_3F_SpriteXSpeed,y
@@ -11575,7 +11609,7 @@ loc_01D056:
   rts
 
 
-; To: SpriteXLow.
+; Use: SpriteXLow.
 WallBossSpitFire_SpriteXLow:
   .byte $FF,$F1
 
@@ -11633,7 +11667,7 @@ loc_01D069:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 WallBossSpitFire_SpriteXSpeed:
   .byte $20,$E0
 
@@ -11657,7 +11691,9 @@ loc_01D0DC:
   clc
   rts
 
-; 01D0DE: no direct reference found
+
+; Floor height for each step of the tilting platform's angle.
+TiltFloorHeight:
   .byte $80,$83,$85,$88,$8A,$8B,$8D,$8F,$90,$91,$91,$92,$92,$93,$93,$94
   .byte $94,$95,$95,$96,$96,$97,$97,$98,$98,$98,$99,$99,$9A,$9A,$9B,$9B
   .byte $9C,$9C,$9C,$9C,$9D,$9D,$9D,$9D,$9E,$9E,$9E,$9E,$9E,$9F,$9F,$9F
@@ -11673,13 +11709,18 @@ JumpTable_01D11D:
   .byte $60
 
 Data_01D122:
-  .byte $F0,$00,$10,$00,$F0,$00,$10,$00,$E8,$00,$18,$00
+  .byte $F0
 
-; To: SpriteYSpeed.
+; X speeds; the Y speeds follow, read by the same code.
+TiltFloorSpeed:
+  .byte $00,$10,$00,$F0,$00,$10,$00,$E8,$00,$18,$00
+
+; Use: SpriteYSpeed.
 SpriteMain_29_SpriteYSpeed:
   .byte $00,$F0,$00,$10,$00,$F0,$00,$10,$00,$E8,$00,$18,$26,$26,$D8,$D8
 
-Data_01D13E:
+; Use: compared with a value.
+SpriteMain_29_Limit2:
   .byte $90,$30,$30,$90
 
 Data_01D142:
@@ -11756,11 +11797,11 @@ loc_01D1BE:
   lda SpriteYLow,x
   cpy #$03
   beq loc_01D1D3
-  cmp Data_01D13E,y
+  cmp SpriteMain_29_Limit2,y
   bcc loc_01D215
   bra loc_01D1D8
 loc_01D1D3:
-  cmp Data_01D13E,y
+  cmp SpriteMain_29_Limit2,y
   bcs loc_01D215
 loc_01D1D8:
   lda $1626,x
@@ -11799,29 +11840,32 @@ loc_01D215:
   ldy SpriteFacing,x
   lda $1594,x
   clc
-  adc Data_01D23D,y
+  adc SpriteMain_29_To1594,y
   and #$03
   sta $1594,x
 loc_01D224:
   ldy SpriteFacing,x
   lda $36
   clc
-  adc Data_01D239,y
+  adc SpriteMain_29_To0036,y
   sta $36
   lda $37
-  adc Data_01D23B,y
+  adc SpriteMain_29_To0037,y
   and #$01
   sta $37
   rts
 
 
-Data_01D239:
+; Use: $0036.
+SpriteMain_29_To0036:
   .byte $FC,$04
 
-Data_01D23B:
+; Use: $0037.
+SpriteMain_29_To0037:
   .byte $FF,$00
 
-Data_01D23D:
+; Use: $1594.
+SpriteMain_29_To1594:
   .byte $FF,$01
 loc_01D23F:
   lda SpriteTimerA,x
@@ -12110,19 +12154,19 @@ loc_01D42C:
   rts
 
 
-; To: SpriteOAMIndex.
+; Use: SpriteOAMIndex.
 SpriteMain_34_SpriteOAMIndex:
   .byte $A8,$B0,$B8,$C0,$C8,$9E,$C8,$14,$60
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 SpriteMain_34_X:
   .byte $00,$F0,$00,$10
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 SpriteMain_34_Tile:
   .byte $4A,$4C,$6A,$6C
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 SpriteMain_34_Attributes:
   .byte $45,$45,$05,$05
 
@@ -12214,14 +12258,15 @@ loc_01D4A9:
   lda #$01
   jmp FinishOAM
 
-; To: SpriteXSpeed. Also read by SpriteMain_29.
+; Use: SpriteXSpeed. Also read by SpriteMain_29.
 SpriteMain_3F_SpriteXSpeed:
   .byte $01,$FF
 
-Data_01D4EA:
+; Use: compared with a value.
+SpriteMain_3F_Limit:
   .byte $0F,$00
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteMain_3F_SpriteXSpeed2:
   .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$0E,$0C,$0A,$08,$06,$04,$02,$00
 
@@ -12254,7 +12299,7 @@ loc_01D51B:
   clc
   adc SpriteMain_3F_SpriteXSpeed,y
   sta $1570,x
-  cmp Data_01D4EA,y
+  cmp SpriteMain_3F_Limit,y
   bne loc_01D53B
   inc SpriteState,x
 loc_01D53B:
@@ -12279,27 +12324,27 @@ loc_01D559:
   jsr DespawnOffscreen
   jmp loc_01D5B4
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 SpriteMain_3F_SpriteFrame:
   .byte $0D,$0D,$0D,$0D,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D
 
-; To: SpriteFacing.
+; Use: SpriteFacing.
 SpriteMain_3F_SpriteFacing:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$01,$01
 
-; To: SpriteXLow.
+; Use: SpriteXLow.
 SpriteMain_3F_SpriteXLow:
   .byte $F8,$F8,$FA,$FA,$FC,$FC,$FE,$FE,$02,$02,$04,$04,$06,$06,$08,$08
 
-; To: SpriteXHigh.
+; Use: SpriteXHigh.
 SpriteMain_3F_SpriteXHigh:
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00
 
-; To: SpriteYLow.
+; Use: SpriteYLow.
 SpriteMain_3F_SpriteYLow:
   .byte $0E,$0E,$0F,$0F,$10,$10,$10,$10,$10,$10,$10,$10,$0F,$0F,$0E,$0E
 
-; To: SpriteID.
+; Use: SpriteID.
 SpriteMain_3F_SpriteID:
   .byte $0F,$0D
 
@@ -12497,7 +12542,8 @@ SpriteInit_62:
   rts
 
 
-Data_01D718:
+; Use: scratch byte $00.
+SpriteMain_64_Scratch:
   .byte $F8,$00
 
 SpriteMain_64:
@@ -12515,7 +12561,7 @@ SpriteMain_64:
   lsr a
   and #$01
   tay
-  lda Data_01D718,y
+  lda SpriteMain_64_Scratch,y
   sta $00
   lda #$F2
   sta $01
@@ -12622,16 +12668,20 @@ LineGuidedSetPosition:
   rts
 
 
-Data_01D7E2:
+; Use: scratch byte $02.
+LineGuidedFindLine_Scratch:
   .byte $FC,$04,$FC,$04
 
-Data_01D7E6:
+; Use: scratch byte $03.
+LineGuidedFindLine_Scratch2:
   .byte $FF,$00,$FF,$00
 
-Data_01D7EA:
+; Use: scratch byte $00.
+LineGuidedFindLine_Scratch3:
   .byte $FC,$FC,$04,$04
 
-Data_01D7EE:
+; Use: scratch byte $01.
+LineGuidedFindLine_Scratch4:
   .byte $FF,$FF,$00,$00
 loc_01D7F2:
   jmp loc_01D8A0
@@ -12642,17 +12692,17 @@ loc_01D7F7:
   sty $1695
   lda SpriteXLow,x
   clc
-  adc Data_01D7E2,y
+  adc LineGuidedFindLine_Scratch,y
   sta $02
   lda SpriteXHigh,x
-  adc Data_01D7E6,y
+  adc LineGuidedFindLine_Scratch2,y
   sta $03
   lda SpriteYLow,x
   clc
-  adc Data_01D7EA,y
+  adc LineGuidedFindLine_Scratch3,y
   sta $00
   lda SpriteYHigh,x
-  adc Data_01D7EE,y
+  adc LineGuidedFindLine_Scratch4,y
   sta $01
   lda SpriteTimerA,x
   bne loc_01D83B
@@ -12842,9 +12892,9 @@ LineGuidedReadTile:
   pla
   ldx $01
   clc
-  adc f:Data_00BA20,x
+  adc f:Layer1ScreenLowVertical,x
   sta $05
-  lda f:Data_00BA5C,x
+  lda f:Layer1ScreenHighVertical,x
   adc $03
   sta $06
   bra loc_01D98A
@@ -12872,7 +12922,7 @@ loc_01D98A:
   and #$07
   tay
   pla
-  and Data_018000,y
+  and BitMasks,y
   rts
 
 loc_01D9A8:
@@ -13125,7 +13175,7 @@ loc_01DB5A:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteMain_B4_SpriteXSpeed:
   .byte $18,$E8
 
@@ -13159,15 +13209,15 @@ loc_01DB96:
   rts
 
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 GrinderDraw_X:
   .byte $F8,$08,$F8,$08
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 GrinderDraw_Y:
   .byte $00,$00,$10,$10
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 GrinderDraw_Attributes:
   .byte $03,$43,$83,$C3
 
@@ -13231,7 +13281,7 @@ loc_01DC05:
   ldy #$02
   jmp FinishOAM
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 LineFuzzyDraw_Attributes:
   .byte $05,$45
 
@@ -13263,23 +13313,23 @@ loc_01DC12:
   bpl loc_01DC12
   bra loc_01DBD1
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 LineGrinderDraw_X:
   .byte $F0,$00,$F0,$00
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 LineGrinderDraw_Y:
   .byte $F0,$F0,$00,$00
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 LineGrinderDraw_Attributes:
   .byte $33,$73,$B3,$F3
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 LineRopeDraw_Tile:
   .byte $C0,$C2,$E0,$C2
 
-Data_01DC4C:
+LineRopeTiles:
   .byte $C0,$CE,$CE,$CE,$CE,$CE,$CE,$CE,$CE
 
 ; Sprite $64.
@@ -13320,7 +13370,7 @@ loc_01DC86:
   clc
   adc #$10
   sta $01
-  lda f:Data_01DC4C,x
+  lda f:LineRopeTiles,x
   cpx #$00
   bne loc_01DCA5
   phx
@@ -13364,37 +13414,38 @@ LineGuideFlip:
   .byte $00,$00,$00,$00,$00,$00,$01,$02,$00,$00,$00,$00,$02,$01,$00,$00
   .byte $00,$00,$01,$02,$01,$02,$00,$00,$00,$00,$02,$02,$00,$00,$00,$00
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 LineGuidedFindLine_SpriteYSpeed:
   .byte $00,$10,$00,$F0,$F4,$FC,$F0,$10,$04,$0C,$0C,$00,$10,$F0,$FC,$F4
   .byte $F0,$10,$F0,$10,$F0,$10,$F8,$F8,$08,$08,$10,$10,$00,$00,$F0,$10
   .byte $10,$00,$F0,$F0,$0C,$04,$10,$F0,$00,$F4,$F4,$FC,$F0,$10,$00,$0C
   .byte $10,$F0,$10,$00,$10,$F0,$08,$08,$F8,$F8,$F0,$F0,$00,$00,$10,$F0
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 LineGuidedFindLine_SpriteXSpeed:
   .byte $10,$00,$10,$00,$0C,$10,$04,$00,$10,$0C,$0C,$10,$04,$00,$10,$0C
   .byte $10,$10,$08,$08,$08,$08,$10,$10,$10,$10,$00,$00,$10,$10,$10,$10
   .byte $00,$F0,$00,$F0,$F4,$F0,$00,$FC,$F0,$F4,$F4,$F0,$00,$FC,$F0,$F4
   .byte $F0,$F0,$F8,$F8,$F8,$F8,$F0,$F0,$F0,$F0,$00,$00,$F0,$F0,$F0
 
-; To: SpriteXLow.
+; Use: SpriteXLow.
 SpriteInit_82_SpriteXLow:
   .byte $F0
 
-Data_01DD94:
+; Positions of the nine bonus game blocks.
+BonusBlockX:
   .byte $50,$78,$A0,$A0,$A0,$78,$50,$50
 
-; To: SpriteYLow.
-SpriteInit_82_SpriteYLow:
+Data_01DD9C:
   .byte $78
 
-Data_01DD9D:
+BonusBlockY:
   .byte $F0,$F0,$F0,$18,$40,$40,$40,$18
 
-; To: SpriteFacing.
-SpriteInit_82_SpriteFacing:
-  .byte $18,$03,$00,$00,$01,$01,$02,$02,$03,$FF
+Data_01DDA5:
+  .byte $18
+; 01DDA6: no direct reference found
+  .byte $03,$00,$00,$01,$01,$02,$02,$03,$FF
 
 SpriteInit_82:
   lda $1B94
@@ -13413,7 +13464,7 @@ loc_01DDBA:
   sta SpriteXLow,x
   lda #$00
   sta SpriteXHigh,x
-  lda f:SpriteInit_82_SpriteYLow,x
+  lda f:Data_01DD9C,x
   sta SpriteYLow,x
   asl a
   lda #$00
@@ -13423,7 +13474,7 @@ loc_01DDD8:
 loc_01DDDB:
   sta SpriteYHigh,x
   jsl f:InitSpriteTables
-  lda f:SpriteInit_82_SpriteFacing,x
+  lda f:Data_01DDA5,x
   sta SpriteFacing,x
   txa
   clc
@@ -13439,7 +13490,7 @@ loc_01DDDB:
   adc EffectFrame
   and #$07
   tay
-  lda Data_01DE27,y
+  lda BonusBlockNextFrame,y
   sta $1579
   lda #$01
   sta $CB
@@ -13448,22 +13499,26 @@ loc_01DDDB:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteMain_82_SpriteXSpeed:
   .byte $10,$00,$F0,$00
 
-; To: SpriteYSpeed.
+; Use: SpriteYSpeed.
 SpriteMain_82_SpriteYSpeed:
   .byte $00,$10,$00,$F0
 
-Data_01DE1F:
+; Use: compared with a value.
+SpriteMain_82_Limit:
   .byte $A0,$A0,$50,$50
 
-Data_01DE23:
+; Use: compared with a value.
+SpriteMain_82_Limit2:
   .byte $F0,$40,$40,$F0
 
-Data_01DE27:
-  .byte $01,$01,$01,$04,$04,$04,$07,$07,$07
+BonusBlockNextFrame:
+  .byte $01,$01,$01,$04,$04,$04,$07,$07
+; 01DE2F: no direct reference found
+  .byte $07
 
 SpriteMain_82:
   stz SpriteOffscreenX,x
@@ -13512,7 +13567,7 @@ loc_01DE6F:
   sta SoundPort0
   inc SpriteState,x
   ldy $1570,x
-  lda Data_01DE27,y
+  lda BonusBlockNextFrame,y
   sta $1570,x
   lda #$10
   sta SpriteTimerA,x
@@ -13520,10 +13575,10 @@ loc_01DE92:
   ldy SpriteFacing,x
   bmi loc_01DEB5
   lda SpriteXLow,x
-  cmp Data_01DE1F,y
+  cmp SpriteMain_82_Limit,y
   bne loc_01DEA5
   lda SpriteYLow,x
-  cmp Data_01DE23,y
+  cmp SpriteMain_82_Limit2,y
   beq loc_01DEB6
 loc_01DEA5:
   lda SpriteMain_82_SpriteXSpeed,y
@@ -13564,7 +13619,7 @@ loc_01DEDD:
   sta SpriteFacing,x
   bra loc_01DEA5
 
-; To: sprite buffer, tile; sprite buffer, tile; sprite buffer, tile; sprite buffer, tile.
+; Use: sprite buffer, tile; sprite buffer, tile; sprite buffer, tile; sprite buffer, tile.
 BonusBlockDraw_TileTileTileTile:
   .byte $58
 
@@ -13579,18 +13634,19 @@ Data_01DEEC:
   .byte $35,$83,$83,$24,$25,$36,$37,$83,$83,$26,$27,$36,$37,$83,$83,$26
   .byte $27
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 BonusBlockDraw_Attributes:
   .byte $04,$04,$04,$08,$08,$08,$0A,$0A,$0A
 
-Data_01DF16:
+; Use: scratch byte $00.
+BonusBlockDraw_Scratch:
   .byte $00,$03,$05,$07,$08,$08,$07,$05,$03
 
 BonusBlockDraw:
   lda SpriteTimerA,x
   lsr a
   tay
-  lda Data_01DF16,y
+  lda BonusBlockDraw_Scratch,y
   sta $00
   ldy SpriteOAMIndex,x
   lda SpriteXLow,x
@@ -13672,7 +13728,8 @@ loc_01DF72:
   rts
 
 
-Data_01DFCC:
+; The eight lines of three blocks.
+BonusLines:
   .byte $00,$01,$02,$02,$03,$04,$04,$05,$06,$06,$07,$00,$00,$08,$04,$02
   .byte $08,$06,$03,$08,$07,$01,$08,$05
 
@@ -13689,11 +13746,11 @@ loc_01DFEA:
   clc
   adc $01
   tay
-  lda Data_01DFCC,y
+  lda BonusLines,y
   tay
-  lda Data_01DD9D,y
+  lda BonusBlockY,y
   sta $02
-  lda Data_01DD94,y
+  lda BonusBlockX,y
   sta $03
   ldy #$09
 loc_01E005:
@@ -13764,12 +13821,13 @@ loc_01E066:
   rts
 
 
-; To: SpriteTimerC.
+; Use: SpriteTimerC.
 PodobooSetJumpSpeed_SpriteTimerC:
   .byte $F0,$DC,$D0,$C8,$C0,$B8,$B2,$AC,$A6,$A0,$9A,$96,$92,$8C,$88,$84
   .byte $80,$04,$08,$0C,$10,$14
 
-Data_01E09C:
+; Use: compared with a value.
+SpriteMain_33_Limit:
   .byte $70,$20
 
 SpriteMain_33:
@@ -13846,7 +13904,7 @@ loc_01E120:
   lda SpriteYSpeed,x
   bmi loc_01E130
   ldy SpriteState,x
-  cmp Data_01E09C,y
+  cmp SpriteMain_33_Limit,y
   bcs loc_01E135
 loc_01E130:
   clc
@@ -13911,11 +13969,11 @@ loc_01E178:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 SpriteMain_33_Tile:
   .byte $2A,$2C,$2A,$2C
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 SpriteMain_33_Attributes:
   .byte $05,$05,$45,$45
 loc_01E1A3:
@@ -14153,7 +14211,7 @@ loc_01E343:
   rts
 
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 SpriteMain_4D_SpriteFrame:
   .byte $01,$02
 
@@ -14185,11 +14243,12 @@ loc_01E38E:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteMain_4D_SpriteXSpeed:
   .byte $10,$F0
 
-Data_01E391:
+; Use: compared with a value.
+SpriteMain_4D_Limit:
   .byte $18,$E8
 loc_01E393:
   jsr MontyMoleWalk
@@ -14202,10 +14261,10 @@ loc_01E393:
   bne loc_01E3C6
   jsr SpriteInit_21
   lda SpriteXSpeed,x
-  cmp Data_01E391,y
+  cmp SpriteMain_4D_Limit,y
   beq loc_01E3C6
   clc
-  adc Data_01EBB6,y
+  adc LakituAcceleration,y
   sta SpriteXSpeed,x
   tya
   lsr a
@@ -14286,7 +14345,7 @@ SpriteMain_30:
   ror SpriteAttributes,x
   jmp loc_01E5BF
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 SpriteMain_30_X:
   .byte $08,$F8
 loc_01E43E:
@@ -14532,11 +14591,12 @@ loc_01E610:
   rts
 
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 SpriteMain_2F_SpriteFrame:
   .byte $00,$01,$02,$02,$02,$01,$01,$00,$00
 
-Data_01E61A:
+; Use: scratch byte $00.
+SpriteMain_2F_Scratch:
   .byte $1E,$1B,$18,$18,$18,$1A,$1C,$1D,$1E
 
 SpriteMain_2F:
@@ -14570,7 +14630,7 @@ loc_01E650:
   tay
   lda RidingYoshi
   cmp #$01
-  lda Data_01E61A,y
+  lda SpriteMain_2F_Scratch,y
   bcc loc_01E664
   clc
   adc #$12
@@ -14648,14 +14708,15 @@ loc_01E6E7:
   sta SpriteTimerA,x
 loc_01E6F0:
   ldy SpriteFrame,x
-  lda Data_01E6FD,y
+  lda StunnedSpriteByID_Index,y
   tay
   lda #$02
   jsr DrawSpriteTilesAtOffset
   rts
 
 
-Data_01E6FD:
+; Use: index into another table.
+StunnedSpriteByID_Index:
   .byte $00,$02,$00
 
 DrawSquished:
@@ -14719,16 +14780,16 @@ loc_01E76E:
   rts
 
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 LakituCloudDraw_X:
   .byte $FC,$04,$FE,$02,$FB,$05,$FD,$03,$FA,$06,$FC,$04,$FB,$05,$FD,$03
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 LakituCloudDraw_Y:
   .byte $00,$FF,$03,$04,$FF,$FE,$04,$03,$FE,$FF,$03,$03,$FF,$00,$03,$03
   .byte $F8,$FC,$00,$04
 
-; To: SpriteYLow.
+; Use: SpriteYLow.
 SpriteMain_87_SpriteYLow:
   .byte $0E,$0F,$10,$11,$12,$11,$10,$0F,$1A,$1B,$1C,$1D,$1E,$1D,$1C,$1B
   .byte $1A
@@ -14983,14 +15044,16 @@ loc_01E986:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 LakituCloudDraw_Tile:
   .byte $66,$64,$62,$60
 
-Data_01E98B:
+; Use: compared with a value.
+LakituCloudMove_Limit:
   .byte $20,$E0
 
-Data_01E98D:
+; Use: compared with a value.
+LakituCloudMove_Limit2:
   .byte $10,$F0
 
 LakituCloudMove:
@@ -15024,10 +15087,10 @@ loc_01E9BF:
   and #$01
   bne loc_01E9E8
   lda SpriteXSpeed,x
-  cmp Data_01E98B,y
+  cmp LakituCloudMove_Limit,y
   beq loc_01E9D2
   clc
-  adc Data_01EBB6,y
+  adc LakituAcceleration,y
   sta SpriteXSpeed,x
 loc_01E9D2:
   lda $1534,x
@@ -15035,9 +15098,9 @@ loc_01E9D2:
   tay
   lda SpriteYSpeed,x
   clc
-  adc Data_01EBB6,y
+  adc LakituAcceleration,y
   sta SpriteYSpeed,x
-  cmp Data_01E98D,y
+  cmp LakituCloudMove_Limit2,y
   bne loc_01E9E8
   inc $1534,x
 loc_01E9E8:
@@ -15069,7 +15132,7 @@ loc_01EA18:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpawnYoshi_SpriteXSpeed:
   .byte $10,$F0
 
@@ -15172,7 +15235,7 @@ loc_01EAB4:
   bne loc_01EAD2
   dec $1570,x
   bpl loc_01EAD2
-  lda Data_01EDF7,y
+  lda AnimateYoshi_To1570,y
   sta $1570,x
   dec $18AD
   bpl loc_01EAD2
@@ -15180,7 +15243,7 @@ loc_01EAB4:
   sta $18AD
 loc_01EAD2:
   ldy $18AD
-  lda Data_01EDF0,y
+  lda AnimateYoshi_Index,y
   tay
   lda SpriteState,x
   cmp #$02
@@ -15267,7 +15330,7 @@ loc_01EB4A:
   lda $97
   adc #$00
   sta SpriteYHigh,x
-  lda Data_01EDE6,y
+  lda AnimateYoshi_To188B,y
   sta $188B
   lda #$01
   ldy SpriteFrame,x
@@ -15302,18 +15365,20 @@ loc_01EBB2:
   rts
 
 
-Data_01EBB6:
-  .byte $01,$FF,$01,$00,$FF,$00,$20,$E0,$0A,$0E
+LakituAcceleration:
+  .byte $01,$FF
+; 01EBB8: no direct reference found
+  .byte $01,$00,$FF,$00,$20,$E0,$0A,$0E
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 YoshiSpriteContact_SpriteXSpeed:
   .byte $E8,$18
 
-; To: PlayerXSpeed.
+; Use: PlayerXSpeed.
 SpriteMain_35_PlayerXSpeed:
   .byte $10,$F0
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 SpriteMain_35_SpriteFrame:
   .byte $0C,$0B,$0C,$0B,$0A,$0B,$0A,$0B
 
@@ -15393,15 +15458,15 @@ loc_01EC5C:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteMain_35_SpriteXSpeed:
   .byte $F0,$10
 
-; To: SpriteXLow.
+; Use: SpriteXLow.
 SpriteMain_35_SpriteXLow:
   .byte $FA,$06
 
-; To: SpriteXHigh.
+; Use: SpriteXHigh.
 SpriteMain_35_SpriteXHigh:
   .byte $FF,$00
 loc_01EC63:
@@ -15597,50 +15662,53 @@ PlacePlayerOnYoshiY:
   rts
 
 
-; To: PlayerY.
+; Use: PlayerY.
 PlacePlayerOnYoshiY_PlayerY:
   .byte $04,$10
 
-Data_01EDE6:
+; Use: $188B.
+AnimateYoshi_To188B:
   .byte $06,$05,$05,$05,$0A,$05,$05,$0A,$0A,$0B
 
-Data_01EDF0:
+; Use: index into another table.
+AnimateYoshi_Index:
   .byte $02,$01,$00
 
-; To: SpriteXLow.
+; Use: SpriteXLow.
 AnimateYoshi_SpriteXLow:
   .byte $02,$FE
 
-; To: SpriteXHigh.
+; Use: SpriteXHigh.
 AnimateYoshi_SpriteXHigh:
   .byte $00,$FF
 
-Data_01EDF7:
+; Use: $1570.
+AnimateYoshi_To1570:
   .byte $03,$02,$01,$00
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 YoshiDrawBody_SpriteFrame:
   .byte $00,$01,$02,$03,$02,$10,$04,$05,$00,$00,$FF,$FF,$00
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 YoshiDrawBody_SpriteFrame2:
   .byte $06,$07,$08,$09,$0A,$0B,$06,$0C,$0A,$0D,$0E,$0F,$0C
 
-; To: SpriteXLow.
+; Use: SpriteXLow.
 YoshiDrawBody_SpriteXLow:
   .byte $0A,$09,$0A,$06,$0A,$0A,$0A,$10,$0A,$0A,$00,$00,$0A,$F6,$F7,$F6
   .byte $FA,$F6,$F6,$F6,$F0,$F6,$F6,$00,$00,$F6
 
-; To: SpriteXHigh.
+; Use: SpriteXHigh.
 YoshiDrawBody_SpriteXHigh:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$FF
 
-; To: SpriteYLow.
+; Use: SpriteYLow.
 YoshiDrawBody_SpriteYLow:
   .byte $00,$01,$01,$00,$04,$00,$00,$04,$03,$03,$00,$00,$04
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 YoshiDrawBody_Y:
   .byte $00,$00,$01,$00,$00,$00,$00,$08,$00,$00,$00,$00,$05
 
@@ -16036,10 +16104,12 @@ loc_01F139:
   rts
 
 
-Data_01F13A:
+; Bit 1 goes to $141E, bit 0 to $18E7.
+BerryEffects:
   .byte $00,$00,$01,$02,$00,$00,$01,$02,$01,$01,$01,$03,$02,$02
 
-Data_01F148:
+; Use: index into another table.
+YoshiMouthState_Index:
   .byte $03,$02,$02,$03,$01,$00
 loc_01F14E:
   lda $1B95
@@ -16067,7 +16137,7 @@ loc_01F176:
   lsr a
   and #$07
   tay
-  lda Data_01F148,y
+  lda YoshiMouthState_Index,y
   asl a
   asl a
   sta $00
@@ -16077,10 +16147,10 @@ loc_01F176:
   lsr a
   and #$07
   tay
-  lda Data_01F148,y
+  lda YoshiMouthState_Index,y
   ora $00
   tay
-  lda Data_01F13A,y
+  lda BerryEffects,y
 loc_01F198:
   pha
   and #$02
@@ -16224,13 +16294,13 @@ YoshiSpitsFire:
   lda SpriteFacing,x
   lsr a
   ldx $00
-  lda Data_01F2DC,x
+  lda YoshiSpitsFire_To1747,x
   bcc loc_01F2CA
   eor #$FF
   inc a
 loc_01F2CA:
   sta $1747,y
-  lda Data_01F2DF,x
+  lda YoshiSpitsFire_To173D,x
   sta $173D,y
   lda #$A0
   sta $176F,y
@@ -16239,10 +16309,12 @@ loc_01F2CA:
   rts
 
 
-Data_01F2DC:
+; Use: $1747.
+YoshiSpitsFire_To1747:
   .byte $28,$24,$24
 
-Data_01F2DF:
+; Use: $173D.
+YoshiSpitsFire_To173D:
   .byte $00,$F8,$08
 loc_01F2E2:
   lda #$20
@@ -16265,15 +16337,15 @@ loc_01F301:
 ; 01F302: no direct reference found
   .byte $20,$E0
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 YoshiMouthState_SpriteXSpeed:
   .byte $30,$D0,$10,$F0
 
-; To: SpriteXLow.
+; Use: SpriteXLow.
 YoshiMouthState_SpriteXLow:
   .byte $10,$F0
 
-; To: SpriteXHigh.
+; Use: SpriteXHigh.
 YoshiMouthState_SpriteXHigh:
   .byte $00,$FF
 loc_01F30C:
@@ -16384,7 +16456,7 @@ loc_01F3BD:
   sta SpriteFrame,x
   jmp loc_01F324
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 YoshiMouthState_SpriteFrame:
   .byte $00,$04
 loc_01F3DE:
@@ -16415,7 +16487,7 @@ YoshiDrawTongue:
   ora $1419
   bne loc_01F400
   ldy SpriteFrame,x
-  lda Data_01F61D,y
+  lda YoshiTongueY,y
   sta $185E
   clc
   adc SpriteYLow,x
@@ -16429,7 +16501,7 @@ YoshiDrawTongue:
   adc #$08
   tay
 loc_01F427:
-  lda Data_01F60D,y
+  lda YoshiTongueX,y
   sta $0D
   lda SpriteXLow,x
   sec
@@ -16707,10 +16779,11 @@ loc_01F60C:
   rts
 
 
-Data_01F60D:
+; Start of the tongue, by frame and facing.
+YoshiTongueX:
   .byte $F5,$F5,$F5,$F5,$F5,$F5,$F5,$F0,$13,$13,$13,$13,$13,$13,$13,$18
 
-Data_01F61D:
+YoshiTongueY:
   .byte $08,$08,$08,$08,$08,$08,$08,$13
 
 YoshiCheckSprites:
@@ -16973,17 +17046,17 @@ loc_01F7F7:
   sta MinorSpriteID,x
   lda $00
   clc
-  adc Data_01F834,y
+  adc YoshiEggShards_To1808,y
   sta $1808,x
   lda $02
   clc
-  adc Data_01F830,y
+  adc YoshiEggShards_To17FC,y
   sta $17FC,x
   lda $03
   sta $1814,x
-  lda Data_01F838,y
+  lda YoshiEggShards_To1820,y
   sta $1820,x
-  lda Data_01F83C,y
+  lda YoshiEggShards_To182C,y
   sta $182C,x
   tya
   asl a
@@ -17001,16 +17074,20 @@ loc_01F82F:
   rts
 
 
-Data_01F830:
+; Use: $17FC.
+YoshiEggShards_To17FC:
   .byte $00,$00,$08,$08
 
-Data_01F834:
+; Use: $1808.
+YoshiEggShards_To1808:
   .byte $00,$08,$00,$08
 
-Data_01F838:
+; Use: $1820.
+YoshiEggShards_To1820:
   .byte $E8,$E8,$F4,$F4
 
-Data_01F83C:
+; Use: $182C.
+YoshiEggShards_To182C:
   .byte $FA,$06,$FD,$03
 loc_01F840:
   lda $151C,x
@@ -17062,11 +17139,12 @@ SpriteInit_28:
   rts
 
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteInit_38_SpriteXSpeed:
   .byte $10,$F0
 
-Data_01F891:
+; Use: compared with a value.
+SpriteMain_38_Limit:
   .byte $18,$E8
 
 SpriteMain_38:
@@ -17084,9 +17162,9 @@ SpriteMain_38:
   tay
   lda SpriteYSpeed,x
   clc
-  adc Data_01EBB6,y
+  adc LakituAcceleration,y
   sta SpriteYSpeed,x
-  cmp Data_01F891,y
+  cmp SpriteMain_38_Limit,y
   bne loc_01F8BB
   inc SpriteState,x
 loc_01F8BB:
@@ -17102,10 +17180,11 @@ loc_01F8CC:
   jsr FaceMovement
   jmp DrawSprite16x16
 
-Data_01F8D2:
+; Use: compared with a value.
+SpriteMain_28_Limit:
   .byte $08,$F8
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 SpriteMain_28_SpriteFrame:
   .byte $01,$02,$02,$01
 
@@ -17223,10 +17302,10 @@ loc_01F98C:
   bne loc_01F9CB
   jsr FacePlayerX
   lda SpriteXSpeed,x
-  cmp Data_01F8D2,y
+  cmp SpriteMain_28_Limit,y
   beq loc_01F9A5
   clc
-  adc Data_01EBB6,y
+  adc LakituAcceleration,y
   sta SpriteXSpeed,x
 loc_01F9A5:
   lda $D3
@@ -17244,10 +17323,10 @@ loc_01F9A5:
   pla
   sta $D3
   lda SpriteYSpeed,x
-  cmp Data_01F8D2,y
+  cmp SpriteMain_28_Limit,y
   beq loc_01F9CB
   clc
-  adc Data_01EBB6,y
+  adc LakituAcceleration,y
   sta SpriteYSpeed,x
 loc_01F9CB:
   jsr SpriteMoveX
@@ -17309,11 +17388,11 @@ loc_01FA18:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 SpriteMain_28_Tile:
   .byte $8C,$C8,$CA
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 SpriteMain_28_Attributes:
   .byte $0E,$02,$02
 loc_01FA40:
@@ -17326,19 +17405,19 @@ loc_01FA4A:
   rts
 
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 SpriteMain_A7_Attributes:
   .byte $40,$00
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 SpriteMain_A7_Tile:
   .byte $4A,$4C,$4A,$4C
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 SpriteMain_A7_Attributes2:
   .byte $35,$35,$F5,$F5
 
-; To: SpriteXSpeed.
+; Use: SpriteXSpeed.
 SpriteMain_A7_SpriteXSpeed:
   .byte $10,$F0
 
@@ -17413,7 +17492,7 @@ JumpTable_01FACA:
 ; 01FAE4: no direct reference found
   .byte $F0,$F0,$EC,$EC
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 SpriteMain_29_SpriteFrame2:
   .byte $00,$01,$02,$00,$01,$02,$00,$01,$02,$00,$01,$02,$00,$01,$02,$01
 loc_01FAF8:
@@ -17784,11 +17863,11 @@ TiltBossFloorContact:
   rts
 
 
-; To: SpriteFrame.
+; Use: SpriteFrame.
 SpriteMain_29_SpriteFrame3:
   .byte $04,$0B,$0B,$0B,$0B,$0A,$0A,$09,$09,$08,$08,$07,$04,$05,$05,$05
 
-; To: SpriteXLow.
+; Use: SpriteXLow.
 TiltBossThrowBall_SpriteXLow:
   .byte $08,$F8
 
@@ -17835,7 +17914,7 @@ loc_01FDB5:
   rts
 
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 TiltBossDraw_X:
   .byte $F7,$FF,$00,$F8,$F7,$FF,$00,$F8,$F8,$00,$00,$F8,$FB,$03,$00,$F8
   .byte $F8,$00,$00,$F8,$FA,$02,$00,$F8,$00,$00,$F8,$00,$00,$F8,$00,$F8
@@ -17844,23 +17923,23 @@ TiltBossDraw_X:
   .byte $08,$08,$00,$10,$06,$06,$00,$10,$00,$08,$08,$08,$00,$10,$00,$10
   .byte $00,$08,$00,$08,$05,$10,$00,$10,$0C,$10,$00,$10,$00,$10,$00,$10
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 TiltBossDraw_Y:
   .byte $FA,$F2,$00,$09,$F9,$F1,$00,$08,$F8,$F0,$00,$08,$FE,$F6,$00,$08
   .byte $FC,$F4,$00,$08,$FF,$F7,$00,$08,$00,$F0,$F8,$F0,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$FC,$00,$00,$00,$F9,$00,$00,$00,$00,$08,$00,$08
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 TiltBossDraw_Tile:
   .byte $00,$0C,$02,$0A,$00,$0C,$22,$0A,$00,$0C,$20,$0A,$00,$0C,$20,$0A
   .byte $00,$0C,$20,$0A,$00,$0C,$20,$0A,$24,$1C,$04,$1C,$0E,$0D,$0E,$0D
   .byte $0E,$1D,$0E,$1D,$4A,$0D,$0E,$0D,$4A,$0D,$0E,$0D,$20,$0A,$20,$0A
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 TiltBossDraw_Tile2:
   .byte $06,$02,$08
 
-; To: sprite buffer, size bit and ninth bit of X; sprite buffer, attributes.
+; Use: sprite buffer, size bit and ninth bit of X; sprite buffer, attributes.
 TiltBossDraw_SizeAttributes:
   .byte $02
 
@@ -17959,11 +18038,11 @@ loc_01FF30:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 TiltBossDrawFall_Tile:
   .byte $2C,$2E,$2C,$2E
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 TiltBossDrawFall_Attributes:
   .byte $00,$00,$40,$00
 

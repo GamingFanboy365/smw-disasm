@@ -9,7 +9,9 @@ TileDefs_Shared:
 
 TileDefs_Sets07Extra:
   .incbin "baserom.sfc",$68A70,64  ; tiles
-; 0D8AB0: no direct reference found
+
+; 24 blocks of 8 bytes, used by both passes of the level builder.
+TileDefs_Extra:
   .byte $00,$0C,$10,$0C,$01,$0C,$11,$0C,$02,$0C,$12,$0C,$03,$0C,$13,$0C
   .byte $20,$0C,$20,$0C,$21,$0C,$21,$0C,$22,$0C,$22,$0C,$23,$0C,$23,$0C
   .byte $00,$0C,$10,$0C,$01,$0C,$11,$0C,$02,$0C,$12,$0C,$03,$0C,$13,$0C
@@ -463,12 +465,12 @@ loc_0DA57F:
   cmp #$08
   bne loc_0DA5A7
   lda $1FEE,y
-  and f:Data_0DA8A6,x
+  and f:TilesetObjects_00_Scratch,x
   beq loc_0DA5B1
   bra loc_0DA5B0
 loc_0DA5A7:
   lda $1F3C,y
-  and f:Data_0DA8A6,x
+  and f:TilesetObjects_00_Scratch,x
   beq loc_0DA5B1
 loc_0DA5B0:
   rts
@@ -513,10 +515,10 @@ loc_0DA5F0:
   ldx $13BE
   lda #$F8
   clc
-  adc f:Data_0DA8AE,x
+  adc f:TilesetObjects_00_Scratch2,x
   sta $08
   lda #$19
-  adc f:Data_0DA8B1,x
+  adc f:TilesetObjects_00_Scratch3,x
   sta $09
   lda $1BA1
   asl a
@@ -541,7 +543,7 @@ loc_0DA626:
   tax
   ldy $0E
   lda ($08),y
-  and f:Data_0DA8A6,x
+  and f:TilesetObjects_00_Scratch,x
   sta $0F
   pla
   tay
@@ -565,10 +567,12 @@ ExtObject_17:
   lda #$32
   jmp loc_0DA57F
 
-Data_0DA652:
+; Use: blocks written to the level.
+ExtObject_42_Tiles:
   .byte $D8,$DB
 
-Data_0DA654:
+; Use: blocks written to the level.
+ExtObject_42_Tiles2:
   .byte $DA,$DC
 
 ExtObject_42:
@@ -578,15 +582,16 @@ ExtObject_42:
   sbc #$42
   tax
   jsr ObjHighByte1
-  lda f:Data_0DA652,x
+  lda f:ExtObject_42_Tiles,x
   jsr ObjStoreTile
-  lda f:Data_0DA654,x
+  lda f:ExtObject_42_Tiles2,x
   sta [$6B],y
   jsr ObjHighByte1
   rts
 
 
-Data_0DA671:
+; Use: blocks written to the level.
+ExtObject_44_Tiles:
   .byte $B4,$B5
 
 ExtObject_44:
@@ -595,7 +600,7 @@ ExtObject_44:
   sec
   sbc #$44
   tax
-  lda f:Data_0DA671,x
+  lda f:ExtObject_44_Tiles,x
   sta [$6B],y
   jsr ObjHighByte1
   jsr ObjStepDown
@@ -645,10 +650,12 @@ ObjRestorePointer:
   rts
 
 
-Data_0DA6CD:
+; Use: blocks written to the level.
+ExtObject_47_Tiles:
   .byte $1F,$27
 
-Data_0DA6CF:
+; Use: blocks written to the level.
+ExtObject_47_Tiles2:
   .byte $20,$28
 
 ExtObject_47:
@@ -658,11 +665,11 @@ ExtObject_47:
   sbc #$47
   tax
   jsr ObjHighByte0
-  lda f:Data_0DA6CD,x
+  lda f:ExtObject_47_Tiles,x
   sta [$6B],y
   jsr ObjStepDown
   jsr ObjHighByte0
-  lda f:Data_0DA6CF,x
+  lda f:ExtObject_47_Tiles2,x
   sta [$6B],y
   rts
 
@@ -772,7 +779,8 @@ loc_0DA7CC:
   rts
 
 
-Data_0DA7E3:
+; Use: blocks written to the level.
+ExtObject_86_Tiles:
   .byte $66,$67,$68,$69
 
 ExtObject_86:
@@ -781,7 +789,7 @@ ExtObject_86:
   jsr ObjSavePointer
 loc_0DA7EE:
   jsr ObjHighByte0
-  lda f:Data_0DA7E3,x
+  lda f:ExtObject_86_Tiles,x
   jsr ObjStoreTile
   inx
   txa
@@ -794,10 +802,12 @@ loc_0DA7EE:
   rts
 
 
-Data_0DA809:
+; Use: blocks written to the level.
+ExtObject_91_Tiles:
   .byte $AA,$AF
 
-Data_0DA80B:
+; Use: blocks written to the level.
+ExtObject_91_Tiles2:
   .byte $E2,$E4
 
 ExtObject_91:
@@ -807,11 +817,11 @@ ExtObject_91:
   sbc #$91
   tax
   jsr ObjHighByte1
-  lda f:Data_0DA809,x
+  lda f:ExtObject_91_Tiles,x
   sta [$6B],y
   jsr ObjStepDownVertical
   jsr ObjHighByte1
-  lda f:Data_0DA80B,x
+  lda f:ExtObject_91_Tiles2,x
   sta [$6B],y
   rts
 
@@ -833,16 +843,20 @@ loc_0DA83D:
   rts
 
 
-Data_0DA83E:
+; Use: blocks written to the level.
+ExtObject_93_Tiles:
   .byte $96,$A0
 
-Data_0DA840:
+; Use: blocks written to the level.
+ExtObject_93_Tiles2:
   .byte $9B,$A5
 
-Data_0DA842:
+; Use: blocks written to the level.
+ExtObject_93_Tiles3:
   .byte $DE,$E6
 
-Data_0DA844:
+; Use: blocks written to the level.
+ExtObject_93_Tiles4:
   .byte $E6,$E0
 
 ExtObject_93:
@@ -852,28 +866,31 @@ ExtObject_93:
   sbc #$93
   tax
   jsr ObjHighByte1
-  lda f:Data_0DA83E,x
+  lda f:ExtObject_93_Tiles,x
   jsr ObjStoreTile
   jsr ObjHighByte1
-  lda f:Data_0DA840,x
+  lda f:ExtObject_93_Tiles2,x
   sta [$6B],y
   jsr ObjStepDownVertical
   jsr ObjHighByte1
-  lda f:Data_0DA842,x
+  lda f:ExtObject_93_Tiles3,x
   jsr ObjStoreTile
   jsr ObjHighByte1
-  lda f:Data_0DA844,x
+  lda f:ExtObject_93_Tiles4,x
   sta [$6B],y
   rts
 
 
-Data_0DA877:
+; Use: blocks written to the level.
+ExtObject_95_Tiles:
   .byte $CA,$CC
 
-Data_0DA879:
+; Use: blocks written to the level.
+ExtObject_95_Tiles2:
   .byte $CB,$CD
 
-Data_0DA87B:
+; Use: blocks written to the level.
+ExtObject_95_Tiles3:
   .byte $F1,$F2
 
 ExtObject_95:
@@ -883,29 +900,33 @@ ExtObject_95:
   sbc #$95
   tax
   jsr ObjHighByte1
-  lda f:Data_0DA877,x
+  lda f:ExtObject_95_Tiles,x
   sta [$6B],y
   jsr ObjStepDownVertical
   jsr ObjHighByte1
-  lda f:Data_0DA879,x
+  lda f:ExtObject_95_Tiles2,x
   sta [$6B],y
   jsr ObjStepDownVertical
   jsr ObjHighByte1
-  lda f:Data_0DA87B,x
+  lda f:ExtObject_95_Tiles3,x
   sta [$6B],y
   rts
 
 
-Data_0DA8A6:
+; Use: scratch byte $0F. Also read by ExtObject_10, ExtObject_41.
+TilesetObjects_00_Scratch:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 
-Data_0DA8AE:
+; Use: scratch byte $08. Also read by ExtObject_10, ExtObject_41.
+TilesetObjects_00_Scratch2:
   .byte $00,$80,$00
 
-Data_0DA8B1:
+; Use: scratch byte $09. Also read by ExtObject_10, ExtObject_41.
+TilesetObjects_00_Scratch3:
   .byte $00,$00,$01
 
-Data_0DA8B4:
+; Use: scratch byte $0C.
+TilesetObjects_00_Scratch4:
   .byte $02,$21,$23,$2A,$2B,$3F,$03,$13,$1E,$24,$2E,$2F,$30,$32,$65
 loc_0DA8C3:
   ldy $57
@@ -930,10 +951,10 @@ loc_0DA8D8:
   ldx $13BE
   lda #$F8
   clc
-  adc f:Data_0DA8AE,x
+  adc f:TilesetObjects_00_Scratch2,x
   sta $08
   lda #$19
-  adc f:Data_0DA8B1,x
+  adc f:TilesetObjects_00_Scratch3,x
   sta $09
   lda $1BA1
   asl a
@@ -958,7 +979,7 @@ loc_0DA912:
   tax
   ldy $0E
   lda ($08),y
-  and f:Data_0DA8A6,x
+  and f:TilesetObjects_00_Scratch,x
   sta $0F
   pla
   tay
@@ -969,7 +990,7 @@ loc_0DA912:
   jsr ObjStepRight
   jmp loc_0DA943
 loc_0DA92E:
-  lda f:Data_0DA8B4,x
+  lda f:TilesetObjects_00_Scratch4,x
   sta $0C
   jsr ObjHighByte0
   cpx #$07
@@ -1136,16 +1157,20 @@ ObjHighByte0:
   rts
 
 
-Data_0DAA12:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles:
   .byte $33,$37,$39,$00,$00
 
-Data_0DAA17:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles2:
   .byte $34,$38,$3A,$00,$00
 
-Data_0DAA1C:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles3:
   .byte $00,$00,$39,$33,$37
 
-Data_0DAA21:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles4:
   .byte $00,$00,$3A,$34,$38
 loc_0DAA26:
   ldy $57
@@ -1162,10 +1187,10 @@ loc_0DAA26:
   cpx #$03
   bpl loc_0DAA52
   jsr ObjHighByte1
-  lda f:Data_0DAA12,x
+  lda f:TilesetObjects_00_Tiles,x
   jsr ObjStoreTile
   jsr ObjHighByte1
-  lda f:Data_0DAA17,x
+  lda f:TilesetObjects_00_Tiles2,x
   sta [$6B],y
   jmp loc_0DAA77
 loc_0DAA52:
@@ -1200,19 +1225,21 @@ loc_0DAA8C:
   dec $00
   bne loc_0DAA68
   jsr ObjHighByte1
-  lda f:Data_0DAA1C,x
+  lda f:TilesetObjects_00_Tiles3,x
   jsr ObjStoreTile
   jsr ObjHighByte1
-  lda f:Data_0DAA21,x
+  lda f:TilesetObjects_00_Tiles4,x
   sta [$6B],y
 loc_0DAAA3:
   rts
 
 
-Data_0DAAA4:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles5:
   .byte $3B,$3C,$3B,$3F,$3B,$3C,$3B,$3F
 
-Data_0DAAAC:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles6:
   .byte $3D,$3E,$3D,$3E,$3D,$3E,$3D,$3E
 loc_0DAAB4:
   ldy $57
@@ -1231,12 +1258,12 @@ loc_0DAAC9:
   cpx #$04
   bpl loc_0DAADA
   jsr ObjHighByte1
-  lda f:Data_0DAAA4,x
+  lda f:TilesetObjects_00_Tiles5,x
   jsr ObjStoreTile
   jmp loc_0DAAE4
 loc_0DAADA:
   jsr ObjHighByte1
-  lda f:Data_0DAAAC,x
+  lda f:TilesetObjects_00_Tiles6,x
   jsr ObjStoreTile
 loc_0DAAE4:
   cpx #$04
@@ -1248,7 +1275,7 @@ loc_0DAAEF:
   dec $01
   bne loc_0DAAC9
   jsr ObjHighByte1
-  lda f:Data_0DAAA4,x
+  lda f:TilesetObjects_00_Tiles5,x
   sta [$6B],y
 loc_0DAAFC:
   lda $00
@@ -1395,10 +1422,12 @@ loc_0DABF6:
   rts
 
 
-Data_0DABF7:
+; Use: compared with a value.
+ObjStoreTileMerging_Limit:
   .byte $3F,$01,$03
 
-Data_0DABFA:
+; Use: scratch byte $0C.
+ObjStoreTileMerging_Scratch:
   .byte $01,$03,$04
 
 ObjStoreTileMerging:
@@ -1408,7 +1437,7 @@ ObjStoreTileMerging:
   ldx #$02
   lda [$6B],y
 loc_0DAC05:
-  cmp f:Data_0DABF7,x
+  cmp f:ObjStoreTileMerging_Limit,x
   beq loc_0DAC11
   dex
   bpl loc_0DAC05
@@ -1416,7 +1445,7 @@ loc_0DAC05:
 loc_0DAC11:
   lda $0C
   clc
-  adc f:Data_0DABFA,x
+  adc f:ObjStoreTileMerging_Scratch,x
   sta $0C
 loc_0DAC1A:
   pla
@@ -2012,16 +2041,17 @@ loc_0DB027:
   rts
 
 
-Data_0DB039:
+ObjGroundEdge_Tiles1:
   .byte $40,$41,$06,$45,$4B,$48,$4C,$01,$03,$B6,$B7,$45,$4B,$48,$4C
 
-Data_0DB048:
+ObjGroundEdge_Tiles2:
   .byte $40,$41,$06,$4B,$4B,$4C,$4C,$40,$41,$4B,$4C,$4B,$4B,$4C,$4C
 
-Data_0DB057:
+ObjGroundEdge_Tiles3:
   .byte $40,$41,$06,$4B,$4B,$4C,$4C,$40,$41,$4B,$4C,$4B,$4B,$4C,$4C
 
-Data_0DB066:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles7:
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$E2,$E2,$E4,$E4
 loc_0DB075:
   ldy $57
@@ -2039,7 +2069,7 @@ loc_0DB075:
   bmi loc_0DB08E
   jsr ObjHighByte1
 loc_0DB08E:
-  lda f:Data_0DB039,x
+  lda f:ObjGroundEdge_Tiles1,x
   jsr ObjPickEdgeTile
   sta [$6B],y
   jsr ObjStepDown
@@ -2055,7 +2085,7 @@ loc_0DB08E:
 loc_0DB0AD:
   jsr ObjHighByte1
 loc_0DB0B0:
-  lda f:Data_0DB048,x
+  lda f:ObjGroundEdge_Tiles2,x
   jsr ObjPickEdgeTile2
   sta [$6B],y
   jsr ObjStepDown
@@ -2072,7 +2102,7 @@ loc_0DB0C0:
 loc_0DB0CF:
   jsr ObjHighByte1
 loc_0DB0D2:
-  lda f:Data_0DB057,x
+  lda f:ObjGroundEdge_Tiles3,x
   jsr ObjPickEdgeTile2
   sta [$6B],y
   jsr ObjStepDown
@@ -2082,7 +2112,7 @@ loc_0DB0E2:
   cpx #$0B
   bmi loc_0DB0EF
   jsr ObjHighByte1
-  lda f:Data_0DB066,x
+  lda f:TilesetObjects_00_Tiles7,x
   sta [$6B],y
 loc_0DB0EF:
   rts
@@ -2223,22 +2253,28 @@ loc_0DB205:
   rts
 
 
-Data_0DB212:
+; Use: scratch byte $03.
+TilesetObjects_00_Scratch5:
   .byte $2F,$25,$32
 
-Data_0DB215:
+; Use: scratch byte $03.
+TilesetObjects_00_Scratch6:
   .byte $30,$25,$33
 
-Data_0DB218:
+; Use: scratch byte $03.
+TilesetObjects_00_Scratch7:
   .byte $31,$25,$34
 
-Data_0DB21B:
+; Use: scratch byte $03.
+TilesetObjects_00_Scratch8:
   .byte $39,$25,$3C
 
-Data_0DB21E:
+; Use: scratch byte $03.
+TilesetObjects_00_Scratch9:
   .byte $3A,$25,$3D
 
-Data_0DB221:
+; Use: scratch byte $03.
+TilesetObjects_00_Scratch10:
   .byte $3B,$25,$3E
 loc_0DB224:
   ldy $57
@@ -2255,11 +2291,11 @@ loc_0DB224:
   jsr ObjSavePointer
   ldx #$00
 loc_0DB23B:
-  lda f:Data_0DB212,x
+  lda f:TilesetObjects_00_Scratch5,x
   sta $03
   lda $02
   beq loc_0DB24B
-  lda f:Data_0DB21B,x
+  lda f:TilesetObjects_00_Scratch8,x
   sta $03
 loc_0DB24B:
   jsr ObjHighByte0
@@ -2278,11 +2314,11 @@ loc_0DB261:
   dec $01
   beq loc_0DB28F
 loc_0DB265:
-  lda f:Data_0DB215,x
+  lda f:TilesetObjects_00_Scratch6,x
   sta $03
   lda $02
   beq loc_0DB275
-  lda f:Data_0DB21E,x
+  lda f:TilesetObjects_00_Scratch9,x
   sta $03
 loc_0DB275:
   jsr ObjHighByte0
@@ -2301,11 +2337,11 @@ loc_0DB28B:
   dec $01
   bne loc_0DB265
 loc_0DB28F:
-  lda f:Data_0DB218,x
+  lda f:TilesetObjects_00_Scratch7,x
   sta $03
   lda $02
   beq loc_0DB29F
-  lda f:Data_0DB221,x
+  lda f:TilesetObjects_00_Scratch10,x
   sta $03
 loc_0DB29F:
   jsr ObjHighByte0
@@ -2344,15 +2380,15 @@ ExtObject_41:
   and #$07
   tax
   lda $1F2F,y
-  and f:Data_0DA8A6,x
+  and f:TilesetObjects_00_Scratch,x
   bne loc_0DB2C9
   ldx $13BE
   lda #$F8
   clc
-  adc f:Data_0DA8AE,x
+  adc f:TilesetObjects_00_Scratch2,x
   sta $08
   lda #$19
-  adc f:Data_0DA8B1,x
+  adc f:TilesetObjects_00_Scratch3,x
   sta $09
   lda $1BA1
   asl a
@@ -2378,7 +2414,7 @@ loc_0DB314:
   tax
   ldy $0E
   lda ($08),y
-  and f:Data_0DA8A6,x
+  and f:TilesetObjects_00_Scratch,x
   bne loc_0DB335
   ldy $57
   jsr ObjHighByte0
@@ -2412,10 +2448,10 @@ loc_0DB34A:
   ldx $13BE
   lda #$F8
   clc
-  adc f:Data_0DA8AE,x
+  adc f:TilesetObjects_00_Scratch2,x
   sta $08
   lda #$19
-  adc f:Data_0DA8B1,x
+  adc f:TilesetObjects_00_Scratch3,x
   sta $09
   lda $1BA1
   asl a
@@ -2440,7 +2476,7 @@ loc_0DB380:
   tax
   ldy $0E
   lda ($08),y
-  and f:Data_0DA8A6,x
+  and f:TilesetObjects_00_Scratch,x
   sta $0F
   pla
   tax
@@ -2469,7 +2505,8 @@ loc_0DB3BA:
   rts
 
 
-Data_0DB3BB:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles8:
   .byte $05,$06
 loc_0DB3BD:
   ldy $57
@@ -2484,17 +2521,19 @@ loc_0DB3BD:
   tax
 loc_0DB3CC:
   jsr ObjHighByte1
-  lda f:Data_0DB3BB,x
+  lda f:TilesetObjects_00_Tiles8,x
   jsr ObjStoreTile
   dec $00
   bpl loc_0DB3CC
   rts
 
 
-Data_0DB3DB:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles9:
   .byte $00,$01,$04,$08
 
-Data_0DB3DF:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles10:
   .byte $02,$03,$05,$0B
 loc_0DB3E3:
   ldy $57
@@ -2515,14 +2554,14 @@ loc_0DB3E3:
   jsr ObjSavePointer
 loc_0DB3FD:
   jsr ObjHighByte0
-  lda f:Data_0DB3DB,x
+  lda f:TilesetObjects_00_Tiles9,x
   jsr ObjStoreTile
   dec $02
   bpl loc_0DB3FD
   jmp loc_0DB41C
 loc_0DB40E:
   jsr ObjHighByte0
-  lda f:Data_0DB3DF,x
+  lda f:TilesetObjects_00_Tiles10,x
   jsr ObjStoreTile
   dec $02
   bpl loc_0DB40E
@@ -2536,7 +2575,8 @@ loc_0DB41C:
   rts
 
 
-Data_0DB42B:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles11:
   .byte $26,$44
 loc_0DB42D:
   ldy $57
@@ -2552,7 +2592,7 @@ loc_0DB43C:
   beq loc_0DB446
   jsr ObjHighByte1
 loc_0DB446:
-  lda f:Data_0DB42B,x
+  lda f:TilesetObjects_00_Tiles11,x
   jsr ObjStoreTile
   dec $01
   bpl loc_0DB43C
@@ -2600,7 +2640,8 @@ loc_0DB490:
   rts
 
 
-Data_0DB49C:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles12:
   .byte $0A,$0C
 loc_0DB49E:
   ldy $57
@@ -2613,12 +2654,12 @@ loc_0DB49E:
   lda $59
   and #$0F
   tax
-  lda f:Data_0DB49C,x
+  lda f:TilesetObjects_00_Tiles12,x
   jsr ObjStoreOverGround
   jmp loc_0DB4C0
 loc_0DB4B7:
   jsr ObjHighByte0
-  lda f:Data_0DB49C,x
+  lda f:TilesetObjects_00_Tiles12,x
   sta [$6B],y
 loc_0DB4C0:
   tya
@@ -2630,13 +2671,14 @@ loc_0DB4C0:
 loc_0DB4CA:
   dec $00
   bne loc_0DB4B7
-  lda f:Data_0DB49C,x
+  lda f:TilesetObjects_00_Tiles12,x
   jmp loc_0DB4FE
 
 Data_0DB4D5:
   .byte $07,$09
 
-Data_0DB4D7:
+; Use: scratch byte $0C.
+ObjStoreOverGround_Scratch:
   .byte $1A,$19
 
 ; Pick a joined tile where the block already holds $08 or $0E.
@@ -2650,7 +2692,7 @@ ObjStoreOverGround:
 loc_0DB4E8:
   cmp #$0E
   bne loc_0DB4F2
-  lda f:Data_0DB4D7,x
+  lda f:ObjStoreOverGround_Scratch,x
 loc_0DB4F0:
   sta $0C
 loc_0DB4F2:
@@ -2663,7 +2705,8 @@ loc_0DB4F2:
 Data_0DB4FA:
   .byte $0D,$0F
 
-Data_0DB4FC:
+; Use: scratch byte $0C.
+TilesetObjects_00_Scratch11:
   .byte $1C,$1B
 loc_0DB4FE:
   sta $0C
@@ -2675,7 +2718,7 @@ loc_0DB4FE:
 loc_0DB50D:
   cmp #$08
   bne loc_0DB517
-  lda f:Data_0DB4FC,x
+  lda f:TilesetObjects_00_Scratch11,x
 loc_0DB515:
   sta $0C
 loc_0DB517:
@@ -2730,7 +2773,8 @@ loc_0DB55B:
   rts
 
 
-Data_0DB569:
+; Use: blocks written to the level.
+ExtObject_68_Tiles:
   .byte $91,$92,$96,$97,$9A,$9B,$9F,$A0
 
 ExtObject_68:
@@ -2740,7 +2784,7 @@ ExtObject_68:
   sbc #$68
   tax
   jsr ObjHighByte0
-  lda f:Data_0DB569,x
+  lda f:ExtObject_68_Tiles,x
   sta [$6B],y
   rts
 
@@ -2750,10 +2794,12 @@ ExtObject_8E:
 loc_0DB585:
   bne loc_0DB58D
 
-Data_0DB587:
+; Use: blocks written to the level.
+ExtObject_8E_Tiles:
   .byte $6A,$6B
 
-Data_0DB589:
+; Use: blocks written to the level.
+ExtObject_8E_Tiles2:
   .byte $6A,$6B
 
 ExtObject_87:
@@ -2763,13 +2809,13 @@ loc_0DB58D:
   lda $1F27,x
   bne loc_0DB59E
   jsr ObjHighByte0
-  lda f:Data_0DB589,x
+  lda f:ExtObject_8E_Tiles2,x
   sta [$6B],y
   rts
 
 loc_0DB59E:
   jsr ObjHighByte1
-  lda f:Data_0DB587,x
+  lda f:ExtObject_8E_Tiles,x
   sta [$6B],y
   rts
 
@@ -2777,10 +2823,12 @@ loc_0DB59E:
 Data_0DB5A8:
   .byte $73,$7A,$85,$88,$C3
 
-Data_0DB5AD:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles13:
   .byte $74,$7B,$86,$89,$C3
 
-Data_0DB5B2:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles14:
   .byte $79,$80,$87,$8E,$C3
 loc_0DB5B7:
   ldy $57
@@ -2798,13 +2846,13 @@ loc_0DB5B7:
   jmp loc_0DB5D7
 loc_0DB5D0:
   jsr ObjHighByte0
-  lda f:Data_0DB5AD,x
+  lda f:TilesetObjects_00_Tiles13,x
 loc_0DB5D7:
   jsr ObjStoreTile
   dec $00
   bne loc_0DB5D0
   jsr ObjHighByte0
-  lda f:Data_0DB5B2,x
+  lda f:TilesetObjects_00_Tiles14,x
   sta [$6B],y
   rts
 
@@ -2907,7 +2955,8 @@ loc_0DB6C0:
   rts
 
 
-Data_0DB6C1:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles15:
   .byte $93,$9C
 loc_0DB6C3:
   ldy $57
@@ -2922,14 +2971,15 @@ loc_0DB6C3:
   tax
 loc_0DB6D2:
   jsr ObjHighByte0
-  lda f:Data_0DB6C1,x
+  lda f:TilesetObjects_00_Tiles15,x
   jsr ObjStoreTile
   dec $00
   bpl loc_0DB6D2
   rts
 
 
-Data_0DB6E1:
+; Use: blocks written to the level.
+ExtObject_88_Tiles:
   .byte $C1,$C2
 
 ExtObject_88:
@@ -2939,7 +2989,7 @@ ExtObject_88:
   sbc #$88
   tax
   jsr ObjHighByte0
-  lda f:Data_0DB6E1,x
+  lda f:ExtObject_88_Tiles,x
   sta [$6B],y
   rts
 
@@ -2947,7 +2997,8 @@ ExtObject_88:
 Data_0DB6F5:
   .byte $94,$8F,$9D,$98,$95,$90,$9E,$99
 
-Data_0DB6FD:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles16:
   .byte $8F,$8F,$98,$98,$90,$90,$99,$99
 loc_0DB705:
   ldy $57
@@ -2965,7 +3016,7 @@ loc_0DB705:
   jmp loc_0DB725
 loc_0DB71E:
   jsr ObjHighByte0
-  lda f:Data_0DB6FD,x
+  lda f:TilesetObjects_00_Tiles16,x
 loc_0DB725:
   sta [$6B],y
   jsr ObjStepDown
@@ -3224,10 +3275,12 @@ loc_0DB916:
 loc_0DB918:
   beq loc_0DB920
 
-Data_0DB91A:
+; Use: scratch byte $0F.
+TilesetObjects_00_Scratch12:
   .byte $6C,$6D
 
-Data_0DB91C:
+; Use: scratch byte $0F.
+TilesetObjects_00_Scratch13:
   .byte $6C,$6D
 loc_0DB91E:
   ldx #$01
@@ -3248,12 +3301,12 @@ loc_0DB930:
   jsr ObjSavePointer
 loc_0DB937:
   jsr ObjHighByte0
-  lda f:Data_0DB91A,x
+  lda f:TilesetObjects_00_Scratch12,x
   sta $0F
   lda $1F29,x
   beq loc_0DB94E
   jsr ObjHighByte1
-  lda f:Data_0DB91C,x
+  lda f:TilesetObjects_00_Scratch13,x
   sta $0F
 loc_0DB94E:
   lda $0F
@@ -3267,10 +3320,12 @@ loc_0DB94E:
   rts
 
 
-Data_0DB962:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles17:
   .byte $BD,$BF
 
-Data_0DB964:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles18:
   .byte $BE,$C0
 loc_0DB966:
   ldy $57
@@ -3285,13 +3340,13 @@ loc_0DB966:
   sta $00
 loc_0DB975:
   jsr ObjHighByte0
-  lda f:Data_0DB962,x
+  lda f:TilesetObjects_00_Tiles17,x
   jsr ObjStoreJoinedColumn
   jsr ObjStepDown
   dec $00
   bmi loc_0DB996
   jsr ObjHighByte0
-  lda f:Data_0DB964,x
+  lda f:TilesetObjects_00_Tiles18,x
   sta [$6B],y
   jsr ObjStepDown
   dec $00
@@ -3404,10 +3459,12 @@ loc_0DBA37:
   rts
 
 
-Data_0DBA44:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles19:
   .byte $5F,$5E,$10,$0F
 
-Data_0DBA48:
+; Use: blocks written to the level.
+TilesetObjects_00_Tiles20:
   .byte $60,$5D,$C5,$C4
 loc_0DBA4C:
   ldy $57
@@ -3421,7 +3478,7 @@ loc_0DBA4C:
   lsr a
   sta $00
   jsr ObjHighByte1
-  lda f:Data_0DBA44,x
+  lda f:TilesetObjects_00_Tiles19,x
   sta [$6B],y
   jmp loc_0DBA74
 loc_0DBA67:
@@ -3429,7 +3486,7 @@ loc_0DBA67:
   bpl loc_0DBA6E
   jsr ObjHighByte1
 loc_0DBA6E:
-  lda f:Data_0DBA48,x
+  lda f:TilesetObjects_00_Tiles20,x
   sta [$6B],y
 loc_0DBA74:
   jsr ObjStepDown
@@ -3438,7 +3495,8 @@ loc_0DBA74:
   rts
 
 
-Data_0DBA7C:
+; Six rows of 16.
+ObjWideBlock_Tiles:
   .byte $B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4
   .byte $B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4
   .byte $B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B5,$B3,$B5,$B3
@@ -3462,7 +3520,7 @@ loc_0DBAF2:
   lda $00
   sta $02
 loc_0DBAF6:
-  lda f:Data_0DBA7C,x
+  lda f:ObjWideBlock_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -3612,7 +3670,8 @@ JumpTable_0DC19A:
   .faraddr loc_0DC42E
   .faraddr loc_0DC44F
 
-Data_0DC257:
+; Use: blocks written to the level.
+ExtObject_4B_Tiles:
   .byte $07,$08
 
 ExtObject_4B:
@@ -3622,7 +3681,7 @@ ExtObject_4B:
   sbc #$4B
   tax
   jsr ObjHighByte1
-  lda f:Data_0DC257,x
+  lda f:ExtObject_4B_Tiles,x
   sta [$6B],y
   rts
 
@@ -3664,7 +3723,8 @@ loc_0DC2FE:
   rts
 
 
-Data_0DC318:
+; Use: blocks written to the level.
+ExtObject_90_Tiles:
   .byte $98,$99,$9A,$9B,$9C,$9C
 
 ExtObject_90:
@@ -3677,7 +3737,7 @@ loc_0DC326:
   sta $01
 loc_0DC32A:
   jsr ObjHighByte0
-  lda f:Data_0DC318,x
+  lda f:ExtObject_90_Tiles,x
   jsr ObjStoreTile
   inx
   dec $01
@@ -3697,10 +3757,12 @@ JumpTable_0DC34A:
   .faraddr loc_0DC358
   .faraddr loc_0DC3D8
 
-Data_0DC350:
+; Use: blocks written to the level.
+TilesetObjects_01_Tiles:
   .byte $CE,$D1,$CF,$D0
 
-Data_0DC354:
+; Use: blocks written to the level.
+TilesetObjects_01_Tiles2:
   .byte $F3,$F6,$F4,$F5
 loc_0DC358:
   ldy $57
@@ -3721,13 +3783,13 @@ loc_0DC370:
   lda $02
   sta $03
   jsr ObjHighByte1
-  lda f:Data_0DC350,x
+  lda f:TilesetObjects_01_Tiles,x
   jsr ObjStoreTile
 loc_0DC37E:
   dec $03
   bmi loc_0DC39B
   jsr ObjHighByte1
-  lda f:Data_0DC354,x
+  lda f:TilesetObjects_01_Tiles2,x
   jsr ObjStoreTile
   jmp loc_0DC397
 loc_0DC38F:
@@ -3801,13 +3863,13 @@ loc_0DC3FD:
   cmp #$01
   bne loc_0DC3F3
   jsr ObjHighByte1
-  lda f:Data_0DC354,x
+  lda f:TilesetObjects_01_Tiles2,x
   jsr ObjStoreTile
 loc_0DC40D:
   lda $00
   beq loc_0DC42B
   jsr ObjHighByte1
-  lda f:Data_0DC350,x
+  lda f:TilesetObjects_01_Tiles,x
   jsr ObjStoreTile
   jsr ObjRestorePointer
   jsr ObjStepDown
@@ -3820,7 +3882,8 @@ loc_0DC42B:
   rts
 
 
-Data_0DC42C:
+; Use: blocks written to the level.
+TilesetObjects_01_Tiles3:
   .byte $5A,$59
 loc_0DC42E:
   ldy $57
@@ -3835,14 +3898,15 @@ loc_0DC42E:
   tax
 loc_0DC43D:
   jsr ObjHighByte1
-  lda f:Data_0DC42C,x
+  lda f:TilesetObjects_01_Tiles3,x
   jsr ObjStoreTile
   dec $00
   bpl loc_0DC43D
   rts
 
 
-Data_0DC44C:
+; Use: blocks written to the level.
+TilesetObjects_01_Tiles4:
   .byte $5B,$5C,$53
 loc_0DC44F:
   ldy $57
@@ -3857,7 +3921,7 @@ loc_0DC44F:
   tax
 loc_0DC45E:
   jsr ObjHighByte1
-  lda f:Data_0DC44C,x
+  lda f:TilesetObjects_01_Tiles4,x
   sta [$6B],y
   jsr ObjStepDown
   dec $00
@@ -3865,13 +3929,16 @@ loc_0DC45E:
   rts
 
 
-Data_0DC46F:
+; Use: blocks written to the level.
+TilesetObjects_01_Tiles5:
   .byte $5D,$60,$63
 
-Data_0DC472:
+; Use: blocks written to the level.
+TilesetObjects_01_Tiles6:
   .byte $5E,$61,$64
 
-Data_0DC475:
+; Use: blocks written to the level.
+TilesetObjects_01_Tiles7:
   .byte $5F,$62,$65
 loc_0DC478:
   ldy $57
@@ -3890,18 +3957,18 @@ loc_0DC48D:
   lda $00
   sta $02
   jsr ObjHighByte1
-  lda f:Data_0DC46F,x
+  lda f:TilesetObjects_01_Tiles5,x
   jsr ObjStoreTile
   jmp loc_0DC4A8
 loc_0DC49E:
   jsr ObjHighByte1
-  lda f:Data_0DC472,x
+  lda f:TilesetObjects_01_Tiles6,x
   jsr ObjStoreTile
 loc_0DC4A8:
   dec $02
   bne loc_0DC49E
   jsr ObjHighByte1
-  lda f:Data_0DC475,x
+  lda f:TilesetObjects_01_Tiles7,x
   sta [$6B],y
   jsr ObjRestorePointer
   jsr ObjStepDown
@@ -4233,7 +4300,8 @@ loc_0DCE74:
   rts
 
 
-Data_0DCE90:
+; Use: blocks written to the level.
+ExtObject_51_Tiles:
   .byte $76,$77,$78,$79
 
 ExtObject_51:
@@ -4243,7 +4311,7 @@ ExtObject_51:
   sbc #$51
   tax
   jsr ObjHighByte0
-  lda f:Data_0DCE90,x
+  lda f:ExtObject_51_Tiles,x
   sta [$6B],y
   rts
 
@@ -4263,7 +4331,8 @@ ExtObject_70:
   rts
 
 
-Data_0DCEBE:
+; Use: blocks written to the level.
+ExtObject_55_Tiles:
   .byte $96,$97
 
 ExtObject_55:
@@ -4272,7 +4341,7 @@ ExtObject_55:
   ldx #$00
 loc_0DCEC6:
   jsr ObjHighByte0
-  lda f:Data_0DCEBE,x
+  lda f:ExtObject_55_Tiles,x
   sta [$6B],y
   jsr ObjStepDown
   inx
@@ -4281,7 +4350,8 @@ loc_0DCEC6:
   rts
 
 
-Data_0DCED8:
+; Use: blocks written to the level.
+ExtObject_56_Tiles:
   .byte $98,$99
 
 ExtObject_56:
@@ -4290,7 +4360,7 @@ ExtObject_56:
   ldx #$00
 loc_0DCEE0:
   jsr ObjHighByte0
-  lda f:Data_0DCED8,x
+  lda f:ExtObject_56_Tiles,x
   jsr ObjStoreTile
   inx
   cpx #$02
@@ -4298,7 +4368,8 @@ loc_0DCEE0:
   rts
 
 
-Data_0DCEF0:
+; Use: blocks written to the level.
+TilesetObjects_02_Tiles:
   .byte $0C,$0D
 loc_0DCEF2:
   ldy $57
@@ -4313,14 +4384,15 @@ loc_0DCEF2:
   tax
 loc_0DCF01:
   jsr ObjHighByte1
-  lda f:Data_0DCEF0,x
+  lda f:TilesetObjects_02_Tiles,x
   jsr ObjStoreTile
   dec $00
   bpl loc_0DCF01
   rts
 
 
-Data_0DCF10:
+; Use: blocks written to the level.
+TilesetObjects_01_Tiles8:
   .byte $92,$93
 loc_0DCF12:
   ldy $57
@@ -4335,14 +4407,15 @@ loc_0DCF12:
   tax
 loc_0DCF21:
   jsr ObjHighByte0
-  lda f:Data_0DCF10,x
+  lda f:TilesetObjects_01_Tiles8,x
   jsr ObjStoreTile
   dec $00
   bpl loc_0DCF21
   rts
 
 
-Data_0DCF30:
+; Use: blocks written to the level.
+TilesetObjects_01_Tiles9:
   .byte $90,$91,$A2
 loc_0DCF33:
   ldy $57
@@ -4357,7 +4430,7 @@ loc_0DCF33:
   sta $00
 loc_0DCF42:
   jsr ObjHighByte0
-  lda f:Data_0DCF30,x
+  lda f:TilesetObjects_01_Tiles9,x
   sta [$6B],y
   jsr ObjStepDown
   dec $00
@@ -4761,13 +4834,16 @@ loc_0DD1BB:
   rts
 
 
-Data_0DD1CB:
+; Use: blocks written to the level.
+TilesetObjects_02_Tiles2:
   .byte $9A,$9C,$9E,$A0
 
-Data_0DD1CF:
+; Use: blocks written to the level.
+TilesetObjects_02_Tiles3:
   .byte $9B,$9D,$9F,$A1
 
-Data_0DD1D3:
+; Use: blocks written to the level.
+TilesetObjects_02_Tiles4:
   .byte $61,$62,$63,$64,$65,$66
 loc_0DD1D9:
   ldy $57
@@ -4782,10 +4858,10 @@ loc_0DD1D9:
   sta $00
   jsr ObjSavePointer
   jsr ObjHighByte0
-  lda f:Data_0DD1CB,x
+  lda f:TilesetObjects_02_Tiles2,x
   jsr ObjStoreTile
   jsr ObjHighByte0
-  lda f:Data_0DD1CF,x
+  lda f:TilesetObjects_02_Tiles3,x
   sta [$6B],y
   dec $00
   bpl loc_0DD205
@@ -4806,11 +4882,11 @@ loc_0DD205:
   ldx #$00
 loc_0DD226:
   jsr ObjHighByte1
-  lda f:Data_0DD1D3,x
+  lda f:TilesetObjects_02_Tiles4,x
   jsr ObjStoreTile
   inx
   jsr ObjHighByte1
-  lda f:Data_0DD1D3,x
+  lda f:TilesetObjects_02_Tiles4,x
   sta [$6B],y
   inx
   jsr ObjRestorePointer
@@ -4825,7 +4901,8 @@ loc_0DD24B:
   rts
 
 
-Data_0DD24C:
+; Use: blocks written to the level.
+TilesetObjects_02_Tiles5:
   .byte $A3,$0E
 loc_0DD24E:
   ldy $57
@@ -4841,7 +4918,7 @@ loc_0DD25D:
   beq loc_0DD267
   jsr ObjHighByte1
 loc_0DD267:
-  lda f:Data_0DD24C,x
+  lda f:TilesetObjects_02_Tiles5,x
   jsr ObjStoreTile
   dec $01
   bpl loc_0DD25D
@@ -4972,7 +5049,8 @@ ExtObject_60:
   rts
 
 
-Data_0DDA61:
+; Use: blocks written to the level.
+ExtObject_75_Tiles:
   .byte $7D,$7E,$7F,$80,$81,$82,$83
 
 ExtObject_75:
@@ -4982,15 +5060,17 @@ ExtObject_75:
   sbc #$75
   tax
   jsr ObjHighByte0
-  lda f:Data_0DDA61,x
+  lda f:ExtObject_75_Tiles,x
   sta [$6B],y
   rts
 
 
-Data_0DDA7A:
+; Use: blocks written to the level.
+ExtObject_7C_Tiles:
   .byte $81,$82,$83
 
-Data_0DDA7D:
+; Use: blocks written to the level.
+ExtObject_7C_Tiles2:
   .byte $84,$85,$86
 
 ExtObject_7C:
@@ -5000,16 +5080,17 @@ ExtObject_7C:
   sbc #$7C
   tax
   jsr ObjHighByte0
-  lda f:Data_0DDA7A,x
+  lda f:ExtObject_7C_Tiles,x
   sta [$6B],y
   jsr ObjStepDown
   jsr ObjHighByte0
-  lda f:Data_0DDA7D,x
+  lda f:ExtObject_7C_Tiles2,x
   sta [$6B],y
   rts
 
 
-Data_0DDA9E:
+; Use: blocks written to the level.
+ExtObject_7F_Tiles:
   .byte $66,$67,$68,$69
 
 ExtObject_7F:
@@ -5018,7 +5099,7 @@ ExtObject_7F:
   jsr ObjSavePointer
 loc_0DDAA9:
   jsr ObjHighByte1
-  lda f:Data_0DDA9E,x
+  lda f:ExtObject_7F_Tiles,x
   jsr ObjStoreTile
   inx
   txa
@@ -5034,7 +5115,8 @@ loc_0DDAA9:
 Data_0DDAC4:
   .byte $5A,$5B
 
-Data_0DDAC6:
+; Use: blocks written to the level.
+TilesetObjects_03_Tiles:
   .byte $5B,$5B
 loc_0DDAC8:
   ldy $57
@@ -5052,7 +5134,7 @@ loc_0DDAC8:
   jmp loc_0DDAE8
 loc_0DDAE1:
   jsr ObjHighByte1
-  lda f:Data_0DDAC6,x
+  lda f:TilesetObjects_03_Tiles,x
 loc_0DDAE8:
   sta [$6B],y
   jsr ObjStepDown
@@ -5385,10 +5467,12 @@ loc_0DDD1A:
   rts
 
 
-Data_0DDD26:
+; Use: blocks written to the level.
+TilesetObjects_03_Tiles2:
   .byte $50,$50,$51,$51
 
-Data_0DDD2A:
+; Use: blocks written to the level.
+TilesetObjects_03_Tiles3:
   .byte $4D,$50,$4F,$51
 loc_0DDD2E:
   ldy $57
@@ -5405,14 +5489,14 @@ loc_0DDD2E:
   beq loc_0DDD51
 loc_0DDD41:
   jsr ObjHighByte1
-  lda f:Data_0DDD26,x
+  lda f:TilesetObjects_03_Tiles2,x
   sta [$6B],y
   jsr ObjStepDown
   dec $00
   bne loc_0DDD41
 loc_0DDD51:
   jsr ObjHighByte1
-  lda f:Data_0DDD2A,x
+  lda f:TilesetObjects_03_Tiles3,x
   jsr ObjStoreTile
   rts
 
@@ -5654,7 +5738,7 @@ loc_0DDEDB:
   rts
 
 
-Data_0DDEDC:
+ObjFourWide_Tiles:
   .byte $5C
 
 Data_0DDEDD:
@@ -5663,17 +5747,20 @@ Data_0DDEDD:
 Data_0DDEDE:
   .byte $5E,$60,$73,$74,$75,$62,$63,$64,$5F,$76,$76,$76
 
-Data_0DDEEA:
+; Use: $0057.
+TilesetObjects_03_To0057:
   .byte $50,$58,$94,$9C,$D0,$D8,$14,$1C
 
-Data_0DDEF2:
+; Use: $006C.
+TilesetObjects_03_To006C:
   .byte $C8,$C8,$C8,$C8,$C8,$C8,$C9,$C9
 
-Data_0DDEFA:
+; Address of each screen, $1B0 apart.
+ObjScreenStart1:
   .byte $00,$C8,$B0,$C9,$60,$CB,$10,$CD,$C0,$CE,$70,$D0,$20,$D2,$D0,$D3
   .byte $80,$D5,$30,$D7,$E0,$D8,$90,$DA,$40,$DC,$F0,$DD,$A0,$DF,$50,$E1
 
-Data_0DDF1A:
+ObjScreenStart2:
   .byte $00,$C8,$B0,$C9,$60,$CB,$10,$CD,$C0,$CE,$70,$D0,$20,$D2,$D0,$D3
   .byte $80,$D5,$30,$D7,$E0,$D8,$90,$DA,$40,$DC,$F0,$DD,$A0,$DF,$50,$E1
 loc_0DDF3A:
@@ -5718,10 +5805,10 @@ loc_0DDF80:
   lda #$02
   sta $01
   ldx $00
-  lda f:Data_0DDEEA,x
+  lda f:TilesetObjects_03_To0057,x
   sta $57
   tay
-  lda f:Data_0DDEF2,x
+  lda f:TilesetObjects_03_To006C,x
   sta $6C
   sta $05
   sta $6F
@@ -5730,7 +5817,7 @@ loc_0DDF80:
   ldx #$00
 loc_0DDF9D:
   jsr ObjHighByte1
-  lda f:Data_0DDEDC,x
+  lda f:ObjFourWide_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -5739,7 +5826,7 @@ loc_0DDF9D:
   jsr ObjStepDown
 loc_0DDFB2:
   jsr ObjHighByte0
-  lda f:Data_0DDEDC,x
+  lda f:ObjFourWide_Tiles,x
   jsr ObjStoreTile
   jsr ObjHighByte0
   lda f:Data_0DDEDD,x
@@ -5757,7 +5844,7 @@ loc_0DDFB2:
   sta $02
 loc_0DDFDD:
   jsr ObjHighByte1
-  lda f:Data_0DDEDC,x
+  lda f:ObjFourWide_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -5768,7 +5855,7 @@ loc_0DDFDD:
   jsr ObjStepDown
 loc_0DDFF6:
   jsr ObjHighByte0
-  lda f:Data_0DDEDC,x
+  lda f:ObjFourWide_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -5789,9 +5876,9 @@ loc_0DE016:
   lda $08
   asl a
   tax
-  lda f:Data_0DDEFA,x
+  lda f:ObjScreenStart1,x
   sta $04
-  lda f:Data_0DDF1A,x
+  lda f:ObjScreenStart2,x
   sta $06
   lda #$01B0
   sta $00
@@ -5831,7 +5918,8 @@ ExtObject71_Tiles:
   .byte $73,$74,$75,$7F,$74,$75,$76,$76,$76,$5C,$5D,$5E,$60,$77,$82,$83
   .byte $7A,$85,$86,$81,$78,$79,$84,$7B,$7C,$76,$76,$76
 
-Data_0DE0AA:
+; Use: index into another table.
+ExtObject_71_Index:
   .byte $00,$13,$26,$39
 
 ExtObject_71:
@@ -5840,7 +5928,7 @@ ExtObject_71:
   sec
   sbc #$71
   tax
-  lda f:Data_0DE0AA,x
+  lda f:ExtObject_71_Index,x
   tax
   jsr ObjSavePointer
   lda #$02
@@ -5896,13 +5984,16 @@ loc_0DE11C:
   rts
 
 
-Data_0DE12C:
+; Use: blocks written to the level.
+TilesetObjects_03_Tiles4:
   .byte $45,$50,$4D
 
-Data_0DE12F:
+; Use: blocks written to the level.
+TilesetObjects_03_Tiles5:
   .byte $00,$F0,$4E
 
-Data_0DE132:
+; Use: blocks written to the level.
+TilesetObjects_03_Tiles6:
   .byte $48,$51,$4F
 loc_0DE135:
   ldy $57
@@ -5921,18 +6012,18 @@ loc_0DE14A:
   lda $00
   sta $02
   jsr ObjHighByte1
-  lda f:Data_0DE12C,x
+  lda f:TilesetObjects_03_Tiles4,x
   jsr ObjStoreTile
   jmp loc_0DE165
 loc_0DE15B:
   jsr ObjHighByte1
-  lda f:Data_0DE12F,x
+  lda f:TilesetObjects_03_Tiles5,x
   jsr ObjStoreTile
 loc_0DE165:
   dec $02
   bne loc_0DE15B
   jsr ObjHighByte1
-  lda f:Data_0DE132,x
+  lda f:TilesetObjects_03_Tiles6,x
   sta [$6B],y
   jsr ObjRestorePointer
   jsr ObjStepDown
@@ -6057,7 +6148,8 @@ JumpTable_0DE89A:
   .faraddr loc_0DEE52
   .faraddr loc_0DEE89
 
-Data_0DE957:
+; Use: blocks written to the level.
+ExtObject_57_Tiles:
   .byte $73,$74,$75,$76,$93,$94,$95,$96
 
 ExtObject_57:
@@ -6067,7 +6159,7 @@ ExtObject_57:
   sbc #$57
   tax
   jsr ObjHighByte0
-  lda f:Data_0DE957,x
+  lda f:ExtObject_57_Tiles,x
   sta [$6B],y
   rts
 
@@ -6128,7 +6220,8 @@ loc_0DE9C3:
   rts
 
 
-Data_0DE9E1:
+; Use: blocks written to the level.
+ExtObject_64_Tiles:
   .byte $8C,$8D,$25,$8E,$90,$91,$8F,$25,$FC,$FD,$FE,$FF
 
 ExtObject_64:
@@ -6146,7 +6239,7 @@ loc_0DE9F5:
   jsr ObjSavePointer
 loc_0DEA00:
   jsr ObjHighByte0
-  lda f:Data_0DE9E1,x
+  lda f:ExtObject_64_Tiles,x
   jsr ObjStoreTile
   inx
   dec $00
@@ -6297,7 +6390,8 @@ ExtObject_97:
   rts
 
 
-Data_0DEC66:
+; Use: blocks written to the level.
+ExtObject_81_Tiles:
   .byte $C9,$CA
 
 ExtObject_81:
@@ -6305,7 +6399,7 @@ ExtObject_81:
   ldx #$00
 loc_0DEC6C:
   jsr ObjHighByte0
-  lda f:Data_0DEC66,x
+  lda f:ExtObject_81_Tiles,x
   sta [$6B],y
   jsr ObjStepDown
   inx
@@ -6353,7 +6447,8 @@ ExtObject_8F:
   ldx #$08
   jmp loc_0DE9F5
 
-Data_0DECC6:
+; Use: blocks written to the level.
+TilesetObjects_04_Tiles:
   .byte $92,$5E,$82
 loc_0DECC9:
   txa
@@ -6379,7 +6474,7 @@ loc_0DECE3:
   bne loc_0DECED
   jsr ObjHighByte1
 loc_0DECED:
-  lda f:Data_0DECC6,x
+  lda f:TilesetObjects_04_Tiles,x
   jsr ObjStoreTile
   dec $02
   lda $02
@@ -6396,10 +6491,12 @@ loc_0DECED:
 Data_0DED09:
   .byte $82,$89,$88
 
-Data_0DED0C:
+; Use: blocks written to the level.
+TilesetObjects_04_Tiles2:
   .byte $82,$8A,$88
 
-Data_0DED0F:
+; Use: blocks written to the level.
+TilesetObjects_04_Tiles3:
   .byte $82,$8B,$88
 loc_0DED12:
   ldy $57
@@ -6417,13 +6514,13 @@ loc_0DED12:
   jmp loc_0DED32
 loc_0DED2B:
   jsr ObjHighByte0
-  lda f:Data_0DED0C,x
+  lda f:TilesetObjects_04_Tiles2,x
 loc_0DED32:
   jsr ObjStoreTile
   dec $00
   bne loc_0DED2B
   jsr ObjHighByte0
-  lda f:Data_0DED0F,x
+  lda f:TilesetObjects_04_Tiles3,x
   sta [$6B],y
   rts
 
@@ -6454,7 +6551,8 @@ loc_0DED57:
 Data_0DED65:
   .byte $83,$78,$79
 
-Data_0DED68:
+; Use: blocks written to the level.
+TilesetObjects_04_Tiles4:
   .byte $83,$79,$79
 loc_0DED6B:
   ldy $57
@@ -6472,7 +6570,7 @@ loc_0DED6B:
   jmp loc_0DED8B
 loc_0DED84:
   jsr ObjHighByte0
-  lda f:Data_0DED68,x
+  lda f:TilesetObjects_04_Tiles4,x
 loc_0DED8B:
   sta [$6B],y
   jsr ObjStepDown
@@ -6481,7 +6579,8 @@ loc_0DED8B:
   rts
 
 
-Data_0DED95:
+; Use: blocks written to the level.
+TilesetObjects_04_Tiles5:
   .byte $5F,$60,$5A,$5B
 loc_0DED99:
   lda $59
@@ -6496,7 +6595,7 @@ loc_0DED99:
   sta $00
 loc_0DEDA8:
   jsr ObjHighByte1
-  lda f:Data_0DED95,x
+  lda f:TilesetObjects_04_Tiles5,x
   sta [$6B],y
   jsr ObjStepDown
   dec $00
@@ -6796,10 +6895,12 @@ loc_0DEFA1:
 Data_0DEFA2:
   .byte $63,$65
 
-Data_0DEFA4:
+; Use: blocks written to the level.
+TilesetObjects_04_Tiles6:
   .byte $C7,$C8
 
-Data_0DEFA6:
+; Use: blocks written to the level.
+TilesetObjects_04_Tiles7:
   .byte $64,$6A
 loc_0DEFA8:
   ldy $57
@@ -6837,13 +6938,13 @@ loc_0DEFDE:
   bne loc_0DEFEE
 loc_0DEFE7:
   jsr ObjHighByte0
-  lda f:Data_0DEFA4,x
+  lda f:TilesetObjects_04_Tiles6,x
 loc_0DEFEE:
   jsr ObjStoreTile
   dec $02
   bne loc_0DEFE7
   jsr ObjHighByte1
-  lda f:Data_0DEFA6,x
+  lda f:TilesetObjects_04_Tiles7,x
   sta [$6B],y
 loc_0DEFFE:
   jsr ObjRestorePointer
@@ -6910,7 +7011,8 @@ loc_0DF066:
   ldx #$02
   jmp loc_0DECCE
 
-Data_0DF06B:
+; Use: blocks written to the level.
+TilesetObjects_04_Tiles8:
   .byte $59
 loc_0DF06C:
   ldy $57
@@ -6925,7 +7027,7 @@ loc_0DF06C:
   tax
 loc_0DF07B:
   jsr ObjHighByte1
-  lda f:Data_0DF06B,x
+  lda f:TilesetObjects_04_Tiles8,x
   jsr ObjStoreTile
   dec $00
   bpl loc_0DF07B

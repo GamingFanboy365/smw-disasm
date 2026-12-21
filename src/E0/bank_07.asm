@@ -1041,7 +1041,7 @@ Level012_Sprites:
 
   .res 32,$00  ; free space
 
-; To: SpriteOAMIndex.
+; Use: SpriteOAMIndex.
 TickSpriteTimers_SpriteOAMIndex:
   .byte $30,$44,$58,$6C,$80,$94,$A8,$BC,$D0,$E4,$28,$2C,$80,$94,$A8,$BC
   .byte $D0,$E4,$30,$58,$00,$00,$28,$2C,$30,$54,$64,$74,$84,$94,$A4,$B4
@@ -1061,7 +1061,7 @@ SpriteOAMRow:
   .byte $00,$0C,$18,$24,$30,$3C,$00,$48,$54,$60,$6C,$78,$84,$90,$9C,$00
   .byte $A8,$0C,$00,$B4
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 GoalTapeDrawStarFrame_X:
   .byte $00,$08,$10,$00,$10,$00,$10,$00,$10,$00,$08,$10,$FF,$08,$08,$08
   .byte $08,$08,$FF,$00,$08,$10,$10,$08,$00,$00,$08,$10,$FF,$00,$08,$10
@@ -1071,7 +1071,7 @@ GoalTapeDrawStarFrame_X:
   .byte $FF,$00,$08,$10,$00,$10,$00,$08,$10,$00,$10,$00,$08,$10,$FF,$00
   .byte $08,$10,$00,$10,$00,$08,$10,$10,$00,$08,$10,$FF
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 GoalTapeDrawStarFrame_Y:
   .byte $00,$00,$00,$08,$08,$10,$10,$18,$18,$20,$20,$20,$FF,$00,$08,$10
   .byte $18,$20,$FF,$00,$00,$00,$08,$10,$18,$20,$20,$20,$FF,$00,$00,$08
@@ -1081,10 +1081,12 @@ GoalTapeDrawStarFrame_Y:
   .byte $FF,$00,$00,$00,$08,$08,$10,$10,$10,$18,$18,$20,$20,$20,$FF,$00
   .byte $00,$00,$08,$08,$10,$10,$10,$18,$20,$20,$20,$FF
 
-Data_07F1A0:
+; First star of each digit in the drawing tables.
+GoalStarDigitStart:
   .byte $00,$0D,$13,$1D,$27,$31,$3D,$49,$51,$5F
 
-Data_07F1AA:
+; Bonus stars for each height of the tape, two decimal digits.
+GoalStars:
   .byte $01,$02,$03,$04,$05,$06,$07,$08,$09,$10,$11,$12,$13,$14,$15,$16
   .byte $17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$40,$50
 
@@ -1098,7 +1100,7 @@ GoalTapeDrawStars:
   lsr a
   lsr a
   tax
-  lda f:Data_07F1AA,x
+  lda f:GoalStars,x
   pha
   lsr a
   lsr a
@@ -1106,7 +1108,7 @@ GoalTapeDrawStars:
   lsr a
   tax
   beq loc_07F1ED
-  lda f:Data_07F1A0,x
+  lda f:GoalStarDigitStart,x
   tax
   ldy #$20
   jsr GoalTapeDrawStarFrame
@@ -1114,7 +1116,7 @@ loc_07F1ED:
   pla
   and #$0F
   tax
-  lda f:Data_07F1A0,x
+  lda f:GoalStarDigitStart,x
   tax
   lda #$20
   sta $02
@@ -1172,7 +1174,7 @@ loc_07F24A:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 GoalTapeDrawStarFrame_Tile:
   .byte $66,$66,$6E,$FF
 
@@ -1182,7 +1184,7 @@ GoalTapeGiveStars:
   lsr a
   lsr a
   tax
-  lda f:Data_07F1AA,x
+  lda f:GoalStars,x
   sta $1900
   plx
   cmp #$50
@@ -1374,7 +1376,7 @@ InitSpriteTables:
   rtl
 
 
-; To: WRMPYA. Also read by BallAndChainMain, ClusterSprite_04, ReznorMain.
+; Use: WRMPYA. Also read by BallAndChainMain, ClusterSprite_04, ReznorMain.
 RotatePlatformSetup_WRMPYA:
   .byte $00,$00,$03,$00,$06,$00,$09,$00,$0C,$00,$0F,$00,$12,$00,$15,$00
   .byte $19,$00,$1C,$00,$1F,$00,$22,$00,$25,$00,$28,$00,$2B,$00,$2E,$00
@@ -1447,10 +1449,12 @@ RotatePlatformSetup_WRMPYA:
   .byte $FA,$FA,$FA,$FA,$FA,$FA,$FA,$FA,$FA,$FA,$FB,$FB,$FB,$FB,$FB,$FB
   .byte $FB,$FB,$FB,$FB,$FB,$FB,$FB,$FB
 
-Data_07FC33:
+; Use: $1747.
+SpawnSpark_To1747:
   .byte $E0,$20,$E0,$20
 
-Data_07FC37:
+; Use: $173D.
+SpawnSpark_To173D:
   .byte $F0,$F0,$10,$10
 
 ; Four extended sprites ($10) thrown outwards.
@@ -1494,9 +1498,9 @@ loc_07FC52:
   adc #$00
   sta $1733,y
   plx
-  lda f:Data_07FC33,x
+  lda f:SpawnSpark_To1747,x
   sta $1747,y
-  lda f:Data_07FC37,x
+  lda f:SpawnSpark_To173D,x
   sta $173D,y
   lda #$17
   sta $176F,y

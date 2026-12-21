@@ -44,13 +44,19 @@ the place it goes: a hardware register, a named variable, or the X, Y, tile or a
 is `config/inferred.txt`. These names say where the data goes, not what it means, and only cover the first use of each
 value: a byte stored as both tile and attributes is named after the tile. A table in `config/data.txt` always wins.
 
+Tables whose values don't reach a recognised place get a weaker name: `Limit` (compared with something), `Bits`, `Index`,
+`Scratch` or `Value`. They count as documented in the progress figure, but say little about meaning.
+
+Some tables are read from an address a few bytes before they start, because the index never begins at zero. The tracer
+can't link those to their code; they were found by recording reads in an emulator.
+
 ## To do
 
-- Test the routine names. They describe what the code does and were read, not run, except the castle scenes and the ending,
-  which were watched in an emulator.
-  Enemy names were assigned from the sprite ID each routine handles, cross-checked with a public list of sprite IDs.
+- Trigger the routines that never ran in the emulator tests; `docs/testing.md` lists them and explains the checks.
+  Enemy names were assigned from the sprite ID each routine handles, cross-checked with a public list of sprite IDs
+  and with pictures of each sprite in the emulator.
   In versions other than the USA one, a few routines that don't match keep their `Sub_` address label.
-- Document the last tables (about 1% of the ROM); they are labelled `Data_`. Another 0.3% has no known reader.
+- Explain the last bytes with no known reader. Many are spare copies of bit masks, or lie inside longer tables.
 - Give better names to the tables in `config/inferred.txt`, and move them to `config/data.txt`.
 - Put names to the songs and effects by listening; `docs/formats.md` lists them by number only.
 - Check the candidate unused sprites for creation through tables.

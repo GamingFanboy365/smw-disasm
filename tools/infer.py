@@ -3,7 +3,8 @@
 
 A value loaded from a table is followed in a straight line until it is stored. If it ends in the sprite
 buffer, a hardware register or a variable named in config/ram.txt, that is what the table holds. The result
-is config/inferred.txt, in the format of config/data.txt. Tables whose value ends anywhere else are left out.
+is config/inferred.txt, in the format of config/data.txt. If it ends anywhere else, the name says how the value is
+used (compared, index, or the RAM address it goes to), which is less but still true.
 """
 import os
 from versions import *
@@ -21,6 +22,27 @@ def role(eq, v, mode, name):
     if 0x420 <= v < 0x4a0: return 'Size', 'sprite buffer, size bit and ninth bit of X'
     n = eq.get(v) or (eq.get(v - 1) if eq.get(v - 1) in WORDS else None)
     if n: return n, n
+
+def weak(lab, op, a, ins):
+    """What the code does with the value when it does not end in a named place."""
+    nm, md, n, v = op(a)
+    if nm == 'cmp': return 'Limit', 'compared with a value'
+    if nm == 'bit': return 'Bits', 'tested bit by bit'
+    reg = nm[2] if nm in ('ldx', 'ldy') else 'a'; first = None
+    for _ in range(16):
+        a += n
+        if a not in ins: return first
+        nm, md, n, v = op(a)
+        if nm in ('jsr', 'sta') and (md == 'abs' and nm == 'jsr' and lab.get(a & 0xff0000 | v, '').startswith('ObjStore') or nm == 'sta' and v == 0x6b): return 'Tiles', 'blocks written to the level'
+        if nm == 'st' + reg and v is not None:
+            if v & 0x7f0000 in (0, 0x7e0000, 0x7f0000) and 0x7f837d <= v <= 0x7f8400: return 'Stripe', 'part of a stripe image'
+            if v < 0x10 and md == 'dp': return first or ('Scratch', f'scratch byte ${v:02X}')
+            return f'To{v:04X}', f'${v:04X}'
+        if reg == 'a' and nm in ('tax', 'tay'): return 'Index', 'index into another table'
+        if nm == 'cmp' and reg == 'a': first = first or ('Value', 'compared with other values')
+        if nm not in KEEP: return first
+        if nm == 'bra': a = a & 0xff0000 | (a + n + (v ^ 0x80) - 0x80) & 0xffff; n = 0
+    return first
 
 class Infer:
     def __init__(s, src):
@@ -91,6 +113,9 @@ class Infer:
                 if i in s.own: own.add(s.own[i])
                 R.add(s.follow(i) if nm in ('lda', 'ldx', 'ldy', 'adc', 'ora', 'eor', 'sbc', 'and') else None)
             R.discard(None)
+            if not R:       # second choice: say how the value is used
+                R = {weak(s.s.lab, s.op, i, s.t.ins) for i in sorted(s.t.refs.get(a, ()))} - {None}
+                if len(R) > 1: R = {min(R, key=lambda x: (x[0] in ('Scratch', 'Value', 'Index', 'Limit'), x))}
             out.append([o, z, R, own])
         # tables read as x, x+1, x+2, ... are one table of records
         grp = []
@@ -110,7 +135,7 @@ class Infer:
                 base = f'{w}_{"".join(x[0] for x in R)}'; nm = base; i = 2
                 while nm in used: nm = f'{base}{i}'; i += 1
                 used.add(nm); u = sorted(s.s.lab[q] for r in p[:1] for q in r[3])
-                c = 'To: ' + '; '.join(x[1] for x in R) + '.' + (f' Also read by {", ".join(x for x in u if x != w)}.' if len(u) > 1 else '')
+                c = 'Use: ' + '; '.join(x[1] for x in R) + '.' + (f' Also read by {", ".join(x for x in u if x != w)}.' if len(u) > 1 else '')
                 res.append((p[0][0], sum(r[1] for r in p), nm, c))
         return res
 

@@ -6,18 +6,18 @@ regenerate it and notes on how the versions differ and what they leave unused.
 ## Progress
 
 <!-- progress -->
-**USA version: 98.5% of the ROM identified**
+**USA version: 99.9% of the ROM identified**
 
-`█████████████████████████` 98.5%
+`█████████████████████████` 99.9%
 
 | Version | Identified | Code | Parsed assets | Jump tables | Documented tables | Free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |
 |---|---|---|---|---|---|---|---|---|---|---|
-| J / JC | **98.4%** | 25.4% | 58.7% | 0.8% | 7.7% | 5.8% | 1.3% | 0.4% | 1150/1154 (99%) | yes |
-| U / UC | **98.5%** | 25.4% | 59.1% | 0.8% | 7.9% | 5.3% | 1.1% | 0.3% | 1160/1160 (100%) | yes |
-| E0 | **98.3%** | 25.4% | 59.1% | 0.8% | 7.9% | 5.1% | 1.1% | 0.6% | 1138/1156 (98%) | yes |
-| E1 | **96.6%** | 25.4% | 59.2% | 0.8% | 7.9% | 3.4% | 1.1% | 2.2% | 1134/1154 (98%) | yes |
-| SS | **96.8%** | 25.3% | 59.1% | 0.8% | 7.9% | 3.8% | 1.3% | 1.9% | 1151/1155 (99%) | yes |
-| B | **96.1%** | 25.3% | 59.2% | 0.8% | 7.9% | 2.8% | 1.1% | 2.8% | 1108/1157 (95%) | yes |
+| J / JC | **99.6%** | 25.4% | 58.7% | 0.8% | 9.0% | 5.8% | 0.2% | 0.1% | 1150/1154 (99%) | yes |
+| U / UC | **99.9%** | 25.4% | 59.1% | 0.8% | 9.3% | 5.3% | 0.0% | 0.1% | 1160/1160 (100%) | yes |
+| E0 | **99.6%** | 25.4% | 59.1% | 0.8% | 9.3% | 5.1% | 0.1% | 0.3% | 1138/1156 (98%) | yes |
+| E1 | **97.9%** | 25.4% | 59.2% | 0.8% | 9.3% | 3.3% | 0.1% | 2.0% | 1134/1154 (98%) | yes |
+| SS | **98.2%** | 25.3% | 59.1% | 0.8% | 9.2% | 3.7% | 0.1% | 1.7% | 1151/1155 (99%) | yes |
+| B | **97.4%** | 25.3% | 59.2% | 0.8% | 9.3% | 2.8% | 0.0% | 2.6% | 1108/1157 (95%) | yes |
 
 **Sound program:** 100.0% of its 3,646 bytes are code or known tables; 61/61 routines named. Its bytes count as parsed assets above.
 <!-- /progress -->
@@ -25,7 +25,7 @@ regenerate it and notes on how the versions differ and what they leave unused.
 *Identified* means code reached from the hardware vectors (or listed as unreachable), data whose format the
 tools parse completely, jump tables, tables described in `config/data.txt` or named
 automatically from how the code uses them (`config/inferred.txt`), and filler. It does not mean everything is
-**understood**: most names come from reading the code, not from testing it.
+**understood**: the names come from reading the code. `docs/testing.md` says how they were tested in an emulator and which never ran.
 Refresh with `python3 tools/progress.py`.
 
 ## Versions
@@ -76,6 +76,7 @@ Graphics, levels, music and sound effects are pulled from your dump at build tim
 | `docs/unused.md` | Unused code, rooms and objects |
 | `docs/formats.md` | ROM map and data formats |
 | `docs/notes.md` | Working notes, method, open questions |
+| `docs/testing.md` | How the routine names were tested, and which never ran |
 
 ## License
 

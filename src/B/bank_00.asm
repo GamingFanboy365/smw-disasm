@@ -469,7 +469,7 @@ loc_00835C:
   lda $13FC
   asl a
   tax
-  lda NMI_PlayerY,x
+  lda Data_00F8E8,x
   cmp #$2A
   bne loc_008371
   ldy #$2D
@@ -675,7 +675,8 @@ UploadStripe_L:
   rtl
 
 
-Data_0084D0:
+; Address of each stripe image, three bytes each, indexed by StripeImage.
+StripeImagePointers:
   .byte $7D
 
 Data_0084D1:
@@ -702,7 +703,7 @@ Data_0084D2:
 ; Stripe image number $12.
 UploadStripe:
   ldy StripeImage
-  lda Data_0084D0,y
+  lda StripeImagePointers,y
   sta $00
   lda Data_0084D1,y
   sta $01
@@ -756,7 +757,7 @@ loc_00862F:
   jsl f:$7F8000
   jmp UploadOAM
 
-; To: DMAP1.
+; Use: DMAP1.
 ClearLayer3_DMAP1:
   .byte $08,$18,$00,$00,$00,$00,$10
 
@@ -1256,35 +1257,35 @@ loc_008A10:
   rtl
 
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadLevelTiles_DMAP1:
   .byte $01,$18,$E6,$1B,$00,$40,$00
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadLevelTiles_DMAP12:
   .byte $01,$18,$26,$1C,$00,$2C,$00
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadLevelTiles_DMAP13:
   .byte $01,$18,$66,$1C,$00,$40,$00
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadLevelTiles_DMAP14:
   .byte $01,$18,$A6,$1C,$00,$2C,$00
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadLevelTiles_DMAP15:
   .byte $01,$18,$E8,$1C,$00,$40,$00
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadLevelTiles_DMAP16:
   .byte $01,$18,$28,$1D,$00,$2C,$00
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadLevelTiles_DMAP17:
   .byte $01,$18,$68,$1D,$00,$40,$00
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadLevelTiles_DMAP18:
   .byte $01,$18,$A8,$1D,$00,$2C,$00
 
@@ -1344,12 +1345,15 @@ InitPPURegisters:
   rts
 
 
-Data_008AB4:
+; Flips the angle for each quarter turn.
+SineMirror:
   .byte $00,$00,$FE,$00,$00,$00,$FE,$00
 
-Data_008ABC:
-  .byte $00,$00,$02,$00,$00,$00,$02,$00,$00,$00,$00,$01,$FF,$FF,$00,$10
-  .byte $F0
+; Where each quarter turn starts in SineTable.
+SineStart:
+  .byte $00,$00,$02,$00,$00,$00,$02,$00
+; 008AC4: no direct reference found
+  .byte $00,$00,$00,$01,$FF,$FF,$00,$10,$F0
 
 UpdateMode7Matrix:
   lda $39
@@ -1382,9 +1386,9 @@ ComputeMode7Rotation:
   tay
   pla
   and #$00FE
-  eor Data_008AB4,y
+  eor SineMirror,y
   clc
-  adc Data_008ABC,y
+  adc SineStart,y
   tax
   jsr MultiplyBySineEntry
   cpy #$0004
@@ -1563,19 +1567,19 @@ loc_008D7F:
   rts
 
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadStatusBarBorder_DMAP1:
   .byte $01,$18,$81,$8C,$00,$08,$00
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadStatusBarBorder_DMAP12:
   .byte $01,$18,$89,$8C,$00,$38,$00
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadStatusBarBorder_DMAP13:
   .byte $01,$18,$C1,$8C,$00,$36,$00
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadStatusBarBorder_DMAP14:
   .byte $01,$18,$F7,$8C,$00,$08,$00
 
@@ -1609,26 +1613,28 @@ loc_008DD8:
   rts
 
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadStatusBar_DMAP1:
   .byte $00,$18,$F9,$0E,$00,$1C,$00
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadStatusBar_DMAP12:
   .byte $00,$18,$15,$0F,$00,$1B,$00
 
-Data_008DF5:
+; Use: $0EF9.
+UpdateStatusBar_To0EF9:
   .byte $40,$41,$42,$43
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 DrawReserveItem_Tile:
   .byte $44,$24,$26,$48,$0E
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 DrawReserveItem_Attributes:
   .byte $00,$02,$04
 
-Data_008E01:
+; Use: scratch byte $00.
+DrawReserveItem_Scratch:
   .byte $02,$08,$0A,$00,$04
 
 ; Top and bottom tile of each large digit.
@@ -1855,7 +1861,7 @@ loc_008FAF:
   beq loc_008FD8
   ldx #$04
 loc_008FCF:
-  lda Data_008DF5,x
+  lda UpdateStatusBar_To0EF9,x
   sta $0EF9,x
   dex
   bpl loc_008FCF
@@ -1883,7 +1889,8 @@ loc_008FEE:
   rts
 
 
-Data_008FFA:
+; Long words, for printing the score.
+ScorePowersOfTen:
   .byte $01,$00
 
 Data_008FFC:
@@ -1903,7 +1910,7 @@ loc_009017:
   sbc Data_008FFC,y
   sta $06
   lda $00
-  sbc Data_008FFA,y
+  sbc ScorePowersOfTen,y
   sta $04
   bcc loc_009039
   lda $06
@@ -1993,7 +2000,7 @@ loc_00908E:
   sty $01
   ldy $0DC2
   beq loc_0090D0
-  lda Data_008E01,y
+  lda DrawReserveItem_Scratch,y
   sta $00
   cpy #$03
   bne loc_0090AB
@@ -2027,28 +2034,28 @@ loc_0090D0:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 DrawLevelIntroLetter_Tile:
   .byte $00,$FF,$4D,$4C,$03,$4D,$5D,$FF,$03,$00,$4C,$03,$04,$15,$00,$02
   .byte $00,$4A,$4E,$FF,$4C,$4B,$4A,$03,$5F,$05,$04,$03,$02,$00,$FF,$01
   .byte $4A,$5F,$05,$04,$00,$4D,$5D,$03,$02,$01,$00,$FF,$5B,$14,$5F,$01
   .byte $5E,$FF,$FF,$FF
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 DrawLevelIntroLetter_Tile2:
   .byte $10,$FF,$00,$5C,$13,$00,$5D,$FF,$03,$00,$5C,$13,$14,$15,$00,$12
   .byte $00,$03,$5E,$FF,$5C,$4B,$5A,$03,$5F,$05,$14,$13,$12,$10,$FF,$11
   .byte $03,$5F,$05,$14,$00,$00,$5D,$03,$12,$11,$10,$FF,$5B,$01,$5F,$01
   .byte $5E,$FF,$FF,$FF
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 DrawLevelIntroLetter_Attributes:
   .byte $34,$00,$34,$34,$34,$34,$30,$00,$34,$34,$34,$34,$74,$34,$34,$34
   .byte $34,$34,$34,$00,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$00,$34
   .byte $34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34,$34
   .byte $34
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 DrawLevelIntroLetter_Attributes2:
   .byte $34,$00,$B4,$34,$34,$B4,$F0,$00,$B4,$B4,$34,$34,$74,$B4,$B4,$34
   .byte $B4,$B4,$34,$00,$34,$B4,$34,$B4,$B4,$B4,$34,$34,$34,$34,$00,$34
@@ -2155,7 +2162,7 @@ loc_00923A:
   rts
 
 
-; To: DMAP2.
+; Use: DMAP2.
 UploadPalette_DMAP2:
   .byte $00,$22,$03,$07,$00,$00,$02
 
@@ -2190,7 +2197,7 @@ loc_00926A:
   rts
 
 
-; To: DMAP7.
+; Use: DMAP7.
 SetupWindowHDMA_DMAP7:
   .byte $41,$26,$7C,$92,$00,$F0,$A0,$04,$F0,$80,$05,$00
 loc_009283:
@@ -2283,15 +2290,15 @@ loc_0092F5:
   rts
 
 
-; To: DMAP5.
+; Use: DMAP5.
 SetupLayerScrollHDMA_DMAP5:
   .byte $02,$0D,$A0,$04,$00
 
-; To: DMAP6.
+; Use: DMAP6.
 SetupLayerScrollHDMA_DMAP6:
   .byte $02,$0F,$AA,$04,$00
 
-; To: DMAP7.
+; Use: DMAP7.
 SetupLayerScrollHDMA_DMAP7:
   .byte $02,$11,$B4,$04,$00
 
@@ -2352,11 +2359,11 @@ BlankScreen:
   rts
 
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 GameMode_00_X:
   .byte $60,$70,$80,$90
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 GameMode_00_Tile:
   .byte $02,$04,$06,$08
 
@@ -2462,13 +2469,16 @@ DrawIrisAtScreenCentre:
   lda #$70
   sta $01
   jmp DrawCircleWindow
-; 009451: no direct reference found
+
+; Copied to $192F, one per scene. Read with a base one byte earlier.
+CastleSceneTo192F:
   .byte $02,$00,$04,$01,$00,$06,$04
 
-Data_009458:
+; Use: $1930.
+GameMode_19_To1930:
   .byte $03,$06,$05,$06,$03,$03,$06,$06
 
-; To: StripeImage.
+; Use: StripeImage.
 GameMode_19_StripeImage:
   .byte $03,$FF,$FF,$C9,$0F,$FF,$CC,$C9
 
@@ -2483,7 +2493,7 @@ GameMode_19:
   sta $192B
   lda DrawIrisAtScreenCentre+13,x
   sta $192F
-  lda Data_009458,x
+  lda GameMode_19_To1930,x
   sta $1930
   stz $192E
   lda #$01
@@ -2723,11 +2733,11 @@ GameMode_27:
   jsr LoadLevelPalette
   ldx #$0B
 loc_009660:
-  lda Data_00B70E,x
+  lda TheEndColours1,x
   sta $08A7,x
-  lda Data_00B71A,x
+  lda TheEndColours2,x
   sta $08C7,x
-  lda Data_00B726,x
+  lda TheEndColours3,x
   sta $08E7,x
   dex
   bpl loc_009660
@@ -2999,7 +3009,7 @@ loc_009888:
   rts
 
 
-; To: VMADDL.
+; Use: VMADDL.
 UploadMode7BossTiles_VMADDL:
   .byte $9E,$12,$1E,$12,$9E,$11,$1E,$11,$1E,$16,$9E,$15,$1E,$15,$9E,$14
   .byte $1E,$14,$9E,$13,$1E,$13,$9E,$16
@@ -3106,7 +3116,7 @@ loc_00995B:
   asl a
   tax
   ldy #$02C0
-  lda NMI_PlayerY,x
+  lda Data_00F8E8,x
   bpl loc_009970
   ldy #$FB80
 loc_009970:
@@ -3276,7 +3286,8 @@ GameMode_04:
   lda #$10
   sta $1DF5
   jmp loc_0093F7
-; 009AC8: no direct reference found
+
+MenuCursorStep:
   .byte $01,$FF,$FF
 
 MenuInputCheckPads:
@@ -3332,7 +3343,8 @@ loc_009B16:
   rts
 
 
-Data_009B17:
+; Use: $0DDE.
+GameMode_09_To0DDE:
   .byte $04,$02,$01
 
 GameMode_09:
@@ -3365,7 +3377,7 @@ loc_009B43:
   phy
   lda Data_009CC8,y
   xba
-  lda Data_009CCB,y
+  lda GameMode_09_Index,y
   rep #$10
 .a8
 .i16
@@ -3388,7 +3400,7 @@ loc_009B67:
   jmp GoToGameMode02
 loc_009B6D:
   stx $1B92
-  lda Data_009B17,x
+  lda GameMode_09_To0DDE,x
   ora $0DDE
   sta $0DDE
   sta $05
@@ -3456,7 +3468,7 @@ Sub_009BC9:
   ldx $010A
   lda Data_009CC8,x
   xba
-  lda Data_009CCB,x
+  lda GameMode_09_Index,x
   rep #$10
 .a8
 .i16
@@ -3510,7 +3522,9 @@ Sub_009C13:
   jsr QueueStripe
   rtl
 
-; 009C1F: no direct reference found
+
+; Player input for the title screen: pairs of buttons and frames, ended by $FF.
+TitleDemoInput:
   .byte $41
 
 Data_009C20:
@@ -3580,7 +3594,8 @@ loc_009CC7:
 Data_009CC8:
   .byte $00,$00,$01
 
-Data_009CCB:
+; Use: index into another table. Also read by CheckSaveFile, SaveGame.
+GameMode_09_Index:
   .byte $00,$8F,$1E
 
 GameMode_08:
@@ -3741,7 +3756,7 @@ loc_009DA3:
 CheckSaveFile:
   lda Data_009CC8,x
   xba
-  lda Data_009CCB,x
+  lda GameMode_09_Index,x
   rep #$30
 .a16
 .i16
@@ -3844,18 +3859,20 @@ loc_009E5F:
   ldy #$0B
   jmp loc_009C8B
 
-Data_009E67:
+MenuCursorCount:
   .byte $02,$00,$04,$00,$02,$00,$02,$00,$04,$00
 
-Data_009E71:
+; VRAM address of the first cursor place in each menu.
+MenuCursorAddress:
   .byte $CB,$51,$08,$52,$28,$52,$C4,$51,$05,$52
 
-Data_009E7B:
+; Use: index into another table.
+DrawMenuCursor_Index:
   .byte $01,$02,$04,$08
 
 DrawMenuCursor:
   ldx $1B92
-  lda Data_009E7B,x
+  lda DrawMenuCursor_Index,x
   tax
   lda $1B91
   eor #$1F
@@ -3869,10 +3886,10 @@ loc_009E91:
   rep #$20
 .a16
 .i8
-  lda Data_009E67,y
+  lda MenuCursorCount,y
   sta $8A
   sta $02
-  lda Data_009E71,y
+  lda MenuCursorAddress,y
 loc_009EA4:
   xba
   sta f:$7F837D,x
@@ -3908,13 +3925,15 @@ loc_009ED1:
   rts
 
 
-Data_009EDD:
+; Pairs of map level and flag bits preset in a new game.
+NewSaveLevelFlags:
   .byte $28
 
 Data_009EDE:
   .byte $03,$4D,$01,$52,$01,$53,$01,$5B,$08,$5C,$02,$57,$04,$30,$01
 
-Data_009EED:
+; Player state on the map at the start of a new game.
+NewSaveMapState:
   .byte $01,$01,$02,$00,$02,$00,$68,$00,$78,$00,$68,$00,$78,$00,$06,$00
   .byte $07,$00,$06,$00,$07,$00
 
@@ -3926,7 +3945,7 @@ loc_009F05:
   bne loc_009F05
   ldx #$0E
 loc_009F0D:
-  ldy Data_009EDD,x
+  ldy NewSaveLevelFlags,x
   lda Data_009EDE,x
   sta $1F49,y
   dex
@@ -3934,7 +3953,7 @@ loc_009F0D:
   bpl loc_009F0D
   ldx #$15
 loc_009F1C:
-  lda Data_009EED,x
+  lda NewSaveMapState,x
   sta $1FB8,x
   dex
   bpl loc_009F1C
@@ -3949,13 +3968,16 @@ SetFadeDelay:
   rts
 
 
-Data_009F2C:
+; Use: $0DAE. Also read by MapProcess_06.
+GameMode_0F_To0DAE:
   .byte $01,$FF
 
-Data_009F2E:
+; Use: $0DB0.
+GameMode_0F_To0DB0:
   .byte $F0,$10
 
-Data_009F30:
+; Use: compared with a value. Also read by MapProcess_06.
+GameMode_0F_Limit:
   .byte $0F,$00,$00,$F0
 
 GameMode_0F:
@@ -3965,14 +3987,14 @@ GameMode_0F:
   ldy $0DAF
   lda $0DB0
   clc
-  adc Data_009F2E,y
+  adc GameMode_0F_To0DB0,y
   sta $0DB0
 loc_009F49:
   lda $0DAE
   clc
-  adc Data_009F2C,y
+  adc GameMode_0F_To0DAE,y
   sta $0DAE
-  cmp Data_009F30,y
+  cmp GameMode_0F_Limit,y
   bne loc_009F63
 
 StepMosaicFade:
@@ -4003,7 +4025,8 @@ GameMode_28:
   jsr SetFadeDelay
   bra loc_009F74
 
-Data_009F85:
+; Layer 3 set-up for each tileset and header setting; bit 7 set = tide.
+Layer3Settings:
   .byte $01,$02,$C0,$01,$80,$81,$01,$02,$C0,$01,$02,$81,$01,$02,$80,$01
   .byte $02,$81,$01,$02,$81,$01,$02,$C0,$01,$02,$C0,$01,$02,$81,$01,$02
   .byte $80,$01,$02,$80,$01,$02,$80,$01,$02,$81,$01,$02,$81,$01,$02,$80
@@ -4020,7 +4043,7 @@ SetupLayer3ForTileset:
   clc
   adc $00
   tax
-  lda Data_009F85,x
+  lda Layer3Settings,x
   bmi loc_009FE7
   sta $1403
   lsr a
@@ -4122,11 +4145,11 @@ loc_00A04D:
   rts
 
 
-; To: Layer1X.
+; Use: Layer1X.
 GameMode_0C_Layer1X:
   .byte $00,$00,$EF,$FF,$EF,$FF,$EF,$FF,$F0,$00,$F0,$00,$F0,$00
 
-; To: Layer1Y.
+; Use: Layer1Y.
 GameMode_0C_Layer1Y:
   .byte $00,$00,$D8,$FF,$80,$00,$28,$01,$D8,$FF,$80,$00,$28,$01
 
@@ -4299,10 +4322,12 @@ GameMode_0E:
   jsl f:MapMain
   jmp PackOAMHighTable
 
-Data_00A1CB:
+; Use: $1888.
+GameMode_14_To1888:
   .byte $FE,$00,$02,$00
 
-Data_00A1CF:
+; Use: $1889.
+GameMode_14_To1889:
   .byte $FF,$00,$00,$00,$12,$22,$12,$02
 
 GameMode_14:
@@ -4427,12 +4452,12 @@ loc_00A2A6:
   dec $1887
   and #$03
   tay
-  lda Data_00A1CB,y
+  lda GameMode_14_To1888,y
   sta $1888
   clc
   adc Layer1Y
   sta Layer1Y
-  lda Data_00A1CF,y
+  lda GameMode_14_To1889,y
   sta $1889
   adc $1D
   sta $1D
@@ -4642,26 +4667,28 @@ loc_00A47B:
   rts
 
 
-Data_00A47C:
+; Use: index into another table.
+UploadPaletteChanges_Index:
   .byte $82
 
 Data_00A47D:
   .byte $06
 
-Data_00A47E:
+; Use: scratch byte $02.
+UploadPaletteChanges_Scratch:
   .byte $00,$05,$09,$00,$03,$07,$00
 
 ; Run through a list of queued colour blocks.
 UploadPaletteChanges:
   ldy $0680
-  ldx Data_00A47E,y
+  ldx UploadPaletteChanges_Scratch,y
   stx $02
   stz $01
   stz $00
   stz $04
   lda Data_00A47D,y
   xba
-  lda Data_00A47C,y
+  lda UploadPaletteChanges_Index,y
   rep #$10
 .a8
 .i16
@@ -4738,11 +4765,11 @@ UploadMapAnimatedTiles:
   lda #$7D
   jmp loc_00A41B
 
-; To: VMADDH.
+; Use: VMADDH.
 UploadMapTilemapPart_VMADDH:
   .byte $00,$04,$08,$0C
 
-; To: A1TH1.
+; Use: A1TH1.
 UploadMapTilemapPart_A1TH1:
   .byte $00,$08,$10,$18
 
@@ -4793,11 +4820,11 @@ loc_00A574:
   rts
 
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadMapTilemapPart_DMAP1:
   .byte $01,$18,$00,$40,$7F,$00,$08
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadMapTilemapPart_DMAP12:
   .byte $01,$18,$00,$E4,$7E,$00,$08
 
@@ -4864,17 +4891,21 @@ loc_00A5FA:
   bne loc_00A5FA
   rts
 
-; 00A60A: no direct reference found
+
+; Read by SetPlayerEntrance.
+EntrancePlayerFacing:
   .byte $00,$01,$01,$01
 
-; To: PlayerY.
+; Use: PlayerY.
 ResumeLevelMusic_PlayerY:
   .byte $0D,$00,$F3,$FF,$FE,$FF,$FE,$FF,$00,$00,$00,$00
 
-Data_00A61A:
+; Use: $0088.
+ResumeLevelMusic_To0088:
   .byte $0A,$00,$00,$00,$1A,$1A,$0A,$0A
 
-Data_00A622:
+; Bits 7 and 6 pick the entrance scene (castle, ghost house, sign); the rest is the entrance music.
+TilesetEntranceFlags:
   .byte $00,$80,$40,$00,$01,$02,$40,$00,$40,$00,$00,$00,$00,$02,$00,$00
 
 ; Restart the music, or the star/P-switch tune if one is still running.
@@ -4925,7 +4956,7 @@ loc_00A67A:
   ldx Tileset
   cpx #$10
   bcs loc_00A6C9
-  lda Data_00A622,x
+  lda TilesetEntranceFlags,x
   lsr a
   beq loc_00A6C9
   lda $141D
@@ -5046,7 +5077,7 @@ loc_00A767:
   ldx $89
   lda $88
   clc
-  adc Data_00A61A,x
+  adc ResumeLevelMusic_To0088,x
   sta $88
   txa
   asl a
@@ -5295,11 +5326,11 @@ loc_00A9AF:
   rts
 
 
-; To: VMADDH.
+; Use: VMADDH.
 UploadSpriteGraphics_VMADDH:
   .byte $78,$70,$68,$60
 
-; To: VMADDH.
+; Use: VMADDH.
 UploadSpriteGraphics_VMADDH2:
   .byte $18,$10,$08,$00
 
@@ -5599,10 +5630,12 @@ SplitPaletteIndex:
   rts
 
 
-Data_00ABD0:
+; Use: scratch byte $00.
+LoadLevelPalette_Scratch:
   .byte $00,$18,$30,$48,$60,$78,$90,$A8,$00,$14,$28,$3C
 
-Data_00ABDC:
+; Use: scratch byte $00.
+LoadMapPalette_Scratch:
   .byte $00,$00,$38,$00,$70,$00,$A8,$00,$E0,$00,$18,$01,$50,$01
 
 LoadLevelPalette:
@@ -5648,7 +5681,7 @@ LoadLevelPalette:
   lda $192D
   and #$000F
   tay
-  lda Data_00ABD0,y
+  lda LoadLevelPalette_Scratch,y
   and #$00FF
   clc
   adc $00
@@ -5665,7 +5698,7 @@ LoadLevelPalette:
   lda $192E
   and #$000F
   tay
-  lda Data_00ABD0,y
+  lda LoadLevelPalette_Scratch,y
   and #$00FF
   clc
   adc $00
@@ -5682,7 +5715,7 @@ LoadLevelPalette:
   lda $1930
   and #$000F
   tay
-  lda Data_00ABD0,y
+  lda LoadLevelPalette_Scratch,y
   and #$00FF
   clc
   adc $00
@@ -5755,7 +5788,8 @@ loc_00AD00:
   rts
 
 
-Data_00AD1B:
+; Use: index into another table.
+LoadMapPalette_Index:
   .byte $01,$00,$03,$04,$03,$05,$02
 
 LoadMapPalette:
@@ -5774,11 +5808,11 @@ loc_00AD2F:
   and #$000F
   dec a
   tay
-  lda Data_00AD1B,y
+  lda LoadMapPalette_Index,y
   and #$00FF
   asl a
   tay
-  lda Data_00ABDC,y
+  lda LoadMapPalette_Scratch,y
   clc
   adc $00
   sta $00
@@ -5909,7 +5943,7 @@ LoadMode7BossPalette:
 Data_00AE3E:
   .byte $00,$05,$0A
 
-; To: COLDATA.
+; Use: COLDATA.
 UploadBackdropColour_COLDATA:
   .byte $20,$40,$80
 
@@ -5938,13 +5972,14 @@ loc_00AE54:
   rts
 
 
-Data_00AE62:
+; Bits of red, green and blue.
+FadeMasksByColour:
   .byte $1F,$00,$E0,$03,$00,$7C
 
-Data_00AE68:
+FadeStepDown:
   .byte $FF,$FF,$E0,$FF,$00,$FC
 
-Data_00AE6E:
+FadeStepUp:
   .byte $01,$00,$20,$00,$00,$04
 
 ; Frames on which a colour part of each brightness takes a fade step.
@@ -6088,14 +6123,14 @@ loc_00AFDC:
   ply
   and $0E
   beq loc_00AFF6
-  lda Data_00AE68,y
+  lda FadeStepDown,y
   bit LevelEndTimer
   bpl loc_00AFF6
-  lda Data_00AE6E,y
+  lda FadeStepUp,y
 loc_00AFF6:
   clc
   adc $02
-  and Data_00AE62,y
+  and FadeMasksByColour,y
   tsb $04
   dey
   dey
@@ -6326,7 +6361,7 @@ MapLayer3Palettes:
   .byte $93,$73,$00,$00,$FF,$03,$3B,$57,$93,$73,$75,$3E,$12,$32,$AF,$25
   .byte $93,$73,$3B,$57,$FF,$7F,$00,$00,$93,$73,$00,$00,$3B,$57,$6C,$7E
 
-; To: CGDATA; CGDATA.
+; Use: CGDATA; CGDATA.
 UploadFlashingColour_CGDATACGDATA:
   .byte $DF
 
@@ -6358,7 +6393,8 @@ LayerObjectPalettes:
   .byte $00,$00,$20,$03,$7D,$34,$1E,$55,$FF,$65,$1F,$7B,$FF,$7F,$00,$00
   .byte $20,$03,$80,$03,$F1,$1F,$F9,$03,$FF,$4F
 
-Data_00B69E:
+; Seven colours for each brightness of the clown car.
+BowserPalettes:
   .byte $FF,$7F,$C0,$18,$FB,$63,$0C,$03,$0B,$02,$35,$15,$5F,$1A,$9B,$77
   .byte $60,$18,$97,$5B,$A8,$02,$A7,$01,$D1,$0C,$FB,$11,$37,$6F,$00,$18
   .byte $33,$53,$45,$02,$43,$01,$6E,$04,$97,$09,$D3,$66,$00,$10,$CF,$4A
@@ -6367,13 +6403,14 @@ Data_00B69E:
   .byte $02,$00,$6B,$00,$A7,$4D,$00,$00,$A3,$31,$C0,$00,$00,$00,$00,$00
   .byte $07,$00,$43,$45,$00,$00,$40,$29,$60,$00,$00,$00,$00,$00,$03,$00
 
-Data_00B70E:
+; Six colours each for the last screen.
+TheEndColours1:
   .byte $C4,$44,$20,$03,$DF,$4A,$00,$02,$3B,$01,$08,$4E
 
-Data_00B71A:
+TheEndColours2:
   .byte $C4,$44,$1F,$39,$DF,$4A,$74,$28,$3F,$01,$08,$4E
 
-Data_00B726:
+TheEndColours3:
   .byte $D2,$28,$1E,$55,$5F,$63,$1F,$7B,$FB,$01,$DE,$02
 
 ; Same layout as MapPalettes; used when bit 7 of $1EEA is set.
@@ -6649,10 +6686,11 @@ Layer1ScreenLow:
 Layer2ScreenLow:
   .byte $00,$B0,$60,$10,$C0,$70,$20,$D0,$80,$30,$E0,$90,$40,$F0,$A0,$50
 
-Data_00BA80:
+; The same for vertical levels.
+Layer1ScreenLowVertical:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
-Data_00BA8E:
+Layer2ScreenLowVertical:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
 Layer1ScreenHigh:
@@ -6661,56 +6699,59 @@ Layer1ScreenHigh:
 Layer2ScreenHigh:
   .byte $E3,$E4,$E6,$E8,$E9,$EB,$ED,$EE,$F0,$F2,$F3,$F5,$F7,$F8,$FA,$FC
 
-Data_00BABC:
+Layer1ScreenHighVertical:
   .byte $C8,$CA,$CC,$CE,$D0,$D2,$D4,$D6,$D8,$DA,$DC,$DE,$E0,$E2
 
-Data_00BACA:
-  .byte $E4,$E6,$E8,$EA,$EC,$EE,$F0,$F2,$F4,$F6,$F8,$FA,$FC,$FE,$00,$C8
-  .byte $7E,$B0,$C9,$7E,$60,$CB,$7E,$10,$CD,$7E,$C0,$CE,$7E,$70,$D0,$7E
-  .byte $20,$D2,$7E,$D0,$D3,$7E,$80,$D5,$7E,$30,$D7,$7E,$E0,$D8,$7E,$90
-  .byte $DA,$7E,$40,$DC,$7E,$F0,$DD,$7E,$A0,$DF,$7E,$50,$E1,$7E,$00,$E3
-  .byte $7E,$B0,$E4,$7E,$60,$E6,$7E,$10,$E8,$7E,$C0,$E9,$7E,$70,$EB,$7E
-  .byte $20,$ED,$7E,$D0,$EE,$7E,$80,$F0,$7E,$30,$F2,$7E,$E0,$F3,$7E,$90
-  .byte $F5,$7E,$40,$F7,$7E,$F0,$F8,$7E,$A0,$FA,$7E,$50,$FC,$7E,$00,$C8
-  .byte $7E,$00,$CA,$7E,$00,$CC,$7E,$00,$CE,$7E,$00,$D0,$7E,$00,$D2,$7E
-  .byte $00,$D4,$7E,$00,$D6,$7E,$00,$D8,$7E,$00,$DA,$7E,$00,$DC,$7E,$00
-  .byte $DE,$7E,$00,$E0,$7E,$00,$E2,$7E,$00,$E3,$7E,$B0,$E4,$7E,$60,$E6
-  .byte $7E,$10,$E8,$7E,$C0,$E9,$7E,$70,$EB,$7E,$20,$ED,$7E,$D0,$EE,$7E
-  .byte $80,$F0,$7E,$30,$F2,$7E,$E0,$F3,$7E,$90,$F5,$7E,$40,$F7,$7E,$F0
-  .byte $F8,$7E,$A0,$FA,$7E,$50,$FC,$7E,$00,$C8,$7E,$B0,$C9,$7E,$60,$CB
-  .byte $7E,$10,$CD,$7E,$C0,$CE,$7E,$70,$D0,$7E,$20,$D2,$7E,$D0,$D3,$7E
-  .byte $80,$D5,$7E,$30,$D7,$7E,$E0,$D8,$7E,$90,$DA,$7E,$40,$DC,$7E,$F0
-  .byte $DD,$7E,$A0,$DF,$7E,$50,$E1,$7E,$00,$E4,$7E,$00,$E6,$7E,$00,$E8
-  .byte $7E,$00,$EA,$7E,$00,$EC,$7E,$00,$EE,$7E,$00,$F0,$7E,$00,$F2,$7E
-  .byte $00,$F4,$7E,$00,$F6,$7E,$00,$F8,$7E,$00,$FA,$7E,$00,$FC,$7E,$00
-  .byte $FE,$7E,$00,$C8,$7E,$00,$CA,$7E,$00,$CC,$7E,$00,$CE,$7E,$00,$D0
-  .byte $7E,$00,$D2,$7E,$00,$D4,$7E,$00,$D6,$7E,$00,$D8,$7E,$00,$DA,$7E
-  .byte $00,$DC,$7E,$00,$DE,$7E,$00,$E0,$7E,$00,$E2,$7E,$00,$E4,$7E,$00
-  .byte $E6,$7E,$00,$E8,$7E,$00,$EA,$7E,$00,$EC,$7E,$00,$EE,$7E,$00,$F0
-  .byte $7E,$00,$F2,$7E,$00,$F4,$7E,$00,$F6,$7E,$00,$F8,$7E,$00,$FA,$7E
-  .byte $00,$FC,$7E,$00,$FE,$7E,$00,$C8,$7F,$B0,$C9,$7F,$60,$CB,$7F,$10
-  .byte $CD,$7F,$C0,$CE,$7F,$70,$D0,$7F,$20,$D2,$7F,$D0,$D3,$7F,$80,$D5
-  .byte $7F,$30,$D7,$7F,$E0,$D8,$7F,$90,$DA,$7F,$40,$DC,$7F,$F0,$DD,$7F
-  .byte $A0,$DF,$7F,$50,$E1,$7F,$00,$E3,$7F,$B0,$E4,$7F,$60,$E6,$7F,$10
-  .byte $E8,$7F,$C0,$E9,$7F,$70,$EB,$7F,$20,$ED,$7F,$D0,$EE,$7F,$80,$F0
-  .byte $7F,$30,$F2,$7F,$E0,$F3,$7F,$90,$F5,$7F,$40,$F7,$7F,$F0,$F8,$7F
-  .byte $A0,$FA,$7F,$50,$FC,$7F,$00,$C8,$7F,$00,$CA,$7F,$00,$CC,$7F,$00
-  .byte $CE,$7F,$00,$D0,$7F,$00,$D2,$7F,$00,$D4,$7F,$00,$D6,$7F,$00,$D8
-  .byte $7F,$00,$DA,$7F,$00,$DC,$7F,$00,$DE,$7F,$00,$E0,$7F,$00,$E2,$7F
-  .byte $00,$E3,$7F,$B0,$E4,$7F,$60,$E6,$7F,$10,$E8,$7F,$C0,$E9,$7F,$70
-  .byte $EB,$7F,$20,$ED,$7F,$D0,$EE,$7F,$80,$F0,$7F,$30,$F2,$7F,$E0,$F3
-  .byte $7F,$90,$F5,$7F,$40,$F7,$7F,$F0,$F8,$7F,$A0,$FA,$7F,$50,$FC,$7F
-  .byte $00,$C8,$7F,$B0,$C9,$7F,$60,$CB,$7F,$10,$CD,$7F,$C0,$CE,$7F,$70
-  .byte $D0,$7F,$20,$D2,$7F,$D0,$D3,$7F,$80,$D5,$7F,$30,$D7,$7F,$E0,$D8
-  .byte $7F,$90,$DA,$7F,$40,$DC,$7F,$F0,$DD,$7F,$A0,$DF,$7F,$50,$E1,$7F
-  .byte $00,$E4,$7F,$00,$E6,$7F,$00,$E8,$7F,$00,$EA,$7F,$00,$EC,$7F,$00
-  .byte $EE,$7F,$00,$F0,$7F,$00,$F2,$7F,$00,$F4,$7F,$00,$F6,$7F,$00,$F8
-  .byte $7F,$00,$FA,$7F,$00,$FC,$7F,$00,$FE,$7F,$00,$C8,$7F,$00,$CA,$7F
-  .byte $00,$CC,$7F,$00,$CE,$7F,$00,$D0,$7F,$00,$D2,$7F,$00,$D4,$7F,$00
-  .byte $D6,$7F,$00,$D8,$7F,$00,$DA,$7F,$00,$DC,$7F,$00,$DE,$7F,$00,$E0
-  .byte $7F,$00,$E2,$7F,$00,$E4,$7F,$00,$E6,$7F,$00,$E8,$7F,$00,$EA,$7F
-  .byte $00,$EC,$7F,$00,$EE,$7F,$00,$F0,$7F,$00,$F2,$7F,$00,$F4,$7F,$00
-  .byte $F6,$7F,$00,$F8,$7F,$00,$FA,$7F,$00,$FC,$7F,$00,$FE,$7F
+Layer2ScreenHighVertical:
+  .byte $E4,$E6,$E8,$EA,$EC,$EE,$F0,$F2,$F4,$F6,$F8,$FA,$FC,$FE
+
+; Address of each screen of block data, three bytes each. LevelModePtrs1 and 2 point into it.
+ScreenAddressLists:
+  .byte $00,$C8,$7E,$B0,$C9,$7E,$60,$CB,$7E,$10,$CD,$7E,$C0,$CE,$7E,$70
+  .byte $D0,$7E,$20,$D2,$7E,$D0,$D3,$7E,$80,$D5,$7E,$30,$D7,$7E,$E0,$D8
+  .byte $7E,$90,$DA,$7E,$40,$DC,$7E,$F0,$DD,$7E,$A0,$DF,$7E,$50,$E1,$7E
+  .byte $00,$E3,$7E,$B0,$E4,$7E,$60,$E6,$7E,$10,$E8,$7E,$C0,$E9,$7E,$70
+  .byte $EB,$7E,$20,$ED,$7E,$D0,$EE,$7E,$80,$F0,$7E,$30,$F2,$7E,$E0,$F3
+  .byte $7E,$90,$F5,$7E,$40,$F7,$7E,$F0,$F8,$7E,$A0,$FA,$7E,$50,$FC,$7E
+  .byte $00,$C8,$7E,$00,$CA,$7E,$00,$CC,$7E,$00,$CE,$7E,$00,$D0,$7E,$00
+  .byte $D2,$7E,$00,$D4,$7E,$00,$D6,$7E,$00,$D8,$7E,$00,$DA,$7E,$00,$DC
+  .byte $7E,$00,$DE,$7E,$00,$E0,$7E,$00,$E2,$7E,$00,$E3,$7E,$B0,$E4,$7E
+  .byte $60,$E6,$7E,$10,$E8,$7E,$C0,$E9,$7E,$70,$EB,$7E,$20,$ED,$7E,$D0
+  .byte $EE,$7E,$80,$F0,$7E,$30,$F2,$7E,$E0,$F3,$7E,$90,$F5,$7E,$40,$F7
+  .byte $7E,$F0,$F8,$7E,$A0,$FA,$7E,$50,$FC,$7E,$00,$C8,$7E,$B0,$C9,$7E
+  .byte $60,$CB,$7E,$10,$CD,$7E,$C0,$CE,$7E,$70,$D0,$7E,$20,$D2,$7E,$D0
+  .byte $D3,$7E,$80,$D5,$7E,$30,$D7,$7E,$E0,$D8,$7E,$90,$DA,$7E,$40,$DC
+  .byte $7E,$F0,$DD,$7E,$A0,$DF,$7E,$50,$E1,$7E,$00,$E4,$7E,$00,$E6,$7E
+  .byte $00,$E8,$7E,$00,$EA,$7E,$00,$EC,$7E,$00,$EE,$7E,$00,$F0,$7E,$00
+  .byte $F2,$7E,$00,$F4,$7E,$00,$F6,$7E,$00,$F8,$7E,$00,$FA,$7E,$00,$FC
+  .byte $7E,$00,$FE,$7E,$00,$C8,$7E,$00,$CA,$7E,$00,$CC,$7E,$00,$CE,$7E
+  .byte $00,$D0,$7E,$00,$D2,$7E,$00,$D4,$7E,$00,$D6,$7E,$00,$D8,$7E,$00
+  .byte $DA,$7E,$00,$DC,$7E,$00,$DE,$7E,$00,$E0,$7E,$00,$E2,$7E,$00,$E4
+  .byte $7E,$00,$E6,$7E,$00,$E8,$7E,$00,$EA,$7E,$00,$EC,$7E,$00,$EE,$7E
+  .byte $00,$F0,$7E,$00,$F2,$7E,$00,$F4,$7E,$00,$F6,$7E,$00,$F8,$7E,$00
+  .byte $FA,$7E,$00,$FC,$7E,$00,$FE,$7E,$00,$C8,$7F,$B0,$C9,$7F,$60,$CB
+  .byte $7F,$10,$CD,$7F,$C0,$CE,$7F,$70,$D0,$7F,$20,$D2,$7F,$D0,$D3,$7F
+  .byte $80,$D5,$7F,$30,$D7,$7F,$E0,$D8,$7F,$90,$DA,$7F,$40,$DC,$7F,$F0
+  .byte $DD,$7F,$A0,$DF,$7F,$50,$E1,$7F,$00,$E3,$7F,$B0,$E4,$7F,$60,$E6
+  .byte $7F,$10,$E8,$7F,$C0,$E9,$7F,$70,$EB,$7F,$20,$ED,$7F,$D0,$EE,$7F
+  .byte $80,$F0,$7F,$30,$F2,$7F,$E0,$F3,$7F,$90,$F5,$7F,$40,$F7,$7F,$F0
+  .byte $F8,$7F,$A0,$FA,$7F,$50,$FC,$7F,$00,$C8,$7F,$00,$CA,$7F,$00,$CC
+  .byte $7F,$00,$CE,$7F,$00,$D0,$7F,$00,$D2,$7F,$00,$D4,$7F,$00,$D6,$7F
+  .byte $00,$D8,$7F,$00,$DA,$7F,$00,$DC,$7F,$00,$DE,$7F,$00,$E0,$7F,$00
+  .byte $E2,$7F,$00,$E3,$7F,$B0,$E4,$7F,$60,$E6,$7F,$10,$E8,$7F,$C0,$E9
+  .byte $7F,$70,$EB,$7F,$20,$ED,$7F,$D0,$EE,$7F,$80,$F0,$7F,$30,$F2,$7F
+  .byte $E0,$F3,$7F,$90,$F5,$7F,$40,$F7,$7F,$F0,$F8,$7F,$A0,$FA,$7F,$50
+  .byte $FC,$7F,$00,$C8,$7F,$B0,$C9,$7F,$60,$CB,$7F,$10,$CD,$7F,$C0,$CE
+  .byte $7F,$70,$D0,$7F,$20,$D2,$7F,$D0,$D3,$7F,$80,$D5,$7F,$30,$D7,$7F
+  .byte $E0,$D8,$7F,$90,$DA,$7F,$40,$DC,$7F,$F0,$DD,$7F,$A0,$DF,$7F,$50
+  .byte $E1,$7F,$00,$E4,$7F,$00,$E6,$7F,$00,$E8,$7F,$00,$EA,$7F,$00,$EC
+  .byte $7F,$00,$EE,$7F,$00,$F0,$7F,$00,$F2,$7F,$00,$F4,$7F,$00,$F6,$7F
+  .byte $00,$F8,$7F,$00,$FA,$7F,$00,$FC,$7F,$00,$FE,$7F,$00,$C8,$7F,$00
+  .byte $CA,$7F,$00,$CC,$7F,$00,$CE,$7F,$00,$D0,$7F,$00,$D2,$7F,$00,$D4
+  .byte $7F,$00,$D6,$7F,$00,$D8,$7F,$00,$DA,$7F,$00,$DC,$7F,$00,$DE,$7F
+  .byte $00,$E0,$7F,$00,$E2,$7F,$00,$E4,$7F,$00,$E6,$7F,$00,$E8,$7F,$00
+  .byte $EA,$7F,$00,$EC,$7F,$00,$EE,$7F,$00,$F0,$7F,$00,$F2,$7F,$00,$F4
+  .byte $7F,$00,$F6,$7F,$00,$F8,$7F,$00,$FA,$7F,$00,$FC,$7F,$00,$FE,$7F
 
 ; A pointer for each of the 32 level modes, to a list of screen addresses.
 LevelModePtrs1:
@@ -6722,7 +6763,8 @@ Data_00BDA9:
   .byte $00,$D8,$BA,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$D8,$BA,$D8,$BA
 
-Data_00BDE8:
+; The first pointer when the second layer is being built.
+LevelModePtrs1Layer2:
   .byte $08
 
 Data_00BDE9:
@@ -6741,7 +6783,7 @@ Data_00BE29:
   .byte $00,$40,$BC,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$40,$BC,$40,$BC
 
-Data_00BE68:
+LevelModePtrs2Layer2:
   .byte $70
 
 Data_00BE69:
@@ -6750,14 +6792,15 @@ Data_00BE69:
   .byte $00,$70,$BC,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$70,$BC,$70,$BC
 
-; To: Layer1Ptr; Layer1Ptr. Also read by LoadObjects.
+; Use: Layer1Ptr; Layer1Ptr. Also read by LoadObjects.
 ChangeBlock_Layer1PtrLayer1Ptr:
   .byte $A8
 
 Data_00BEA9:
   .byte $BD,$E8,$BD
 
-Data_00BEAC:
+; Use: scratch byte $06.
+LoadObjects_Scratch:
   .byte $28,$BE,$68,$BE
 
 ; Replace the level tile at $98/$9A with block type $9C and queue the redraw.
@@ -6964,10 +7007,11 @@ JumpTable_00BFC9:
   .word .loword(loc_00C334)
   .word .loword(loc_00C3D1)
 
-Data_00BFFF:
+; Use: scratch byte $04.
+MarkItemMemory_Scratch:
   .byte $00,$00,$80,$00,$00,$01
 
-Data_00C005:
+ItemMemoryBits:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 
 Sub_00C00D:
@@ -7005,7 +7049,7 @@ loc_00C03A:
   and #$000F
   asl a
   tax
-  lda f:Data_00BFFF,x
+  lda f:MarkItemMemory_Scratch,x
   clc
   adc $04
   sta $04
@@ -7021,14 +7065,15 @@ loc_00C03A:
 .a8
 .i16
   lda $19F8,y
-  ora f:Data_00C005,x
+  ora f:ItemMemoryBits,x
   sta $19F8,y
   rts
 
 ; 00C063: no direct reference found
   .byte $7F,$BF,$DF,$EF,$F7,$FB,$FD,$FE
 
-Data_00C06B:
+; First-page block for each value of BlockToMake below $09.
+BlockToMakeTiles1:
   .byte $25,$25,$25,$06,$49,$48,$2B,$A2,$C6
 loc_00C074:
 .a8
@@ -7060,7 +7105,7 @@ loc_00C077:
   lda [$6E],y
   and #$FE
   sta [$6E],y
-  lda f:Data_00C06B,x
+  lda f:BlockToMakeTiles1,x
   sta [$6B],y
   rep #$20
 .a16
@@ -7072,7 +7117,8 @@ loc_00C077:
 ; 00C0AA: no direct reference found
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 
-Data_00C0B2:
+; Second-page block for BlockToMake values from $09 on.
+BlockToMakeTiles2:
   .byte $52,$1B,$23,$1E,$32,$13,$15,$16,$2B,$2C,$12,$68,$69,$32,$5E
 loc_00C0C1:
 .a8
@@ -7104,7 +7150,7 @@ loc_00C0C4:
   lda [$6E],y
   ora #$01
   sta [$6E],y
-  lda f:Data_00C0B2,x
+  lda f:BlockToMakeTiles2,x
   sta [$6B],y
   rep #$20
 .a16
@@ -7332,7 +7378,9 @@ loc_00C222:
   sta f:$7F837B
   rts
 
-; 00C29E: no direct reference found
+
+; Two pictures of 6 x 6 screen tiles for the turning net door.
+NetDoorTiles:
   .byte $99,$9C,$8B,$1C,$8B,$1C,$8B,$1C,$8B,$1C,$99,$DC,$9B,$1C,$F8,$1C
   .byte $F8,$1C,$F8,$1C,$F8,$1C,$9B,$5C,$9B,$1C,$F8,$1C,$F8,$1C,$F8,$1C
   .byte $F8,$1C,$9B,$5C,$9B,$1C,$F8,$1C,$F8,$1C,$F8,$1C,$F8,$1C,$9B,$5C
@@ -7520,13 +7568,16 @@ loc_00C40C:
   .byte $01,$01,$01,$02,$02,$02,$02,$02,$00,$00,$00,$00,$00,$80,$40,$20
   .byte $10,$08,$04,$02,$01,$80,$40,$20,$10,$08,$04,$02,$01
 
-Data_00C470:
+; Use: compared with a value.
+RunPlayer_Limit:
   .byte $90,$00,$90,$00
 
-Data_00C474:
+; Use: $1433.
+RunPlayer_To1433:
   .byte $04,$FC,$04,$FC
 
-Data_00C478:
+; Use: $0043.
+RunPlayer_To0043:
   .byte $30,$33,$33,$30,$01,$00
 
 ; Per-frame entry for the player, including the frozen states.
@@ -7545,7 +7596,7 @@ loc_00C48C:
   sty FreezeSprites
   ldx $1435
   lda $1433
-  cmp Data_00C470,x
+  cmp RunPlayer_Limit,x
   bne loc_00C4BC
   dey
   bne loc_00C4B7
@@ -7564,13 +7615,13 @@ loc_00C4BA:
   bra loc_00C4F8
 loc_00C4BC:
   clc
-  adc Data_00C474,x
+  adc RunPlayer_To1433,x
   sta $1433
   lda #$22
   sta $41
   lda #$02
   sta $42
-  lda Data_00C478,x
+  lda RunPlayer_To0043,x
   sta $43
   lda #$12
   sta $44
@@ -7728,7 +7779,9 @@ loc_00C5D1:
   sta $1928
   jsr ClearPadInput
   jmp PlayerMoveAndCollide
-; 00C5E1: no direct reference found
+
+; Player pose, read by PlayerState_0C.
+CastleScenePose:
   .byte $10,$30,$31,$32,$33,$34,$0E
 
 ; Player input for the castle scenes: pairs of buttons and frames, ended by $FF.
@@ -7753,7 +7806,8 @@ Data_00C5E9:
   .byte $40,$26,$01,$00,$1E,$20,$01,$00,$20,$08,$10,$20,$01,$2D,$18,$00
   .byte $A0,$20,$01,$2E,$01,$FF
 
-Data_00C6DF:
+; Where the input of each castle scene starts.
+CastleSceneInputStart:
   .byte $01,$00,$10,$A0,$84,$50,$BC,$D8
 
 PlayerState_0C:
@@ -7808,7 +7862,7 @@ loc_00C73F:
   ldx $13C6
   lda $8F
   clc
-  adc Data_00C6DF,x
+  adc CastleSceneInputStart,x
   tax
   lda $88
   bne loc_00C764
@@ -7909,7 +7963,8 @@ loc_00C7F8:
   rts
 
 
-Data_00C7F9:
+; Use: compared with a value.
+PlayerState_08_Limit:
   .byte $C0,$FF,$A0,$00
 
 PlayerState_08:
@@ -7944,7 +7999,7 @@ loc_00C827:
 .i8
   ldy $1B95
   lda PlayerScreenY
-  cmp Data_00C7F9,y
+  cmp PlayerState_08_Limit,y
   sep #$20
 .a8
 .i8
@@ -7958,7 +8013,9 @@ loc_00C827:
   jsr GoToSublevel
 loc_00C845:
   jmp loc_00CD8F
-; 00C848: no direct reference found
+
+; Player input for the scene before a castle or ghost house: pairs of buttons and frames, ended by $FF.
+NoYoshiIntroInput:
   .byte $01,$5F,$00,$30,$08,$30,$00,$20,$40,$01,$00,$30,$01,$80,$FF,$01
   .byte $3F,$00,$30,$20,$01,$80,$06,$00,$3A,$01,$38,$00,$30,$08,$30,$00
   .byte $20,$40,$01,$00,$30,$01,$80,$FF
@@ -7966,7 +8023,7 @@ loc_00C845:
 PlayerState_0A:
   stz $13E2
   ldx Tileset
-  bit Data_00A622,x
+  bit TilesetEntranceFlags,x
   bmi loc_00C889
   bvs loc_00C883
   jsl f:GhostHouseEntranceDoor_L
@@ -8006,7 +8063,7 @@ loc_00C8BC:
   jsr ClearPadInput
   ldy #$B0
   ldx Tileset
-  bit Data_00A622,x
+  bit TilesetEntranceFlags,x
   bmi loc_00C8CE
   ldy #$7F
 loc_00C8CE:
@@ -8021,7 +8078,7 @@ loc_00C8D1:
   lda #$5F
 loc_00C8E1:
   ldx Tileset
-  bit Data_00A622,x
+  bit TilesetEntranceFlags,x
   bvc loc_00C8EC
   sec
   sbc #$10
@@ -8351,7 +8408,9 @@ loc_00CB0A:
 .i8
   rts
 
-; 00CB12: no direct reference found
+
+; Half width of the circular window for each line, read by CircleWindowWidth.
+IrisCurve:
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FE,$FE,$FE,$FE
   .byte $FD,$FD,$FD,$FD,$FC,$FC,$FC,$FB,$FB,$FB,$FA,$FA,$F9,$F9,$F8,$F8
   .byte $F7,$F7,$F6,$F6,$F5,$F5,$F4,$F3,$F3,$F2,$F1,$F1,$F0,$EF,$EE,$EE
@@ -8418,7 +8477,7 @@ CircleWindowWidth:
   rts
 
 
-; To: PlayerX.
+; Use: PlayerX.
 DebugMoveAxis_PlayerX:
   .byte $00,$00,$00,$00,$02,$00,$06,$00,$FE,$FF,$FA,$FF
 
@@ -8614,7 +8673,8 @@ loc_00CDA5:
   sta $13E0
   rts
 
-; 00CDA9: no direct reference found
+
+PlayerRideFrames:
   .byte $20,$21,$27,$28
 loc_00CDAD:
   ldx $14A3
@@ -8677,7 +8737,7 @@ loc_00CDF6:
 .a16
 .i8
   lda $142A
-  cmp Data_00F6CB,x
+  cmp ScrollCameraLR_Limit,x
   sep #$20
 .a8
 .i8
@@ -8719,12 +8779,12 @@ loc_00CE4C:
 .a16
 .i8
   lda $142A
-  cmp Data_00F6CB,y
+  cmp ScrollCameraLR_Limit,y
   beq loc_00CE6D
   clc
-  adc Data_00F6BF,y
+  adc CameraScrollSteps,y
   ldy $13FF
-  cmp Data_00F6B3,y
+  cmp CameraScrollTargets,y
   bne loc_00CE70
   stx $13FE
 loc_00CE6D:
@@ -8737,20 +8797,25 @@ loc_00CE70:
 .i8
   rts
 
-; 00CE79: no direct reference found
+
+; Six cape pictures, read by AnimateCape.
+CapeFrames:
   .byte $2A,$2B,$2C,$2D,$2E,$2F
 
-Data_00CE7F:
+; Pose on steep slopes, by slope and facing.
+PlayerSlidePose:
   .byte $2C,$2C,$2C,$2B,$2B,$2C,$2C,$2B,$2B,$2C,$2D,$2A,$2A,$2D,$2D,$2A
   .byte $2A,$2D,$2D,$2A,$2A,$2D,$2E,$2A,$2A,$2E
 
-Data_00CE99:
+; Player pose of each step of the cape spin.
+CapeSpinPose:
   .byte $00,$00,$25,$44,$00,$00,$0F,$45
 
-Data_00CEA1:
+CapeSpinFacing:
   .byte $00,$00,$00,$00,$01,$01,$01,$01
 
-Data_00CEA9:
+; Use: $13DF.
+AnimateCape_To13DF:
   .byte $02,$07,$06,$09,$02,$07,$06,$09
 
 AnimateCape:
@@ -8833,20 +8898,20 @@ loc_00CF16:
   bmi loc_00CF2F
   iny
 loc_00CF2F:
-  lda Data_00CEA9,y
+  lda AnimateCape_To13DF,y
   sta $13DF
   lda Powerup
   beq loc_00CF3A
   inx
 loc_00CF3A:
-  lda Data_00CEA1,x
+  lda CapeSpinFacing,x
   sta $76
   ldy Powerup
   cpy #$02
   bne loc_00CF48
   jsr SetCapeSpinHitbox
 loc_00CF48:
-  lda Data_00CE99,x
+  lda CapeSpinPose,x
   jmp loc_00D01A
 loc_00CF4E:
   lda $13ED
@@ -8857,7 +8922,7 @@ loc_00CF4E:
   lsr a
   ora $76
   tay
-  lda Data_00CE7F,y
+  lda PlayerSlidePose,y
   bra loc_00CF85
 loc_00CF62:
   lda #$3C
@@ -8979,10 +9044,10 @@ loc_00D030:
   rtl
 
 
-Data_00D034:
+CapeSpinHitboxX:
   .byte $0C,$00,$F4,$FF,$08,$00,$F8,$FF
 
-Data_00D03C:
+CapeSpinHitboxY:
   .byte $10,$00,$10,$00,$02,$00,$02,$00
 
 SetCapeSpinHitbox:
@@ -8995,11 +9060,11 @@ SetCapeSpinHitbox:
 .i8
   lda PlayerX
   clc
-  adc Data_00D034,y
+  adc CapeSpinHitboxX,y
   sta $13E9
   lda PlayerY
   clc
-  adc Data_00D03C,y
+  adc CapeSpinHitboxY,y
   sta $13EB
   sep #$20
 .a8
@@ -9109,7 +9174,8 @@ loc_00D11C:
   rts
 
 
-Data_00D11D:
+; Use: $13E0.
+PlayerState_01_To13E0:
   .byte $00,$3D,$00,$3D,$00,$3D,$46,$3D,$46,$3D,$46,$3D
 
 PlayerState_01:
@@ -9119,7 +9185,7 @@ PlayerState_01:
   lsr a
 loc_00D130:
   tay
-  lda Data_00D11D,y
+  lda PlayerState_01_To13E0,y
   sta $13E0
 loc_00D137:
   lda $1496
@@ -9179,11 +9245,11 @@ loc_00D187:
   rts
 
 
-; To: PlayerXSpeed.
+; Use: PlayerXSpeed.
 PlayerState_05_PlayerXSpeed:
   .byte $F8,$08
 
-; To: PlayerYSpeed.
+; Use: PlayerYSpeed.
 PlayerState_05_PlayerYSpeed:
   .byte $00,$00,$F0
 
@@ -9254,10 +9320,11 @@ TickCapeTimers:
 loc_00D1FC:
   jmp loc_00D137
 
-Data_00D1FF:
+; Use: compared with a value.
+PlayerState_06_Limit:
   .byte $0A,$06
 
-; To: PlayerX.
+; Use: PlayerX.
 PlayerState_06_PlayerX:
   .byte $FF,$01
 
@@ -9271,7 +9338,7 @@ PlayerState_06:
   ldy $76
   lda PlayerX
   and #$0F
-  cmp Data_00D1FF,y
+  cmp PlayerState_06_Limit,y
   beq loc_00D228
   bpl loc_00D220
   inx
@@ -9359,7 +9426,7 @@ loc_00D2B2:
   sta PlayerYSpeed
   jmp PlayerMove
 
-; To: PlayerYSpeed.
+; Use: PlayerYSpeed.
 PlayerGroundControl_PlayerYSpeed:
   .byte $B0,$B6,$AE,$B4,$AB,$B2,$A9,$B0,$A6,$AE,$A4,$AB,$A1,$A9,$9F,$A6
 
@@ -9443,10 +9510,12 @@ Data_00D5CA:
 Data_00D5EB:
   .byte $FF,$FF,$02
 
-Data_00D5EE:
+; Use: $13E1.
+PlayerGroundControl_To13E1:
   .byte $68,$70
 
-Data_00D5F0:
+; Use: $13E2.
+PlayerGroundControl_To13E2:
   .byte $1C,$0C
 
 PlayerGroundControl:
@@ -9501,7 +9570,7 @@ loc_00D637:
   lda #$04
   sta SoundPort3
   ldy $76
-  lda Data_00D5F0,y
+  lda PlayerGroundControl_To13E2,y
   sta $13E2
   lda RidingYoshi
   bne loc_00D682
@@ -9564,7 +9633,7 @@ loc_00D6B1:
   bpl loc_00D68D
 loc_00D6C3:
   ldx $76
-  ldy Data_00D5EE,x
+  ldy PlayerGroundControl_To13E1,x
   sty $13E1
   sta $01
   asl a
@@ -9710,27 +9779,32 @@ loc_00D7A4:
   rts
 
 
-; To: PlayerYSpeed.
+; Use: PlayerYSpeed.
 HandleCapeFlight_PlayerYSpeed:
   .byte $06,$03,$04,$10,$F4,$01,$03,$04,$05,$06
 
-; To: PlayerYSpeed.
+; Use: PlayerYSpeed.
 HandleCapeFlight_PlayerYSpeed2:
   .byte $40,$40,$20,$40,$40,$40,$40,$40,$40,$40
 
-Data_00D7B9:
+; Use: compared with a value.
+HandleCapeFlight_Limit:
   .byte $10,$C8,$E0,$02,$03,$03,$04,$03,$02,$00,$01,$00,$00,$00,$00
 
-Data_00D7C8:
+; Use: compared with a value.
+HandleCapeFlight_Limit2:
   .byte $01,$10,$30,$30,$38,$38,$40
 
-Data_00D7CF:
+; Use: $1407.
+HandleCapeFlight_To1407:
   .byte $FF,$01,$01,$FF,$FF
 
-Data_00D7D4:
+; Use: compared with a value.
+HandleCapeFlight_Limit3:
   .byte $01,$06,$03,$01,$00
 
-Data_00D7D9:
+; Use: $1409.
+SetGlideSpeed_To1409:
   .byte $00,$00,$00,$F8,$F8,$F8,$F4,$F0,$C8,$02,$01
 
 HandleCapeFlight:
@@ -9802,10 +9876,10 @@ loc_00D85B:
   ldx #$04
 loc_00D861:
   lda $1407
-  cmp Data_00D7D4,x
+  cmp HandleCapeFlight_Limit3,x
   beq loc_00D87E
   clc
-  adc Data_00D7CF,x
+  adc HandleCapeFlight_To1407,x
   sta $1407
   lda #$08
   ldy $1409
@@ -9825,9 +9899,9 @@ loc_00D87E:
   lda #$C8
   bra loc_00D89A
 loc_00D892:
-  cmp Data_00D7C8,y
+  cmp HandleCapeFlight_Limit2,y
   bcc loc_00D89A
-  lda Data_00D7C8,y
+  lda HandleCapeFlight_Limit2,y
 loc_00D89A:
   pha
   cpy #$01
@@ -9896,12 +9970,12 @@ loc_00D8FF:
 loc_00D90D:
   lda PlayerYSpeed
   bpl loc_00D91B
-  ldx Data_00D7B9,y
+  ldx HandleCapeFlight_Limit,y
   bpl loc_00D924
-  cmp Data_00D7B9,y
+  cmp HandleCapeFlight_Limit,y
   bcc loc_00D924
 loc_00D91B:
-  lda Data_00D7B9,y
+  lda HandleCapeFlight_Limit,y
   cmp PlayerYSpeed
   beq loc_00D94C
   bmi loc_00D94C
@@ -9946,7 +10020,7 @@ loc_00D958:
   lsr a
   lsr a
   tay
-  lda Data_00D7D9,y
+  lda SetGlideSpeed_To1409,y
   cmp $1409
   bpl loc_00D967
   sta $1409
@@ -9973,10 +10047,11 @@ loc_00D97C:
   rts
 
 
-Data_00D980:
+; Use: $13E0.
+PlayerSwimControl_To13E0:
   .byte $16,$1A,$1A,$18
 
-; To: PlayerYSpeed.
+; Use: PlayerYSpeed.
 PlayerSwimControl_PlayerYSpeed:
   .byte $E8,$F8,$D0,$D0
 
@@ -10147,7 +10222,7 @@ loc_00DA8D:
   lsr a
   and #$03
   tay
-  lda Data_00D980,y
+  lda PlayerSwimControl_To13E0,y
 loc_00DA9F:
   ldy HeldItem
   beq loc_00DAA5
@@ -10169,31 +10244,38 @@ PlaySwimSound:
 Data_00DAB7:
   .byte $10,$08,$F0,$F8
 
-; To: PlayerYSpeed.
+; Use: PlayerYSpeed.
 PlayerControl_PlayerYSpeed:
   .byte $B0,$F0
 
-Data_00DABD:
+; Use: $0076.
+PlayerControl_To0076:
   .byte $00,$01,$00,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
 
-Data_00DACD:
+; Use: $13E0.
+PlayerControl_To13E0:
   .byte $22,$15,$22,$15,$21,$1F,$20,$20,$20,$20,$1F,$21,$1F,$21
 
-Data_00DADB:
+; Use: $13E0.
+PlayerControl_To13E02:
   .byte $15,$22
 
-Data_00DADD:
+; Use: $13E0.
+PlayerControl_To13E03:
   .byte $1E,$23
 
-; To: PlayerXSpeed.
+; Use: PlayerXSpeed.
 PlayerControl_PlayerXSpeed:
   .byte $10,$0F,$0E,$0D,$0C,$0B,$0A,$09,$08,$07,$06,$05,$05,$05,$05,$05
   .byte $05,$05
 
-Data_00DAF1:
+; Sideways speed steps while the player goes round with a net door.
+NetDoorXSpeed:
   .byte $20,$01,$40,$01,$2A,$01,$2A,$01,$30,$01,$33,$01,$32,$01,$34,$01
   .byte $36,$01,$38,$01,$3A,$01,$3B,$01,$45,$01,$45,$01,$45,$01,$45,$01
-  .byte $45,$01,$45,$01,$08,$F8
+  .byte $45,$01,$45,$01
+; 00DB15: no direct reference found
+  .byte $08,$F8
 loc_00DB17:
   stz PlayerInAir
   stz PlayerYSpeed
@@ -10231,7 +10313,7 @@ loc_00DB51:
   rep #$20
 .a16
 .i8
-  lda Data_00DAF1,x
+  lda NetDoorXSpeed,x
   bcs loc_00DB5D
   eor #$FFFF
   inc a
@@ -10247,13 +10329,13 @@ loc_00DB5D:
   and #$0E
   ora $13F0
   tay
-  lda Data_00DABD,y
+  lda PlayerControl_To0076,y
   bit $1878
   bmi loc_00DB76
   eor #$01
 loc_00DB76:
   sta $76
-  lda Data_00DACD,y
+  lda PlayerControl_To13E0,y
   bra loc_00DB92
 loc_00DB7D:
   stz PlayerXSpeed
@@ -10265,7 +10347,7 @@ loc_00DB7D:
   inc a
   inc a
   jsr SetCapeSpinHitbox
-  lda Data_00DADD,x
+  lda PlayerControl_To13E03,x
 loc_00DB92:
   sta $13E0
   rts
@@ -10298,7 +10380,7 @@ loc_00DBAC:
   lda #$08
   sta $149E
 loc_00DBCA:
-  lda Data_00DADB,x
+  lda PlayerControl_To13E02,x
   sta $13E0
   lda PadHeldA
   and #$03
@@ -10531,7 +10613,7 @@ PlayerLowerGraphics:
   .byte $F2,$73,$1F,$C0,$C1,$C2,$83,$D2,$10,$B7,$E4,$B5,$61,$0A,$55,$0D
   .byte $75,$77,$1E,$59,$59,$58,$02,$02,$6D,$6E,$6F,$F3,$68,$6F,$6F,$06
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 DrawPlayer_Attributes:
   .byte $00,$40
 
@@ -10594,7 +10676,7 @@ Data_00E2B2:
 Data_00E2B6:
   .byte $08,$CC,$08
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 DrawPlayer_Attributes2:
   .byte $E0,$10,$10,$30
 
@@ -10998,7 +11080,8 @@ Data_00E8A4:
   .byte $30,$00,$1A,$00,$28,$00,$16,$00,$10,$00,$30,$00,$30,$00,$1A,$00
   .byte $28,$00,$16,$00,$10,$00,$30,$00,$30,$00,$18,$00,$18,$00,$18,$00
   .byte $18,$00,$18,$00
-; 00E908: no direct reference found
+
+ReadNextCollisionPoint_Offset:
   .byte $18,$00
 
 Data_00E90A:
@@ -11010,14 +11093,15 @@ Data_00E90D:
 Data_00E90E:
   .byte $FF,$01,$00
 
-Data_00E911:
+; Use: compared with a value.
+PlayerWallRun_Limit:
   .byte $02,$0D
 
-; To: PlayerX.
+; Use: PlayerX.
 MovePlayerByConveyor_PlayerX:
   .byte $01,$00,$FF,$FF,$01,$00,$01,$00,$FF,$FF,$FF,$FF
 
-; To: PlayerY.
+; Use: PlayerY.
 MovePlayerByConveyor_PlayerY:
   .byte $00,$00,$00,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00
 
@@ -11261,11 +11345,11 @@ ClearPlayerBlocked:
 Data_00EAB9:
   .byte $DE,$23
 
-; To: PlayerXSpeed.
+; Use: PlayerXSpeed.
 PlayerWallRun_PlayerXSpeed:
   .byte $20,$E0
 
-; To: PlayerX.
+; Use: PlayerX.
 PlayerWallRun_PlayerX:
   .byte $08,$00,$F8,$FF
 
@@ -11508,7 +11592,7 @@ loc_00EC5F:
   ldy $93
   lda PlayerX
   and #$0F
-  cmp Data_00E911,y
+  cmp PlayerWallRun_Limit,y
   beq loc_00EC8A
 loc_00EC6F:
   lda $1402
@@ -12147,10 +12231,11 @@ HitBlockReplacement:
 ; Bit for each side in HitBlockSides.
 HitSideBits:
   .byte $08,$01,$02,$04
-; 00F0F0: no direct reference found
+
+BlockContentBits:
   .byte $ED,$F6,$00,$7D,$BE,$00,$6F,$B7
 
-; To: BlockX.
+; Use: BlockX.
 HitBlockContents_BlockX:
   .byte $40,$50,$00,$70,$80,$00,$A0,$B0
 
@@ -12214,7 +12299,7 @@ HitBlockByTileset:
   xba
   phx
   ldx Tileset
-  lda f:Data_00A622,x
+  lda f:TilesetEntranceFlags,x
   plx
   and #$03
   beq loc_00F176
@@ -12600,10 +12685,11 @@ loc_00F3D9:
   ldy #$05
   bra loc_00F40A
 
-Data_00F3E3:
+; Use: index into another table.
+EnterVerticalPipe_Index:
   .byte $0A,$FF
 
-; To: FreezeSprites.
+; Use: FreezeSprites.
 EnterHorizontalPipe_FreezeSprites:
   .byte $02,$01,$08,$04
 
@@ -12616,7 +12702,7 @@ EnterVerticalPipe:
   bcs loc_00F442
   tay
   lda $92
-  sbc Data_00F3E3,y
+  sbc EnterVerticalPipe_Index,y
   cmp #$05
   bcs loc_00F43F
   phx
@@ -12758,10 +12844,10 @@ loc_00F4A6:
   lsr a
   ora $00
   clc
-  adc f:Data_00BA80,x
+  adc f:Layer1ScreenLowVertical,x
   sta $00
   lda $9B
-  adc f:Data_00BABC,x
+  adc f:Layer1ScreenHighVertical,x
 loc_00F4CD:
   sta $01
   lda #$7E
@@ -12826,10 +12912,10 @@ loc_00F51B:
   lsr a
   ora $00
   clc
-  adc f:Data_00BA8E,x
+  adc f:Layer2ScreenLowVertical,x
   sta $00
   lda $9B
-  adc f:Data_00BACA,x
+  adc f:Layer2ScreenHighVertical,x
   jmp loc_00F4CD
 
 ; Swap coins and used blocks while a P-switch runs.
@@ -13044,29 +13130,34 @@ loc_00F662:
   rts
 
 
-Data_00F69F:
+; Use: scratch byte $02.
+ScrollVertically_Scratch:
   .byte $64,$00,$7C,$00
 
 Data_00F6A3:
   .byte $00,$00,$FF,$FF
 
-Data_00F6A7:
+; Use: compared with other values.
+ScrollVertically_Value:
   .byte $FD,$FF,$05,$00,$FA,$FF
 
-; To: Layer1Y.
+; Use: Layer1Y.
 ScrollVertically_Layer1Y:
   .byte $00,$00,$00,$00,$C0,$00
 
-Data_00F6B3:
+; Where the player should sit on screen, by scroll mode.
+CameraScrollTargets:
   .byte $90,$00,$60,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
-Data_00F6BF:
+CameraScrollSteps:
   .byte $00,$00,$FE,$FF,$02,$00,$00,$00,$FE,$FF,$02,$00
 
-Data_00F6CB:
+; Use: compared with a value.
+ScrollCameraLR_Limit:
   .byte $00,$00,$20,$00
 
-Data_00F6CF:
+; Use: scratch byte $02.
+ScrollHorizontally_Scratch:
   .byte $D0,$00,$00,$00,$20,$00,$D0,$00,$01,$00,$FF,$FF
 
 UpdateCamera:
@@ -13248,7 +13339,7 @@ loc_00F80C:
   sty $55
   sty $56
   sec
-  sbc Data_00F69F,y
+  sbc ScrollVertically_Scratch,y
   sta $02
   eor Data_00F6A3,y
   bmi loc_00F81F
@@ -13312,12 +13403,12 @@ loc_00F881:
   lda $02
 loc_00F883:
   sec
-  sbc Data_00F6A7,y
-  eor Data_00F6A7,y
+  sbc ScrollVertically_Value,y
+  eor ScrollVertically_Value,y
   asl a
   lda $02
   bcs loc_00F892
-  lda Data_00F6A7,y
+  lda ScrollVertically_Value,y
 loc_00F892:
   clc
   adc Layer1Y
@@ -13347,19 +13438,19 @@ ScrollHorizontally:
 .i8
   ldy #$08
   lda $142A
-  cmp Data_00F6B3,x
+  cmp CameraScrollTargets,x
   bpl loc_00F8C3
   ldy #$0A
 loc_00F8C3:
-  lda Data_00F6BF,y
+  lda CameraScrollSteps,y
   eor $02
   bpl loc_00F8DE
-  lda Data_00F6BF,x
+  lda CameraScrollSteps,x
   eor $02
   bpl loc_00F8DE
   lda $02
   clc
-  adc Data_00F6CF,y
+  adc ScrollHorizontally_Scratch,y
   beq loc_00F8DE
   sta $02
   sty $1400
@@ -13367,12 +13458,16 @@ loc_00F8DE:
   rts
 
 
-Data_00F8DF:
+; Slope under the player, by position on the platform.
+TiltPlatformSlope:
   .byte $0C,$0C,$08,$00,$20,$04,$0A,$0D,$0D
 
-; To: PlayerY. Also read by KeepPlayerInBossArena, SetupMode7BossRoom.
-NMI_PlayerY:
-  .byte $2A,$00,$2A,$00,$12,$00,$00,$00,$ED,$FF
+Data_00F8E8:
+  .byte $2A,$00,$2A,$00
+
+; Compared with $12 by SetupMode7BossRoom.
+BossRoomType:
+  .byte $12,$00,$00,$00,$ED,$FF
 
 Sub_00F8F2:
 .a8
@@ -13391,9 +13486,9 @@ Sub_00F8F2:
 .a16
 .i8
   lda PlayerY
-  cmp NMI_PlayerY,x
+  cmp Data_00F8E8,x
   bpl loc_00F91E
-  lda NMI_PlayerY,x
+  lda Data_00F8E8,x
   sta PlayerY
   sep #$20
 .a8
@@ -13408,7 +13503,7 @@ loc_00F91E:
 .a8
 .i8
   plx
-  lda NMI_PlayerY,x
+  lda Data_00F8E8,x
   cmp #$2A
   bne loc_00F94D
   rep #$20
@@ -13472,7 +13567,7 @@ loc_00F983:
   lsr a
   lsr a
   tax
-  ldy Data_00F8DF,x
+  ldy TiltPlatformSlope,x
   lda #$80
   sta $8E
   jsr PlayerLandOnFloor
@@ -13665,11 +13760,13 @@ loc_00FAD8:
   rtl
 
 
-Data_00FADF:
+; Item given at the goal, by what the player holds and has in reserve.
+GoalItemSprites:
   .byte $74,$74,$77,$75,$76,$E0,$F0,$74,$74,$77,$75,$76,$E0,$F1,$F0,$F0
   .byte $F0,$F0,$F1,$E0,$F2,$E0,$E0,$E0,$E0,$F1,$E0,$E4
 
-Data_00FAFB:
+; Sprite for each reserve item; when the reward is the same, a 1-Up ($78) is given.
+GoalItemSameAsReserve:
   .byte $FF,$74,$75,$76,$77
 
 PickGoalItem:
@@ -13706,9 +13803,9 @@ loc_00FB2D:
   adc #$07
   tax
 loc_00FB32:
-  lda f:Data_00FADF,x
+  lda f:GoalItemSprites,x
   ldx $0DC2
-  cmp f:Data_00FAFB,x
+  cmp f:GoalItemSameAsReserve,x
   bne loc_00FB41
   lda #$78
 loc_00FB41:
@@ -13764,7 +13861,7 @@ loc_00FB8D:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 GoalItemMain_Tile:
   .byte $66,$64,$62,$60,$E8,$EA,$EC,$EA
 
@@ -13976,7 +14073,8 @@ loc_00FD23:
   rts
 
 
-Data_00FD24:
+; Use: $171F.
+PlayerBlockCollision_To171F:
   .byte $02,$0A
 loc_00FD26:
   lda #$12
@@ -13984,7 +14082,7 @@ loc_00FD26:
   ldy $76
   lda PlayerX
   clc
-  adc Data_00FD24,y
+  adc PlayerBlockCollision_To171F,y
   sta $171F,x
   lda $95
   adc #$00
@@ -14047,10 +14145,12 @@ loc_00FD97:
   rts
 
 
-Data_00FD9D:
+; Use: $17FC.
+SpawnWaterSplash_To17FC:
   .byte $08,$FC,$10,$04
 
-Data_00FDA1:
+; Use: $1814.
+SpawnWaterSplash_To1814:
   .byte $00,$FF,$00,$00
 
 SpawnWaterSplash:
@@ -14078,7 +14178,7 @@ loc_00FDBC:
 loc_00FDC3:
   lda PlayerY
   clc
-  adc Data_00FD9D,x
+  adc SpawnWaterSplash_To17FC,x
   php
   and #$F0
   clc
@@ -14087,7 +14187,7 @@ loc_00FDC3:
   lda $97
   adc #$00
   plp
-  adc Data_00FDA1,x
+  adc SpawnWaterSplash_To1814,x
   sta $1814,y
   plx
   lda PlayerX
@@ -14119,10 +14219,12 @@ loc_00FE0D:
   rts
 
 
-Data_00FE0E:
+; Use: $1715.
+SpawnWaterSplash_To1715:
   .byte $10,$16,$13,$1C
 
-Data_00FE12:
+; Use: $171F.
+SpawnWaterSplash_To171F:
   .byte $00,$04,$0A,$07
 loc_00FE16:
   lda #$12
@@ -14134,13 +14236,13 @@ loc_00FE16:
   adc #$F7
   sta $1765,y
   lda PlayerY
-  adc Data_00FE0E,y
+  adc SpawnWaterSplash_To1715,y
   sta $1715,y
   lda $97
   adc #$00
   sta $1729,y
   lda PlayerX
-  adc Data_00FE12,y
+  adc SpawnWaterSplash_To171F,y
   sta $171F,y
   lda $95
   adc #$00
@@ -14195,16 +14297,20 @@ loc_00FE8A:
   rts
 
 
-Data_00FE94:
+; Use: $1747.
+ThrowFireball_To1747:
   .byte $FD,$03
 
-Data_00FE96:
+; Use: $171F.
+ThrowFireball_To171F:
   .byte $00,$08,$F8,$10,$F8,$10
 
-Data_00FE9C:
+; Use: $1733.
+ThrowFireball_To1733:
   .byte $00,$00,$FF,$00,$FF,$00
 
-Data_00FEA2:
+; Use: $1715.
+ThrowFireball_To1715:
   .byte $08,$08,$0C,$0C,$14,$14
 
 ; Needs one of the last two extended sprite slots.
@@ -14228,7 +14334,7 @@ loc_00FEB5:
   lda #$30
   sta $173D,x
   ldy $76
-  lda Data_00FE94,y
+  lda ThrowFireball_To1747,y
   sta $1747,x
   lda RidingYoshi
   beq loc_00FEDF
@@ -14241,14 +14347,14 @@ loc_00FEB5:
 loc_00FEDF:
   lda PlayerX
   clc
-  adc Data_00FE96,y
+  adc ThrowFireball_To171F,y
   sta $171F,x
   lda $95
-  adc Data_00FE9C,y
+  adc ThrowFireball_To1733,y
   sta $1733,x
   lda PlayerY
   clc
-  adc Data_00FEA2,y
+  adc ThrowFireball_To1715,y
   sta $1715,x
   lda $97
   adc #$00

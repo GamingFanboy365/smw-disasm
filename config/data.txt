@@ -220,7 +220,7 @@
 03C626 84 FireworkSparksX1 Final spark positions of the first three fireworks.
 03C67A 84 FireworkSparksX2
 03CC5A 48 PipeBossSpots Pipe used by the boss and the decoys, by random number.
-03D9DE 608 Mode7BossTiles Background tiles of the rotating bosses, one block per frame.
+03D9DE 912 Mode7BossTiles Background tiles of the rotating bosses, one block per frame.
 07F0B4 20 SpriteOAMRow Row of the sprite tile slot table, by sprite memory setting.
 # --- bank 04: the map
 048D74 22 MapSkippedLevels Levels skipped by the check in InitMapState.
@@ -274,3 +274,186 @@
 0DEADE 140 ExtObject80_Tiles
 0DEB93 160 ExtObject85_Tiles
 0DEC7E 16 ExtObject8A_Tiles
+# --- more tables, bank 00
+0084D0 258 StripeImagePointers Address of each stripe image, three bytes each, indexed by StripeImage.
+008AB4 8 SineMirror Flips the angle for each quarter turn.
+008ABC 8 SineStart Where each quarter turn starts in SineTable.
+008FFA 24 ScorePowersOfTen Long words, for printing the score.
+009C1F 69 TitleDemoInput Player input for the title screen: pairs of buttons and frames, ended by $FF.
+009E6A 10 MenuCursorCount
+009E74 10 MenuCursorAddress VRAM address of the first cursor place in each menu.
+009EF0 22 NewSaveMapState Player state on the map at the start of a new game.
+009F88 48 Layer3Settings Layer 3 set-up for each tileset and header setting; bit 7 set = tide.
+00A625 16 TilesetEntranceFlags Bits 7 and 6 pick the entrance scene (castle, ghost house, sign); the rest is the entrance music.
+00B69E 112 BowserPalettes Seven colours for each brightness of the clown car.
+00B70E 12 TheEndColours1 Six colours each for the last screen.
+00B71A 12 TheEndColours2
+00B726 12 TheEndColours3
+00BA80 14 Layer1ScreenLowVertical The same for vertical levels.
+00BA8E 14 Layer2ScreenLowVertical
+00BABC 14 Layer1ScreenHighVertical
+00BACA 14 Layer2ScreenHighVertical
+00BDE8 64 LevelModePtrs1Layer2 The first pointer when the second layer is being built.
+00BE68 64 LevelModePtrs2Layer2
+00C005 8 ItemMemoryBits
+00C06B 9 BlockToMakeTiles1 First-page block for each value of BlockToMake below $09.
+00C0B2 15 BlockToMakeTiles2 Second-page block for BlockToMake values from $09 on.
+00C6DF 8 CastleSceneInputStart Where the input of each castle scene starts.
+00CE99 8 CapeSpinPose Player pose of each step of the cape spin.
+00CEA1 8 CapeSpinFacing
+00D034 8 CapeSpinHitboxX
+00D03C 8 CapeSpinHitboxY
+00DAF1 36 NetDoorXSpeed Sideways speed steps while the player goes round with a net door.
+00F6B3 12 CameraScrollTargets Where the player should sit on screen, by scroll mode.
+00F6BF 12 CameraScrollSteps
+00F8DF 13 TiltPlatformSlope Slope under the player, by position on the platform.
+00FADF 28 GoalItemSprites Item given at the goal, by what the player holds and has in reserve.
+00FAFB 5 GoalItemSameAsReserve Sprite for each reserve item; when the reward is the same, a 1-Up ($78) is given.
+# --- banks 01 to 03 and 07
+018000 8 BitMasks
+01AC11 8 DespawnXLow Distance from the screen edge at which sprites are removed.
+01AC19 8 DespawnXHigh
+01BCE0 16 MagicCircle Offsets on a circle, shared by X and Y.
+01C510 20 PowerupReserve Item put in reserve, by item touched and power-up held.
+01C524 20 PowerupEffect Which effect runs, by item touched and power-up held.
+01DD91 9 BonusBlockX Positions of the nine bonus game blocks.
+01DD9A 9 BonusBlockY
+01DE21 8 BonusBlockNextFrame
+01DFC1 24 BonusLines The eight lines of three blocks.
+01F60A 16 YoshiTongueX Start of the tongue, by frame and facing.
+01F61A 8 YoshiTongueY
+02A4E9 10 ExtSpriteHitboxX Contact box of the player-harming extended sprites.
+02A4F3 12 ExtSpriteHitboxY
+02A4FF 12 ExtSpriteHitboxWidth
+02A50B 12 ExtSpriteHitboxHeight
+02AA0B 20 Cluster07Start1 Packed starting positions, two per byte.
+02AA1F 20 Cluster07Start2
+02C864 26 ChuckHeadOAMOffset Added to the sprite slot, so the head goes behind or in front of the body.
+02CA0D 26 ChuckBodyOAMOffset
+02D007 8 DespawnXLow_Bank2
+02D00F 8 DespawnXHigh_Bank2
+02E201 16 CoinTrailTurn Direction for each combination of direction buttons.
+02E211 4 CoinTrailOpposite
+02E352 16 GasBubbleX
+02E362 16 GasBubbleY
+02E392 16 GasBubbleWobble Bit 0: Y, bit 1: X moves in or out with the animation.
+02EC96 36 SuperKoopaAttributes Bit 1 marks the cape, whose colour is changed.
+02F749 16 GhostDoorFrames
+039D01 64 DinoFlameFrames Low half: frame; high half: flame length.
+03B83F 8 DespawnXLow_Bank3
+03B847 8 DespawnXHigh_Bank3
+03C0B6 16 LavaTileOffset
+03D456 23 PipeBossTileCount1 Last sprite tile of each frame, front part.
+03D46D 23 PipeBossTileCount2 The same for the back part.
+03DEBF 8 ClownCarFaceTiles1 Background tiles of the clown car's face, by frame.
+03DEC7 8 ClownCarFaceTiles2
+03DECF 8 ClownCarFaceTiles3
+03DED7 8 ClownCarPropellerStart Offset of the four propeller frames in Mode7BossTiles.
+03DFC4 8 BowserPaletteStart Offset into BowserPalettes, by $1429.
+07F1A0 10 GoalStarDigitStart First star of each digit in the drawing tables.
+07F1AA 32 GoalStars Bonus stars for each height of the tape, two decimal digits.
+# --- bank 04
+048211 16 MapScrollStep
+048221 16 MapScrollLimit
+048E49 6 MapSwapX Map position set by InitMapPlayer when bit 7 of $0DD5 is set.
+048E4F 6 MapSwapY
+04A084 96 MapPathExitPlaces Four bytes per exception: how far the player is moved, X and Y.
+04A0E4 24 MapPathExitDirections
+04F280 8 SwitchBurstXSpeed Speeds of the blocks thrown from a switch palace.
+04F288 8 SwitchBurstYSpeed
+04F4B2 81 MapWindowText Stripe image.
+04F6D0 8 MapLightningTimes
+04F6F8 8 BossLightningWait Frames to the next flash, by random number.
+04F700 8 BossLightningStart Brightness at which a flash starts.
+04F833 16 MapSpriteFrameOffset Keeps map sprites out of step with each other.
+04F843 16 MapSpriteOAMOffset
+04F875 7 SubmapBits
+04FC26 16 MapSmokeX Drift of the smoke, by its age.
+04FC36 16 MapSmokeY
+04FDE0 16 MapShadowXLeft Offsets of the two halves of a shadow, by height.
+04FDF0 16 MapShadowXRight
+# --- bank 05
+05C9D1 10 ScrollCommandSettings1 Start values, by scroll command setting.
+05C9DB 10 ScrollCommandSettings2
+05C9E9 31 ScrollCommandDirections
+05CA16 8 ScrollCommandSettings3
+05CA1E 8 ScrollCommandSettings4
+05CB5F 28 ScrollAcceleration1 Pairs: minus and plus.
+05CB7B 32 ScrollAcceleration2
+05CB9B 8 ScrollAcceleration3
+05CBA3 24 ScrollAcceleration4
+05CBC7 28 ScrollDistances
+05CE3A 8 TimeHundreds Hundreds of seconds as words.
+# --- banks 0C and 0D
+0C9F5C 14 CreditsSceneRows Scroll positions at which the credits change scene.
+0CA3B4 7 EndingEggX
+0CA3BB 7 EndingEggY
+0CD1FD 48 SceneWipeColumns VRAM addresses for wiping the castle away.
+0DBA7C 96 ObjWideBlock_Tiles Six rows of 16.
+0DDEDC 14 ObjFourWide_Tiles
+0DDEFA 32 ObjScreenStart1 Address of each screen, $1B0 apart.
+0DDF1A 32 ObjScreenStart2
+00CE7F 26 PlayerSlidePose Pose on steep slopes, by slope and facing.
+04F665 16 MapSpriteWarmup How many times each map sprite is run before the map is shown.
+048231 16 MapQuakeMasks Frames on which the map shakes.
+0DB039 15 ObjGroundEdge_Tiles1
+0DB048 15 ObjGroundEdge_Tiles2
+0DB057 15 ObjGroundEdge_Tiles3
+009EE0 16 NewSaveLevelFlags Pairs of map level and flag bits preset in a new game.
+01B2C3 14 PlatformStyle 0 = flat platform, 1 = the other drawing routine, for sprites from $55 on.
+028B78 12 MinorSpriteOAMOffset
+039160 10 FishinBoo_Tiles
+02F5A8 10 GhostHouseExitXHigh
+029FA5 10 ExtSpriteOAMOffset1
+01EBB4 2 LakituAcceleration
+01F137 14 BerryEffects Bit 1 goes to $141E, bit 0 to $18E7.
+01DC4B 9 LineRopeTiles
+03CC40 8 PipeBossSpotY
+048CDE 8 MapPlayerDirectionBits
+02FF64 8 Cluster01OAMOffset
+02FA02 8 Cluster05FrameMasks
+02F741 8 GhostDoorOAMOffset
+02BCAF 8 WallFollowBlockedBits
+028AA9 8 EffectFrameMasks
+0CA524 7 EndingEggHatchBits
+00AE65 6 FadeMasksByColour Bits of red, green and blue.
+00AE6B 6 FadeStepDown
+00AE71 6 FadeStepUp
+02AD9E 6 ScorePopupOAMOffset
+039F32 5 DinoFlameTileCount
+01AF4A 5 Thwomp_Tiles
+00BAD8 720 ScreenAddressLists Address of each screen of block data, three bytes each. LevelModePtrs1 and 2 point into it.
+# --- tables read from an address before their first byte, found by recording reads in an emulator
+009451 7 CastleSceneTo192F Copied to $192F, one per scene. Read with a base one byte earlier.
+009AC8 3 MenuCursorStep
+00A60D 4 EntrancePlayerFacing Read by SetPlayerEntrance.
+00CB12 258 IrisCurve Half width of the circular window for each line, read by CircleWindowWidth.
+00CDA9 4 PlayerRideFrames
+00CE79 6 CapeFrames Six cape pictures, read by AnimateCape.
+00E908 2 ReadNextCollisionPoint_Offset
+01A61E 7 StompChainSounds Sound for each enemy stomped in a row, read by ScoreForStompChain.
+038000 7 StompChainSounds_Bank3 The same sounds, for Rex.
+01D0DE 56 TiltFloorHeight Floor height for each step of the tilting platform's angle.
+01D123 11 TiltFloorSpeed X speeds; the Y speeds follow, read by the same code.
+02ADD9 11 ScorePopupLives Extra lives for the highest popups, then their left halves' tiles.
+02B31F 6 GeneratorParachuteSprites Sprite numbers: parachuting Goomba or Bob-omb.
+02CB41 18 ChuckArmOffsets X offsets, then tiles, of the arms.
+02FF5A 10 ClusterSpriteOAMOffset
+03D7EC 256 Mode7RoomTilemap 16 x 16 background tiles for the boss rooms.
+04F625 39 MapSpriteStart Five bytes each: sprite number, X, Y.
+04F829 10 MapSpriteSubmaps Submaps on which each map sprite is shown, one bit each.
+04FD0A 6 MapSpriteSwingMask
+0CD5D9 16 CastleSceneHammerPose
+0D8AB0 192 TileDefs_Extra 24 blocks of 8 bytes, used by both passes of the level builder.
+00F0F0 8 BlockContentBits
+00C5E1 7 CastleScenePose Player pose, read by PlayerState_0C.
+00C848 40 NoYoshiIntroInput Player input for the scene before a castle or ghost house: pairs of buttons and frames, ended by $FF.
+00F8EC 6 BossRoomType Compared with $12 by SetupMode7BossRoom.
+019284 1 SpriteBlockCollision_Offset
+0198A7 2 DrawShellFrame_XSpeed
+01C66D 3 CoinTiles_Small
+029A6E 3 SpinningCoinTiles_Small
+02A517 2 GetExtSpriteHitbox_Height
+029657 1 GetQuakeHitbox_Offset
+02D210 1 FloatingSpriteAcceleration
+00C29E 144 NetDoorTiles Two pictures of 6 x 6 screen tiles for the turning net door.

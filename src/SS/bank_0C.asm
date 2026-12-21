@@ -287,11 +287,11 @@ loc_0C9558:
   rts
 
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadCreditsBackground_DMAP1:
   .byte $01,$18,$00,$40,$7F,$00,$04
 
-; To: DMAP1.
+; Use: DMAP1.
 UploadCreditsBackground_DMAP12:
   .byte $01,$18,$00,$44,$7F,$00,$04
 
@@ -379,7 +379,8 @@ CreditsRowOffsets:
   .byte $26,$00,$26,$00,$26,$00,$26,$00,$26,$00,$26,$00,$26,$00,$26,$00
   .byte $26,$00,$26,$00
 
-Data_0C9EAC:
+; Use: part of a stripe image.
+DrawCreditsRow_Stripe:
   .byte $40,$3E,$FC,$00,$FF
 
 ; Send the next row of credits text to layer 3.
@@ -402,7 +403,7 @@ DrawCreditsRow:
   inx
   inx
 loc_0C9ECB:
-  lda Data_0C9EAC,y
+  lda DrawCreditsRow_Stripe,y
   sta f:$7F837D,x
   inx
   iny
@@ -483,7 +484,8 @@ loc_0C9F5B:
   rts
 
 
-Data_0C9F5C:
+; Scroll positions at which the credits change scene.
+CreditsSceneRows:
   .byte $C0,$00,$80,$01,$40,$02,$00,$03,$C0,$03,$80,$04,$59,$05
 
 ScrollCredits:
@@ -523,7 +525,7 @@ loc_0C9FAC:
   ldx #$0C
 loc_0C9FAE:
   lda $24
-  cmp Data_0C9F5C,x
+  cmp CreditsSceneRows,x
   beq loc_0C9FBB
   dex
   dex
@@ -559,7 +561,8 @@ loc_0C9FE0:
   rts
 
 
-Data_0C9FE7:
+; Use: scratch byte $02.
+ScrollCredits_Scratch:
   .byte $00,$FF,$00
 loc_0C9FEA:
 .a8
@@ -592,7 +595,7 @@ loc_0C9FEA:
   lda #$51
   sta $00
   stz $01
-  lda Data_0C9FE7,x
+  lda ScrollCredits_Scratch,x
   clc
   adc #$85
   sta $02
@@ -611,10 +614,12 @@ loc_0C9FEA:
   rts
 
 
-Data_0CA043:
+; Use: $0B50.
+InitCreditsSprites_To0B50:
   .byte $63,$73,$83,$93,$A3,$B3,$C3
 
-Data_0CA04A:
+; Use: $0B41.
+InitCreditsSprites_To0B41:
   .byte $A0,$9C,$A0,$9C,$A0,$9C,$A0
 
 InitCreditsSprites:
@@ -630,13 +635,13 @@ loc_0CA056:
   ldx #$0D
   ldy #$06
 loc_0CA063:
-  lda Data_0CA04A,y
+  lda InitCreditsSprites_To0B41,y
   sta $0B41,x
   stz $0B5F,x
-  lda Data_0CA043,y
+  lda InitCreditsSprites_To0B50,y
   sta $0B50,x
   stz $0B6E,x
-  lda Data_0CA3C2,y
+  lda InitCreditsSprites_To0B05,y
   sta $0B05,x
   lda #$01
   sta $0AF6,x
@@ -651,13 +656,13 @@ loc_0CA063:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 EndingDrawBackSprites_Tile:
   .byte $FF,$02,$04,$06,$08,$06,$08,$06,$08,$06,$08,$04,$02,$FF,$20,$22
   .byte $24,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$24,$22,$20,$40,$42,$FF,$FF
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$42,$40
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 EndingDrawBackSprites_Attributes:
   .byte $FF,$37,$37,$35,$35,$37,$37,$39,$39,$3B,$3B,$77,$77,$FF,$37,$37
   .byte $37,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$77,$77,$77,$37,$37,$FF,$FF
@@ -714,7 +719,7 @@ loc_0CA130:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 EndingDrawThankYouTiles_Tile:
   .byte $26,$28,$2A,$2C,$46,$48,$4A,$4C,$60,$62,$64,$66,$6A,$6C,$6E,$0A
 
@@ -982,10 +987,12 @@ EndingBounceAndDraw:
   rts
 
 
-Data_0CA30D:
+; Use: index into another table.
+EndingYoshisHop_Index:
   .byte $00,$01,$02,$01
 
-Data_0CA311:
+; Use: index into another table. Also read by EndingYoshisHop.
+EndingRunState_Index:
   .byte $00,$01,$01,$01
 
 ; The four grown Yoshis hopping.
@@ -1033,7 +1040,7 @@ loc_0CA355:
   lda $0B42
   sta $02
   ldy $1458
-  lda Data_0CA30D,y
+  lda EndingYoshisHop_Index,y
   clc
   adc #$07
   asl a
@@ -1047,7 +1054,7 @@ loc_0CA355:
   lda $0B42
   sta $02
   ldy $1458
-  lda Data_0CA30D,y
+  lda EndingYoshisHop_Index,y
   clc
   adc #$0A
   asl a
@@ -1056,7 +1063,7 @@ loc_0CA355:
   ldx #$F0
   jsr EndingDrawYoshi16x32
   ldy $1458
-  lda Data_0CA311,y
+  lda EndingRunState_Index,y
   asl a
   tay
   lda #$50
@@ -1071,13 +1078,14 @@ loc_0CA3B3:
   rts
 
 
-Data_0CA3B4:
+EndingEggX:
   .byte $40,$50,$60,$70,$80,$90,$A0
 
-Data_0CA3BB:
+EndingEggY:
   .byte $AF,$AB,$AF,$AB,$AF,$AB,$AF
 
-Data_0CA3C2:
+; Use: $0B05. Also read by InitEnding.
+InitCreditsSprites_To0B05:
   .byte $F6,$00,$F6,$00,$F6,$00,$F6
 
 InitEnding:
@@ -1113,12 +1121,12 @@ InitEnding:
   ldx #$0D
   ldy #$06
 loc_0CA414:
-  lda Data_0CA3BB,y
+  lda EndingEggY,y
   sta $0B41,x
   stz $0B5F,x
-  lda Data_0CA3B4,y
+  lda EndingEggX,y
   sta $0B50,x
-  lda Data_0CA3C2,y
+  lda InitCreditsSprites_To0B05,y
   sta $0B05,x
   lda #$01
   sta $0AF6,x
@@ -1131,7 +1139,8 @@ loc_0CA414:
   rtl
 
 
-Data_0CA439:
+; Use: index into another table.
+EndingYoshisCrouch_Index:
   .byte $00,$02,$02
 loc_0CA43C:
   lda $1458
@@ -1228,7 +1237,7 @@ loc_0CA4E9:
   lda $1458
   and #$03
   tay
-  lda Data_0CA439,y
+  lda EndingYoshisCrouch_Index,y
   asl a
   tay
   lda #$50
@@ -1242,7 +1251,7 @@ loc_0CA4E9:
   lda $1458
   and #$03
   tay
-  lda Data_0CA439,y
+  lda EndingYoshisCrouch_Index,y
   asl a
   tay
 loc_0CA510:
@@ -1256,10 +1265,11 @@ loc_0CA510:
   jsr EndingDraw16x32
   brl loc_0CA1F6
 
-Data_0CA524:
+EndingEggHatchBits:
   .byte $20,$01,$10,$40,$08,$02,$04
 
-Data_0CA52B:
+; Use: index into another table.
+EndingRunState_Index2:
   .byte $10,$60,$20,$00,$30,$50,$40
 loc_0CA532:
   lda $145C
@@ -1273,7 +1283,7 @@ loc_0CA53A:
   sta $0B0A
   sta $0B0B
   ldy $145B
-  lda Data_0CA52B,y
+  lda EndingRunState_Index2,y
   lsr a
   lsr a
   lsr a
@@ -1307,7 +1317,7 @@ loc_0CA53A:
   stz $0B72
   stz $0B73
   stz $0B74
-  lda Data_0CA524,y
+  lda EndingEggHatchBits,y
   tsb $145A
   inc $145B
   lda $145B
@@ -1332,15 +1342,16 @@ loc_0CA5CE:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 EndingMoveEggShells_Tile:
   .byte $C8,$C8,$D8,$D8
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 EndingMoveEggShells_Attributes:
   .byte $26,$66,$26,$66
 
-Data_0CA5DA:
+; Use: $0B14.
+EndingMoveEggShells_To0B14:
   .byte $E8,$18,$F4,$0C
 
 ; Shell pieces of the egg that just hatched.
@@ -1360,7 +1371,7 @@ loc_0CA5F2:
   sec
   sbc #$03
   tay
-  lda Data_0CA5DA,y
+  lda EndingMoveEggShells_To0B14,y
   sta $0B14,x
   jsr EndingMoveY
   jsr EndingMoveX
@@ -1470,7 +1481,7 @@ loc_0CA6B0:
   jsr TickPlayerTimers
   jsr DrawPlayer_Bank0C
   ldy $1458
-  lda Data_0CA311,y
+  lda EndingRunState_Index,y
   asl a
   tay
   lda SpriteXLow
@@ -1611,7 +1622,7 @@ DrawPlayer_Bank0C:
   rts
 
 
-; To: sprite buffer, tile; sprite buffer, tile.
+; Use: sprite buffer, tile; sprite buffer, tile.
 EndingDrawYoshi16x32_TileTile:
   .byte $63
 
@@ -1621,7 +1632,7 @@ Data_0CA7BA:
   .byte $83,$A4,$A3,$87,$86,$A7,$A6,$80,$81,$A0,$A1,$83,$84,$A3,$A4,$86
   .byte $87,$A6,$A7
 
-; To: sprite buffer, attributes; sprite buffer, attributes.
+; Use: sprite buffer, attributes; sprite buffer, attributes.
 EndingDrawYoshi16x32_AttributesAttributes:
   .byte $21
 
@@ -1744,7 +1755,7 @@ loc_0CA8CB:
 ; 0CA8D1: no direct reference found
   .byte $00,$10,$20,$30,$40,$50,$60
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 EndingDrawObjects_Attributes:
   .byte $68,$26,$24,$6A,$28,$64,$26
 
@@ -1800,7 +1811,7 @@ loc_0CA934:
   rts
 
 
-; To: sprite buffer, tile; sprite buffer, tile.
+; Use: sprite buffer, tile; sprite buffer, tile.
 EndingDrawCrouchedYoshi_TileTile:
   .byte $BB
 
@@ -1808,7 +1819,7 @@ Data_0CA93B:
   .byte $B9,$DC,$DB,$DA,$D9,$8B,$89,$AC,$AB,$AA,$A9,$B9,$BB,$D9,$DA,$DB
   .byte $DC,$89,$8B,$A9,$AA,$AB,$AC
 
-; To: sprite buffer, attributes; sprite buffer, attributes.
+; Use: sprite buffer, attributes; sprite buffer, attributes.
 EndingDrawCrouchedYoshi_AttributesAttributes:
   .byte $78
 
@@ -1816,7 +1827,7 @@ Data_0CA953:
   .byte $78,$78,$78,$78,$78,$78,$78,$78,$78,$78,$78,$34,$34,$34,$34,$34
   .byte $34,$34,$34,$34,$34,$34,$34
 
-; To: sprite buffer, X; sprite buffer, X.
+; Use: sprite buffer, X; sprite buffer, X.
 EndingDrawCrouchedYoshi_XX:
   .byte $00
 
@@ -1824,7 +1835,7 @@ Data_0CA96B:
   .byte $10,$00,$08,$10,$18,$00,$10,$00,$08,$10,$18,$00,$10,$00,$08,$10
   .byte $18,$00,$10,$00,$08,$10,$18
 
-; To: sprite buffer, Y; sprite buffer, Y.
+; Use: sprite buffer, Y; sprite buffer, Y.
 EndingDrawCrouchedYoshi_YY:
   .byte $00
 
@@ -1832,7 +1843,8 @@ Data_0CA983:
   .byte $00,$10,$10,$10,$10,$00,$00,$10,$10,$10,$10,$00,$00,$10,$10,$10
   .byte $10,$00,$00,$10,$10,$10,$10
 
-Data_0CA99A:
+; Use: index into another table.
+EndingDrawCrouchedYoshi_Index:
   .byte $00,$06,$0C,$12
 
 EndingDrawCrouchedYoshi:
@@ -1840,7 +1852,7 @@ EndingDrawCrouchedYoshi:
   lsr a
   lsr a
   tay
-  lda Data_0CA99A,y
+  lda EndingDrawCrouchedYoshi_Index,y
   tay
   lda #$02
   sta $04
@@ -1897,14 +1909,14 @@ loc_0CA9F6:
   rts
 
 
-; To: sprite buffer, tile; sprite buffer, tile.
+; Use: sprite buffer, tile; sprite buffer, tile.
 EndingDraw16x32_TileTile:
   .byte $C4
 
 Data_0CAA0C:
   .byte $E4,$E6,$E8,$CE,$EE
 
-; To: sprite buffer, attributes; sprite buffer, attributes.
+; Use: sprite buffer, attributes; sprite buffer, attributes.
 EndingDraw16x32_AttributesAttributes:
   .byte $36
 
@@ -2007,10 +2019,12 @@ RunSceneWindow_L:
   rtl
 
 
-Data_0CAB1B:
+; Use: $1B89.
+RunSceneWindow_To1B89:
   .byte $FE,$02
 
-Data_0CAB1D:
+; Use: compared with a value.
+RunSceneWindow_Limit:
   .byte $00,$E0
 
 RunSceneWindow:
@@ -2032,7 +2046,7 @@ loc_0CAB39:
 loc_0CAB3B:
   sta $43
   lda $1B89
-  cmp Data_0CAB1D,x
+  cmp RunSceneWindow_Limit,x
   bne loc_0CAB64
   cpx #$00
   beq loc_0CAB6B
@@ -2052,7 +2066,7 @@ loc_0CAB57:
   pla
 loc_0CAB64:
   clc
-  adc Data_0CAB1B,x
+  adc RunSceneWindow_To1B89,x
   sta $1B89
 loc_0CAB6B:
   rep #$20
@@ -2089,10 +2103,12 @@ loc_0CAB7C:
 CreditsPaletteOffsets:
   .byte $00,$18,$30,$48,$60,$78,$90,$A8
 
-Data_0CABA4:
+; Use: index into another table.
+LoadCreditsSceneColours_Index:
   .byte $06,$00,$00,$02,$05,$06,$00
 
-Data_0CABAB:
+; Use: index into another table.
+LoadCreditsSceneColours_Index2:
   .byte $03,$03,$07,$00,$01,$02,$00
 
 LoadCreditsSceneColours:
@@ -2110,7 +2126,7 @@ LoadCreditsSceneColours:
   lda $1928
   and #$00FF
   tay
-  lda Data_0CABA4,y
+  lda LoadCreditsSceneColours_Index,y
   and #$000F
   asl a
   tax
@@ -2118,7 +2134,7 @@ LoadCreditsSceneColours:
   sta $0701
   lda #$B0C0
   sta $00
-  lda Data_0CABAB,y
+  lda LoadCreditsSceneColours_Index2,y
   and #$000F
   tax
   lda CreditsPaletteOffsets,x
@@ -2236,7 +2252,8 @@ loc_0CAD9D:
   rtl
 
 
-Data_0CADB5:
+; Use: $04A3.
+UploadCastNames_To04A3:
   .byte $28,$28,$44,$28,$38,$20,$28,$20,$08,$28,$7C,$68,$28
 
 ; Background height for each enemy cast screen.
@@ -2302,13 +2319,13 @@ loc_0CAE48:
 .i8
   plx
   ply
-  lda Data_0CADB5,y
+  lda UploadCastNames_To04A3,y
   sta $04A3
   sta $04AD
   sta $04B7
   lda #$88
   sec
-  sbc Data_0CADB5,y
+  sbc UploadCastNames_To04A3,y
   sta $04A6
   sta $04B0
   sta $04BA
@@ -3043,7 +3060,7 @@ loc_0CCB88:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 RunCastleScene_Tile:
   .byte $86,$87,$96,$97
 loc_0CCBA4:
@@ -3168,10 +3185,12 @@ loc_0CCC64:
   rts
 
 
-Data_0CCC6D:
+; Use: $143F.
+RunCastleScene_To143F:
   .byte $03,$01,$03,$01
 
-Data_0CCC71:
+; Use: $0701.
+RunCastleScene_To0701:
   .byte $93,$73,$FF,$7F
 loc_0CCC75:
   lda FrameCounter
@@ -3180,7 +3199,7 @@ loc_0CCC75:
   rep #$20
 .a16
 .i8
-  lda Data_0CCC71,x
+  lda RunCastleScene_To0701,x
   sta $0701
   sep #$20
 .a8
@@ -3210,7 +3229,7 @@ loc_0CCCA6:
   and #$03
   sta $1440
   tax
-  lda Data_0CCC6D,x
+  lda RunCastleScene_To143F,x
   sta $143F
 loc_0CCCBB:
   jsr CastleSceneDrawExplosion
@@ -3218,12 +3237,13 @@ loc_0CCCBE:
   ldx #$1C
   brl loc_0CCC20
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 CastleSceneDrawExplosion_Tile:
   .byte $A0,$A4,$00,$C0,$C4,$00,$A0,$A2,$A4,$C0,$C2,$C4,$00,$00,$00,$00
   .byte $00,$00
 
-Data_0CCCD5:
+; Use: scratch byte $08.
+CastleSceneDrawExplosion_Scratch:
   .byte $00,$06,$0C,$06,$0C
 
 ; The "BOMB" burst.
@@ -3231,7 +3251,7 @@ CastleSceneDrawExplosion:
   lda $1440
   inc a
   tax
-  lda Data_0CCCD5,x
+  lda CastleSceneDrawExplosion_Scratch,x
   sta $08
   ldy #$A0
   cpx #$00
@@ -3433,7 +3453,7 @@ loc_0CCE4E:
   sta $01
   brl loc_0CCC2A
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 CastleSceneDrawDust_Tile:
   .byte $80,$81,$82,$83,$83,$82,$81,$80
 
@@ -3490,11 +3510,11 @@ loc_0CCE95:
   rts
 
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 CastleSceneDrawRocketFlame_Tile:
   .byte $C6,$C8,$C6,$C8
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 CastleSceneDrawRocketFlame_Attributes:
   .byte $25,$25,$65,$65
 
@@ -3522,10 +3542,12 @@ CastleSceneDrawRocketFlame:
   rts
 
 
-Data_0CCEF8:
+; Use: $1440.
+RunCastleScene_To1440:
   .byte $02,$FF,$02,$03,$04,$05,$06
 
-Data_0CCEFF:
+; Use: $143F.
+RunCastleScene_To143F2:
   .byte $03,$01,$07,$07,$07,$07,$07
 loc_0CCF06:
   lda $1440
@@ -3556,9 +3578,9 @@ loc_0CCF33:
   inc a
   sta $1447
   tax
-  lda Data_0CCEF8,x
+  lda RunCastleScene_To1440,x
   sta $1440
-  lda Data_0CCEFF,x
+  lda RunCastleScene_To143F2,x
   sta $143F
   cpx #$01
   bne loc_0CCF55
@@ -3571,11 +3593,11 @@ loc_0CCF55:
 loc_0CCF5C:
   brl CastleSceneDrawDistantCastle
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 CastleSceneDrawDistantCastle_Tile:
   .byte $B7,$B8,$89,$99,$A9,$B9,$E8
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 CastleSceneDrawDistantCastle_Attributes:
   .byte $25,$25,$23,$23,$23,$23,$23
 
@@ -3624,7 +3646,7 @@ loc_0CCFB4:
   sta $01
   brl loc_0CCC2A
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 CastleSceneDrawFizzle_Tile:
   .byte $60,$62,$64,$66
 
@@ -3734,11 +3756,11 @@ loc_0CD07B:
   ldx #$08
   brl loc_0CCC2A
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 CastleSceneDrawImpact_Tile:
   .byte $7C,$7D,$7D,$7C
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 CastleSceneDrawImpact_Attributes:
   .byte $30,$30,$F0,$F0
 
@@ -3955,7 +3977,8 @@ loc_0CD200:
 SceneWipeTiles:
   .byte $20,$F4,$40,$02,$F8,$00,$21,$14,$40,$02,$F8,$00,$FF
 
-Data_0CD224:
+; VRAM addresses for wiping the castle away.
+SceneWipeColumns:
   .byte $20,$F4
 
 Data_0CD226:
@@ -3998,7 +4021,7 @@ loc_0CD263:
   rep #$20
 .a16
 .i8
-  lda Data_0CD224,y
+  lda SceneWipeColumns,y
   sta f:$7F837D,x
   lda Data_0CD226,y
   sta f:$7F8383,x
@@ -4229,7 +4252,7 @@ loc_0CD442:
   bne loc_0CD41D
   brl loc_0CD44C
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 CastleSceneMoveDebris_Tile:
   .byte $3C,$3D
 loc_0CD44C:
@@ -4272,12 +4295,12 @@ loc_0CD481:
   rts
 
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 CastleSceneDrawQuestionMark_Y:
   .byte $F8,$80,$80,$80,$FA,$80,$80,$80,$FA,$FC,$80,$80,$FA,$FC,$04,$80
   .byte $F8,$80,$80,$80,$F9,$80,$80,$80,$FA,$80,$80,$80,$FA,$80,$80,$80
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 CastleSceneDrawQuestionMark_X:
   .byte $08,$80,$80,$80,$09,$80,$80,$80,$09,$FF,$80,$80,$09,$FF,$F6,$80
   .byte $04,$80,$80,$80,$00,$80,$80,$80,$FF,$80,$80,$80,$00,$80,$80,$80
@@ -4335,7 +4358,7 @@ loc_0CD514:
   rtl
 
 
-; To: sprite buffer, tile. Also read by CastleSceneDrawPuffAbove.
+; Use: sprite buffer, tile. Also read by CastleSceneDrawPuffAbove.
 RunCastleScene_Tile2:
   .byte $89,$99,$A9,$B9
 
@@ -4464,26 +4487,27 @@ CastleSceneFinish:
   sta MusicPort
   rts
 
-; 0CD600: no direct reference found
+
+CastleSceneHammerPose:
   .byte $35,$36,$36,$36,$37,$37,$37,$37,$37,$37,$37,$36,$36,$35,$35,$35
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 CastleSceneDrawHammer_Tile:
   .byte $8B,$8B,$8B,$AA,$8A,$CE,$CE,$8A,$8A,$AA,$AA,$8A,$AA,$8A,$CE,$8A
   .byte $AA,$8A,$8A
 
-; To: sprite buffer, attributes.
+; Use: sprite buffer, attributes.
 CastleSceneDrawHammer_Attributes:
   .byte $61,$61,$61,$61,$61,$61,$61,$21,$21,$21,$21,$A1,$21,$21,$61,$61
   .byte $61,$E1,$E1
 
-; To: sprite buffer, X.
+; Use: sprite buffer, X.
 CastleSceneDrawHammer_X:
   .byte $FA,$FA,$F9,$FB,$F9,$FA,$F0,$F0,$F4,$F4,$FD,$FF,$FD,$FF,$0A,$0D
   .byte $0A,$0D,$0E,$10,$0E,$10,$0D,$0E,$0E,$10,$0A,$0D,$FD,$FF,$F4,$F4
   .byte $F0,$F0,$F3,$F0,$F3,$F0
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 CastleSceneDrawHammer_Y:
   .byte $06,$03,$07,$00,$07,$01,$0D,$08,$02,$FB,$FF,$F6,$FF,$F6,$03,$FD
   .byte $03,$FD,$0A,$06,$0A,$06,$12,$0F,$0A,$06,$03,$FD,$FF,$F6,$02,$FB
@@ -4555,31 +4579,35 @@ loc_0CD6EA:
   rts
 
 
-Data_0CD6EB:
+; Use: scratch byte $00.
+CastleSceneDrawMop_Scratch:
   .byte $E7,$E6,$E6,$EA,$E6,$E7
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 CastleSceneDrawMop_Y:
   .byte $F6,$F1,$F3,$F3,$F3,$F4
 
 Data_0CD6F7:
   .byte $1B,$0E,$00
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 CastleSceneDrawMop_Y2:
   .byte $15,$08,$00
 
-; To: sprite buffer, tile.
+; Use: sprite buffer, tile.
 CastleSceneDrawMop_Tile:
   .byte $8E,$8E,$8C
 
-Data_0CD700:
+; Use: $1446.
+CastleSceneDrawMop_To1446:
   .byte $FC,$04,$FC,$04,$FC,$04,$FC
 
-Data_0CD707:
+; Use: compared with a value.
+CastleSceneDrawMop_Limit:
   .byte $34,$68,$34,$68,$34
 
-Data_0CD70C:
+; Use: compared with a value.
+CastleSceneDrawMop_Limit2:
   .byte $68,$34,$B0,$00,$C0,$00,$C0
 
 ; Castle 6.
@@ -4602,7 +4630,7 @@ loc_0CD71D:
   inc a
 loc_0CD731:
   tay
-  lda Data_0CD6EB,y
+  lda CastleSceneDrawMop_Scratch,y
   sta $00
   lda CastleSceneDrawMop_Y,y
   sta $01
@@ -4684,7 +4712,7 @@ loc_0CD7B0:
   bcc loc_0CD795
   ldx $1445
   lda $1446
-  cmp Data_0CD707,x
+  cmp CastleSceneDrawMop_Limit,x
   bne loc_0CD805
   lda $1449
   beq loc_0CD7D0
@@ -4703,7 +4731,7 @@ loc_0CD7D0:
   sta $13E0
 loc_0CD7E1:
   lda PlayerX
-  cmp Data_0CD70C,x
+  cmp CastleSceneDrawMop_Limit2,x
   beq loc_0CD7F0
   inc a
   sta PlayerX
@@ -4729,7 +4757,7 @@ loc_0CD804:
 
 loc_0CD805:
   clc
-  adc Data_0CD700,x
+  adc CastleSceneDrawMop_To1446,x
   sta $1446
 loc_0CD80C:
   lda #$10
@@ -4737,13 +4765,14 @@ loc_0CD80C:
   rts
 
 
-Data_0CD812:
+; Use: $144C.
+CastleScenePlayerWalk_To144C:
   .byte $F7,$F6
 
 ScenePlayerWalkFrames:
   .byte $63,$5F,$62,$5F,$62,$5E
 
-; To: sprite buffer, Y.
+; Use: sprite buffer, Y.
 CastleScenePlayerWalk_Y:
   .byte $67,$66,$65,$65,$64,$64,$64,$64,$64,$64,$64,$64,$65,$65,$66,$67
 
@@ -4762,7 +4791,7 @@ loc_0CD839:
 loc_0CD83F:
   lda PlayerX
   clc
-  adc Data_0CD812,y
+  adc CastleScenePlayerWalk_To144C,y
   sta $144C
   tya
   lsr a
