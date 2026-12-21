@@ -18,6 +18,8 @@ regenerate it and notes on how the versions differ and what they leave unused.
 | E1 | **75.8%** | 25.2% | 45.6% | 0.8% | 4.3% | 10.8% | 13.3% | 1060/1153 (92%) | yes |
 | SS | **76.1%** | 25.1% | 45.6% | 0.8% | 4.6% | 10.9% | 13.0% | 1077/1154 (93%) | yes |
 | B | **75.3%** | 25.2% | 45.6% | 0.8% | 3.7% | 13.4% | 11.3% | 1034/1156 (89%) | yes |
+
+**Sound program:** 100.0% of its 3,646 bytes are code or known tables; 61/61 routines named. Its bytes count as parsed assets above.
 <!-- /progress -->
 
 *Identified* means code reached from the hardware vectors (or listed as unreachable), data whose format the
@@ -53,19 +55,21 @@ python3 tools/build.py
 ```
 
 `build.py` assembles every version you have and compares the result with the original by SHA-1.
-Graphics, levels and sound data are pulled from your dump at build time.
+Graphics, levels, music and sound effects are pulled from your dump at build time.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `src/<version>/bank_XX.asm` | Generated source, one file per 32 KB bank |
+| `src/sound/` | Generated source of the sound program (SPC700), one file per distinct program |
 | `config/` | Names, comments, RAM and register labels. **Edit these**, not `src/` |
 | `tools/disasm.py` | Regenerates `src/` |
 | `tools/trace.py` | Finds code by following control flow, tracking register widths |
 | `tools/match.py` | Pairs the same code across versions, so a name given once applies everywhere |
 | `tools/text.py` | Prints credits, cast, map names and messages, or compares them between versions |
 | `tools/assets.py`, `tools/usage.py` | Parse graphics, levels and sound; report what levels never use |
+| `tools/sound.py`, `tools/spc700.py` | Sound program: disassembler and assembler; parses songs and effects |
 | `docs/versions.md` | Differences between versions |
 | `docs/unused.md` | Unused code, rooms and objects |
 | `docs/formats.md` | ROM map and data formats |

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Assemble src/ with ca65/ld65 and compare every image with the original by SHA-1."""
+"""Assemble src/ (ca65/ld65; src/sound/ with our own assembler) and compare every image with the original by SHA-1."""
 import os, sys, subprocess, hashlib
 from versions import *
+import sound
 B = os.path.join(ROOT, 'build')
 def main():
     os.makedirs(B, exist_ok=True); cfg = os.path.join(B, 'lorom.cfg'); bad = 0
@@ -12,6 +13,7 @@ def main():
         res = []
         d = os.path.join(B, base); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'baserom.sfc'), 'wb').write(load(base))
+        open(os.path.join(d, 'sound.bin'), 'wb').write(sound.assemble(sound.program(load(base))))
         for v, fl in ((base, []), (alt, ['-D', 'REISSUE'])):
             if not v: continue
             o = os.path.join(d, v + '.o'); r = os.path.join(B, v + '.sfc')

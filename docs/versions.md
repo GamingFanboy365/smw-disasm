@@ -40,7 +40,8 @@ but not all, and its sound program is byte-identical to Japan's.
 - The Japanese intro and Switch Palace messages use a different dismissal check around `05B13A`-`05B186`.
 - About a hundred table reads use a four-byte `long,x` instruction in Japan and a three-byte `abs,x` in the USA.
   This changes size and speed, not behaviour, and shifts many addresses.
-- The sound program is 24 bytes longer in J and B. All three music banks are identical in every version.
+- The sound program is 24 bytes longer in J and B: a warm-start check. It looks for `$5A`, `$A5` at `$04FF`, `$04FE` in sound
+  RAM and, if they are there, skips clearing `$0200`-`$03FF`; it then writes them. The other versions always clear. All three music banks are identical in every version.
 
 **Map level names.** Now readable with `python3 tools/text.py J`. English glosses here are literal.
 

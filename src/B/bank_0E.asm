@@ -5,7 +5,8 @@
 .segment "BANK0E"
 
 SPC_Engine_0E8000:
-  .incbin "baserom.sfc",$70000,3674  ; sound
+  .word 3670,$0500  ; size, destination
+  .incbin "sound.bin"
 
 SPC_SoundEffects_0E8E5A:
   .incbin "baserom.sfc",$70E5A,2671  ; sound

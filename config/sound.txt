@@ -1,0 +1,217 @@
+# Names for the sound program (SPC700 code), by address in the USA version.
+#   CODE name [comment]           routine or label
+#   table addr kind count name    kind: byte, word, code (pointers to routines)
+#   ram addr name                 direct page and work RAM
+ram 00 PortIn0
+ram 01 PortIn1
+ram 02 PortIn2
+ram 03 PortIn3
+ram 04 Playing0
+ram 05 Playing1
+ram 06 PlayingSong
+ram 07 Playing3
+ram 08 PortLast
+ram 0C SongStartDelay
+ram 0D Sfx3StartDelay
+ram 0E Zero
+ram 10 Pitch
+ram 11 PitchNote
+ram 12 Temp
+ram 13 VoiceFlags
+ram 14 Ptr
+ram 16 Ptr2
+ram 18 Sfx0Ptr
+ram 1A Sfx3Ptr
+ram 1C Sfx1Timer
+ram 1D SfxVoices
+ram 2E NoiseClock
+ram 2F NoiseVoices
+ram 30 TrackPtr
+ram 40 PhrasePtr
+ram 42 PhraseLoops
+ram 43 GlobalTranspose
+ram 44 SfxClock
+ram 46 VoiceOffset
+ram 47 KeyOnVoices
+ram 48 VoiceBit
+ram 49 SongClock
+ram 50 Tempo
+ram 52 TempoFadeTime
+ram 53 TempoTarget
+ram 54 TempoStep
+ram 56 MasterVolume
+ram 58 MasterFadeTime
+ram 59 MasterFadeTarget
+ram 5A MasterFadeStep
+ram 5C VolumeDirty
+ram 60 EchoFadeTime
+ram 61 EchoVolumeL
+ram 63 EchoVolumeR
+ram 65 EchoStepL
+ram 67 EchoStepR
+ram 70 NoteTimer
+ram 80 VolumeFadeTime
+ram 81 PanFadeTime
+ram 90 SlideTime
+ram 91 SlideDelay
+ram A0 VibratoWait
+ram A1 VibratoDepth
+ram B0 TremoloWait
+ram B1 TremoloDepth
+ram C0 LoopCount
+ram C1 Instrument
+ram 0100 GateTimer
+ram 0200 NoteLength
+ram 0201 NoteGate
+ram 0210 PitchMultiplier
+ram 0211 NoteVolume
+ram 0240 ChannelVolume
+ram 0280 Pan
+ram 02B0 VoicePitch
+ram 02D1 FineTune
+ram 0380 Sfx0Timer
+ram 0381 Sfx0Length
+ram 0382 Sfx0StartDelay
+ram 0383 Sfx1StartDelay
+ram 0384 Sfx3Timer
+ram 0385 Sfx3Length
+ram 0386 YoshiDrums
+ram 0387 TempoBoost
+ram 0388 MusicPaused
+ram 0389 EchoEnabled
+ram 00F1 CONTROL
+ram 00F2 DSPADDR
+ram 00F3 DSPDATA
+ram 00F4 CPUIO0
+ram 00F5 CPUIO1
+ram 00F6 CPUIO2
+ram 00F7 CPUIO3
+ram 00FA T0TARGET
+ram 00FD T0OUT
+ram 1360 SongTable
+ram 5570 SfxInstruments
+ram 561B Sfx3Table
+ram 5683 Sfx0Table
+
+table 0F90 code 25 CommandTable
+table 0FC2 byte 25 CommandLengths
+table 1268 byte 8 GateTable
+table 1270 byte 16 NoteVolumeTable
+table 1280 byte 21 PanTable
+table 1295 byte 12 DspInitValues
+table 12A1 byte 12 DspInitRegisters
+table 12AD byte 16 EchoFilters
+table 12D9 word 12 PitchTable
+
+0500 Start Clear memory, set up the DSP and timer 0 (2 ms).
+0549 MainLoop Wait for the timer. Effects run on a fixed clock, music on the song's tempo.
+058D UpdateFades Between music ticks: move slides, vibrato and pan along.
+05A5 SwapPort Echo port X back to the main CPU, and note a value that has just changed.
+05C5 StartNote $C6 tie, $C7 rest, $80-$C5 note, $D0 and up percussion.
+0634 SetPitch Work out the DSP pitch from note and fraction, and write it.
+068F WriteVoiceDSP Write only if a sound effect does not hold the voice.
+0697 WriteDSP Register Y, value A.
+069E HurryUp Speed the music up and play the warning.
+06AE RunSfxPort0
+071F Sfx0Start
+072F Sfx0End
+074D Sfx0Continue
+0754 Sfx0Read Length, volume, then a note or command.
+07A6 Sfx0Slide
+07C2 Sfx0NoteSlide
+07D5 Sfx0SlideParams
+07F3 Sfx0Instrument
+0816 RunSfxPort3
+0837 Sfx3Begin
+084E Sfx3Start
+085E Sfx3End
+0876 Sfx3Continue
+087D Sfx3Read
+08D3 Sfx3Slide
+08EF Sfx3NoteSlide
+0902 Sfx3SlideParams
+0920 Sfx3Instrument A negative number selects noise instead, with the pitch in the low five bits.
+0962 SetDrumInstrument
+097D YoshiDrumsOn
+0995 YoshiDrumsOff
+099C StopForUpload Mute everything and take new data from the main CPU.
+09CD SlideStep
+09E5 RunSfxPort1
+0A14 JumpBegin The jump sound is built into the program, not into the effect data.
+0A2E JumpDelay
+0A38 JumpBend
+0A51 JumpContinue
+0A68 JumpNote
+0A99 JumpKeyOff
+0AB1 LoadJumpInstrument
+0AB3 LoadSfx1Instrument
+0ACE Sfx1_04Begin
+0AE8 Sfx1_04Delay
+0AF7 Sfx1_04Note
+0B08 Sfx1_04Continue
+0B40 StartSong
+0BA3 SongEnd
+0BA5 KeyOffMusic
+0BAE FadeOutMusic
+0BC0 RunMusic
+0BE7 RunSong
+0BF0 ReadPhraseWord
+0C01 NextPhrase A word below $100 is a loop count followed by its target.
+0C46 RunTracks
+0C57 ReadTrack 0 end, $01-$7F length and volume, $80-$D9 note, $DA and up command.
+0CC6 TrackHold
+0CD2 RunSongFades
+0D32 KeyOn
+0D40 RunCommand
+0D47 Cmd_DA_Instrument
+0D4A SetInstrumentNext
+0D4B RestoreInstrument
+0D56 LoadInstrument
+0D8E Cmd_DB_Pan
+0DA5 Cmd_DC_PanFade
+0DC1 Cmd_DE_Vibrato
+0DD5 Cmd_DF_VibratoOff
+0DDA Cmd_EA_VibratoFade
+0DF0 Cmd_E0_MasterVolume
+0DFC Cmd_E1_MasterFade
+0E11 Cmd_E2_Tempo
+0E14 SetTempo
+0E1D Cmd_E3_TempoFade
+0E35 Cmd_E4_Transpose
+0E3B Cmd_E5_Tremolo
+0E4A Cmd_E6_TremoloOff
+0E4F Cmd_EB_PitchSlideTo
+0E53 Cmd_EC_PitchSlideFrom
+0E6D Dead_PitchSlideOff UNREACHABLE. Turns the $EB/$EC slide off. Command $ED has the right length for it, but its table entry is 0.
+0E73 Cmd_E7_Volume
+0E82 Cmd_E8_VolumeFade
+0E9E Cmd_EE_FineTune
+0EA5 Cmd_E9_Repeat Play the track at the given address a number of times, then return.
+0EC9 Cmd_EF_Echo
+0EEB WriteEchoVolume
+0EF9 Cmd_F2_EchoFade
+0F1D Cmd_F0_EchoOff
+0F22 EchoOff
+0F33 Cmd_F1_EchoSettings Delay, feedback, filter.
+0F5D StartSlide
+0F76 FadeStep Difference divided by time, as a signed 8.8 step.
+0F85 Divide8_8
+0FDB UpdateVolume
+1036 WriteVolume Left, then right.
+1075 StepFade
+10A1 HoldNote Release early unless a tie follows, then slides and vibrato.
+1198 InterpolateVoice
+122D TremoloFraction
+123A ApplyTremolo
+124D ApplyVolume
+125C ReadArgument
+125E ReadTrackByte
+1260 SkipTrackByte
+12BD NoteToPitch
+12F2 ReceiveUpload
+
+# tables read from an index that does not start at 0
+base 0EDC CommandTable-180
+base 0EE8 CommandLengths-218
+11FF AddSlideFraction
+1201 AddStepFraction

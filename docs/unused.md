@@ -85,6 +85,20 @@ No static path reaches these. See `config/dead_code.txt` for the full list.
 | `05BD7B`, `05C1AE` | `Dead_ScrollSetup`, `Dead_ScrollRun` | A layer 2 scroll routine and its set-up |
 | `049E9B` | `Dead_HexToDecimal` | Number conversion |
 
+## Sound
+
+From `python3 tools/sound.py U`, which follows every song and effect the way the sound program does.
+
+- **Command `$ED`** has a length but no routine: its table entry is 0. A routine that turns the `$EB`/`$EC` pitch slide
+  off is still there at `$0E6D` (`Dead_PitchSlideOff`), with nothing leading to it. No song uses `$ED`.
+- **Commands `$DF`, `$E5`, `$E6`, `$EA`, `$EB` and `$EE`** (vibrato off, tremolo on and off, vibrato fade-in, slide to a
+  note, fine tune) have working routines, but no song uses them.
+- **Level music** has five pieces nothing points to: three 16-byte patterns (`$1430`, `$1450`, `$1470`), whose tracks
+  are used elsewhere, and two loose tracks (`$3790`, 20 bytes; `$439F`, 51 bytes).
+- **Song `$0F`** in the level bank is the same as `$0E`, and no request for it was found.
+- **Effects** with no request found: `$1A` and `$1B` on port 0; `$0D` and `$14` on port 3. Port 3 `$0D` is the
+  same data as `$0C`. This is a static search, so a request built in an unusual way could be missed.
+
 ## Leftovers from another game
 
 About 7.5 KB of the areas that are filler in the USA version hold real data in the prototype, in 15 places. The

@@ -5,7 +5,7 @@ from versions import *
 from cpu65816 import OPS, FMT
 from trace import Trace
 from match import pair
-import assets
+import assets, sound
 CFG = os.path.join(ROOT, 'config')
 
 def cfg(name):
@@ -187,7 +187,10 @@ class Source:
                 f.write(f'  {OPS[op][0]}{" " + r if r else ""}\n'); o += n
                 if OPS[op][0] in ('rts', 'rtl', 'rti'): f.write('\n')
             elif o in s.asset:
-                e, kd, _ = s.asset[o]; f.write(f'  .incbin "baserom.sfc",${o:05X},{e - o}  ; {kd}\n'); o = e
+                e, kd, nm = s.asset[o]
+                if nm.startswith('SPC_Engine'):     # assembled from src/sound/ by build.py
+                    f.write(f'  .word {e - o - 4},$0500  ; size, destination\n  .incbin "sound.bin"\n'); o = e; continue
+                f.write(f'  .incbin "baserom.sfc",${o:05X},{e - o}  ; {kd}\n'); o = e
             elif o in s.tab:
                 T = s.tab[o]
                 for i in range(T['n']):
@@ -216,7 +219,7 @@ def common(path):
 
 def main():
     want = sys.argv[1:] or [v for v in TREES if have(v)]
-    ref = Source('U')
+    ref = Source('U'); sound.generate()
     os.makedirs(os.path.join(ROOT, 'src'), exist_ok=True)
     common(os.path.join(ROOT, 'src', 'common.inc'))
     for v in want:

@@ -28,6 +28,11 @@ def main():
     for v, m in rows.items():
         nm = v + (f' / {TREES[v]}' if TREES[v] else '')
         t.append(f"| {nm} | **{P(ident(m))}** | {P(m['code'])} | {P(m['asset'])} | {P(m['table'])} | {P(m['free'])} | {P(m['data'])} | {P(m['unk'])} | {m['named']}/{m['subs']} ({100*m['named']/m['subs']:.0f}%) | {chk(v)} |")
+    import sound
+    q = sound.Program(load('U')); calls = {v['@'] for a, (_, mn, _, v) in q.ins.items() if mn == 'call'}
+    calls |= {q.word(0x0f90 + 2*i) for i in range(25)} - {0}
+    nm = sum(not q.lab[a].startswith('Sub_') for a in calls); code = sum(x[0] for x in q.ins.values()); tb = sum(n * sound.KIND[k] for k, n, _ in q.tab.values())
+    t += ['', f'**Sound program:** {100*(code+tb)/(q.end-q.base):.1f}% of its {q.end-q.base:,} bytes are code or known tables; {nm}/{len(calls)} routines named. Its bytes count as parsed assets above.']
     f = os.path.join(ROOT, 'README.md'); r = open(f).read()
     r = re.sub(r'(<!-- progress -->\n).*?(<!-- /progress -->)', lambda q: q[1] + '\n'.join(t) + '\n' + q[2], r, count=1, flags=re.S); assert t[0] in r; open(f, 'w').write(r)
     print('\n'.join(t))

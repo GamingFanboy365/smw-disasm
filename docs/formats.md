@@ -79,6 +79,45 @@ The offset is stored high byte first in B, U, E0 and SS, but **low byte first in
 | `03E400` | `$1360` | Credits music |
 | `0F8000` | `$8000`, `$8100` | Sample table and samples |
 
+### Talking to the sound program
+
+The main CPU writes four mailboxes each frame; the program echoes each one back.
+
+| Port | Variable | Voice | Meaning |
+|---|---|---|---|
+| 0 | `SoundPort0` (`1DF9`) | 5th | Effects `$01`-`$2A`. `$FF`: speed the music up and play the time warning, `$1D`, on ports 0 and 3 |
+| 1 | `SoundPort1` (`1DFA`) | 8th | Built into the program: `$01` jump, `$04` grinders and the creating blocks. `$02`/`$03` turn the extra drum track on and off as the player mounts and leaves Yoshi. `$FF` stop everything and wait for an upload |
+| 2 | `MusicPort` (`1DFB`) | all | Song number. `$80` and up: fade out |
+| 3 | `SoundPort3` (`1DFC`) | 7th | Effects `$01`-`$34` |
+
+An effect takes its voice away from the music until it ends, then the music's instrument is restored. The Yoshi drums are
+the 6th voice, and are only muted in songs 1, 2, 3 and 6. Port 0 effect `$11` stops
+the music when it ends, and the next port 0 effect starts it again; the game's pause uses `$11` and `$12` for this.
+
+### Music
+
+`$1360` holds one word per song: 9 in the map bank, 29 in the level bank, 12 in the credits bank (four songs, listed
+three times). A song is a list of words: a pattern address, or a loop count below `$100` followed by its target, or 0 to
+end. A pattern is eight track addresses. In a track:
+
+| Byte | Meaning |
+|---|---|
+| `$00` | End |
+| `$01`-`$7F` | Note length; a second byte below `$80` sets gate time (high digit) and volume (low digit) |
+| `$80`-`$C5` | Note |
+| `$C6`, `$C7` | Tie, rest |
+| `$D0`-`$D9` | Drums |
+| `$DA`-`$F2` | Commands, named in `CommandTable` in `src/sound/world.asm` |
+
+Tempo is added to an 8-bit counter every 2 ms, and each overflow is one music tick.
+
+### Sound effects
+
+`$5570` holds 19 instruments of nine bytes, then address tables for port 3 (`$561B`) and port 0 (`$5683`), the effects,
+and from `$5F46` the music's 19 instruments (five bytes) and 9 drums (six bytes). An effect is a length, up to two
+volumes (both sides, or left and right), then a note. `$DA` picks an instrument, or noise on port 3 if bit 7 is set;
+`$DD` plays a note with a slide, `$EB` slides on, `$FF` repeats, and `$00` ends.
+
 ## Message text
 
 One byte per character, in the USA version from `05A5D9`: `$00`-`$19` A-Z, `$1A` !, `$1B` full stop, `$1C` hyphen,

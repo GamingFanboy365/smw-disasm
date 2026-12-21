@@ -10,6 +10,10 @@
 4. **Emit and rebuild.** The source must assemble to the original SHA-1. This proves the bytes are right, **not** that
    labels or comments are. A data table shown as code would still rebuild.
 
+The sound program runs on another CPU, so it has its own tools. It is traced from `$0500` and through its command table,
+written to `src/sound/`, and assembled back by `tools/spc700.py`; the result must equal the original bytes. The Japanese
+program takes its names from the USA one by matching instructions. Names there were read from the code, not tested by ear.
+
 ## Traps we hit
 
 - A missing pointer does not mean unused. Chocolate Island 2's rooms use two-byte pointers in a separate table.
@@ -32,7 +36,6 @@
   Enemy names were assigned from the sprite ID each routine handles, cross-checked with a public list of sprite IDs.
   Routines whose purpose is unclear keep their `Sub_` address label instead of a guess.
 - Trace the map paths, to see whether slots `17` and `19` can be reached.
-- Disassemble the sound program (SPC700 code).
 - Document backgrounds, map layout and castle-scene data in banks 04, 05 and 0C.
-- Find what the 24 extra bytes in the Japanese sound program do.
+- Put names to the songs and effects by listening; `docs/formats.md` lists them by number only.
 - Check the candidate unused sprites for creation through tables.
