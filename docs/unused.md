@@ -300,7 +300,30 @@ that was never written before the ROM image was saved would look like this. The 
 
 ## Leftovers from another game
 
-About 7.5 KB of the areas that are filler in the USA version hold real data in the prototype, in 15 places. The
-largest are `06C963` (1,693 bytes), `07A178` (1,160) and `03E05C` (932). It is 65816 code using memory addresses this
-game does not use that way, such as `$0DD0`-`$0F50` as sprite tables. It has been identified elsewhere as an early
-*The Legend of Zelda: A Link to the Past*, and our reading of the code fits. SS and E1 have only sparse noise there.
+About 7.5 KB of the areas that are filler in the USA version hold real data in the prototype. SS and E1 have only sparse
+noise there. Nothing in this game uses any of it. The code is listed in [leftover_code.asm](leftover_code.asm), made by
+`tools/leftovers.py`: 3,756 bytes of instructions and 860 bytes of tables, in eight pieces that are cut off at both ends.
+
+It is an early *The Legend of Zelda: A Link to the Past*. It keeps the player's position, his state, the dungeon number and the
+enemy tables at the addresses the finished game is documented to use, and what the code does fits that game:
+
+| Place | What it does |
+|---|---|
+| `03E05C` | The dungeon map screen: 5 by 5 rooms a floor, each in four quarters that show up once visited; a blinking marker; dots placed from a list |
+| `058E1A` | Shared enemy routines: which side the player is on, movement, knockback, position on screen |
+| `06C964` | An enemy that throws its own head (below), then the start of another walking enemy |
+| `07A17A` | The player: jumping up a ledge, sliding round corners, walls, ice and moving floors. A jump that ends in deep water starts swimming |
+| `07C21A` | Pushing the player out of a block |
+| `03D6D9`, `06A5BC`, `0780ED` | Scraps of 39, 68 and 19 bytes; the first copies 200 bytes to a buffer |
+
+**The head thrower.** The object it throws is drawn with the tiles of the enemy's own head: front, side, back, side. While
+it is in the air, the body is drawn without a head. The head first steers towards the player; when its timer runs out it steers back to its
+thrower, which catches it and puts it on again. A hit with the sword turns the head round. The finished game has a Stalfos that throws its
+skull, but there the skull is described as flying off instead of coming back. All this comes from reading the code. It can't be run,
+because many of the routines it calls are missing.
+
+Other pieces, not studied further:
+
+- `0EF0F4`-`0EFCAF`: a font with hiragana, brackets and digits.
+- `04A175`, `0BFD52`, `0CB66F`, `0CD86F`: lists of 16-bit numbers that would fit map or tile layouts.
+- `0DC620`, `0DD282`, `0DF08A`: short records ending in `FF FF`, and pointers to them. Room layouts would fit.

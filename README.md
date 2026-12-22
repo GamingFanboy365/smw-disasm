@@ -78,11 +78,13 @@ Graphics, levels, music and sound effects are pulled from your dump at build tim
 | `tools/match.py` | Pairs the same code across versions, so a name given once applies everywhere |
 | `tools/compare.py` | Lists every instruction and table that differs between two versions |
 | `tools/compare_assets.py` | The same for what levels, graphics and other assets contain, wherever they sit |
+| `tools/leftovers.py` | Lists the code of another game left in the prototype |
 | `tools/text.py` | Prints credits, cast, map names and messages, or compares them between versions |
 | `tools/assets.py`, `tools/usage.py` | Parse graphics, levels and sound; report what levels never use |
 | `tools/sound.py`, `tools/spc700.py` | Sound program: disassembler and assembler; parses songs and effects |
 | `docs/versions.md` | Differences between versions |
 | `docs/unused.md` | Unused code, rooms and objects |
+| `docs/leftover_code.asm` | Code of an early *A Link to the Past* found in the US prototype |
 | `docs/formats.md` | ROM map and data formats |
 | `docs/notes.md` | Working notes, method, open questions |
 | `docs/sounds.md` | What every song and sound effect is used for |
