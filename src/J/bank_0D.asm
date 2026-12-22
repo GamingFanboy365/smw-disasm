@@ -2235,24 +2235,24 @@ loc_0DB204:
   rts
 
 
-; Left end of a row, for three kinds.
-EdgeRowTilesLeft:
+; Object $15, low size digit 0. Left post, gap, right post.
+MidwayGateTilesTop:
   .byte $2F,$25,$32
 
-EdgeRowTilesMiddle:
+MidwayGateTilesMiddle:
   .byte $30,$25,$33
 
-EdgeRowTilesRight:
+MidwayGateTilesBottom:
   .byte $31,$25,$34
 
-; Second look, chosen by the size byte of the object.
-EdgeRowTilesLeft2:
+; Object $15, any other low size digit. Left post, gap, right post.
+GoalGateTilesTop:
   .byte $39,$25,$3C
 
-EdgeRowTilesMiddle2:
+GoalGateTilesMiddle:
   .byte $3A,$25,$3D
 
-EdgeRowTilesRight2:
+GoalGateTilesBottom:
   .byte $3B,$25,$3E
 loc_0DB223:
   ldy $57
@@ -2269,11 +2269,11 @@ loc_0DB223:
   jsr ObjSavePointer
   ldx #$00
 loc_0DB23A:
-  lda f:EdgeRowTilesLeft,x
+  lda f:MidwayGateTilesTop,x
   sta $03
   lda $02
   beq loc_0DB24A
-  lda f:EdgeRowTilesLeft2,x
+  lda f:GoalGateTilesTop,x
   sta $03
 loc_0DB24A:
   jsr ObjHighByte0
@@ -2292,11 +2292,11 @@ loc_0DB260:
   dec $01
   beq loc_0DB28E
 loc_0DB264:
-  lda f:EdgeRowTilesMiddle,x
+  lda f:MidwayGateTilesMiddle,x
   sta $03
   lda $02
   beq loc_0DB274
-  lda f:EdgeRowTilesMiddle2,x
+  lda f:GoalGateTilesMiddle,x
   sta $03
 loc_0DB274:
   jsr ObjHighByte0
@@ -2315,11 +2315,11 @@ loc_0DB28A:
   dec $01
   bne loc_0DB264
 loc_0DB28E:
-  lda f:EdgeRowTilesRight,x
+  lda f:MidwayGateTilesBottom,x
   sta $03
   lda $02
   beq loc_0DB29E
-  lda f:EdgeRowTilesRight2,x
+  lda f:GoalGateTilesBottom,x
   sta $03
 loc_0DB29E:
   jsr ObjHighByte0
@@ -4270,6 +4270,7 @@ loc_0DCEE0:
   rts
 
 
+; The high size digit picks the tile.
 Obj36Set2_Tiles:
   .byte $0C,$0D
 loc_0DCEF2:

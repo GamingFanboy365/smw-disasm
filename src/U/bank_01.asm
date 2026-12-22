@@ -13381,8 +13381,8 @@ LineJoinXSpeeds:
   .byte $00,$F0,$00,$F0,$F4,$F0,$00,$FC,$F0,$F4,$F4,$F0,$00,$FC,$F0,$F4
   .byte $F0,$F0,$F8,$F8,$F8,$F8,$F0,$F0,$F0,$F0,$00,$00,$F0,$F0,$F0
 
-; First byte; the rest of the list is read with the tables after it.
-BonusBlockStartX:
+; The code uses this address as a base, but its index runs from 9 to 1, so the byte itself is never read.
+Unused_BonusBlockX:
   .byte $F0
 
 ; Positions of the nine bonus game blocks.
@@ -13415,7 +13415,7 @@ loc_01DDB7:
   sta SpriteStatus,x
   lda #$82
   sta a:SpriteID,x
-  lda BonusBlockStartX,x
+  lda Unused_BonusBlockX,x
   sta SpriteXLow,x
   lda #$00
   sta SpriteXHigh,x
@@ -15407,13 +15407,14 @@ loc_01EC5A:
   rts
 
 
-YoshiSpitXSpeeds:
+; By facing. For the egg Yoshi lays.
+YoshiLayEggXSpeeds:
   .byte $F0,$10
 
-YoshiSpitXOffsets:
+YoshiLayEggXOffsets:
   .byte $FA,$06
 
-YoshiSpitXOffsetsHigh:
+YoshiLayEggXOffsetsHigh:
   .byte $FF,$00
 loc_01EC61:
   lda PlayerInAir
@@ -15450,12 +15451,12 @@ loc_01EC8B:
   sty $0F
   lda SpriteXLow,x
   clc
-  adc YoshiSpitXOffsets,y
+  adc YoshiLayEggXOffsets,y
   ply
   sta a:SpriteXLow,y
   ldy SpriteFacing,x
   lda SpriteXHigh,x
-  adc YoshiSpitXOffsetsHigh,y
+  adc YoshiLayEggXOffsetsHigh,y
   ply
   sta SpriteXHigh,y
   lda SpriteYLow,x
@@ -15469,7 +15470,7 @@ loc_01EC8B:
   tyx
   jsl f:InitSpriteTables
   ldy $0F
-  lda YoshiSpitXSpeeds,y
+  lda YoshiLayEggXSpeeds,y
   sta SpriteXSpeed,x
   lda #$F0
   sta SpriteYSpeed,x

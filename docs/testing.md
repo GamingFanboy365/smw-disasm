@@ -99,15 +99,16 @@ when that enemy is there.
 
 What was run: all the runs described above, plus set-ups made by hand for tables that had not been read.
 
+The last 103 tables needed a closer look. For those we stopped at the exact moment of the read, replayed it with and without the change, and
+compared video memory, colours and hardware registers as well as RAM.
+
 | Result | Tables |
 |---|---|
 | The change showed up where the name says, checked by a rule (an "XSpeeds" table changes an X speed) | 903 |
-| Something changed, and the name was compared with it by reading | 734 |
-| Read by the game, but no change that settles the name | 51 |
-| Never read in any run | 52 |
-| Named `Unused_`, and never read except after the game had crashed | 27 |
+| Something changed, and the name was compared with it by reading | 836 |
+| Named `Unused_`, and never read except after the game had crashed | 28 |
 
-Ten table names were wrong and have been corrected, with two routines:
+These 25 table names were wrong and have been corrected, with two routines:
 
 | Old name | New name | What the test showed |
 |---|---|---|
@@ -116,38 +117,28 @@ Ten table names were wrong and have been corrected, with two routines:
 | `HammerTiles`, `HammerAttributes`, `HammerDraw` | `ReznorFireballTiles`, `ReznorFireballAttributes`, `ReznorFireballDraw` | Only read in Reznor's room, for his fireballs |
 | `BoneTiles`, `BoneAttributes`, `BoneDraw` | `HammerBoneTiles`, `HammerBoneAttributes`, `HammerBoneDraw` | Shared by the Hammer Brother's hammer and the Dry Bones' bone |
 | `ParachuteLandingTiles`, `MontyMoleTiles` | `ParachuteLandingFlips`, `MontyMoleFlips` | They choose how the four tiles are flipped, not which tiles |
+| `EdgeRowTilesLeft`, `Middle`, `Right` and the same with `2` | `MidwayGateTilesTop`, `Middle`, `Bottom`; `GoalGateTilesTop`, `Middle`, `Bottom` | Each table is a row, not a column. Object `$15` draws the posts of the midway and goal gates; the second look is in exactly the 66 levels that have a goal tape |
+| `YoshiSpitXSpeeds`, `YoshiSpitXOffsets`, `YoshiSpitXOffsetsHigh` | `YoshiLayEggXSpeeds`, `YoshiLayEggXOffsets`, `YoshiLayEggXOffsetsHigh` | They place and throw the egg Yoshi lays |
+| `PaletteQueueSources`, `PaletteQueueOffsetsLow`, `PaletteQueueOffsetsHigh` | `PaletteQueueBanks`, `PaletteQueueAddressLow`, `PaletteQueueAddressHigh` | Three parts of 24-bit addresses |
+| `MapPlayerDirectionBits` | `MapYoshiPaletteBits` | It changes Yoshi's palette on the map |
+| `MapSkippedLevels` | `MapMusicRestartLevels` | It only decides whether the map music is started |
+| `BonusBlockStartX` | `Unused_BonusBlockX` | Its address is used, but the byte is never read |
 
 Limits:
 
 - The test shows what a value feeds and when. It does not check every word of a name or comment, such as the order of entries.
+  The gate tables above had passed the first round with the wrong names, so a few others may still be wrong.
 - Limits, end points and masks often changed something nearby (a direction flag, a timer) rather than the value they limit. Those were
   accepted if the code explained it.
 - Some set-ups were made by writing to memory, so "read" does not always mean normal play gets there.
 - The other versions were not run.
 
-Read, but not settled: `BackdropChannelBits`, `BowserHoverXSpeedLimits`, `BowserSwingXSpeedLimits`, `CastleLevels`,
-`ConveyorSpriteXSteps`, `ConveyorSpriteXStepsHigh`, `DespawnYLimits_Bank3`, `DinoFlameHeights`,
-`DinoFlameXOffsetsHigh`, `DinoFlameYOffsets`, `DinoFlameYOffsetsHigh`, `EdgeRowTilesRight2`, `EventFlagBit`,
-`FishinBooFlameXOffsets`, `FlashingColours`, `GoalItemSameAsReserve`, `HammerPlatformHitYOffsets`,
-`KeyholeWindowMasks`, `KeyholeWindowTargets`, `LRScrollTargets`, `Layer3TideTurnPoints`, `LevelGraphicsVRAM`,
-`MapCameraMax`, `MapEventTile`, `MapMenuWindowTargets`, `MapScriptedLevels`, `MapScrollLimit`, `MapSkippedLevels`,
-`MapTilemapPartSource`, `MapTilemapPartVRAM`, `Mode7BlockTiles`, `Mode7BossMap`, `Mode7BossTileAddresses`,
-`NetKoopaTurnMasks`, `ObjectBitMasks`, `PaletteQueueSources`, `PlayerPalettes`, `PlayerSlowdown2`, `SavePromptTiles`,
-`ScrollPathDivisors`, `SpecialSprite2`, `SpotlightTurnPoints`, `SpriteGraphicsVRAM`, `SpriteSlotEnd`,
-`SpriteSlotEndSpecial1`, `StarRoadWarpY`, `SubmergedSlopeBlocks`, `SumoFlameHitboxY`, `SwitchLayerYTargets`,
-`VerticalScrollLines`, `WindowHdmaSettings`.
+Two results from this last group are worth knowing:
 
-Never read: `BonusBlockStartX`, `BowserBounceXSpeeds`, `CastNameAddresses`, `CastleRuinTile`,
-`CreatingBlockPathEarly`, `Dead_ClusterXLimits`, `Dead_ClusterXLimitsHigh`, `Dead_ClusterYLimits`,
-`Dead_ClusterYLimitsHigh`, `DebugMoveSteps`, `DestroyableCastleTiles`, `DestroyedCastleTilesBottom`,
-`DestroyedCastleTilesTop`, `DismountYoshiXSpeeds`, `MapDirectionIndex`, `MapPlayerDirectionBits`,
-`MapPlayerTiles_Yoshi`, `MapPlayerX_Yoshi`, `MapPlayerY_Yoshi`, `MapSprite06Bits`, `MapSprite06FrameMasks`,
-`MapSprite06Stops`, `MapSprite06X`, `MapSprite06XHigh`, `MapSprite06Y`, `MapSprite06YHigh`, `MapSwapX`, `MapSwapY`,
-`MontyMoleChaseXSpeedLimits`, `MusicNoteXOffsets`, `MusicNoteXOffsetsHigh`, `MusicNoteXSpeeds`, `NetDoorSlowSpeeds`,
-`Obj36Set2_Tiles`, `PipeBossDecoyHitFrames`, `PipeEntranceTimers`, `PlayerEntranceYOffsets`, `PowerupSpriteIDs`,
-`ScrollAcceleration2`, `ScrollAcceleration4`, `ScrollDistances`, `StompSmokeXOffsets`, `StompSmokeXOffsetsHigh`,
-`StompSmokeXSpeeds`, `SurfaceFishJumpSpeeds`, `Text_CastAfterFunky`, `WigglerStompSounds`, `YoshiRunAwaySpeeds`,
-`YoshiSpitXOffsets`, `YoshiSpitXOffsetsHigh`, `YoshiSpitXSpeeds`, `YoshiSwallowFrames`.
+- `SubmergedSlopeBlocks`, `ObjectBitMasks` and `EventFlagBit` are masks and lists, so they were checked by outcome: a sprite no longer counts
+  as being in water, collected items come back, and events on the map go missing.
+- `Dead_Cluster...`, `MusicNote...`, `DebugMoveSteps`, `ScrollDistances` and `ScrollAcceleration2` belong to code nothing calls. We ran that code
+  by force; normal play never reads them.
 
 ## Drawing and effect routines confirmed by switching them off
 

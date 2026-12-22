@@ -4654,28 +4654,29 @@ loc_00A485:
   rts
 
 
-PaletteQueueOffsetsLow:
+; With the two tables below: three interleaved 24-bit addresses, 00:0682, 00:0905 and 00:0703.
+PaletteQueueAddressLow:
   .byte $82
 
-; High bytes for PaletteQueueOffsetsLow, every third byte.
-PaletteQueueOffsetsHigh:
+; High bytes for PaletteQueueAddressLow, every third byte.
+PaletteQueueAddressHigh:
   .byte $06
 
-; Offset of the pointer for each kind of palette upload.
-PaletteQueueSources:
+; Bank bytes for PaletteQueueAddressLow, every third byte.
+PaletteQueueBanks:
   .byte $00,$05,$09,$00,$03,$07,$00
 
 ; Run through a list of queued colour blocks.
 UploadPaletteChanges:
   ldy $0680
-  ldx PaletteQueueSources,y
+  ldx PaletteQueueBanks,y
   stx $02
   stz $01
   stz $00
   stz $04
-  lda PaletteQueueOffsetsHigh,y
+  lda PaletteQueueAddressHigh,y
   xba
-  lda PaletteQueueOffsetsLow,y
+  lda PaletteQueueAddressLow,y
   rep #$10
 .a8
 .i16
@@ -9380,7 +9381,7 @@ PlayerSlowdown:
   .byte $80,$FD,$50,$00,$B0,$FF,$80,$02,$B0,$FF,$80,$02,$00,$FB,$C0,$FE
   .byte $40,$01,$00,$05,$C0,$FE,$40,$01,$C0,$FE,$40,$01
 
-; The version read on the ground when bit 7 of $85 is set.
+; The version read on the ground when bit 7 of $86 (slippery level) is set.
 PlayerSlowdown2:
   .byte $D8,$FF,$28,$00,$D8,$FF,$28,$00,$D8,$FF,$28,$00,$B0,$FF,$28,$00
   .byte $D8,$FF,$50,$00,$60,$FF,$28,$00,$D8,$FF,$A0,$00,$60,$FF,$28,$00

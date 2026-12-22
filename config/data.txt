@@ -143,7 +143,7 @@
 # --- bank 00: player movement
 00C5E8 247 CastleSceneInput Player input for the castle scenes: pairs of buttons and frames, ended by $FF.
 00D2CD 60 PlayerSlowdown Speed change per frame when slowing down, by slope and direction.
-00D309 60 PlayerSlowdown2 The version read on the ground when bit 7 of $85 is set.
+00D309 60 PlayerSlowdown2 The version read on the ground when bit 7 of $86 (slippery level) is set.
 00D345 248 PlayerAcceleration Speed change per frame, by slope, direction and running.
 00D43D 248 PlayerAccelerationSlippery The version read on the ground when $86 is set.
 00D535 148 PlayerTopSpeed Speed aimed for, by slope, direction and running.
@@ -223,7 +223,7 @@
 03D9DE 912 Mode7BossTiles Background tiles of the rotating bosses, one block per frame.
 07F0B4 20 SpriteOAMRow Row of the sprite tile slot table, by sprite memory setting.
 # --- bank 04: the map
-048D74 22 MapSkippedLevels Levels skipped by the check in InitMapState.
+048D74 22 MapMusicRestartLevels When the map loads after a castle scene ($13C6 set), the map music is started for these levels, and for any with bit 7 of LevelFlags set.
 049EA7 162 MapPathStep Player step for each path tile, two signed bytes.
 049F49 162 MapPathReverse Whether the step is reversed, by direction of travel.
 049FEB 81 MapPathDirections Direction bits of each path tile.
@@ -409,7 +409,7 @@
 01F137 14 BerryEffects Bit 1 goes to $141E, bit 0 to $18E7.
 01DC4B 9 LineRopeTiles
 03CC40 8 PipeBossSpotY
-048CDE 8 MapPlayerDirectionBits
+048CDE 8 MapYoshiPaletteBits OAM palette bits for Yoshi on the map, two bytes for each of the four Yoshi colours.
 02FF64 8 Cluster01OAMOffset
 02FA02 8 Cluster05FrameMasks
 02F741 8 GhostDoorOAMOffset
@@ -468,8 +468,8 @@
 009F33 4 FadeTargets End values of a fade: two brightness values, then two for the mosaic.
 00A1CE 4 ScreenShakeOffsets Vertical offset of layer 1 while the ground shakes, by timer.
 00A1D2 8 ScreenShakeOffsetsHigh High bytes of the above; only the first four are used.
-00A47F 1 PaletteQueueOffsetsLow
-00A481 7 PaletteQueueSources Offset of the pointer for each kind of palette upload.
+00A47F 1 PaletteQueueAddressLow With the two tables below: three interleaved 24-bit addresses, 00:0682, 00:0905 and 00:0703.
+00A481 7 PaletteQueueBanks Bank bytes for PaletteQueueAddressLow, every third byte.
 00A61D 8 PipeEntranceTimers Length of the pipe exit when riding Yoshi, added to the pipe timer.
 00ABD3 12 PaletteSetOffsets Offset of each 24-byte palette set; the last four are 20-byte steps.
 00ABDF 14 MapPaletteOffsets Offset of each submap's 56-byte palette.
@@ -718,12 +718,12 @@
 0DA8B4 15 SolidBlockObjectTiles Block drawn by each of the plain one-block objects.
 0DABF7 3 MergeWithTiles Blocks already in the level that change what a slope edge writes.
 0DABFA 3 MergeTileSteps
-0DB212 3 EdgeRowTilesLeft Left end of a row, for three kinds.
-0DB215 3 EdgeRowTilesMiddle
-0DB218 3 EdgeRowTilesRight
-0DB21B 3 EdgeRowTilesLeft2 Second look, chosen by the size byte of the object.
-0DB21E 3 EdgeRowTilesMiddle2
-0DB221 3 EdgeRowTilesRight2
+0DB212 3 MidwayGateTilesTop Object $15, low size digit 0. Left post, gap, right post.
+0DB215 3 MidwayGateTilesMiddle
+0DB218 3 MidwayGateTilesBottom
+0DB21B 3 GoalGateTilesTop Object $15, any other low size digit. Left post, gap, right post.
+0DB21E 3 GoalGateTilesMiddle
+0DB221 3 GoalGateTilesBottom
 0DB4D7 2 GroundTopOverEdgeTiles
 0DB4FC 2 GroundCornerOverEdgeTiles
 0DB91A 2 SwitchBlockTilesOff "!" blocks whose switch flags are $1F29 and $1F2A, before the switch is pressed.
@@ -975,7 +975,7 @@
 0CA04A 7 CreditsSpriteY
 0CA3C2 7 EndingEggYSpeeds
 009CCB 3 SaveFileOffsetsHigh High bytes for SaveFileOffsetsLow.
-00A480 1 PaletteQueueOffsetsHigh High bytes for PaletteQueueOffsetsLow, every third byte.
+00A480 1 PaletteQueueAddressHigh High bytes for PaletteQueueAddressLow, every third byte.
 00AE41 3 BackdropChannelShifts Bits to shift for red, green and blue.
 00C32E 6 NetDoorTilePointers Two 3-byte pointers.
 00D5EB 3 RunMeterSteps Change of the run meter each frame.
@@ -1114,7 +1114,7 @@
 01D4E9 2 ParachuteSwingEnds
 01D5AE 2 ParachuteLandedSprites Goomba, Bob-omb.
 01DB5A 2 GroundGrinderXSpeeds Right, left.
-01DD90 1 BonusBlockStartX First byte; the rest of the list is read with the tables after it.
+01DD90 1 Unused_BonusBlockX The code uses this address as a base, but its index runs from 9 to 1, so the byte itself is never read.
 01DE11 4 BonusBlockXSpeeds By side of the ring.
 01DE15 4 BonusBlockYSpeeds
 01E190 4 PodobooTiles
@@ -1125,9 +1125,9 @@
 01E43C 2 DryBonesHeadXOffsets
 01EBBE 2 YoshiRunAwayXSpeeds After the player is knocked off.
 01EBC0 2 DismountYoshiXSpeeds Player speed when getting off Yoshi on the ground.
-01EC5B 2 YoshiSpitXSpeeds
-01EC5D 2 YoshiSpitXOffsets
-01EC5F 2 YoshiSpitXOffsetsHigh
+01EC5B 2 YoshiLayEggXSpeeds By facing. For the egg Yoshi lays.
+01EC5D 2 YoshiLayEggXOffsets
+01EC5F 2 YoshiLayEggXOffsetsHigh
 01EDF1 2 YoshiPlayerXOffsets Position of Yoshi relative to the rider.
 01EDF3 2 YoshiPlayerXOffsetsHigh
 01F88C 2 EerieXSpeeds Right, left.
@@ -1591,7 +1591,7 @@
 0DCE90 4 ExtObject51_Tiles
 0DCEBE 2 ExtObject55_Tiles
 0DCED8 2 ExtObject56_Tiles
-0DCEF0 2 Obj36Set2_Tiles
+0DCEF0 2 Obj36Set2_Tiles The high size digit picks the tile.
 0DCF10 2 Obj37Set1_Tiles Also object $38 of set 2.
 0DCF30 3 Obj38Set1_Tiles Also object $39 of set 2.
 0DD1CB 4 Obj35Set2_LeftTiles

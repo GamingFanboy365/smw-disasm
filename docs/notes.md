@@ -42,7 +42,7 @@ text tables, which differ or don't exist there; in Europe, the gravity tables, w
 ## Table names
 
 Every table the tools could find now has a name written by hand in `config/data.txt`, so `config/inferred.txt` is empty. The
-names come from reading the code around each table, and most were then tested by changing the table in an emulator (see
+names come from reading the code around each table, and all but the unused ones were then tested by changing the table in an emulator (see
 `docs/testing.md`). Names
 ending in `High` are the high bytes that go with the table before them. Level objects are named by number: `Obj3FSet1`
 is object `$3F` in object set 1 (there are five sets, 0-4), and `ExtObject47` is extended object `$47`. The names say
@@ -78,5 +78,4 @@ with the same instructions in the same order. What still differs is named by han
 ## To do
 
 - Explain the last bytes with no known reader. `docs/unused.md` lists them.
-- Settle the table names listed at the end of "Table names" in `docs/testing.md`, which our runs did not reach or did not show.
 - Have a person listen to the sounds in `docs/sounds.md`; so far they have only been recorded and measured.

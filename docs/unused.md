@@ -235,6 +235,7 @@ Found between routines in every version, unless noted. "Nothing" means no reader
 - **Large digits** (`008C59`, `05DBD2`): the same list of tiles for halves of the status bar's large digits, twice.
 - **Graphics pointers** (`00B882`): addresses of files `32` and `33`, beside code that has the first one built in.
 - **Stomp sounds** (`01E2C8`), **four tile flips** (`028E7A`) and **sprite numbers** (`0195FC`): copies, or near copies, of used tables.
+- **A tenth bonus block position** (`01DD90`, `$F0`): the address is used as the start of a list, but the index never reaches 0.
 - **Spare `RTS`**: nine in eight places, such as `01B851` and `01CCEA`.
 
 Still unexplained. Most look like speeds or offsets left behind when the code beside them changed, but that is a guess:

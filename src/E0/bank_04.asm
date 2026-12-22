@@ -1161,7 +1161,8 @@ MapPlayerY_Yoshi:
   .byte $FB,$FB,$03,$03,$00,$00,$08,$08,$FA,$FA,$02,$02,$00,$00,$08,$08
   .byte $FB,$FB,$03,$03,$00,$00,$08,$08,$FA,$FA,$02,$02,$00,$00,$08,$08
 
-MapPlayerDirectionBits:
+; OAM palette bits for Yoshi on the map, two bytes for each of the four Yoshi colours.
+MapYoshiPaletteBits:
   .byte $00,$00,$00,$02,$00,$04,$00,$06
 loc_048CE6:
 .a8
@@ -1231,7 +1232,7 @@ loc_048D1B:
   tay
   pla
   and #$F0FF
-  ora MapPlayerDirectionBits,y
+  ora MapYoshiPaletteBits,y
   pha
   ldy $08
   bra loc_048D63
@@ -1258,8 +1259,8 @@ loc_048D67:
   rts
 
 
-; Levels skipped by the check in InitMapState.
-MapSkippedLevels:
+; When the map loads after a castle scene ($13C6 set), the map music is started for these levels, and for any with bit 7 of LevelFlags set.
+MapMusicRestartLevels:
   .byte $0B,$00,$13,$00,$1A,$00,$1B,$00,$1F,$00,$20,$00,$31,$00,$32,$00
   .byte $34,$00,$35,$00,$40,$00
 
@@ -1352,7 +1353,7 @@ loc_048DDF:
 loc_048E25:
   lda LevelIndex
   and #$00FF
-  cmp MapSkippedLevels,y
+  cmp MapMusicRestartLevels,y
   beq loc_048E38
   dey
   dey
