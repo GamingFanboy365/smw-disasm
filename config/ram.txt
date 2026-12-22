@@ -139,3 +139,6 @@ E4 SpriteXLow
 1E3E ClusterSpriteXHigh
 1E52 ClusterSpriteYSpeed
 1E66 ClusterSpriteXSpeed
+1F2F DragonCoinFlags one bit per level: all five dragon coins collected (13 bytes)
+1F3C Hidden1UpFlags one bit per level: hidden 1-Up collected (13 bytes)
+1FEE MoonFlags one bit per level: moon collected (13 bytes)

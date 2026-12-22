@@ -204,8 +204,22 @@ scenes, the ending and each player state. What each routine wrote and which code
 
 The 26-76 routines per version that wrote elsewhere were looked over as a list, not traced one by one. Most are run by an interrupt or run other
 routines, act on whatever the random play met, or are known to differ between versions. None pointed to a wrong name.
-About 160 entry points per version did not run in this script, so their names rest on the matching alone. The two digital re-releases, which
-differ by three colours, were not run.
+The two digital re-releases, which differ by three colours, were not run.
+
+About 160 entry points per version did not run in this script. The hand-made set-ups used for the USA version were then run on the others, along with
+more random play in the levels and with the sprites that had set each routine off before:
+
+| | J | U | E0 | E1 | SS | B |
+|---|---|---|---|---|---|---|
+| Entry points | 1513 | 1514 | 1511 | 1511 | 1510 | 1516 |
+| Ran | 1480 | 1481 | 1481 | 1481 | 1478 | 1486 |
+| Never ran | 33 | 33 | 30 | 30 | 32 | 30 |
+
+Those that never ran can only be reached from code that nothing calls, in every version. In the prototype that code is smaller: its power-up,
+free-movement and map Yoshi controls work.
+
+For the 90-103 newly run routines per version that could be compared, 87-101 wrote to the same variables as in the USA version. The rest were read:
+one led to a real difference, the lists cleared after a Game Over (see [versions.md](versions.md)). None showed a wrong name.
 
 Direct tests of the documented differences are marked **tested** in [versions.md](versions.md). The checks changed these:
 

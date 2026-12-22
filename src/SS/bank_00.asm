@@ -2860,9 +2860,9 @@ GameMode_17:
   bpl loc_009788
   ldx #$0C
 loc_009779:
-  stz $1F2F,x
+  stz DragonCoinFlags,x
   stz a:$0006,x
-  stz $1FEE,x
+  stz MoonFlags,x
   dex
   bpl loc_009779
   inc $13C9
@@ -12306,8 +12306,8 @@ loc_00F2A8:
   phx
   jsl f:SpawnHidden1Up
   jsr LevelFlagBit
-  ora $1F3C,y
-  sta $1F3C,y
+  ora Hidden1UpFlags,y
+  sta Hidden1UpFlags,y
   plx
 loc_00F2BF:
   rts
@@ -12376,8 +12376,8 @@ loc_00F311:
   inc $13C5
   phx
   jsr LevelFlagBit
-  ora $1FEE,y
-  sta $1FEE,y
+  ora MoonFlags,y
+  sta MoonFlags,y
   plx
   bra loc_00F36B
 loc_00F32B:
@@ -12400,8 +12400,8 @@ loc_00F33F:
   bcc loc_00F358
   phx
   jsr LevelFlagBit
-  ora $1F2F,y
-  sta $1F2F,y
+  ora DragonCoinFlags,y
+  sta DragonCoinFlags,y
   plx
 loc_00F358:
   lda #$1C

@@ -464,12 +464,12 @@ loc_0DA57F:
   lda $00
   cmp #$08
   bne loc_0DA5A7
-  lda $1FEE,y
+  lda MoonFlags,y
   and f:ObjectBitMasks,x
   beq loc_0DA5B1
   bra loc_0DA5B0
 loc_0DA5A7:
-  lda $1F3C,y
+  lda Hidden1UpFlags,y
   and f:ObjectBitMasks,x
   beq loc_0DA5B1
 loc_0DA5B0:
@@ -2361,7 +2361,7 @@ ExtObject_41:
   lda LevelIndex
   and #$07
   tax
-  lda $1F2F,y
+  lda DragonCoinFlags,y
   and f:ObjectBitMasks,x
   bne loc_0DB2C8
   ldx $13BE

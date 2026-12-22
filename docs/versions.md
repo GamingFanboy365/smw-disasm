@@ -42,6 +42,9 @@ entrances and nearly all tile definitions are the same in every version.
 
 **Code.**
 - Re-entering a beaten castle by holding L+R (`049141`) is absent from the Japanese version, and from the prototype. **Tested** in all six.
+- After a Game Over, Japan clears three lists with one bit per level: all five dragon coins (`$1F2F`), the hidden 1-Up (`$1F3C`) and the moon
+  (`$1FEE`). Every other version has `stz $0006,x` in place of `stz $1F3C,x` (`00977C`), so a hidden 1-Up already collected stays gone. It looks
+  like a mistake, as nothing needs `$0006` cleared there. **Tested** in all six.
 - Message boxes: Japan writes two tile rows per line of text, for the marks above kana (`05B1EC`-`05B22C`).
   Its text format is therefore different, not just its contents.
 - Map level names are drawn by different code for the same reason (`049D0D`-`049D21`).
