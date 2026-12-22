@@ -717,7 +717,7 @@ ClearLayer3:
   sta VMADDH
   ldx #$06
 loc_0085A3:
-  lda ClearLayer3_DMAP1,x
+  lda ClearLayer3TilesDma,x
   sta DMAP1,x
   dex
   bpl loc_0085A3
@@ -732,7 +732,7 @@ loc_0085A3:
   sta VMADDH
   ldx #$06
 loc_0085C4:
-  lda ClearLayer3_DMAP1,x
+  lda ClearLayer3TilesDma,x
   sta DMAP1,x
   dex
   bpl loc_0085C4
@@ -743,8 +743,8 @@ loc_0085C4:
   jsl f:$7F8000
   jmp UploadOAM
 
-; Use: DMAP1.
-ClearLayer3_DMAP1:
+; DMA registers for clearing the layer 3 tile numbers.
+ClearLayer3TilesDma:
   .byte $08,$18,$00,$00,$00,$00,$10
 
 ; Held and newly pressed buttons for both pads.
@@ -981,7 +981,7 @@ loc_008755:
   sta VMADDH
   ldx #$06
 loc_008768:
-  lda UploadLevelTiles_DMAP1,x
+  lda LevelTilesDma1,x
   sta DMAP1,x
   dex
   bpl loc_008768
@@ -996,7 +996,7 @@ loc_008768:
   sta VMADDH
   ldx #$06
 loc_00878A:
-  lda UploadLevelTiles_DMAP12,x
+  lda LevelTilesDma2,x
   sta DMAP1,x
   dex
   bpl loc_00878A
@@ -1010,7 +1010,7 @@ loc_00878A:
   sta VMADDH
   ldx #$06
 loc_0087AA:
-  lda UploadLevelTiles_DMAP13,x
+  lda LevelTilesDma3,x
   sta DMAP1,x
   dex
   bpl loc_0087AA
@@ -1026,7 +1026,7 @@ loc_0087AA:
   sta VMADDH
   ldx #$06
 loc_0087CD:
-  lda UploadLevelTiles_DMAP14,x
+  lda LevelTilesDma4,x
   sta DMAP1,x
   dex
   bpl loc_0087CD
@@ -1042,7 +1042,7 @@ loc_0087DE:
   sta VMADDH
   ldx #$06
 loc_0087F1:
-  lda UploadLevelTiles_DMAP1,x
+  lda LevelTilesDma1,x
   sta DMAP1,x
   dex
   bpl loc_0087F1
@@ -1057,7 +1057,7 @@ loc_0087F1:
   sta VMADDH
   ldx #$06
 loc_008813:
-  lda UploadLevelTiles_DMAP12,x
+  lda LevelTilesDma2,x
   sta DMAP1,x
   dex
   bpl loc_008813
@@ -1074,7 +1074,7 @@ loc_008813:
   sta VMADDH
   ldx #$06
 loc_00883A:
-  lda UploadLevelTiles_DMAP13,x
+  lda LevelTilesDma3,x
   sta DMAP1,x
   dex
   bpl loc_00883A
@@ -1091,7 +1091,7 @@ loc_00883A:
   sta VMADDH
   ldx #$06
 loc_00885F:
-  lda UploadLevelTiles_DMAP14,x
+  lda LevelTilesDma4,x
   sta DMAP1,x
   dex
   bpl loc_00885F
@@ -1119,7 +1119,7 @@ loc_008888:
   sta VMADDH
   ldx #$06
 loc_00889B:
-  lda UploadLevelTiles_DMAP15,x
+  lda LevelTilesDma5,x
   sta DMAP1,x
   dex
   bpl loc_00889B
@@ -1134,7 +1134,7 @@ loc_00889B:
   sta VMADDH
   ldx #$06
 loc_0088BD:
-  lda UploadLevelTiles_DMAP16,x
+  lda LevelTilesDma6,x
   sta DMAP1,x
   dex
   bpl loc_0088BD
@@ -1148,7 +1148,7 @@ loc_0088BD:
   sta VMADDH
   ldx #$06
 loc_0088DD:
-  lda UploadLevelTiles_DMAP17,x
+  lda LevelTilesDma7,x
   sta DMAP1,x
   dex
   bpl loc_0088DD
@@ -1164,7 +1164,7 @@ loc_0088DD:
   sta VMADDH
   ldx #$06
 loc_008900:
-  lda UploadLevelTiles_DMAP18,x
+  lda LevelTilesDma8,x
   sta DMAP1,x
   dex
   bpl loc_008900
@@ -1180,7 +1180,7 @@ loc_008911:
   sta VMADDH
   ldx #$06
 loc_008924:
-  lda UploadLevelTiles_DMAP15,x
+  lda LevelTilesDma5,x
   sta DMAP1,x
   dex
   bpl loc_008924
@@ -1195,7 +1195,7 @@ loc_008924:
   sta VMADDH
   ldx #$06
 loc_008946:
-  lda UploadLevelTiles_DMAP16,x
+  lda LevelTilesDma6,x
   sta DMAP1,x
   dex
   bpl loc_008946
@@ -1212,7 +1212,7 @@ loc_008946:
   sta VMADDH
   ldx #$06
 loc_00896D:
-  lda UploadLevelTiles_DMAP17,x
+  lda LevelTilesDma7,x
   sta DMAP1,x
   dex
   bpl loc_00896D
@@ -1229,7 +1229,7 @@ loc_00896D:
   sta VMADDH
   ldx #$06
 loc_008992:
-  lda UploadLevelTiles_DMAP18,x
+  lda LevelTilesDma8,x
   sta DMAP1,x
   dex
   bpl loc_008992
@@ -1243,36 +1243,29 @@ loc_0089A5:
   rtl
 
 
-; Use: DMAP1.
-UploadLevelTiles_DMAP1:
+; DMA registers: mode, target, source, length. Four transfers for each layer.
+LevelTilesDma1:
   .byte $01,$18,$E6,$1B,$00,$40,$00
 
-; Use: DMAP1.
-UploadLevelTiles_DMAP12:
+LevelTilesDma2:
   .byte $01,$18,$26,$1C,$00,$2C,$00
 
-; Use: DMAP1.
-UploadLevelTiles_DMAP13:
+LevelTilesDma3:
   .byte $01,$18,$66,$1C,$00,$40,$00
 
-; Use: DMAP1.
-UploadLevelTiles_DMAP14:
+LevelTilesDma4:
   .byte $01,$18,$A6,$1C,$00,$2C,$00
 
-; Use: DMAP1.
-UploadLevelTiles_DMAP15:
+LevelTilesDma5:
   .byte $01,$18,$E8,$1C,$00,$40,$00
 
-; Use: DMAP1.
-UploadLevelTiles_DMAP16:
+LevelTilesDma6:
   .byte $01,$18,$28,$1D,$00,$2C,$00
 
-; Use: DMAP1.
-UploadLevelTiles_DMAP17:
+LevelTilesDma7:
   .byte $01,$18,$68,$1D,$00,$40,$00
 
-; Use: DMAP1.
-UploadLevelTiles_DMAP18:
+LevelTilesDma8:
   .byte $01,$18,$A8,$1D,$00,$2C,$00
 
 ; Zero low RAM except the stack page.
@@ -1461,7 +1454,9 @@ Data_008AED:
   .byte $00,$FB,$00,$FC,$00,$FC,$00,$FD,$00,$FD,$00,$FE,$00,$FE,$00,$FE
   .byte $00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$00
   .byte $01
-; 008BEE: no direct reference found
+
+; No reader found. Tile and attributes of ten halves of the large digits.
+Unused_BigDigitTiles1:
   .byte $B7,$3C,$B7,$BC,$B8,$3C,$B9,$3C,$BA,$3C,$BB,$3C,$BA,$3C,$BA,$BC
   .byte $BC,$3C,$BD,$3C,$BE,$3C,$BF,$3C,$C0,$3C,$B7,$BC,$C1,$3C,$B9,$3C
   .byte $C2,$3C,$C2,$BC,$B7,$3C,$C0,$FC
@@ -1491,7 +1486,7 @@ UploadStatusBarBorder:
   sta VMADDH
   ldx #$06
 loc_008CA5:
-  lda UploadStatusBarBorder_DMAP1,x
+  lda StatusBarBorderDma1,x
   sta DMAP1,x
   dex
   bpl loc_008CA5
@@ -1505,7 +1500,7 @@ loc_008CA5:
   sta VMADDH
   ldx #$06
 loc_008CC4:
-  lda UploadStatusBarBorder_DMAP12,x
+  lda StatusBarBorderDma2,x
   sta DMAP1,x
   dex
   bpl loc_008CC4
@@ -1519,7 +1514,7 @@ loc_008CC4:
   sta VMADDH
   ldx #$06
 loc_008CE3:
-  lda UploadStatusBarBorder_DMAP13,x
+  lda StatusBarBorderDma3,x
   sta DMAP1,x
   dex
   bpl loc_008CE3
@@ -1533,7 +1528,7 @@ loc_008CE3:
   sta VMADDH
   ldx #$06
 loc_008D02:
-  lda UploadStatusBarBorder_DMAP14,x
+  lda StatusBarBorderDma4,x
   sta DMAP1,x
   dex
   bpl loc_008D02
@@ -1553,20 +1548,17 @@ loc_008D14:
   rts
 
 
-; Use: DMAP1.
-UploadStatusBarBorder_DMAP1:
+; DMA registers for each of the four rows of the status bar.
+StatusBarBorderDma1:
   .byte $01,$18,$16,$8C,$00,$08,$00
 
-; Use: DMAP1.
-UploadStatusBarBorder_DMAP12:
+StatusBarBorderDma2:
   .byte $01,$18,$1E,$8C,$00,$38,$00
 
-; Use: DMAP1.
-UploadStatusBarBorder_DMAP13:
+StatusBarBorderDma3:
   .byte $01,$18,$56,$8C,$00,$36,$00
 
-; Use: DMAP1.
-UploadStatusBarBorder_DMAP14:
+StatusBarBorderDma4:
   .byte $01,$18,$8C,$8C,$00,$08,$00
 
 UploadStatusBar:
@@ -1577,7 +1569,7 @@ UploadStatusBar:
   sta VMADDH
   ldx #$06
 loc_008D50:
-  lda UploadStatusBar_DMAP1,x
+  lda StatusBarDma1,x
   sta DMAP1,x
   dex
   bpl loc_008D50
@@ -1590,7 +1582,7 @@ loc_008D50:
   sta VMADDH
   ldx #$06
 loc_008D6D:
-  lda UploadStatusBar_DMAP12,x
+  lda StatusBarDma2,x
   sta DMAP1,x
   dex
   bpl loc_008D6D
@@ -1599,12 +1591,11 @@ loc_008D6D:
   rts
 
 
-; Use: DMAP1.
-UploadStatusBar_DMAP1:
+; DMA registers for the two rows that change.
+StatusBarDma1:
   .byte $00,$18,$F9,$0E,$00,$1C,$00
 
-; Use: DMAP1.
-UploadStatusBar_DMAP12:
+StatusBarDma2:
   .byte $00,$18,$15,$0F,$00,$1B,$00
 
 ; Tiles that replace the player name in the status bar for the second player.
@@ -2134,7 +2125,7 @@ UploadPalette:
   stz CGADD
   ldx #$06
 loc_0091CF:
-  lda UploadPalette_DMAP2,x
+  lda PaletteDma,x
   sta DMAP2,x
   dex
   bpl loc_0091CF
@@ -2143,14 +2134,14 @@ loc_0091CF:
   rts
 
 
-; Use: DMAP2.
-UploadPalette_DMAP2:
+; DMA registers for copying all colours.
+PaletteDma:
   .byte $00,$22,$03,$07,$00,$00,$02
 
 SetupWindowHDMA:
   ldx #$04
 loc_0091E7:
-  lda SetupWindowHDMA_DMAP7,x
+  lda WindowHdmaSettings,x
   sta DMAP7,x
   dex
   bpl loc_0091E7
@@ -2178,8 +2169,8 @@ loc_0091FF:
   rts
 
 
-; Use: DMAP7.
-SetupWindowHDMA_DMAP7:
+; Registers of HDMA channel 7; the loop reads the first five bytes.
+WindowHdmaSettings:
   .byte $41,$26,$11,$92,$00,$F0,$A0,$04,$F0,$80,$05,$00
 loc_009218:
   jsr ClearWindowTable
@@ -3356,7 +3347,7 @@ loc_009AD8:
   lsr $0DDE
   bcc loc_009AFC
   phy
-  lda Data_009C65,y
+  lda SaveFileOffsetsHigh,y
   xba
   lda SaveFileOffsetsLow,y
   rep #$10
@@ -3448,7 +3439,7 @@ SaveGame:
   phk
   plb
   ldx $010A
-  lda Data_009C65,x
+  lda SaveFileOffsetsHigh,x
   xba
   lda SaveFileOffsetsLow,x
   rep #$10
@@ -3576,7 +3567,8 @@ loc_009C64:
   rts
 
 
-Data_009C65:
+; High bytes for SaveFileOffsetsLow.
+SaveFileOffsetsHigh:
   .byte $00,$00,$01
 
 ; Low byte of each save file's offset in save memory.
@@ -3730,7 +3722,7 @@ loc_009D44:
 
 ; Compare a save file's checksum.
 CheckSaveFile:
-  lda Data_009C65,x
+  lda SaveFileOffsetsHigh,x
   xba
   lda SaveFileOffsetsLow,x
   rep #$30
@@ -4120,12 +4112,11 @@ loc_009FEE:
   rts
 
 
-; Use: Layer1X.
-GameMode_0C_Layer1X:
+; Camera position on each submap, 16 bits.
+MapCameraX:
   .byte $00,$00,$EF,$FF,$EF,$FF,$EF,$FF,$F0,$00,$F0,$00,$F0,$00
 
-; Use: Layer1Y.
-GameMode_0C_Layer1Y:
+MapCameraY:
   .byte $00,$00,$D8,$FF,$80,$00,$28,$01,$D8,$FF,$80,$00,$28,$01
 
 GameMode_0C:
@@ -4207,10 +4198,10 @@ loc_00A0B9:
   rep #$20
 .a16
 .i8
-  lda GameMode_0C_Layer1X,x
+  lda MapCameraX,x
   sta Layer1X
   sta Layer2X
-  lda GameMode_0C_Layer1Y,x
+  lda MapCameraY,x
   sta Layer1Y
   sta Layer2Y
   sep #$20
@@ -4644,7 +4635,8 @@ loc_00A41C:
 PaletteQueueOffsetsLow:
   .byte $82
 
-Data_00A41E:
+; High bytes for PaletteQueueOffsetsLow, every third byte.
+PaletteQueueOffsetsHigh:
   .byte $06
 
 ; Offset of the pointer for each kind of palette upload.
@@ -4659,7 +4651,7 @@ UploadPaletteChanges:
   stz $01
   stz $00
   stz $04
-  lda Data_00A41E,y
+  lda PaletteQueueOffsetsHigh,y
   xba
   lda PaletteQueueOffsetsLow,y
   rep #$10
@@ -4756,7 +4748,7 @@ UploadMapTilemapPart:
   sta VMADDH
   ldx #$06
 loc_00A4DA:
-  lda UploadMapTilemapPart_DMAP1,x
+  lda MapTilemapDma1,x
   sta DMAP1,x
   dex
   bpl loc_00A4DA
@@ -4784,7 +4776,7 @@ loc_00A4F3:
   sta VMADDH
   ldx #$06
 loc_00A515:
-  lda UploadMapTilemapPart_DMAP12,x
+  lda MapTilemapDma2,x
   sta DMAP1,x
   dex
   bpl loc_00A515
@@ -4793,12 +4785,11 @@ loc_00A515:
   rts
 
 
-; Use: DMAP1.
-UploadMapTilemapPart_DMAP1:
+; DMA registers, one part of the map each.
+MapTilemapDma1:
   .byte $01,$18,$00,$40,$7F,$00,$08
 
-; Use: DMAP1.
-UploadMapTilemapPart_DMAP12:
+MapTilemapDma2:
   .byte $01,$18,$00,$E4,$7E,$00,$08
 
 LoadMapPalette_L:
@@ -5913,7 +5904,8 @@ LoadMode7BossPalette:
   rts
 
 
-Data_00ADDF:
+; Bits to shift for red, green and blue.
+BackdropChannelShifts:
   .byte $00,$05,$0A
 
 ; Use: COLDATA.
@@ -5927,7 +5919,7 @@ loc_00ADE7:
 .a16
 .i8
   lda BackdropColour
-  ldy Data_00ADDF,x
+  ldy BackdropChannelShifts,x
 loc_00ADEF:
   dey
   bmi loc_00ADF5
@@ -6353,7 +6345,9 @@ TitlePalette2:
 ; Eight colours for the title screen.
 TitlePalette1:
   .byte $7F,$43,$00,$00,$20,$03,$60,$7F,$7F,$43,$BF,$5B,$7B,$32,$E7,$08
-; 00B5EC: no direct reference found
+
+; No reader found. Eight colours from blue to cyan.
+Unused_BluePalette:
   .byte $00,$7E,$20,$7E,$A0,$7E,$E0,$7E,$20,$7F,$80,$7F,$E0,$7F,$E0,$7F
 
 ; Eight colours for the tilting platform room.
@@ -6413,7 +6407,9 @@ MapPalettesAlternate:
   .byte $34,$66,$F9,$7F,$FF,$7F,$00,$00,$60,$45,$80,$66,$F7,$7F,$1F,$03
   .byte $7F,$03,$FF,$47,$2C,$41,$F0,$69,$B2,$66,$D5,$67,$1F,$00,$FF,$7F
   .byte $C7,$2C,$C7,$2C,$F0,$69,$B2,$66,$D5,$67,$2C,$41,$D5,$3A,$9C,$5B
-; 00B822: no direct reference found
+
+; No reader found. Addresses of GFX32 and GFX33; the code beside it has the first one built in.
+Unused_PlayerGraphicsPointers:
   .byte $C0,$BF,$08,$00,$80,$08
 
 UnpackPlayerGraphics:
@@ -7048,7 +7044,9 @@ loc_00BFDA:
   sta $19F8,y
   rts
 
-; 00C003: no direct reference found
+
+; No reader found.
+Unused_BitClearMasks:
   .byte $7F,$BF,$DF,$EF,$F7,$FB,$FD,$FE
 
 ; First-page block for each value of BlockToMake below $09.
@@ -7093,7 +7091,9 @@ loc_00C017:
   asl a
   tay
   jmp loc_00C09B
-; 00C04A: no direct reference found
+
+; No reader found. Spare copy of BitMasks.
+Unused_BitMasks1:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 
 ; Second-page block for BlockToMake values from $09 on.
@@ -7370,7 +7370,8 @@ NetDoorTiles:
   .byte $82,$1C,$82,$1C,$82,$1C,$AA,$5C,$AA,$1C,$82,$1C,$82,$1C,$82,$1C
   .byte $82,$1C,$AA,$5C,$BA,$1C,$AB,$9C,$AB,$9C,$AB,$9C,$AB,$9C,$BA,$5C
 
-Data_00C2CE:
+; Two 3-byte pointers.
+NetDoorTilePointers:
   .byte $3E,$C2
 
 Data_00C2D0:
@@ -7399,7 +7400,7 @@ loc_00C2D4:
   rep #$30
 .a16
 .i16
-  lda f:Data_00C2CE,x
+  lda f:NetDoorTilePointers,x
   sta $02
   lda f:$7F837B
   tax
@@ -7543,9 +7544,12 @@ loc_00C3AC:
   sta f:$7F837B
   rts
 
-; 00C3F3: no direct reference found
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$80,$40,$20
-  .byte $10,$08,$04,$02,$01,$80,$40,$20,$10,$08,$04,$02,$01
+
+  .res 13,$FF  ; free space
+
+; No reader found. Two spare copies.
+Unused_BitMasks2:
+  .byte $80,$40,$20,$10,$08,$04,$02,$01,$80,$40,$20,$10,$08,$04,$02,$01
 
 ; Radius at which each stage of the keyhole effect ends.
 KeyholeWindowTargets:
@@ -8158,7 +8162,9 @@ loc_00C92B:
   stz $1495
 loc_00C944:
   jmp PlayerMoveAndCollide
-; 00C947: no direct reference found
+
+; Map level of each boss, read from one byte earlier with an index of 1-8. The index picks the castle scene.
+CastleLevels:
   .byte $25,$07,$40,$0E,$20,$1A,$34,$32
 loc_00C94F:
   jsr SetVictoryPose
@@ -8455,8 +8461,8 @@ CircleWindowWidth:
   rts
 
 
-; Use: added to PlayerX each time.
-DebugMoveAxis_PlayerXStep:
+; Pixels moved per frame by the free-movement control, 16 bits; the second half is with Y held.
+DebugMoveSteps:
   .byte $00,$00,$00,$00,$02,$00,$06,$00,$FE,$FF,$FA,$FF
 
 PlayerState_00:
@@ -8504,7 +8510,7 @@ loc_00CC45:
 .i8
   lda PlayerX,x
   clc
-  adc DebugMoveAxis_PlayerXStep,y
+  adc DebugMoveSteps,y
   sta PlayerX,x
   sep #$20
 .a8
@@ -8979,7 +8985,7 @@ loc_00CF83:
   dec a
   bpl loc_00CF93
   ldy Powerup
-  lda Data_00DC18,y
+  lda WalkFrameCounts,y
 loc_00CF93:
   xba
   txa
@@ -9373,8 +9379,17 @@ GoToSublevel:
   sta GameMode
   rts
 
-; 00D21C: no direct reference found
-  .byte $A5,$96,$38,$E5,$D3,$18,$65,$88,$85,$88,$60
+
+; UNREACHABLE. Adds the player's change in height this frame to the pipe timer.
+Dead_FollowPipeY:
+  lda PlayerY
+  sec
+  sbc $D3
+  clc
+  adc PipeTimer
+  sta PipeTimer
+  rts
+
 
 PlayerState_07:
   jsr ClearPadInput
@@ -9485,7 +9500,8 @@ Data_00D56A:
   .byte $00,$00,$00,$00,$00,$00,$E0,$00,$20,$00,$00,$00,$00,$00,$F0,$00
   .byte $F8
 
-Data_00D58B:
+; Change of the run meter each frame.
+RunMeterSteps:
   .byte $FF,$FF,$02
 
 WallRunSlopeTypes:
@@ -9756,12 +9772,12 @@ loc_00D744:
   rts
 
 
-; Use: added to something else to give PlayerYSpeed.
-HandleCapeFlight_PlayerYSpeedOffset:
+; Added to the player's falling speed each frame, by flight state. Entries 0 and 1 are normal falling and falling with the jump button held.
+CapeFlightGravity:
   .byte $06,$03,$04,$10,$F4,$01,$03,$04,$05,$06
 
-; Use: PlayerYSpeed.
-HandleCapeFlight_PlayerYSpeed:
+; Fastest fall in each state.
+CapeFlightFallLimits:
   .byte $40,$40,$20,$40,$40,$40,$40,$40,$40,$40
 
 ; Fastest rise in each phase of cape flight; the phase order table follows.
@@ -9969,9 +9985,9 @@ PlayerGravity:
 loc_00D8D0:
   lda PlayerYSpeed
   bmi loc_00D8E8
-  cmp HandleCapeFlight_PlayerYSpeed,y
+  cmp CapeFlightFallLimits,y
   bcc loc_00D8DC
-  lda HandleCapeFlight_PlayerYSpeed,y
+  lda CapeFlightFallLimits,y
 loc_00D8DC:
   ldx PlayerInAir
   beq loc_00D8E8
@@ -9981,7 +9997,7 @@ loc_00D8DC:
   stx PlayerInAir
 loc_00D8E8:
   clc
-  adc HandleCapeFlight_PlayerYSpeedOffset,y
+  adc CapeFlightGravity,y
 loc_00D8EC:
   sta PlayerYSpeed
   rts
@@ -10011,7 +10027,7 @@ UpdateRunMeter:
 UpdateRunMeterBy:
   lda $13E4
   clc
-  adc Data_00D58B,y
+  adc RunMeterSteps,y
   bpl loc_00D915
   lda #$00
 loc_00D915:
@@ -10218,7 +10234,8 @@ PlaySwimSound:
   rts
 
 
-Data_00DA57:
+; Climbing speed: out of and in water, for each direction.
+NetClimbSpeeds:
   .byte $10,$08,$F0,$F8
 
 ; Use: PlayerYSpeed.
@@ -10376,7 +10393,7 @@ loc_00DB88:
   asl a
   ora $75
   tax
-  lda Data_00DA57,x
+  lda NetClimbSpeeds,x
   sta PlayerXSpeed
 loc_00DB92:
   lda PadHeldA
@@ -10401,7 +10418,7 @@ loc_00DBAB:
   bmi loc_00DBB1
   stz PlayerXSpeed
 loc_00DBB1:
-  lda Data_00DA57,y
+  lda NetClimbSpeeds,y
   sta PlayerYSpeed
 loc_00DBB6:
   ora PlayerXSpeed
@@ -10473,7 +10490,8 @@ loc_00DC10:
   rts
 
 
-Data_00DC18:
+; Last walking frame, by power-up.
+WalkFrameCounts:
   .byte $01,$02,$02,$02
 
 ; Frames each walking step is shown, by speed.
@@ -10646,10 +10664,12 @@ PlayerBlinkMasks:
 PlayerPalettePointers:
   .byte $68,$B2,$7C,$B2,$68,$B2,$7C,$B2,$68,$B2,$7C,$B2,$90,$B2,$A4,$B2
 
-Data_00E252:
+; Sprite table position of the player, by layer priority.
+PlayerSpriteOffsets:
   .byte $10,$D4,$10,$E8
 
-Data_00E256:
+; The same for the cape.
+PlayerCapeSpriteOffsets:
   .byte $08,$CC,$08
 
 ; Use: sprite buffer, attributes.
@@ -10816,7 +10836,7 @@ loc_00E350:
   beq loc_00E36A
   lda DrawPlayer_Attributes2,x
 loc_00E36A:
-  ldy Data_00E252,x
+  ldy PlayerSpriteOffsets,x
   ldx PlayerFacing
   ora DrawPlayer_Attributes,x
   sta $0303,y
@@ -10875,7 +10895,7 @@ loc_00E3D5:
   jsr DrawPlayerTile
 loc_00E3E8:
   ldx $13F9
-  ldy Data_00E256,x
+  ldy PlayerCapeSpriteOffsets,x
   jsr DrawPlayerTile
   lda $0E
   sta $06
@@ -11060,10 +11080,12 @@ Data_00E844:
 ReadNextCollisionPoint_Offset:
   .byte $18,$00
 
-Data_00E8AA:
+; Bits for PlayerBlocked, by side.
+SideBlockedFlags:
   .byte $01,$02,$11
 
-Data_00E8AD:
+; Pixel to move the player out of a wall, 16 bits.
+WallPushX:
   .byte $FF
 
 Data_00E8AE:
@@ -11073,12 +11095,11 @@ Data_00E8AE:
 WallRunXTargets:
   .byte $02,$0D
 
-; Use: added to PlayerX each time.
-MovePlayerByConveyor_PlayerXStep:
+; Movement of the player on each kind of conveyor, every four frames, 16 bits.
+ConveyorXSteps:
   .byte $01,$00,$FF,$FF,$01,$00,$01,$00,$FF,$FF,$FF,$FF
 
-; Use: added to PlayerY each time.
-MovePlayerByConveyor_PlayerYStep:
+ConveyorYSteps:
   .byte $00,$00,$00,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00
 
 PlayerBlockCollision:
@@ -11206,7 +11227,7 @@ loc_00E968:
   lda $144E
   sta $13DA
 loc_00E996:
-  lda Data_00E8AA,y
+  lda SideBlockedFlags,y
   tsb PlayerBlocked
 loc_00E99B:
   lda PlayerBlocked
@@ -11229,7 +11250,7 @@ loc_00E9AD:
 .i8
   lda PlayerX
   clc
-  adc Data_00E8AD,y
+  adc WallPushX,y
   sta PlayerX
   sep #$20
 .a8
@@ -11239,7 +11260,7 @@ loc_00E9AD:
   lda #$03
   sta $13E5
   lda PlayerXSpeed
-  eor Data_00E8AD,y
+  eor WallPushX,y
   bpl loc_00E9D4
 loc_00E9D2:
   stz PlayerXSpeed
@@ -11318,7 +11339,8 @@ ClearPlayerBlocked:
   rts
 
 
-Data_00EA59:
+; Speed needed to run up a wall, by side.
+WallRunMinXSpeeds:
   .byte $DE,$23
 
 ; Use: PlayerXSpeed.
@@ -11346,8 +11368,8 @@ loc_00EA89:
   tay
   lda PlayerXSpeed
   sec
-  sbc Data_00EA59,y
-  eor Data_00EA59,y
+  sbc WallRunMinXSpeeds,y
+  eor WallRunMinXSpeeds,y
   bmi loc_00EAE8
   lda PlayerInAir
   ora HeldItem
@@ -11577,7 +11599,7 @@ loc_00EC0F:
   cmp #$52
   beq loc_00EC2A
 loc_00EC1B:
-  lda Data_00E8AA,y
+  lda SideBlockedFlags,y
   tsb PlayerBlocked
   and #$03
   tay
@@ -12090,11 +12112,11 @@ MovePlayerByConveyor:
 .i8
   lda PlayerX
   clc
-  adc MovePlayerByConveyor_PlayerXStep,x
+  adc ConveyorXSteps,x
   sta PlayerX
   lda PlayerY
   clc
-  adc MovePlayerByConveyor_PlayerYStep,x
+  adc ConveyorYSteps,x
   sta PlayerY
   sep #$20
 loc_00EF87:
@@ -12152,8 +12174,8 @@ loc_00EFBB:
 loc_00EFD5:
   lda PlayerXSpeed
   sec
-  sbc Data_00EA59,x
-  eor Data_00EA59,x
+  sbc WallRunMinXSpeeds,x
+  eor WallRunMinXSpeeds,x
   bmi loc_00EFEC
   lda HeldItem
   ora PlayerDucking
@@ -13109,14 +13131,14 @@ loc_00F602:
 VerticalScrollLines:
   .byte $64,$00,$7C,$00
 
-Data_00F643:
+ScrollDirectionSigns:
   .byte $00,$00,$FF,$FF
 
 VerticalScrollSpeedLimits:
   .byte $FD,$FF,$05,$00,$FA,$FF
 
-; Use: Layer1Y.
-ScrollVertically_Layer1Y:
+; Camera height each scroll direction stops at, 16 bits.
+VerticalScrollEnds:
   .byte $00,$00,$00,$00,$C0,$00
 
 ; Where the player should sit on screen, by scroll mode.
@@ -13179,7 +13201,7 @@ loc_00F6C8:
   sbc $142C,y
   beq loc_00F6FA
   sta $02
-  eor Data_00F643,y
+  eor ScrollDirectionSigns,y
   bpl loc_00F6FA
   jsr ScrollHorizontally
   lda $02
@@ -13221,7 +13243,7 @@ loc_00F71B:
   sec
   sbc $142C,y
   sta $02
-  eor Data_00F643,y
+  eor ScrollDirectionSigns,y
   bpl loc_00F73D
   jsr ScrollHorizontally
   lda $02
@@ -13314,7 +13336,7 @@ loc_00F7AC:
   sec
   sbc VerticalScrollLines,y
   sta $02
-  eor Data_00F643,y
+  eor ScrollDirectionSigns,y
   bmi loc_00F7BF
   ldy #$02
   stz $02
@@ -13385,9 +13407,9 @@ loc_00F823:
 loc_00F832:
   clc
   adc Layer1Y
-  cmp ScrollVertically_Layer1Y,y
+  cmp VerticalScrollEnds,y
   bpl loc_00F83D
-  lda ScrollVertically_Layer1Y,y
+  lda VerticalScrollEnds,y
 loc_00F83D:
   sta Layer1Y
   lda $04
@@ -13839,8 +13861,8 @@ loc_00FB2A:
   rts
 
 
-; Use: sprite buffer, tile.
-GoalItemMain_Tile:
+; Tile by time left / 4.
+GoalItemRiseTiles:
   .byte $66,$64,$62,$60,$E8,$EA,$EC,$EA
 
 GoalItem_L:
@@ -13880,7 +13902,7 @@ loc_00FB72:
   lsr a
   ldy SpriteOAMIndex,x
   tax
-  lda GoalItemMain_Tile,x
+  lda GoalItemRiseTiles,x
   sta $0302,y
   plx
   rts
@@ -14279,16 +14301,14 @@ loc_00FE27:
 ThrowFireball_ExtendedSpriteXSpeed:
   .byte $FD,$03
 
-; Use: added to something else to give ExtendedSpriteXLow.
-ThrowFireball_ExtendedSpriteXLowOffset:
+; Start of a fireball, by facing. The second pair is on Yoshi, the third on a ducking Yoshi.
+FireballStartXLow:
   .byte $00,$08,$F8,$10,$F8,$10
 
-; Use: added to something else to give ExtendedSpriteXHigh.
-ThrowFireball_ExtendedSpriteXHighOffset:
+FireballStartXHigh:
   .byte $00,$00,$FF,$00,$FF,$00
 
-; Use: added to something else to give ExtendedSpriteYLow.
-ThrowFireball_ExtendedSpriteYLowOffset:
+FireballStartY:
   .byte $08,$08,$0C,$0C,$14,$14
 
 ; Needs one of the last two extended sprite slots.
@@ -14325,14 +14345,14 @@ loc_00FE52:
 loc_00FE7C:
   lda PlayerX
   clc
-  adc ThrowFireball_ExtendedSpriteXLowOffset,y
+  adc FireballStartXLow,y
   sta ExtendedSpriteXLow,x
   lda $95
-  adc ThrowFireball_ExtendedSpriteXHighOffset,y
+  adc FireballStartXHigh,y
   sta ExtendedSpriteXHigh,x
   lda PlayerY
   clc
-  adc ThrowFireball_ExtendedSpriteYLowOffset,y
+  adc FireballStartY,y
   sta ExtendedSpriteYLow,x
   lda $97
   adc #$00

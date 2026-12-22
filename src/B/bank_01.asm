@@ -2483,20 +2483,17 @@ SpriteAndPlayerContact:
   jsr SpriteSpriteContact
   jmp PlayerSpriteContact
 
-; Use: SpriteAttributes.
-SpriteMain_1C_SpriteAttributes:
+; By direction, 0-7.
+BulletBillAttributes:
   .byte $42,$02,$03,$83,$03,$43,$03,$43
 
-; Use: SpriteFrame.
-SpriteMain_1C_SpriteFrame:
+BulletBillFrames:
   .byte $00,$00,$01,$01,$02,$03,$03,$02
 
-; Use: SpriteXSpeed.
-SpriteMain_1C_SpriteXSpeed:
+BulletBillXSpeeds:
   .byte $20,$E0,$00,$00,$18,$18,$E8,$E8
 
-; Use: SpriteYSpeed.
-SpriteMain_1C_SpriteYSpeed:
+BulletBillYSpeeds:
   .byte $00,$00,$E0,$20,$E8,$18,$18,$E8
 
 SpriteMain_1C:
@@ -2505,13 +2502,13 @@ SpriteMain_1C:
   lda FreezeSprites
   bne loc_019014
   ldy SpriteState,x
-  lda SpriteMain_1C_SpriteAttributes,y
+  lda BulletBillAttributes,y
   sta SpriteAttributes,x
-  lda SpriteMain_1C_SpriteFrame,y
+  lda BulletBillFrames,y
   sta SpriteFrame,x
-  lda SpriteMain_1C_SpriteXSpeed,y
+  lda BulletBillXSpeeds,y
   sta SpriteXSpeed,x
-  lda SpriteMain_1C_SpriteYSpeed,y
+  lda BulletBillYSpeeds,y
   sta SpriteYSpeed,x
   jsr SpriteMoveX
   jsr SpriteMoveY
@@ -3311,7 +3308,9 @@ loc_0195F5:
   jsr DespawnOffscreen
   rts
 
-; 0195FC: no direct reference found
+
+; No reader found. Sprite numbers 0, 0, 0, 0, 4, 5, 6, 7, four times over; the used table after it has 0-3 in the same places.
+Unused_SpriteIDs:
   .byte $00,$00,$00,$00,$04,$05,$06,$07,$00,$00,$00,$00,$04,$05,$06,$07
   .byte $00,$00,$00,$00,$04,$05,$06,$07,$00,$00,$00,$00,$04,$05,$06,$07
 
@@ -3869,7 +3868,7 @@ loc_019A21:
   rts
 
 
-Data_019A22:
+SpinningShellFrames:
   .byte $06,$07,$08,$07
 
 ; Use: sprite buffer, attributes.
@@ -3884,7 +3883,7 @@ loc_019A2A:
   and #$03
   tay
   phy
-  lda Data_019A22,y
+  lda SpinningShellFrames,y
   jsr DrawShellFrame
   stz SpriteTimerB,x
   ply
@@ -4288,7 +4287,8 @@ DrawSprite16x32UpsideDown:
 DrawWingTile_XOffset:
   .byte $FF,$F7,$09,$09
 
-Data_019E14:
+; High bytes for DrawWingTile_XOffset.
+WingXHigh:
   .byte $FF,$FF,$00,$00
 
 ; Use: added to something else to give sprite buffer, Y.
@@ -4338,7 +4338,7 @@ DrawWingTile:
   adc DrawWingTile_XOffset,x
   sta $00
   lda $04
-  adc Data_019E14,x
+  adc WingXHigh,x
   pha
   lda $00
   sec
@@ -4477,12 +4477,11 @@ loc_019F44:
   rts
 
 
-; Use: added to something else to give SpriteXLow.
-CarrySpriteWithPlayer_SpriteXLowOffset:
+; Distance of a carried object from the player, by pose.
+CarriedSpriteXLow:
   .byte $0B,$F5,$04,$FC,$04,$00
 
-; Use: added to something else to give SpriteXHigh.
-CarrySpriteWithPlayer_SpriteXHighOffset:
+CarriedSpriteXHigh:
   .byte $00,$FF,$00,$FF,$00,$00
 
 ; Use: added to something else to give SpriteXLow.
@@ -4493,8 +4492,8 @@ CarriedSpriteMain_SpriteXLowOffset:
 CarriedSpriteMain_SpriteXHighOffset:
   .byte $FF,$00
 
-; Use: SpriteXSpeed. Also read by GrabOrBounce.
-CarriedSpriteMain_SpriteXSpeed:
+; Speed of a kicked object, by facing. The second pair is while riding Yoshi.
+KickSpeeds:
   .byte $D2,$2E,$CC,$34,$00,$10
 
 SpriteStatus_0B:
@@ -4657,7 +4656,7 @@ loc_01A079:
   iny
   iny
 loc_01A090:
-  lda CarriedSpriteMain_SpriteXSpeed,y
+  lda KickSpeeds,y
   sta SpriteXSpeed,x
   eor PlayerXSpeed
   bmi loc_01A0A6
@@ -4666,7 +4665,7 @@ loc_01A090:
   asl $00
   ror a
   clc
-  adc CarriedSpriteMain_SpriteXSpeed,y
+  adc KickSpeeds,y
   sta SpriteXSpeed,x
 loc_01A0A6:
   lda #$10
@@ -4719,10 +4718,10 @@ loc_01A0E2:
   ply
   lda $00
   clc
-  adc CarrySpriteWithPlayer_SpriteXLowOffset,y
+  adc CarriedSpriteXLow,y
   sta SpriteXLow,x
   lda $01
-  adc CarrySpriteWithPlayer_SpriteXHighOffset,y
+  adc CarriedSpriteXHigh,y
   sta SpriteXHigh,x
   lda #$0D
   ldy PlayerDucking
@@ -6113,7 +6112,7 @@ loc_01AA97:
   lda #$10
   sta $154C,x
   jsr FacePlayerX
-  lda CarriedSpriteMain_SpriteXSpeed,y
+  lda KickSpeeds,y
   sta SpriteXSpeed,x
   rts
 
@@ -6547,8 +6546,8 @@ FacePlayerY_Bank1:
 loc_01AD53:
   rts
 
-; 01AD54: no direct reference found
-  .byte $00,$00,$00,$00,$00
+
+  .res 5,$00  ; free space
 
 SpriteInit_83:
   lda SpriteXLow,x
@@ -6562,7 +6561,7 @@ SpriteInit_83:
   rts
 
 
-Data_01AD68:
+Sprite83Acceleration:
   .byte $FF,$01
 
 ; Use: compared with SpriteYSpeed.
@@ -6601,7 +6600,7 @@ loc_01AD80:
   tay
   lda SpriteYSpeed,x
   clc
-  adc Data_01AD68,y
+  adc Sprite83Acceleration,y
   sta SpriteYSpeed,x
   cmp SpriteMain_83_SpriteYSpeedLimit,y
   bne loc_01ADB7
@@ -6621,7 +6620,7 @@ loc_01ADB7:
   tay
   lda SpriteXSpeed,x
   clc
-  adc Data_01AD68,y
+  adc Sprite83Acceleration,y
   sta SpriteXSpeed,x
   cmp SpriteMain_83_SpriteXSpeedLimit,y
   bne loc_01ADE6
@@ -6980,11 +6979,12 @@ KickStunnedSprite_SpriteXSpeed:
 SpriteMain_15_SpriteYSpeed2:
   .byte $E0,$E8,$D0,$D8
 
-; Use: SpriteXSpeed.
-SpriteMain_15_SpriteXSpeed2:
+; Random sideways speed of a fish out of water.
+FishFlopXSpeeds:
   .byte $08,$F8,$10,$F0,$04,$FC,$14,$EC
 
-Data_01B031:
+; Sides that turn a fish around, for sideways and up-and-down fish.
+FishTurnMasks:
   .byte $03,$0C
 
 SpriteMain_15:
@@ -7014,7 +7014,7 @@ loc_01B062:
   adc FrameCounter
   and #$07
   tay
-  lda SpriteMain_15_SpriteXSpeed2,y
+  lda FishFlopXSpeeds,y
   sta SpriteXSpeed,x
   jsl f:Random
   lda $148E
@@ -7047,7 +7047,7 @@ loc_01B0A7:
   lsr SpriteAttributes,x
   lda SpriteBlocked,x
   ldy $151C,x
-  and Data_01B031,y
+  and FishTurnMasks,y
   bne loc_01B0C3
   lda SpriteTimerA,x
   bne loc_01B0CA
@@ -7660,12 +7660,11 @@ loc_01B4F7:
   rts
 
 
-; Use: added to something else to give PlayerX.
-SolidSpriteTop_PlayerXOffset:
+; Where the player is put when pushed out sideways, by sprite kind and side.
+SolidSpriteSideXLow:
   .byte $0E,$F1,$10,$E0,$1F,$F1
 
-; Use: added to something else to give PlayerX.
-SolidSpriteTop_PlayerXOffset2:
+SolidSpriteSideXHigh:
   .byte $00,$FF,$00,$FF,$00,$FF
 loc_01B505:
   jsr FacePlayerX
@@ -7687,11 +7686,11 @@ loc_01B520:
   iny
   iny
 loc_01B522:
-  lda SolidSpriteTop_PlayerXOffset,y
+  lda SolidSpriteSideXLow,y
   clc
   adc SpriteXLow,x
   sta PlayerX
-  lda SolidSpriteTop_PlayerXOffset2,y
+  lda SolidSpriteSideXHigh,y
   adc SpriteXHigh,x
   sta $95
   stz PlayerXSpeed
@@ -8177,7 +8176,9 @@ SpriteXOnScreen:
 .i8
   rts
 
-; 01B851: no direct reference found
+
+; A spare RTS.
+Unused_Return1:
   .byte $60
 
 SolidPlatform:
@@ -8354,15 +8355,15 @@ loc_01B968:
   rts
 
 
-; Use: SpriteFrame.
-SpriteMain_22_SpriteFrame:
+; The second five are used once Funky has been beaten.
+NetKoopaFrames:
   .byte $02,$02,$03,$04,$03,$02,$02,$02,$01,$02
 
-; Use: SpriteAttributes.
-SpriteMain_22_SpriteAttributes:
+NetKoopaAttributes:
   .byte $01,$01,$00,$00,$00,$01,$01,$01,$01,$01
 
-Data_01B97D:
+; Sides that turn a Koopa around, by direction of climbing.
+NetKoopaTurnMasks:
   .byte $03,$0C
 
 SpriteMain_22:
@@ -8415,9 +8416,9 @@ loc_01B9CC:
   iny
   iny
 loc_01B9D6:
-  lda SpriteMain_22_SpriteFrame,y
+  lda NetKoopaFrames,y
   sta SpriteFrame,x
-  lda SpriteMain_22_SpriteAttributes,y
+  lda NetKoopaAttributes,y
   sta $00
   lda SpriteAttributes,x
   pha
@@ -8439,7 +8440,7 @@ loc_01B9FB:
   jsr SpriteBlockCollision
   ldy SpriteState,x
   lda SpriteBlocked,x
-  and Data_01B97D,y
+  and NetKoopaTurnMasks,y
   beq loc_01BA14
 loc_01BA0C:
   jsr TurnAround
@@ -10020,7 +10021,9 @@ JumpTable_01C554:
   .word .loword(loc_01C598)
   .word .loword(loc_01C5EC)
   .word .loword(GiveItemChainScore)
-; 01C560: no direct reference found
+
+; A spare RTS.
+Unused_Return2:
   .byte $60
 loc_01C561:
   lda #$02
@@ -10117,8 +10120,8 @@ GiveItemChainScore:
   rts
 
 
-; Use: sprite buffer, tile.
-PowerupDraw_Tile:
+; Tile of each power-up, from sprite $74.
+PowerupTiles:
   .byte $24,$26,$48,$0E,$24,$00,$00,$00,$00,$E4,$E8,$24,$EC
 
 ; Use: sprite buffer, attributes.
@@ -10231,7 +10234,7 @@ loc_01C6C7:
   sec
   sbc #$74
   tax
-  lda PowerupDraw_Tile,x
+  lda PowerupTiles,x
   sta $0302,y
   ldx CurrentSprite
   lda #$00
@@ -11103,7 +11106,9 @@ PlatformRelativePosition:
 .i8
   rts
 
-; 01CCEA: no direct reference found
+
+; Two spare RTS.
+Unused_Return3:
   .byte $60,$60
 
 NegateA_2:
@@ -11142,7 +11147,7 @@ loc_01CD0F:
   sta $1528,x
   rts
 
-; 01CD1E: no direct reference found
+; 01CD1E: leftovers in free space
   .byte $B0,$03,$9C,$30,$04,$E2,$30,$6B,$7F,$1E,$3A,$76
 loc_01CD2A:
   jsl f:PipeBoss_L
@@ -11727,7 +11732,7 @@ WallWalkerYSpeeds:
 WallWalkerTurnPoints:
   .byte $90,$30,$30,$90
 
-Data_01D142:
+WallWalkerFrames:
   .byte $00,$01,$02,$01
 loc_01D146:
   lda EffectFrame
@@ -11739,7 +11744,7 @@ loc_01D146:
 loc_01D151:
   and #$03
   tay
-  lda Data_01D142,y
+  lda WallWalkerFrames,y
   ldy SpriteTurnTimer,x
   beq loc_01D15E
   lda #$05
@@ -12348,7 +12353,8 @@ ParachutePassengerY:
 SpriteMain_3F_SpriteID:
   .byte $0F,$0D
 
-Data_01D5B0:
+; First entry in the tile list, by frame.
+ParachuteLandingTiles:
   .byte $01,$05,$00
 loc_01D5B3:
   stz $185E
@@ -12426,7 +12432,7 @@ loc_01D642:
   stz SpriteFrame,x
 loc_01D64D:
   ldy SpriteFrame,x
-  lda Data_01D5B0,y
+  lda ParachuteLandingTiles,y
   jsr DrawSpriteTiles
   jsr SpriteAndPlayerContact
   lda SpriteTimerA,x
@@ -13442,7 +13448,9 @@ BonusBlockY:
 
 Data_01DDA2:
   .byte $18
-; 01DDA3: no direct reference found
+
+; Direction each block starts in, $FF for the middle one. Read from one byte earlier with an index of 1-9.
+BonusBlockDirections:
   .byte $03,$00,$00,$01,$01,$02,$02,$03,$FF
 
 SpriteInit_82:
@@ -13513,9 +13521,7 @@ BonusBlockCornerY:
   .byte $F0,$40,$40,$F0
 
 BonusBlockNextFrame:
-  .byte $01,$01,$01,$04,$04,$04,$07,$07
-; 01DE29: no direct reference found
-  .byte $07
+  .byte $01,$01,$01,$04,$04,$04,$07,$07,$07
 
 SpriteMain_82:
   stz SpriteOffscreenX,x
@@ -13631,8 +13637,8 @@ Data_01DEE6:
   .byte $35,$83,$83,$24,$25,$36,$37,$83,$83,$26,$27,$36,$37,$83,$83,$26
   .byte $27
 
-; Use: sprite buffer, attributes.
-BonusBlockDraw_Attributes:
+; Palette and flips, by frame.
+BonusBlockAttributes:
   .byte $04,$04,$04,$08,$08,$08,$0A,$0A,$0A
 
 ; How far a hit block jumps up.
@@ -13664,8 +13670,11 @@ BonusBlockDraw:
   lsr a
   lsr a
   bra loc_01DF4D
-; 01DF49: no direct reference found
-  .byte $18,$6D,$E9,$15
+
+; UNREACHABLE. Skipped by the BRA above. Would make each block animate at a different time.
+Dead_BonusBlockAnimate:
+  clc
+  adc CurrentSprite
 loc_01DF4D:
   lsr a
 loc_01DF4E:
@@ -13703,7 +13712,7 @@ loc_01DF6C:
   sta $0312,y
   plx
   lda $64
-  ora BonusBlockDraw_Attributes,x
+  ora BonusBlockAttributes,x
   sta $0303,y
   sta $0307,y
   sta $030B,y
@@ -14126,9 +14135,13 @@ loc_01E28C:
   sta ClusterSpriteYSpeed,y
   rts
 
-; 01E2B0: no direct reference found
+; 01E2B0: leftovers in free space
   .byte $20,$7F,$C8,$C8,$CC,$42,$04,$D0,$E8,$6B,$CD,$61,$CE,$61,$CE,$21
-  .byte $CD,$21,$DD,$61,$DE,$61,$DE,$21,$13,$14,$15,$16,$17,$18,$19
+  .byte $CD,$21,$DD,$61,$DE,$61,$DE,$21
+
+; No reader found. Spare copy of StompChainSounds.
+Unused_StompChainSounds:
+  .byte $13,$14,$15,$16,$17,$18,$19
 
 SpriteMain_4D:
   jsr DespawnOffscreen
@@ -14203,7 +14216,7 @@ loc_01E343:
   tay
   lda SpriteMain_4D_SpriteFrame,y
   sta SpriteFrame,x
-  lda Data_01E361,y
+  lda MontyMoleTiles,y
   jsr DrawSpriteTiles
   rts
 
@@ -14212,7 +14225,8 @@ loc_01E343:
 SpriteMain_4D_SpriteFrame:
   .byte $01,$02
 
-Data_01E361:
+; First entry in the tile list, by frame.
+MontyMoleTiles:
   .byte $00,$05
 loc_01E363:
   lda EffectFrame
@@ -14588,8 +14602,8 @@ loc_01E610:
   rts
 
 
-; Use: SpriteFrame.
-SpriteMain_2F_SpriteFrame:
+; Frame while a springboard is pressed down, by time left.
+SpringboardFrames:
   .byte $00,$01,$02,$02,$02,$01,$01,$00,$00
 
 ; Player height above the springboard in each frame.
@@ -14633,7 +14647,7 @@ loc_01E650:
   adc #$12
 loc_01E664:
   sta $00
-  lda SpriteMain_2F_SpriteFrame,y
+  lda SpringboardFrames,y
   sta SpriteFrame,x
   lda SpriteYLow,x
   sec
@@ -15373,8 +15387,8 @@ YoshiSpriteContact_SpriteXSpeed:
 SpriteMain_35_PlayerXSpeed:
   .byte $10,$F0
 
-; Use: SpriteFrame.
-SpriteMain_35_SpriteFrame:
+; Frame of a newly hatched Yoshi, by time left / 8.
+YoshiHatchFrames:
   .byte $0C,$0B,$0C,$0B,$0A,$0B,$0A,$0B
 
 SpriteMain_35:
@@ -15436,7 +15450,7 @@ loc_01EC40:
   lsr a
   lsr a
   tay
-  lda SpriteMain_35_SpriteFrame,y
+  lda YoshiHatchFrames,y
   sta SpriteFrame,x
   rts
 
@@ -15680,12 +15694,11 @@ AnimateYoshi_SpriteXHighOffset:
 YoshiWalkFrameTimes:
   .byte $03,$02,$01,$00
 
-; Use: SpriteFrame.
-YoshiDrawBody_SpriteFrame:
+; Yoshi is drawn as two sprites; one table for each, by pose.
+YoshiFirstPartFrames:
   .byte $00,$01,$02,$03,$02,$10,$04,$05,$00,$00,$FF,$FF,$00
 
-; Use: SpriteFrame.
-YoshiDrawBody_SpriteFrame2:
+YoshiSecondPartFrames:
   .byte $06,$07,$08,$09,$0A,$0B,$06,$0C,$0A,$0D,$0E,$0F,$0C
 
 ; Head position against the body, by frame; the second 13 face the other way.
@@ -15812,7 +15825,7 @@ loc_01EF17:
 YoshiDrawBody:
   ldy SpriteFrame,x
   sty $185E
-  lda YoshiDrawBody_SpriteFrame,y
+  lda YoshiFirstPartFrames,y
   sta SpriteFrame,x
   sta $0F
   lda SpriteYLow,x
@@ -15868,7 +15881,7 @@ loc_01EF66:
   pla
   sta SpriteXLow,x
   ldy $185E
-  lda YoshiDrawBody_SpriteFrame2,y
+  lda YoshiSecondPartFrames,y
   sta SpriteFrame,x
   lda SpriteYLow,x
   clc
@@ -16951,10 +16964,12 @@ YoshiEggHatch:
   rtl
 
 
-Data_01F75C:
+; By time left / 8.
+EggHatchTilePages:
   .byte $00,$01,$01,$01
 
-Data_01F760:
+; By time left / 8.
+EggHatchTiles:
   .byte $62,$02,$02,$00
 
 SpriteMain_2C:
@@ -16990,9 +17005,9 @@ loc_01F799:
   lsr a
   lsr a
   tay
-  lda Data_01F760,y
+  lda EggHatchTiles,y
   pha
-  lda Data_01F75C,y
+  lda EggHatchTilePages,y
   pha
   jsr DrawSprite16x16
   ldy SpriteOAMIndex,x

@@ -1292,7 +1292,9 @@ JumpTable_05895E:
   .faraddr loc_058C70
   .faraddr loc_058D7A
   .faraddr loc_058B8D
-; 0589BE: no direct reference found
+
+; No reader found. Eight masks, 16 bits each.
+Unused_BitMasks16:
   .byte $80,$00,$40,$00,$20,$00,$10,$00,$08,$00,$04,$00,$02,$00,$01,$00
 loc_0589CE:
   php
@@ -2573,8 +2575,8 @@ loc_05BB73:
   plb
   rtl
 
-; 05BB91: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 15,$00  ; free space
 
   .res 32,$FF  ; free space
 
@@ -3589,7 +3591,7 @@ loc_05C295:
   sep #$20
 .a8
 .i8
-  lda RunFirstScrollCommand_WRDIVBWRDIVB,x
+  lda ScrollPathDivisors,x
   sta WRDIVB
   nop
   nop
@@ -3626,7 +3628,7 @@ loc_05C2E5:
   beq loc_05C2F3
   ldx $1441
 loc_05C2F3:
-  lda RunFirstScrollCommand_WRDIVBWRDIVB,x
+  lda ScrollPathDivisors,x
   and #$00FF
   asl a
   asl a
@@ -4687,8 +4689,8 @@ Data_05CBC8:
   .byte $70,$80,$10,$28,$30,$30,$30,$30,$14,$02,$30,$30,$30,$30,$70,$80
   .byte $70,$80,$70,$80,$70,$80,$70,$80,$70,$80,$18
 
-; Use: WRDIVB.
-RunFirstScrollCommand_WRDIVBWRDIVB:
+; Speed the distance is divided by.
+ScrollPathDivisors:
   .byte $18,$18
 
 Data_05CBE5:
@@ -5252,8 +5254,8 @@ EntrancePlayerX:
 Data_05D758:
   .byte $00,$00,$00,$00,$01,$01,$01,$01
 
-; Use: Tileset.
-SetupLevelEntrance_Tileset:
+; Tilesets that get a scene in front of the entrance.
+NoYoshiIntroTilesets:
   .byte $05,$01,$02,$06,$08,$01
 
 ; Level data pointers for the special screens that SetupLevelEntrance sets up itself.
@@ -5278,8 +5280,8 @@ Data_05D77A:
 Layer3SettingsForEntrance:
   .byte $03,$00,$00,$00,$00,$00
 
-; Use: PlayerY.
-SetupLevelEntrance_PlayerY:
+; Player height in each of those scenes.
+NoYoshiIntroPlayerY:
   .byte $70,$70,$60,$70,$70,$70
 
 SetupLevelEntrance:
@@ -5645,7 +5647,7 @@ loc_05DA24:
   lda [Layer1Ptr],y
   and #$0F
 loc_05DA2C:
-  cmp f:SetupLevelEntrance_Tileset,x
+  cmp f:NoYoshiIntroTilesets,x
   beq loc_05DA38
   dex
   bpl loc_05DA2C
@@ -5674,7 +5676,7 @@ loc_05DA5E:
 loc_05DA60:
   lda $13CF
   bne loc_05DAD0
-  lda f:SetupLevelEntrance_PlayerY,x
+  lda f:NoYoshiIntroPlayerY,x
   sta PlayerY
   lda #$01
   sta $97
@@ -5722,7 +5724,7 @@ loc_05DA60:
   lda Data_05D77A,y
   sta $6A
 loc_05DAD0:
-  lda f:SetupLevelEntrance_Tileset,x
+  lda f:NoYoshiIntroTilesets,x
   sta Tileset
 loc_05DAD7:
   lda $141A
@@ -5852,7 +5854,9 @@ loc_05DBBF:
 ; Stripe image.
 MapLivesText:
   .byte $50,$88,$00,$03,$FE,$38,$FE,$38,$FF
-; 05DBD2: no direct reference found
+
+; No reader found. Part of the same list as Unused_BigDigitTiles1.
+Unused_BigDigitTiles2:
   .byte $B8,$3C,$B9,$3C,$BA,$3C,$BB,$3C,$BA,$3C,$BA,$BC,$BC,$3C,$BD,$3C
   .byte $BE,$3C,$BF,$3C,$C0,$3C,$B7,$BC,$C1,$3C,$B9,$3C,$C2,$3C,$C2,$BC
 

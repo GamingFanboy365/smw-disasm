@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Measure progress per version and refresh the tracker in README.md."""
-import os, re, sys
+import math, os, re, sys
 from versions import *
 from disasm import Source
 def measure(s):
@@ -21,13 +21,16 @@ def main():
     for v in TREES:
         if have(v): rows[v] = measure(ref if v == 'U' else Source(v, ref))
     N = 0x80000; P = lambda x: f'{100*x/N:.1f}%'
+    F = lambda x: f'{math.floor(10000*x/N)/100:.2f}%'      # rounded down, so 100% means every byte
     m = rows['U']; ident = lambda m: m['code'] + m['asset'] + m['table'] + m['doc'] + m['free'] + m['left']
     pct = 100*ident(m)/N; bar = '█'*round(pct/4) + '░'*(25 - round(pct/4))
-    t = [f'**USA version: {pct:.1f}% of the ROM identified**', '', f'`{bar}` {pct:.1f}%', '',
+    t = [f'**USA version: {F(ident(m))} of the ROM identified**', '', f'`{bar}` {F(ident(m))}', '',
          '| Version | Identified | Code | Parsed assets | Jump tables | Documented tables | Free space | Leftovers in free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
     for v, m in rows.items():
         nm = v + (f' / {TREES[v]}' if TREES[v] else '')
-        t.append(f"| {nm} | **{P(ident(m))}** | {P(m['code'])} | {P(m['asset'])} | {P(m['table'])} | {P(m['doc'])} | {P(m['free'])} | {P(m['left'])} | {P(m['data'])} | {P(m['unk'])} | {m['named']}/{m['subs']} ({100*m['named']//m['subs']}%) | {chk(v)} |")
+        t.append(f"| {nm} | **{F(ident(m))}** | {P(m['code'])} | {P(m['asset'])} | {P(m['table'])} | {P(m['doc'])} | {P(m['free'])} | {P(m['left'])} | {m['data']} bytes | {m['unk']} bytes | {m['named']}/{m['subs']} ({100*m['named']//m['subs']}%) | {chk(v)} |")
+    spare = sum(n for _, n, nm, _ in ref.plain if nm.startswith('Unused_'))
+    t += ['', f'{spare} of the USA bytes counted as documented tables are spare data that nothing reads (`Unused_` in the source).']
     import sound
     q = sound.Program(load('U')); calls = {v['@'] for a, (_, mn, _, v) in q.ins.items() if mn == 'call'}
     calls |= {q.word(0x0f90 + 2*i) for i in range(25)} - {0}

@@ -1306,7 +1306,9 @@ JumpTable_058983:
   .faraddr loc_058C95
   .faraddr loc_058D9F
   .faraddr loc_058BB2
-; 0589E3: no direct reference found
+
+; No reader found. Eight masks, 16 bits each.
+Unused_BitMasks16:
   .byte $80,$00,$40,$00,$20,$00,$10,$00,$08,$00,$04,$00,$02,$00,$01,$00
 loc_0589F3:
   php
@@ -1977,8 +1979,10 @@ loc_058DFE:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 058EC0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$01
+
+  .res 6,$00  ; free space
+; 058EC6: leftovers in free space
+  .byte $01
 
   .res 25,$00  ; free space
 
@@ -1995,9 +1999,9 @@ loc_058DFE:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 058FC0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 32,$00  ; free space
+; 058FE0: leftovers in free space
   .byte $FF,$FF,$3B,$5F,$FF,$FF,$62,$ED,$FF,$FF,$53,$5E,$FF,$FF,$FD,$7F
   .byte $FF,$FF,$FF,$B3,$FF,$FF,$CB,$FC,$FF,$FF,$F7,$FC,$FF,$FF,$FF,$18
 
@@ -2588,10 +2592,11 @@ loc_05BB98:
   plb
   rtl
 
-; 05BBB6: leftovers in free space
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$0D,$28,$00,$00,$44,$10
-  .byte $00,$00,$82,$80,$00,$00,$20,$40,$00,$00,$00,$24,$00,$00,$82,$10
-  .byte $00,$00,$00,$20,$00,$00,$00,$20,$00,$00
+
+  .res 10,$FF  ; free space
+; 05BBC0: leftovers in free space
+  .byte $0D,$28,$00,$00,$44,$10,$00,$00,$82,$80,$00,$00,$20,$40,$00,$00
+  .byte $00,$24,$00,$00,$82,$10,$00,$00,$00,$20,$00,$00,$00,$20,$00,$00
 
   .res 32,$FF  ; free space
 
@@ -3602,7 +3607,7 @@ loc_05C295:
   sep #$20
 .a8
 .i8
-  lda RunFirstScrollCommand_WRDIVBWRDIVB,x
+  lda ScrollPathDivisors,x
   sta WRDIVB
   nop
   nop
@@ -3639,7 +3644,7 @@ loc_05C2E5:
   beq loc_05C2F3
   ldx $1441
 loc_05C2F3:
-  lda RunFirstScrollCommand_WRDIVBWRDIVB,x
+  lda ScrollPathDivisors,x
   and #$00FF
   asl a
   asl a
@@ -4700,8 +4705,8 @@ Data_05CBC8:
   .byte $70,$80,$10,$28,$30,$30,$30,$30,$14,$02,$30,$30,$30,$30,$70,$80
   .byte $70,$80,$70,$80,$70,$80,$70,$80,$70,$80,$18
 
-; Use: WRDIVB.
-RunFirstScrollCommand_WRDIVBWRDIVB:
+; Speed the distance is divided by.
+ScrollPathDivisors:
   .byte $18,$18
 
 Data_05CBE5:
@@ -5266,8 +5271,8 @@ EntrancePlayerX:
 Data_05D758:
   .byte $00,$00,$00,$00,$01,$01,$01,$01
 
-; Use: Tileset.
-SetupLevelEntrance_Tileset:
+; Tilesets that get a scene in front of the entrance.
+NoYoshiIntroTilesets:
   .byte $05,$01,$02,$06,$08,$01
 
 ; Level data pointers for the special screens that SetupLevelEntrance sets up itself.
@@ -5292,8 +5297,8 @@ Data_05D77A:
 Layer3SettingsForEntrance:
   .byte $03,$00,$00,$00,$00,$00
 
-; Use: PlayerY.
-SetupLevelEntrance_PlayerY:
+; Player height in each of those scenes.
+NoYoshiIntroPlayerY:
   .byte $70,$70,$60,$70,$70,$70
 
 SetupLevelEntrance:
@@ -5659,7 +5664,7 @@ loc_05DA24:
   lda [Layer1Ptr],y
   and #$0F
 loc_05DA2C:
-  cmp f:SetupLevelEntrance_Tileset,x
+  cmp f:NoYoshiIntroTilesets,x
   beq loc_05DA38
   dex
   bpl loc_05DA2C
@@ -5688,7 +5693,7 @@ loc_05DA5E:
 loc_05DA60:
   lda $13CF
   bne loc_05DAD0
-  lda f:SetupLevelEntrance_PlayerY,x
+  lda f:NoYoshiIntroPlayerY,x
   sta PlayerY
   lda #$01
   sta $97
@@ -5736,7 +5741,7 @@ loc_05DA60:
   lda Data_05D77A,y
   sta $6A
 loc_05DAD0:
-  lda f:SetupLevelEntrance_Tileset,x
+  lda f:NoYoshiIntroTilesets,x
   sta Tileset
 loc_05DAD7:
   lda $141A
@@ -5866,7 +5871,9 @@ loc_05DBBF:
 ; Stripe image.
 MapLivesText:
   .byte $50,$88,$00,$03,$FE,$38,$FE,$38,$FF
-; 05DBD2: no direct reference found
+
+; No reader found. Part of the same list as Unused_BigDigitTiles1.
+Unused_BigDigitTiles2:
   .byte $B8,$3C,$B9,$3C,$BA,$3C,$BB,$3C,$BA,$3C,$BA,$BC,$BC,$3C,$BD,$3C
   .byte $BE,$3C,$BF,$3C,$C0,$3C,$B7,$BC,$C1,$3C,$B9,$3C,$C2,$3C,$C2,$BC
 
@@ -5934,14 +5941,16 @@ loc_05DC45:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DD20: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04
+
+  .res 31,$00  ; free space
+; 05DD3F: leftovers in free space
+  .byte $04
 
   .res 32,$FF  ; free space
-; 05DD60: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$00,$00,$00
+
+  .res 28,$00  ; free space
+; 05DD7C: leftovers in free space
+  .byte $04,$00,$00,$00
 
   .res 32,$FF  ; free space
 
@@ -5982,8 +5991,10 @@ loc_05DC45:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 05DFE0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04
+
+  .res 13,$00  ; free space
+; 05DFED: leftovers in free space
+  .byte $04
 
   .res 18,$00  ; free space
 

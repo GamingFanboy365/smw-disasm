@@ -253,7 +253,7 @@
 05D778 18 SpecialLevelLayer2
 05DBC9 9 MapLivesText Stripe image.
 # --- bank 0C: the ending
-0CADDC 26 CastNameAddresses VRAM address of the name on each cast screen.
+0CADDC 26 CastNameAddresses One pointer per cast screen into Text_CastAfterFunky; used once Funky has been beaten.
 # --- bank 0D: tiles of fixed-shape objects
 0DA548 51 ExtObject10_Tiles
 0DA6EE 45 ExtObject82_Tiles
@@ -318,7 +318,7 @@
 01C524 20 PowerupEffect Which effect runs, by item touched and power-up held.
 01DD91 9 BonusBlockX Positions of the nine bonus game blocks.
 01DD9A 9 BonusBlockY
-01DE21 8 BonusBlockNextFrame
+01DE21 9 BonusBlockNextFrame
 01DFC1 24 BonusLines The eight lines of three blocks.
 01F60A 16 YoshiTongueX Start of the tongue, by frame and facing.
 01F61A 8 YoshiTongueY
@@ -890,3 +890,175 @@
 0CD60F 38 SceneHammerX Two for each pose: small and big player.
 0CD635 38 SceneHammerY
 0CD7F3 16 SceneWalkBobY
+
+# --- transfer settings, movement and tile tables
+008649 7 ClearLayer3TilesDma DMA registers for clearing the layer 3 tile numbers.
+008A16 7 LevelTilesDma1 DMA registers: mode, target, source, length. Four transfers for each layer.
+008A1D 7 LevelTilesDma2
+008A24 7 LevelTilesDma3
+008A2B 7 LevelTilesDma4
+008A32 7 LevelTilesDma5
+008A39 7 LevelTilesDma6
+008A40 7 LevelTilesDma7
+008A47 7 LevelTilesDma8
+008D90 7 StatusBarBorderDma1 DMA registers for each of the four rows of the status bar.
+008D97 7 StatusBarBorderDma2
+008D9E 7 StatusBarBorderDma3
+008DA5 7 StatusBarBorderDma4
+008DE7 7 StatusBarDma1 DMA registers for the two rows that change.
+008DEE 7 StatusBarDma2
+009249 7 PaletteDma DMA registers for copying all colours.
+009277 12 WindowHdmaSettings Registers of HDMA channel 7; the loop reads the first five bytes.
+00A586 7 MapTilemapDma1 DMA registers, one part of the map each.
+00A58D 7 MapTilemapDma2
+04DAB3 7 MapLayer1Dma DMA registers.
+0C9559 7 CreditsBackgroundDma1 DMA registers for each half of the background.
+0C9560 7 CreditsBackgroundDma2
+00A06B 14 MapCameraX Camera position on each submap, 16 bits.
+00A079 14 MapCameraY
+00CC5C 12 DebugMoveSteps Pixels moved per frame by the free-movement control, 16 bits; the second half is with Y held.
+00D7A5 10 CapeFlightGravity Added to the player's falling speed each frame, by flight state. Entries 0 and 1 are normal falling and falling with the jump button held.
+00D7AF 10 CapeFlightFallLimits Fastest fall in each state.
+00E913 12 ConveyorXSteps Movement of the player on each kind of conveyor, every four frames, 16 bits.
+00E91F 12 ConveyorYSteps
+00F6AD 6 VerticalScrollEnds Camera height each scroll direction stops at, 16 bits.
+00FBA4 8 GoalItemRiseTiles Tile by time left / 4.
+00FE96 6 FireballStartXLow Start of a fireball, by facing. The second pair is on Yoshi, the third on a ducking Yoshi.
+00FE9C 6 FireballStartXHigh
+00FEA2 6 FireballStartY
+018FC7 8 BulletBillAttributes By direction, 0-7.
+018FCF 8 BulletBillFrames
+018FD7 8 BulletBillXSpeeds
+018FDF 8 BulletBillYSpeeds
+019F5B 6 CarriedSpriteXLow Distance of a carried object from the player, by pose.
+019F61 6 CarriedSpriteXHigh
+019F6B 6 KickSpeeds Speed of a kicked object, by facing. The second pair is while riding Yoshi.
+01B029 8 FishFlopXSpeeds Random sideways speed of a fish out of water.
+01B4F9 6 SolidSpriteSideXLow Where the player is put when pushed out sideways, by sprite kind and side.
+01B4FF 6 SolidSpriteSideXHigh
+01B969 10 NetKoopaFrames The second five are used once Funky has been beaten.
+01B973 10 NetKoopaAttributes
+01C609 13 PowerupTiles Tile of each power-up, from sprite $74.
+01DF07 9 BonusBlockAttributes Palette and flips, by frame.
+01E611 9 SpringboardFrames Frame while a springboard is pressed down, by time left.
+01EBC2 8 YoshiHatchFrames Frame of a newly hatched Yoshi, by time left / 8.
+01EDF9 13 YoshiFirstPartFrames Yoshi is drawn as two sprites; one table for each, by pose.
+01EE06 13 YoshiSecondPartFrames
+028072 10 ExplosionStarX Two sets of five stars.
+02807C 10 ExplosionStarY
+0291F0 8 BounceBlockTiles Tile of a hit block, by kind.
+0296D8 7 SmokePuffTiles Tile by time left / 4.
+02B0FA 9 BulletBillGeneratorX Start of each Bullet Bill from the edge of the screen: entries 0-4 for one generator, 5-8 for the other.
+02B103 9 BulletBillGeneratorY
+02B10C 9 BulletBillGeneratorDirections
+02CDFF 8 WallSpringboardHeldJumpSpeeds Launch speed with the jump button pressed in time, by how far it is bent.
+02CE07 8 WallSpringboardJumpSpeeds Launch speed otherwise.
+02D57F 8 WigglerStompSounds Sound of each stomp in a row, 1 to 7.
+039279 11 CreatingBlockTurns New direction after a touch, by the sides touched.
+038D66 9 InfoBoxBumpHeights Height of the box after a hit, by time left / 2.
+03C1EC 9 LightSwitchBumpHeights Height of the switch after a hit, by time left / 2.
+03A841 10 BowserStartSounds Sound of each step before the fight starts, by time left / 32.
+03CC38 8 PipeBossPipeX X of each pipe.
+03CC48 9 PipeBossRiseTimes Frames to rise, by pose number.
+03CC51 9 PipeBossPoseFrames
+03C9E1 8 FireworkSwayX Sideways drift of sparks as they fall.
+03D700 12 ReznorBridgeBreakOrder X of each bridge block, in the order they break.
+04941E 8 MapDirectionBits The bit for each direction, 16 bits.
+04DBC8 7 SubmapMusic Song of each submap.
+04DC02 7 SubmapTilesets Tileset of each submap.
+04FD10 10 MapSpriteSwingSteps
+04FD1A 8 MapSpriteSwingLimits
+05CBE3 8 ScrollPathDivisors Speed the distance is divided by.
+05D760 6 NoYoshiIntroTilesets Tilesets that get a scene in front of the entrance.
+05D790 6 NoYoshiIntroPlayerY Player height in each of those scenes.
+0CA043 7 CreditsSpriteX
+0CA04A 7 CreditsSpriteY
+0CA3C2 7 EndingEggYSpeeds
+009CCB 3 SaveFileOffsetsHigh High bytes for SaveFileOffsetsLow.
+00A480 1 PaletteQueueOffsetsHigh High bytes for PaletteQueueOffsetsLow, every third byte.
+00AE41 3 BackdropChannelShifts Bits to shift for red, green and blue.
+00C32E 6 NetDoorTilePointers Two 3-byte pointers.
+00D5EB 3 RunMeterSteps Change of the run meter each frame.
+00DAB7 4 NetClimbSpeeds Climbing speed: out of and in water, for each direction.
+00DC78 4 WalkFrameCounts Last walking frame, by power-up.
+00E2B2 4 PlayerSpriteOffsets Sprite table position of the player, by layer priority.
+00E2B6 3 PlayerCapeSpriteOffsets The same for the cape.
+00E90A 3 SideBlockedFlags Bits for PlayerBlocked, by side.
+00E90D 4 WallPushX Pixel to move the player out of a wall, 16 bits.
+00EAB9 2 WallRunMinXSpeeds Speed needed to run up a wall, by side.
+00F6A3 4 ScrollDirectionSigns
+019A22 4 SpinningShellFrames
+019E14 4 WingXHigh High bytes for DrawWingTile_XOffset.
+01AD68 2 Sprite83Acceleration
+01B031 2 FishTurnMasks Sides that turn a fish around, for sideways and up-and-down fish.
+01B97D 2 NetKoopaTurnMasks Sides that turn a Koopa around, by direction of climbing.
+01D142 4 WallWalkerFrames
+01D5B0 3 ParachuteLandingTiles First entry in the tile list, by frame.
+01E361 2 MontyMoleTiles First entry in the tile list, by frame.
+01F75C 4 EggHatchTilePages By time left / 8.
+01F760 4 EggHatchTiles By time left / 8.
+0291ED 3 BounceBlockSpriteOffsets Sprite table position by slot; the fourth is the first byte of the next table.
+0296B8 4 SmokeSpriteOffsets1 Sprite table position by slot, from $0200.
+0296BC 4 SmokeSpriteOffsets2 The same from $0300.
+029CB0 5 ExtSprite_10_MoveMasks It moves on frames where these bits are clear, by time left / 4.
+02AD9A 4 ScorePopupSlowdown It rises on frames where these bits are clear, by time left / 16.
+02B0C9 2 BulletBillGeneratorLast Last start point for each Bullet Bill generator. Read from 12 bytes earlier, as they are generators 12 and 13.
+02B0CB 2 BulletBillGeneratorCounts Number of Bullet Bills minus one.
+02B653 4 PokeySegmentBits
+02B950 2 TorpedoTedSmokeXHigh High bytes for TorpedoTedSmokeXOffsets.
+02BB0F 4 YoshiWingXHigh High bytes for YoshiDrawWing_XOffset.
+02BFCA 2 RipVanFishAcceleration
+02D8A1 4 BubbleContentTiles First frame of each thing a bubble carries.
+02DA67 7 HammerBroThrowMasks A hammer is thrown when these bits of its timer are clear.
+02ED39 2 SuperKoopaFlashAttributes
+02F103 5 WigglerSegmentOffsets Place of each segment in the record of past positions.
+02FA0A 4 Cluster05SpriteOffsets Sprite table position by slot.
+038E05 3 TimedLiftTiles The third is replaced by the number.
+03A723 2 BowserSwingXMasks Bits of the frame counter that must be clear for a step.
+03A72B 2 BowserSwingYMasks
+03A72F 2 BowserZoomMasks
+03DD78 5 Mode7BossGraphicsFiles Graphics file for each boss room.
+04F8C6 2 MapSpriteAcceleration
+04F9A8 4 MapSprite02Tiles
+04FA3A 4 MapSprite03SmokeTiles By time left / 4.
+04FB93 2 MapSprite06FrameMasks
+0CCA83 12 SpeechBubbleSprites X, Y, tile, attributes of three sprites; bit 4 of the attributes is the size.
+0CD6D0 3 MopPieceX X of each of three sprites.
+0DB4D5 2 GroundTopOverTile08 Tile used where a ground edge meets block $08.
+0DB4FA 2 GroundCornerOverTile0E
+0DB5A8 5 TilesetObjects_00_LeftTiles First block of a row, by kind.
+0DB6F5 8 TilesetObjects_00_TopTiles First block of a column, by kind.
+0DDAC4 2 TilesetObjects_03_TopTiles
+0DED09 3 TilesetObjects_04_LeftTiles
+0DED65 3 TilesetObjects_04_TopTiles
+0DEFA2 2 TilesetObjects_04_LeftTiles2
+00C9A7 8 CastleLevels Map level of each boss, read from one byte earlier with an index of 1-8. The index picks the castle scene.
+01DDA3 9 BonusBlockDirections Direction each block starts in, $FF for the middle one. Read from one byte earlier with an index of 1-9.
+0DFE49 86 Text_CastAfterFunky Names shown instead once Funky has been beaten: PUMPKIN, PIDGIT and MASK KOOPAS. $FFFF means no change. Not in Japan.
+
+# --- bytes with no reader
+008C59 40 Unused_BigDigitTiles1 No reader found. Tile and attributes of ten halves of the large digits.
+05DBD2 32 Unused_BigDigitTiles2 No reader found. Part of the same list as Unused_BigDigitTiles1.
+00B64C 16 Unused_BluePalette No reader found. Eight colours from blue to cyan.
+00B882 6 Unused_PlayerGraphicsPointers No reader found. Addresses of GFX32 and GFX33; the code beside it has the first one built in.
+00C063 8 Unused_BitClearMasks No reader found.
+00C0AA 8 Unused_BitMasks1 No reader found. Spare copy of BitMasks.
+00C460 16 Unused_BitMasks2 No reader found. Two spare copies.
+028000 8 Unused_BitMasks3 No reader found.
+02D4F2 8 Unused_BitMasks4 No reader found.
+04DCAE 8 Unused_BitMasks5 No reader found.
+0589BE 16 Unused_BitMasks16 No reader found. Eight masks, 16 bits each.
+0498FB 8 Unused_MapDirectionBits No reader found. Spare copy of MapDirectionBits.
+01E2C8 7 Unused_StompChainSounds No reader found. Spare copy of StompChainSounds.
+028E7A 4 Unused_FlipAttributes No reader found. The four flips of one tile.
+03AED8 8 Unused_GreyColoursLow No reader found. With the next eight bytes: colours from black through grey to white.
+03AEE0 8 Unused_GreyColoursHigh
+0195FC 32 Unused_SpriteIDs No reader found. Sprite numbers 0, 0, 0, 0, 4, 5, 6, 7, four times over; the used table after it has 0-3 in the same places.
+01B851 1 Unused_Return1 A spare RTS.
+01C560 1 Unused_Return2 A spare RTS.
+01CCEA 2 Unused_Return3 Two spare RTS.
+02CBFC 1 Unused_Return4 A spare RTS.
+02EAF1 1 Unused_Return5 A spare RTS.
+02F33B 1 Unused_Return6 A spare RTS.
+039624 1 Unused_Return7 A spare RTS.
+039F37 1 Unused_Return8 A spare RTS.

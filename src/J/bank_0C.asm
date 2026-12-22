@@ -287,12 +287,11 @@ loc_0C9558:
   rts
 
 
-; Use: DMAP1.
-UploadCreditsBackground_DMAP1:
+; DMA registers for each half of the background.
+CreditsBackgroundDma1:
   .byte $01,$18,$00,$40,$7F,$00,$04
 
-; Use: DMAP1.
-UploadCreditsBackground_DMAP12:
+CreditsBackgroundDma2:
   .byte $01,$18,$00,$44,$7F,$00,$04
 
 UploadCreditsBackground:
@@ -310,7 +309,7 @@ UploadCreditsBackground:
   sta VMADDH
   ldy #$06
 loc_0C957D:
-  lda UploadCreditsBackground_DMAP1,y
+  lda CreditsBackgroundDma1,y
   sta DMAP1,y
   dey
   bpl loc_0C957D
@@ -330,7 +329,7 @@ loc_0C957D:
   sta VMADDH
   ldy #$06
 loc_0C95A8:
-  lda UploadCreditsBackground_DMAP12,y
+  lda CreditsBackgroundDma2,y
   sta DMAP1,y
   dey
   bpl loc_0C95A8
@@ -613,12 +612,10 @@ loc_0C9F9D:
   rts
 
 
-; Use: SceneX.
-InitCreditsSprites_SceneX:
+CreditsSpriteX:
   .byte $63,$73,$83,$93,$A3,$B3,$C3
 
-; Use: SceneY.
-InitCreditsSprites_SceneY:
+CreditsSpriteY:
   .byte $A0,$9C,$A0,$9C,$A0,$9C,$A0
 
 InitCreditsSprites:
@@ -634,13 +631,13 @@ loc_0CA009:
   ldx #$0D
   ldy #$06
 loc_0CA016:
-  lda InitCreditsSprites_SceneY,y
+  lda CreditsSpriteY,y
   sta SceneY,x
   stz $0B5F,x
-  lda InitCreditsSprites_SceneX,y
+  lda CreditsSpriteX,y
   sta SceneX,x
   stz $0B6E,x
-  lda InitCreditsSprites_SceneYSpeed,y
+  lda EndingEggYSpeeds,y
   sta SceneYSpeed,x
   lda #$01
   sta $0AF6,x
@@ -1079,8 +1076,7 @@ EndingEggX:
 EndingEggY:
   .byte $AF,$AB,$AF,$AB,$AF,$AB,$AF
 
-; Use: SceneYSpeed. Also read by InitEnding.
-InitCreditsSprites_SceneYSpeed:
+EndingEggYSpeeds:
   .byte $F6,$00,$F6,$00,$F6,$00,$F6
 
 InitEnding:
@@ -1121,7 +1117,7 @@ loc_0CA3C7:
   stz $0B5F,x
   lda EndingEggX,y
   sta SceneX,x
-  lda InitCreditsSprites_SceneYSpeed,y
+  lda EndingEggYSpeeds,y
   sta SceneYSpeed,x
   lda #$01
   sta $0AF6,x
@@ -2725,7 +2721,8 @@ JumpTable_0CCAF7:
   .word .loword(loc_0CD21A)
   .word .loword(loc_0CD05C)
 
-Data_0CCB01:
+; X, Y, tile, attributes of three sprites; bit 4 of the attributes is the size.
+SpeechBubbleSprites:
   .byte $20
 
 Data_0CCB02:
@@ -2744,7 +2741,7 @@ CastleSceneDrawSpeechBubble:
   ldy #$00
   tyx
 loc_0CCB15:
-  lda Data_0CCB01,y
+  lda SpeechBubbleSprites,y
   sta $03E0,x
   lda Data_0CCB02,y
   sta $03E1,x
@@ -4388,7 +4385,8 @@ MopXOffsets:
 CastleSceneDrawMop_Y:
   .byte $F6,$F1,$F3,$F3,$F3,$F4
 
-Data_0CD74E:
+; X of each of three sprites.
+MopPieceX:
   .byte $1B,$0E,$00
 
 ; Use: added to something else to give sprite buffer, Y.
@@ -4446,7 +4444,7 @@ loc_0CD79E:
   tay
   lda $00
   clc
-  adc Data_0CD74E,x
+  adc MopPieceX,x
   bit $02
   bvc loc_0CD7AF
   eor #$FF

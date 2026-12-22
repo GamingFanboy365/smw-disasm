@@ -1808,8 +1808,8 @@ loc_038D34:
   rts
 
 
-; Use: added to Layer1Y each time.
-InfoBoxMain_Layer1YStep:
+; Height of the box after a hit, by time left / 2.
+InfoBoxBumpHeights:
   .byte $00,$04,$07,$08,$08,$07,$04,$00,$00
 
 ; Sprite $B9.
@@ -1838,7 +1838,7 @@ loc_038D93:
   lda Layer1Y
   pha
   clc
-  adc InfoBoxMain_Layer1YStep,y
+  adc InfoBoxBumpHeights,y
   sta Layer1Y
   lda $1D
   pha
@@ -1898,7 +1898,8 @@ TimedLiftDraw_XOffset:
 TimedLiftDraw_YOffset:
   .byte $00,$00,$04
 
-Data_038E05:
+; The third is replaced by the number.
+TimedLiftTiles:
   .byte $C4,$C4,$00
 
 ; Use: sprite buffer, attributes.
@@ -1941,7 +1942,7 @@ loc_038E2E:
   clc
   adc TimedLiftDraw_YOffset,x
   sta $0301,y
-  lda Data_038E05,x
+  lda TimedLiftTiles,x
   cpx #$02
   bne loc_038E49
   lda $02
@@ -2571,8 +2572,8 @@ CreatingBlockMain_SpriteXSpeed:
 CreatingBlockMain_SpriteYSpeed:
   .byte $00,$00,$10,$F0,$00
 
-; Use: SpriteFacing.
-CreatingBlockMain_SpriteFacing:
+; New direction after a touch, by the sides touched.
+CreatingBlockTurns:
   .byte $00,$00,$01,$00,$02,$00,$00,$00,$03,$00,$00
 
 ; Sprite $B1.
@@ -2697,7 +2698,7 @@ loc_03932C:
   ora SpriteBlocked,x
   beq loc_039387
   tay
-  lda CreatingBlockMain_SpriteFacing,y
+  lda CreatingBlockTurns,y
   sta SpriteFacing,x
   rts
 
@@ -3030,7 +3031,9 @@ loc_039612:
 loc_039623:
   rts
 
-; 039624: no direct reference found
+
+; A spare RTS.
+Unused_Return7:
   .byte $60
 
 ; Use: SpriteXSpeed.
@@ -4329,7 +4332,9 @@ loc_039F17:
 
 DinoFlameTileCount:
   .byte $04,$03,$02,$01,$00
-; 039F3B: no direct reference found
+
+; A spare RTS.
+Unused_Return8:
   .byte $60
 
 ; Sprite $A8.
@@ -5442,7 +5447,8 @@ BowserMain_SpriteXSpeedStep2:
 BowserMain_SpriteXSpeedLimit2:
   .byte $10,$80
 
-Data_03A727:
+; Bits of the frame counter that must be clear for a step.
+BowserSwingXMasks:
   .byte $07,$03
 
 ; Use: added to SpriteYSpeed each time.
@@ -5457,20 +5463,20 @@ BowserMain_SpriteYSpeedLimit2:
 BowserZoomSteps:
   .byte $01,$FF
 
-Data_03A72F:
+BowserSwingYMasks:
   .byte $03,$03
 
 BowserZoomLimits:
   .byte $60,$02
 
-Data_03A733:
+BowserZoomMasks:
   .byte $01,$01
 loc_03A735:
   ldy $1528,x
   cpy #$02
   bcs loc_03A753
   lda FrameCounter
-  and Data_03A727,y
+  and BowserSwingXMasks,y
   bne loc_03A753
   lda SpriteXSpeed,x
   clc
@@ -5484,7 +5490,7 @@ loc_03A753:
   cpy #$02
   bcs loc_03A771
   lda FrameCounter
-  and Data_03A72F,y
+  and BowserSwingYMasks,y
   bne loc_03A771
   lda SpriteYSpeed,x
   clc
@@ -5498,7 +5504,7 @@ loc_03A771:
   cpy #$02
   beq loc_03A798
   lda FrameCounter
-  and Data_03A733,y
+  and BowserZoomMasks,y
   bne loc_03A791
   lda Mode7ScaleX
   clc
@@ -5599,14 +5605,14 @@ loc_03A7FA:
   lsr a
   lsr a
   tay
-  lda BowserMain_SoundPort3MusicPort,y
+  lda BowserStartSounds,y
   sta SoundPort3
 loc_03A844:
   rts
 
 
-; Use: SoundPort3; MusicPort.
-BowserMain_SoundPort3MusicPort:
+; Sound of each step before the fight starts, by time left / 32.
+BowserStartSounds:
   .byte $2D
 
 Data_03A846:
@@ -6379,8 +6385,13 @@ loc_03AECC:
   sta $1FEB
   rts
 
-; 03AED4: no direct reference found
-  .byte $00,$00,$94,$18,$18,$9C,$9C,$FF,$00,$00,$52,$63,$63,$73,$73,$7F
+
+; No reader found. With the next eight bytes: colours from black through grey to white.
+Unused_GreyColoursLow:
+  .byte $00,$00,$94,$18,$18,$9C,$9C,$FF
+
+Unused_GreyColoursHigh:
+  .byte $00,$00,$52,$63,$63,$73,$73,$7F
 loc_03AEE4:
   lda SpriteTimerA,x
   beq loc_03AECC
@@ -7650,8 +7661,10 @@ DespawnOffscreen_Bank3Far6:
 Dead_03B853:
   lda #$04
   bra loc_03B859
-; 03B857: no direct reference found
-  .byte $A9,$02
+
+; UNREACHABLE. One more entry to the despawn routine, with range 2. Nothing calls it.
+Dead_DespawnOffscreenRange2:
+  lda #$02
 loc_03B859:
   sta $03
   bra loc_03B85F
@@ -8022,8 +8035,8 @@ loc_03C1D5:
   rtl
 
 
-; Use: added to Layer1Y each time.
-LightSwitchMain_Layer1YStep:
+; Height of the switch after a hit, by time left / 2.
+LightSwitchBumpHeights:
   .byte $00,$04,$07,$08,$08,$07,$04,$00,$00
 
 ; Sprite $C8.
@@ -8061,7 +8074,7 @@ loc_03C22B:
   lda Layer1Y
   pha
   clc
-  adc LightSwitchMain_Layer1YStep,y
+  adc LightSwitchBumpHeights,y
   sta Layer1Y
   lda $1D
   pha
@@ -8975,8 +8988,8 @@ FireworkSparkTiles:
   .byte $24,$24,$24,$03,$36,$35,$C7,$34,$34,$34,$24,$24,$03,$24,$36,$35
   .byte $C7,$34,$24,$24,$24,$24,$24,$03
 
-; Use: sprite buffer, X.
-FireworkDrawSparks_X:
+; Sideways drift of sparks as they fall.
+FireworkSwayX:
   .byte $00,$01,$01,$00,$00,$FF,$FF,$00
 
 FireworkDrawSparks:
@@ -9069,7 +9082,7 @@ loc_03CA6E:
   and #$07
   tay
 loc_03CA82:
-  lda FireworkDrawSparks_X,y
+  lda FireworkSwayX,y
   ply
   clc
   adc $02
@@ -9196,7 +9209,7 @@ loc_03CB3D:
   and #$07
   tay
 loc_03CB51:
-  lda FireworkDrawSparks_X,y
+  lda FireworkSwayX,y
   ply
   clc
   adc $02
@@ -9340,19 +9353,18 @@ loc_03CC37:
   rts
 
 
-; Use: SpriteXLow.
-PipeBossMain_SpriteXLow:
+; X of each pipe.
+PipeBossPipeX:
   .byte $18,$38,$58,$78,$98,$B8,$D8,$78
 
 PipeBossSpotY:
   .byte $40,$50,$50,$40,$30,$40,$50,$40
 
-; Use: SpriteTimerA.
-PipeBossMain_SpriteTimerA:
+; Frames to rise, by pose number.
+PipeBossRiseTimes:
   .byte $50,$4A,$50,$4A,$4A,$40,$4A,$48,$4A
 
-; Use: SpriteFrame.
-PipeBossMain_SpriteFrame:
+PipeBossPoseFrames:
   .byte $02,$04,$06,$08,$0B,$0C,$0E,$10,$13
 
 ; Pipe used by the boss and the decoys, by random number.
@@ -9374,7 +9386,7 @@ loc_03CC9D:
   tay
   lda PipeBossSpots,y
   tay
-  lda PipeBossMain_SpriteXLow,y
+  lda PipeBossPipeX,y
   sta SpriteXLow,x
   lda SpriteState,x
   cmp #$06
@@ -9394,10 +9406,10 @@ loc_03CCB8:
 loc_03CCCC:
   sta $1528,x
   tay
-  lda PipeBossMain_SpriteTimerA,y
+  lda PipeBossRiseTimes,y
   sta SpriteTimerA,x
   inc $151C,x
-  lda PipeBossMain_SpriteFrame,y
+  lda PipeBossPoseFrames,y
   sta SpriteFrame,x
 loc_03CCDF:
   rts
@@ -9545,13 +9557,13 @@ loc_03CE4B:
   lsr a
   lsr a
   tay
-  lda PipeBossMain_SpriteFrame2,y
+  lda PipeBossMain_SpriteFrame,y
   sta SpriteFrame,x
   rts
 
 
 ; Use: SpriteFrame.
-PipeBossMain_SpriteFrame2:
+PipeBossMain_SpriteFrame:
   .byte $16,$16,$15,$14
 loc_03CE5A:
   jsl f:SpriteMoveY_L
@@ -9923,8 +9935,8 @@ loc_03D68A:
 
   .res 114,$FF  ; free space
 
-; Use: BlockX.
-ReznorBreakBridge_BlockX:
+; X of each bridge block, in the order they break.
+ReznorBridgeBreakOrder:
   .byte $B0,$A0,$90,$80,$70,$60,$50,$40,$30,$20,$10,$00
 
 ReznorBreakBridge:
@@ -9939,7 +9951,7 @@ ReznorBreakBridge:
   ldx $1B9F
   cpx #$0C
   bcs loc_03D757
-  lda f:ReznorBreakBridge_BlockX,x
+  lda f:ReznorBridgeBreakOrder,x
   sta BlockX
   stz $9B
   lda #$B0
@@ -10239,7 +10251,8 @@ Mode7BossGraphicsLow:
 Mode7BossGraphicsHigh:
   .byte $B2,$B2,$B2,$B3,$B3
 
-Data_03DD76:
+; Graphics file for each boss room.
+Mode7BossGraphicsFiles:
   .byte $0B,$0B,$0B,$21,$00
 
 LoadMode7BossGraphics:
@@ -10263,7 +10276,7 @@ loc_03DD95:
   inc a
   sta $5E
   ldy $13FC
-  ldx Data_03DD76,y
+  ldx Mode7BossGraphicsFiles,y
   lda Mode7BossGraphicsLow,y
   sta $00
   lda Mode7BossGraphicsHigh,y

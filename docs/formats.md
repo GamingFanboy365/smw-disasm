@@ -196,7 +196,8 @@ letters two tiles high: `$C0`-`$CF` for A-P and `$E0`-`$E9` for Q-Z, with the lo
 
 `0DF300` holds stripe images, one per screen, each ended by `$FF`; a second `$FF` ends the set. Stripe: VRAM address
 (high byte first), length minus one with flags (bit 14 = repeat one tile, bit 15 = vertical), then tiles and attributes.
-Names are the stripes with attribute `$38`.
+Names are the stripes with attribute `$38`. `0DFE49` holds the names that replace some of them after Funky, ended by
+`$FFFF`; see `docs/versions.md`.
 
 `tools/text.py` prints all of this; `--diff` compares versions.
 

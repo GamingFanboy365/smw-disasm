@@ -2121,8 +2121,8 @@ CentreMapOnPlayer_Layer1X:
 CentreMapOnPlayer_Layer1X2:
   .byte $11,$01,$31,$01
 
-; Use: LevelFlags. Also read by MapCheckExitPath.
-MapProcess_04_LevelFlags:
+; The bit for each direction, 16 bits.
+MapDirectionBits:
   .byte $08,$00,$04,$00,$02,$00,$01,$00
 
 ; Map tiles at which the player crosses to another submap.
@@ -2470,7 +2470,7 @@ loc_049664:
   lda f:$7ED000,x
   and #$00FF
   tax
-  lda MapProcess_04_LevelFlags,y
+  lda MapDirectionBits,y
   ora LevelFlags,x
   sta LevelFlags,x
   ply
@@ -2791,7 +2791,9 @@ loc_04989D:
 loc_0498B9:
   rts
 
-; 0498BA: no direct reference found
+
+; No reader found. Spare copy of MapDirectionBits.
+Unused_MapDirectionBits:
   .byte $08,$00,$04,$00,$02,$00,$01,$00
 
 MapCheckExitPath:
@@ -2845,7 +2847,7 @@ loc_049908:
   lda f:$7ED000,x
   and #$00FF
   tax
-  lda MapProcess_04_LevelFlags,y
+  lda MapDirectionBits,y
   ora LevelFlags,x
   sta LevelFlags,x
   sep #$30
@@ -3488,7 +3490,7 @@ loc_04D714:
   sta VMADDH
   ldx #$06
 loc_04D750:
-  lda f:UploadMapLayer1_DMAP1,x
+  lda f:MapLayer1Dma,x
   sta DMAP1,x
   dex
   bpl loc_04D750
@@ -3726,8 +3728,8 @@ LoadMapTilemaps:
   rtl
 
 
-; Use: DMAP1.
-UploadMapLayer1_DMAP1:
+; DMA registers.
+MapLayer1Dma:
   .byte $01,$18,$00,$40,$7F,$00,$20
 
 UnpackMapLayer2:
@@ -3879,7 +3881,7 @@ loc_04DB9F:
   tax
   lda $1F11,x
   tax
-  lda f:MapProcess_0A_Tileset,x
+  lda f:SubmapTilesets,x
   sta Tileset
   jsl f:LoadMapPalette_L
   lda #$FE
@@ -3893,8 +3895,8 @@ loc_04DB9F:
   rts
 
 
-; Use: MusicPort.
-MapProcess_0A_MusicPort:
+; Song of each submap.
+SubmapMusic:
   .byte $02,$03,$04,$06,$07,$09,$05
 loc_04DBD1:
   stz $1DE8
@@ -3917,15 +3919,15 @@ loc_04DBD1:
 loc_04DBF5:
   lda $1F11,y
   tax
-  lda f:MapProcess_0A_MusicPort,x
+  lda f:SubmapMusic,x
   sta MusicPort
   stz $1B9E
 loc_04DC03:
   rts
 
 
-; Use: Tileset. Also read by LoadMapLayer1.
-MapProcess_0A_Tileset:
+; Tileset of each submap.
+SubmapTilesets:
   .byte $11,$12,$13,$14,$15,$16,$17
 
 LoadMapLayer1:
@@ -3936,7 +3938,7 @@ LoadMapLayer1:
   tax
   lda $1F11,x
   tax
-  lda f:MapProcess_0A_Tileset,x
+  lda f:SubmapTilesets,x
   sta Tileset
   lda #$11
   sta $192B
@@ -4028,7 +4030,9 @@ loc_04DCA4:
   bne loc_04DCA4
   rts
 
-; 04DCB0: no direct reference found
+
+; No reader found.
+Unused_BitMasks5:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 loc_04DCB8:
   php
@@ -6411,7 +6415,7 @@ MapSprite01XRange:
 MapSprite01YRange:
   .byte $10,$00,$30,$00,$08,$00,$10,$00
 
-Data_04F8BE:
+MapSpriteAcceleration:
   .byte $01,$FF
 
 ; Use: compared with MapSpriteXSpeed. Also read by MapSprite_02.
@@ -6479,7 +6483,7 @@ loc_04F920:
   tay
   lda MapSpriteHeightSpeed,x
   clc
-  adc Data_04F8BE,y
+  adc MapSpriteAcceleration,y
   sta MapSpriteHeightSpeed,x
   cmp MapSprite_01_MapSpriteHeightSpeedLimit,y
   bne loc_04F93D
@@ -6539,7 +6543,7 @@ loc_04F98D:
 loc_04F990:
   lda MapSpriteXSpeed,x
   clc
-  adc Data_04F8BE,y
+  adc MapSpriteAcceleration,y
   cmp MapSpriteAccelerate_MapSpriteXSpeedLimit,y
   beq loc_04F99F
   sta MapSpriteXSpeed,x
@@ -6547,7 +6551,7 @@ loc_04F99F:
   rts
 
 
-Data_04F9A0:
+MapSprite02Tiles:
   .byte $4E,$4F,$5E,$4F
 
 Data_04F9A4:
@@ -6575,7 +6579,7 @@ MapSprite_02:
 loc_04F9C0:
   lda MapSpriteXSpeed,x
   clc
-  adc Data_04F8BE,y
+  adc MapSpriteAcceleration,y
   cmp MapSpriteAccelerate_MapSpriteXSpeedLimit,y
   beq loc_04F9CF
   sta MapSpriteXSpeed,x
@@ -6622,7 +6626,7 @@ loc_04FA13:
   bcc loc_04FA1F
   inc $03
 loc_04FA1F:
-  lda Data_04F9A0,y
+  lda MapSprite02Tiles,y
   clc
   jmp DrawMapSpriteNext
 
@@ -6642,7 +6646,8 @@ MapSprite_03_MapSpriteYLow:
 MapSprite_03_MapSpriteYHigh:
   .byte $00,$00,$01
 
-Data_04FA32:
+; By time left / 4.
+MapSprite03SmokeTiles:
   .byte $73,$72,$63,$62
 
 MapSprite_03:
@@ -6725,7 +6730,7 @@ loc_04FAC1:
   lsr a
   phy
   tay
-  lda Data_04FA32,y
+  lda MapSprite03SmokeTiles,y
   ply
   pha
   jsr DrawMapSpriteTileSmall
@@ -6871,7 +6876,7 @@ MapSprite_06_MapSpriteYLow:
 MapSprite_06_MapSpriteYHigh:
   .byte $01,$00
 
-Data_04FB8B:
+MapSprite06FrameMasks:
   .byte $01,$08
 
 ; Position within a block at which each one stops.
@@ -6921,7 +6926,7 @@ loc_04FBD0:
   lda #$60
   sta $0E25,x
 loc_04FBF8:
-  lda Data_04FB8B,y
+  lda MapSprite06FrameMasks,y
   ldy #$22
   and $0E05,x
   bne loc_04FC04
@@ -7076,12 +7081,10 @@ loc_04FCE7:
 MapSpriteSwingMask:
   .byte $07,$07,$03,$03,$5F,$5F
 
-; Use: added to MapSpriteXSpeed each time.
-MapSpriteSwing_MapSpriteXSpeedStep:
+MapSpriteSwingSteps:
   .byte $01,$FF,$01,$FF,$01,$FF,$01,$FF,$01,$FF
 
-; Use: compared with MapSpriteXSpeed.
-MapSpriteSwing_MapSpriteXSpeedLimit:
+MapSpriteSwingLimits:
   .byte $18,$E8,$0A,$F6,$08,$F8,$03,$FD
 
 ; Use: MapSpriteHeightSpeed.
@@ -7116,9 +7119,9 @@ loc_04FD2E:
 MapSpriteSwing:
   lda MapSpriteXSpeed,x
   clc
-  adc MapSpriteSwing_MapSpriteXSpeedStep,y
+  adc MapSpriteSwingSteps,y
   sta MapSpriteXSpeed,x
-  cmp MapSpriteSwing_MapSpriteXSpeedLimit,y
+  cmp MapSpriteSwingLimits,y
   bne loc_04FD60
   tya
   eor #$01

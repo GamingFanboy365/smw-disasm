@@ -113,6 +113,16 @@ in every version but Japan's. Several titles were reworded:
 | 11 | MEKA KOOPA | MECHAKOOPAS |
 | 12 | MORTON, ROY, LEMMY, WENDY, IGGY, LARRY, LUDWIG, KOOPA | The same first names, each with a surname; KOOPA becomes BOWSER |
 
+**Names after Funky** (`0DFE49`, **tested** in U and J). Beating Funky, in the Special Zone, sets bit 7 of `$1EEB`. From
+then on every version swaps in graphics file `31` and draws some enemies differently. Every version but Japan's also
+changes three names on the cast screens, through the pointers at `0CADDC`; Japan's code has no such step.
+
+| Page | Before | After |
+|---|---|---|
+| 1 | JUMPING PIRHANA PLANT | JUMPING PUMPKIN PLANT |
+| 2 | BULLET BILL | PIDGIT BILL |
+| 4 | KOOPAS | MASK KOOPAS |
+
 "PIRHANA" is spelled that way in all versions but Japan's. The USA text has no plain BOO on page 7, though the Japanese
 page lists TELESA separately from ATOMIC TELESA.
 

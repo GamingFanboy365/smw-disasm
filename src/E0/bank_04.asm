@@ -2161,8 +2161,8 @@ CentreMapOnPlayer_Layer1X:
 CentreMapOnPlayer_Layer1X2:
   .byte $11,$01,$31,$01
 
-; Use: LevelFlags. Also read by MapCheckExitPath.
-MapProcess_04_LevelFlags:
+; The bit for each direction, 16 bits.
+MapDirectionBits:
   .byte $08,$00,$04,$00,$02,$00,$01,$00
 
 ; Map tiles at which the player crosses to another submap.
@@ -2510,7 +2510,7 @@ loc_0496A5:
   lda f:$7ED000,x
   and #$00FF
   tax
-  lda MapProcess_04_LevelFlags,y
+  lda MapDirectionBits,y
   ora LevelFlags,x
   sta LevelFlags,x
   ply
@@ -2831,7 +2831,9 @@ loc_0498DE:
 loc_0498FA:
   rts
 
-; 0498FB: no direct reference found
+
+; No reader found. Spare copy of MapDirectionBits.
+Unused_MapDirectionBits:
   .byte $08,$00,$04,$00,$02,$00,$01,$00
 
 MapCheckExitPath:
@@ -2885,7 +2887,7 @@ loc_049949:
   lda f:$7ED000,x
   and #$00FF
   tax
-  lda MapProcess_04_LevelFlags,y
+  lda MapDirectionBits,y
   ora LevelFlags,x
   sta LevelFlags,x
   sep #$30
@@ -3410,8 +3412,8 @@ LevelNames:
   .byte $C0,$02,$0B,$00,$0A,$00,$09,$00,$08,$00,$C0,$02,$00,$1C,$00,$1D
   .byte $00,$1E,$E0,$00,$C0,$02,$C0,$02,$D2,$02,$C0,$02,$D3,$02,$C0,$02
   .byte $D1,$02,$D4,$02,$D5,$02,$C0,$02,$C0,$02
-; 04A1B6: leftovers in free space
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+
+  .res 10,$FF  ; free space
 
   .res 32,$00  ; free space
 
@@ -3524,7 +3526,7 @@ loc_04D714:
   sta VMADDH
   ldx #$06
 loc_04D750:
-  lda f:UploadMapLayer1_DMAP1,x
+  lda f:MapLayer1Dma,x
   sta DMAP1,x
   dex
   bpl loc_04D750
@@ -3762,8 +3764,8 @@ LoadMapTilemaps:
   rtl
 
 
-; Use: DMAP1.
-UploadMapLayer1_DMAP1:
+; DMA registers.
+MapLayer1Dma:
   .byte $01,$18,$00,$40,$7F,$00,$20
 
 UnpackMapLayer2:
@@ -3915,7 +3917,7 @@ loc_04DB9D:
   tax
   lda $1F11,x
   tax
-  lda f:MapProcess_0A_Tileset,x
+  lda f:SubmapTilesets,x
   sta Tileset
   jsl f:LoadMapPalette_L
   lda #$FE
@@ -3929,8 +3931,8 @@ loc_04DB9D:
   rts
 
 
-; Use: MusicPort.
-MapProcess_0A_MusicPort:
+; Song of each submap.
+SubmapMusic:
   .byte $02,$03,$04,$06,$07,$09,$05
 loc_04DBCF:
   stz $1DE8
@@ -3953,15 +3955,15 @@ loc_04DBCF:
 loc_04DBF3:
   lda $1F11,y
   tax
-  lda f:MapProcess_0A_MusicPort,x
+  lda f:SubmapMusic,x
   sta MusicPort
   stz $1B9E
 loc_04DC01:
   rts
 
 
-; Use: Tileset. Also read by LoadMapLayer1.
-MapProcess_0A_Tileset:
+; Tileset of each submap.
+SubmapTilesets:
   .byte $11,$12,$13,$14,$15,$16,$17
 
 LoadMapLayer1:
@@ -3972,7 +3974,7 @@ LoadMapLayer1:
   tax
   lda $1F11,x
   tax
-  lda f:MapProcess_0A_Tileset,x
+  lda f:SubmapTilesets,x
   sta Tileset
   lda #$11
   sta $192B
@@ -4064,7 +4066,9 @@ loc_04DCA2:
   bne loc_04DCA2
   rts
 
-; 04DCAE: no direct reference found
+
+; No reader found.
+Unused_BitMasks5:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 loc_04DCB6:
   php
@@ -5661,11 +5665,11 @@ loc_04EF3B:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 04EFE0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$9F,$FF,$FF,$BB,$E2,$FF,$FF,$BE,$50,$FF,$FF,$51,$FD,$FF,$FF
-  .byte $73,$2D,$FF,$FF,$9A,$F8,$FF,$FF,$56,$5C,$FF,$FF,$A0,$12,$FF,$FF
+
+  .res 33,$00  ; free space
+; 04F001: leftovers in free space
+  .byte $9F,$FF,$FF,$BB,$E2,$FF,$FF,$BE,$50,$FF,$FF,$51,$FD,$FF,$FF,$73
+  .byte $2D,$FF,$FF,$9A,$F8,$FF,$FF,$56,$5C,$FF,$FF,$A0,$12,$FF,$FF
 
   .res 32,$00  ; free space
 
@@ -6505,7 +6509,7 @@ MapSprite01XRange:
 MapSprite01YRange:
   .byte $10,$00,$30,$00,$08,$00,$10,$00
 
-Data_04F8C6:
+MapSpriteAcceleration:
   .byte $01,$FF
 
 ; Use: compared with MapSpriteXSpeed. Also read by MapSprite_02.
@@ -6573,7 +6577,7 @@ loc_04F928:
   tay
   lda MapSpriteHeightSpeed,x
   clc
-  adc Data_04F8C6,y
+  adc MapSpriteAcceleration,y
   sta MapSpriteHeightSpeed,x
   cmp MapSprite_01_MapSpriteHeightSpeedLimit,y
   bne loc_04F945
@@ -6633,7 +6637,7 @@ loc_04F995:
 loc_04F998:
   lda MapSpriteXSpeed,x
   clc
-  adc Data_04F8C6,y
+  adc MapSpriteAcceleration,y
   cmp MapSpriteAccelerate_MapSpriteXSpeedLimit,y
   beq loc_04F9A7
   sta MapSpriteXSpeed,x
@@ -6641,7 +6645,7 @@ loc_04F9A7:
   rts
 
 
-Data_04F9A8:
+MapSprite02Tiles:
   .byte $4E,$4F,$5E,$4F
 
 Data_04F9AC:
@@ -6669,7 +6673,7 @@ MapSprite_02:
 loc_04F9C8:
   lda MapSpriteXSpeed,x
   clc
-  adc Data_04F8C6,y
+  adc MapSpriteAcceleration,y
   cmp MapSpriteAccelerate_MapSpriteXSpeedLimit,y
   beq loc_04F9D7
   sta MapSpriteXSpeed,x
@@ -6716,7 +6720,7 @@ loc_04FA1B:
   bcc loc_04FA27
   inc $03
 loc_04FA27:
-  lda Data_04F9A8,y
+  lda MapSprite02Tiles,y
   clc
   jmp DrawMapSpriteNext
 
@@ -6736,7 +6740,8 @@ MapSprite_03_MapSpriteYLow:
 MapSprite_03_MapSpriteYHigh:
   .byte $00,$00,$01
 
-Data_04FA3A:
+; By time left / 4.
+MapSprite03SmokeTiles:
   .byte $73,$72,$63,$62
 
 MapSprite_03:
@@ -6819,7 +6824,7 @@ loc_04FAC9:
   lsr a
   phy
   tay
-  lda Data_04FA3A,y
+  lda MapSprite03SmokeTiles,y
   ply
   pha
   jsr DrawMapSpriteTileSmall
@@ -6965,7 +6970,7 @@ MapSprite_06_MapSpriteYLow:
 MapSprite_06_MapSpriteYHigh:
   .byte $01,$00
 
-Data_04FB93:
+MapSprite06FrameMasks:
   .byte $01,$08
 
 ; Position within a block at which each one stops.
@@ -7015,7 +7020,7 @@ loc_04FBD8:
   lda #$60
   sta $0E25,x
 loc_04FC00:
-  lda Data_04FB93,y
+  lda MapSprite06FrameMasks,y
   ldy #$22
   and $0E05,x
   bne loc_04FC0C
@@ -7170,12 +7175,10 @@ loc_04FCEF:
 MapSpriteSwingMask:
   .byte $07,$07,$03,$03,$5F,$5F
 
-; Use: added to MapSpriteXSpeed each time.
-MapSpriteSwing_MapSpriteXSpeedStep:
+MapSpriteSwingSteps:
   .byte $01,$FF,$01,$FF,$01,$FF,$01,$FF,$01,$FF
 
-; Use: compared with MapSpriteXSpeed.
-MapSpriteSwing_MapSpriteXSpeedLimit:
+MapSpriteSwingLimits:
   .byte $18,$E8,$0A,$F6,$08,$F8,$03,$FD
 
 ; Use: MapSpriteHeightSpeed.
@@ -7210,9 +7213,9 @@ loc_04FD36:
 MapSpriteSwing:
   lda MapSpriteXSpeed,x
   clc
-  adc MapSpriteSwing_MapSpriteXSpeedStep,y
+  adc MapSpriteSwingSteps,y
   sta MapSpriteXSpeed,x
-  cmp MapSpriteSwing_MapSpriteXSpeedLimit,y
+  cmp MapSpriteSwingLimits,y
   bne loc_04FD68
   tya
   eor #$01
@@ -7587,8 +7590,8 @@ loc_04FF98:
   sta MapSpriteHeightSpeed,x
   rts
 
-; 04FFB1: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 15,$00  ; free space
 
   .res 32,$FF  ; free space
 ; 04FFE0: leftovers in free space

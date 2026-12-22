@@ -1515,9 +1515,10 @@ loc_07FC52:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07FCE0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$02,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 17,$00  ; free space
+; 07FCF1: leftovers in free space
+  .byte $02,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
   .res 32,$FF  ; free space
 
@@ -1542,8 +1543,10 @@ loc_07FC52:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07FE60: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$40
+
+  .res 11,$00  ; free space
+; 07FE6B: leftovers in free space
+  .byte $40
 
   .res 20,$00  ; free space
 
@@ -1552,9 +1555,9 @@ loc_07FC52:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07FEE0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 32,$00  ; free space
+; 07FF00: leftovers in free space
   .byte $FF,$A9,$FF,$FF,$D0,$08,$FF,$FF,$C1,$CA,$FF,$FF,$03,$5C,$FF,$FF
   .byte $4A,$77,$FF,$FF,$42,$23,$FF,$FF,$4C,$BF,$FF,$FF,$D5,$59,$FF,$FF
 

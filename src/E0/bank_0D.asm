@@ -2667,7 +2667,8 @@ loc_0DB4CA:
   lda f:TilesetObjects_00_Tiles12,x
   jmp loc_0DB4FE
 
-Data_0DB4D5:
+; Tile used where a ground edge meets block $08.
+GroundTopOverTile08:
   .byte $07,$09
 
 GroundTopOverEdgeTiles:
@@ -2679,7 +2680,7 @@ ObjStoreOverGround:
   lda [$6B],y
   cmp #$08
   bne loc_0DB4E8
-  lda f:Data_0DB4D5,x
+  lda f:GroundTopOverTile08,x
   jmp loc_0DB4F0
 loc_0DB4E8:
   cmp #$0E
@@ -2694,7 +2695,7 @@ loc_0DB4F2:
   rts
 
 
-Data_0DB4FA:
+GroundCornerOverTile0E:
   .byte $0D,$0F
 
 GroundCornerOverEdgeTiles:
@@ -2704,7 +2705,7 @@ loc_0DB4FE:
   lda [$6B],y
   cmp #$0E
   bne loc_0DB50D
-  lda f:Data_0DB4FA,x
+  lda f:GroundCornerOverTile0E,x
   jmp loc_0DB515
 loc_0DB50D:
   cmp #$08
@@ -2811,7 +2812,8 @@ loc_0DB59E:
   rts
 
 
-Data_0DB5A8:
+; First block of a row, by kind.
+TilesetObjects_00_LeftTiles:
   .byte $73,$7A,$85,$88,$C3
 
 ; Use: blocks written to the level.
@@ -2833,7 +2835,7 @@ loc_0DB5B7:
   lsr a
   tax
   jsr ObjHighByte0
-  lda f:Data_0DB5A8,x
+  lda f:TilesetObjects_00_LeftTiles,x
   jmp loc_0DB5D7
 loc_0DB5D0:
   jsr ObjHighByte0
@@ -2985,7 +2987,8 @@ ExtObject_88:
   rts
 
 
-Data_0DB6F5:
+; First block of a column, by kind.
+TilesetObjects_00_TopTiles:
   .byte $94,$8F,$9D,$98,$95,$90,$9E,$99
 
 ; Use: blocks written to the level.
@@ -3003,7 +3006,7 @@ loc_0DB705:
   and #$0F
   tax
   jsr ObjHighByte0
-  lda f:Data_0DB6F5,x
+  lda f:TilesetObjects_00_TopTiles,x
   jmp loc_0DB725
 loc_0DB71E:
   jsr ObjHighByte0
@@ -5075,7 +5078,7 @@ loc_0DDAA9:
   rts
 
 
-Data_0DDAC4:
+TilesetObjects_03_TopTiles:
   .byte $5A,$5B
 
 ; Use: blocks written to the level.
@@ -5093,7 +5096,7 @@ loc_0DDAC8:
   lsr a
   sta $00
   jsr ObjHighByte1
-  lda f:Data_0DDAC4,x
+  lda f:TilesetObjects_03_TopTiles,x
   jmp loc_0DDAE8
 loc_0DDAE1:
   jsr ObjHighByte1
@@ -6439,7 +6442,7 @@ loc_0DECED:
   rts
 
 
-Data_0DED09:
+TilesetObjects_04_LeftTiles:
   .byte $82,$89,$88
 
 ; Use: blocks written to the level.
@@ -6461,7 +6464,7 @@ loc_0DED12:
   lsr a
   tax
   jsr ObjHighByte0
-  lda f:Data_0DED09,x
+  lda f:TilesetObjects_04_LeftTiles,x
   jmp loc_0DED32
 loc_0DED2B:
   jsr ObjHighByte0
@@ -6499,7 +6502,7 @@ loc_0DED57:
   rts
 
 
-Data_0DED65:
+TilesetObjects_04_TopTiles:
   .byte $83,$78,$79
 
 ; Use: blocks written to the level.
@@ -6517,7 +6520,7 @@ loc_0DED6B:
   and #$0F
   tax
   jsr ObjHighByte0
-  lda f:Data_0DED65,x
+  lda f:TilesetObjects_04_TopTiles,x
   jmp loc_0DED8B
 loc_0DED84:
   jsr ObjHighByte0
@@ -6843,7 +6846,7 @@ loc_0DEFA1:
   rts
 
 
-Data_0DEFA2:
+TilesetObjects_04_LeftTiles2:
   .byte $63,$65
 
 ; Use: blocks written to the level.
@@ -6885,7 +6888,7 @@ loc_0DEFCB:
   jmp loc_0DEFFE
 loc_0DEFDE:
   jsr ObjHighByte1
-  lda f:Data_0DEFA2,x
+  lda f:TilesetObjects_04_LeftTiles2,x
   bne loc_0DEFEE
 loc_0DEFE7:
   jsr ObjHighByte0
@@ -7006,10 +7009,12 @@ loc_0DF07B:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DF1E0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FB
+
+  .res 32,$00  ; free space
+
+  .res 11,$FF  ; free space
+; 0DF20B: leftovers in free space
+  .byte $FB
 
   .res 20,$FF  ; free space
 
@@ -7029,14 +7034,17 @@ loc_0DF07B:
 
 Text_Cast:
   .incbin "baserom.sfc",$6F300,2889  ; text
-; 0DFE49: no direct reference found
+
+; Names shown instead once Funky has been beaten: PUMPKIN, PIDGIT and MASK KOOPAS. $FFFF means no change. Not in Japan.
+Text_CastAfterFunky:
   .byte $FF,$FF,$52,$C1,$00,$0D,$19,$38,$1E,$38,$16,$38,$19,$38,$14,$38
   .byte $12,$38,$17,$38,$FF,$FF,$53,$2D,$00,$0B,$19,$38,$12,$38,$0D,$38
   .byte $10,$38,$12,$38,$1D,$38,$FF,$FF,$FF,$FF,$53,$2E,$00,$15,$16,$38
   .byte $0A,$38,$1C,$38,$14,$38,$FC,$00,$14,$38,$18,$38,$18,$38,$19,$38
-  .byte $0A,$38,$1C,$38
+  .byte $0A,$38,$1C,$38,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+  .byte $FF,$FF,$FF,$FF,$FF,$FF
 
-  .res 19,$FF  ; free space
+  .res 1,$FF  ; free space
 
   .res 32,$00  ; free space
 

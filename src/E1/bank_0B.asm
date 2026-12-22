@@ -54,14 +54,16 @@ GFX30:
 
 GFX31:
   .incbin "baserom.sfc",$5F88E,1293  ; gfx
-; 0BFD9B: leftovers in free space
-  .byte $FF,$FF,$FF,$FF,$FF
+
+  .res 5,$FF  ; free space
 
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFDE0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20
+
+  .res 10,$00  ; free space
+; 0BFDEA: leftovers in free space
+  .byte $20
 
   .res 21,$00  ; free space
 

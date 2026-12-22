@@ -117,6 +117,18 @@ def cast(r):
     return out
 
 
+def cast_after(r):
+    """Names that replace the ones above once Funky has been beaten. The code that uses them is missing in Japan."""
+    i = r.find(bytes.fromhex('8d0100a90d8d0200a000af7b837f'))
+    if i < 0: return []
+    t = pc(0x0c0000 | r[i - 8] | r[i - 7] << 8); out = []
+    for page in range(13):
+        q = pc(0x0d0000 | r[t + 2 * page] | r[t + 2 * page + 1] << 8)
+        while r[q:q + 2] != b'\xff\xff':
+            n = r[q + 3] + 1; out.append(f'{page:2} ' + ''.join(map(small, r[q + 4:q + 4 + n:2]))); q += 4 + n
+    return out
+
+
 def messages(r):
     out = []; w = lambda a: r[pc(a)] | r[pc(a) + 1] << 8
     for m in range(25):
@@ -183,7 +195,7 @@ def map_names(r):
 
 def everything(v):
     r = load(v)
-    o = ['== credits'] + credits(r) + ['== cast'] + cast(r)
+    o = ['== credits'] + credits(r) + ['== cast'] + cast(r) + ['== cast names changed after Funky'] + cast_after(r)
     if v[0] == 'J': o += ['== map level names'] + map_names_j(r) + ['== messages'] + messages_j(r)
     else: o += ['== map level names'] + map_names(r) + ['== messages'] + messages(r)
     return o

@@ -24,3 +24,8 @@
 05BD7B Dead_ScrollSetup Unused variant of the layer 2 scroll set-up.
 05C1AE Dead_ScrollRun Unused scroll handler.
 05B363 Dead_ReadLevelFlag Reads bit Y of the level flags at $1F02.
+00D27C Dead_FollowPipeY Adds the player's change in height this frame to the pipe timer.
+01DF49 Dead_BonusBlockAnimate Skipped by the BRA above. Would make each block animate at a different time.
+02AF29 Dead_RemoveScorePopup Clears score popup X.
+02CE8C Dead_WallSpringboardDraw Calls WallSpringboardDraw and returns to another bank.
+03B857 Dead_DespawnOffscreenRange2 One more entry to the despawn routine, with range 2. Nothing calls it.

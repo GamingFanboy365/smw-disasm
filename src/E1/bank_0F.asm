@@ -18,8 +18,10 @@ SPC_Start_0FEF78:
   .res 19,$00  ; free space
 
   .res 16,$FF  ; free space
-; 0FEFA0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$02
+
+  .res 8,$00  ; free space
+; 0FEFA8: leftovers in free space
+  .byte $02
 
   .res 23,$00  ; free space
 
@@ -77,10 +79,12 @@ SPC_Start_0FEF78:
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$7F,$FF,$FF,$FF,$F6
 
   .res 18,$FF  ; free space
-; 0FF220: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$20,$00,$00,$40,$00,$00,$00
-  .byte $8C,$80,$00,$00,$20,$0A,$00,$00,$C1,$56,$00,$00,$02,$24,$00,$00
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7,$FF,$FF,$FF,$7F
+
+  .res 9,$00  ; free space
+; 0FF229: leftovers in free space
+  .byte $20,$00,$00,$40,$00,$00,$00,$8C,$80,$00,$00,$20,$0A,$00,$00,$C1
+  .byte $56,$00,$00,$02,$24,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7
+  .byte $FF,$FF,$FF,$7F
 
   .res 19,$FF  ; free space
 ; 0FF260: leftovers in free space
@@ -101,10 +105,12 @@ SPC_Start_0FEF78:
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$EB,$FF,$FF,$FF,$FF,$FE
 
   .res 18,$FF  ; free space
-; 0FF320: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$40,$00,$00,$40,$20,$00,$00
-  .byte $9A,$44,$00,$00,$81,$13,$00,$08,$84,$46,$00,$00,$20,$08,$00,$00
-  .byte $FF,$FF,$FF,$FF,$FE,$B7,$FF,$FF,$E7,$7F,$FF,$DF
+
+  .res 9,$00  ; free space
+; 0FF329: leftovers in free space
+  .byte $40,$00,$00,$40,$20,$00,$00,$9A,$44,$00,$00,$81,$13,$00,$08,$84
+  .byte $46,$00,$00,$20,$08,$00,$00,$FF,$FF,$FF,$FF,$FE,$B7,$FF,$FF,$E7
+  .byte $7F,$FF,$DF
 
   .res 20,$FF  ; free space
 ; 0FF360: leftovers in free space
@@ -119,8 +125,9 @@ SPC_Start_0FEF78:
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$7B
 
   .res 19,$FF  ; free space
-; 0FF3E0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0FF3F0: leftovers in free space
   .byte $10,$00,$00,$00,$C8,$0B,$00,$00,$03,$12,$00,$00,$42,$22,$00,$00
 
   .res 32,$FF  ; free space
@@ -172,8 +179,10 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FF6A0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$80
+
+  .res 12,$00  ; free space
+; 0FF6AC: leftovers in free space
+  .byte $80
 
   .res 19,$00  ; free space
 
@@ -196,14 +205,15 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FF7E0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 32,$00  ; free space
+; 0FF800: leftovers in free space
   .byte $FF,$FF,$FF,$FF,$FE
 
   .res 27,$FF  ; free space
-; 0FF820: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0FF830: leftovers in free space
   .byte $20,$40,$00,$00,$28,$00,$00,$00,$40,$12,$00,$00,$02,$2E,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7,$FB,$7F,$FF,$FF,$FF,$77
 
@@ -226,10 +236,12 @@ SPC_Start_0FEF78:
   .byte $FF,$FF,$FF,$FF,$FE
 
   .res 27,$FF  ; free space
-; 0FF920: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$20,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $1C,$45,$00,$00,$58,$11,$00,$00,$43,$16,$00,$00,$22,$2E,$00,$00
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7
+
+  .res 5,$00  ; free space
+; 0FF925: leftovers in free space
+  .byte $20,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$1C,$45,$00,$00,$58
+  .byte $11,$00,$00,$43,$16,$00,$00,$22,$2E,$00,$00,$FF,$FF,$FF,$FF,$FF
+  .byte $FF,$FF,$FF,$F7
 
   .res 23,$FF  ; free space
 ; 0FF960: leftovers in free space
@@ -244,8 +256,9 @@ SPC_Start_0FEF78:
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$7F
 
   .res 19,$FF  ; free space
-; 0FF9E0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0FF9F0: leftovers in free space
   .byte $B0,$44,$00,$00,$20,$01,$00,$00,$00,$00,$00,$00,$02,$20,$00,$00
   .byte $FF,$FF,$FF,$FF,$7F,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$7F
 
@@ -319,8 +332,10 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FFD60: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$08
+
+  .res 6,$00  ; free space
+; 0FFD66: leftovers in free space
+  .byte $08
 
   .res 25,$00  ; free space
 
@@ -338,8 +353,10 @@ SPC_Start_0FEF78:
   .res 24,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FFE20: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$40
+
+  .res 7,$00  ; free space
+; 0FFE27: leftovers in free space
+  .byte $40
 
   .res 24,$00  ; free space
 
@@ -348,8 +365,10 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FFEA0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$04
+
+  .res 6,$00  ; free space
+; 0FFEA6: leftovers in free space
+  .byte $04
 
   .res 25,$00  ; free space
 
@@ -364,8 +383,10 @@ SPC_Start_0FEF78:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0FFF60: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$02
+
+  .res 9,$00  ; free space
+; 0FFF69: leftovers in free space
+  .byte $02
 
   .res 22,$00  ; free space
 

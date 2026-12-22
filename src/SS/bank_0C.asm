@@ -287,12 +287,11 @@ loc_0C9558:
   rts
 
 
-; Use: DMAP1.
-UploadCreditsBackground_DMAP1:
+; DMA registers for each half of the background.
+CreditsBackgroundDma1:
   .byte $01,$18,$00,$40,$7F,$00,$04
 
-; Use: DMAP1.
-UploadCreditsBackground_DMAP12:
+CreditsBackgroundDma2:
   .byte $01,$18,$00,$44,$7F,$00,$04
 
 UploadCreditsBackground:
@@ -310,7 +309,7 @@ UploadCreditsBackground:
   sta VMADDH
   ldy #$06
 loc_0C957D:
-  lda UploadCreditsBackground_DMAP1,y
+  lda CreditsBackgroundDma1,y
   sta DMAP1,y
   dey
   bpl loc_0C957D
@@ -330,7 +329,7 @@ loc_0C957D:
   sta VMADDH
   ldy #$06
 loc_0C95A8:
-  lda UploadCreditsBackground_DMAP12,y
+  lda CreditsBackgroundDma2,y
   sta DMAP1,y
   dey
   bpl loc_0C95A8
@@ -613,12 +612,10 @@ loc_0C9FEA:
   rts
 
 
-; Use: SceneX.
-InitCreditsSprites_SceneX:
+CreditsSpriteX:
   .byte $63,$73,$83,$93,$A3,$B3,$C3
 
-; Use: SceneY.
-InitCreditsSprites_SceneY:
+CreditsSpriteY:
   .byte $A0,$9C,$A0,$9C,$A0,$9C,$A0
 
 InitCreditsSprites:
@@ -634,13 +631,13 @@ loc_0CA056:
   ldx #$0D
   ldy #$06
 loc_0CA063:
-  lda InitCreditsSprites_SceneY,y
+  lda CreditsSpriteY,y
   sta SceneY,x
   stz $0B5F,x
-  lda InitCreditsSprites_SceneX,y
+  lda CreditsSpriteX,y
   sta SceneX,x
   stz $0B6E,x
-  lda InitCreditsSprites_SceneYSpeed,y
+  lda EndingEggYSpeeds,y
   sta SceneYSpeed,x
   lda #$01
   sta $0AF6,x
@@ -1079,8 +1076,7 @@ EndingEggX:
 EndingEggY:
   .byte $AF,$AB,$AF,$AB,$AF,$AB,$AF
 
-; Use: SceneYSpeed. Also read by InitEnding.
-InitCreditsSprites_SceneYSpeed:
+EndingEggYSpeeds:
   .byte $F6,$00,$F6,$00,$F6,$00,$F6
 
 InitEnding:
@@ -1121,7 +1117,7 @@ loc_0CA414:
   stz $0B5F,x
   lda EndingEggX,y
   sta SceneX,x
-  lda InitCreditsSprites_SceneYSpeed,y
+  lda EndingEggYSpeeds,y
   sta SceneYSpeed,x
   lda #$01
   sta $0AF6,x
@@ -2245,7 +2241,7 @@ CastLayer2Y:
   .byte $00,$00,$88,$00,$E0,$00,$C0,$00,$E8,$00,$00,$00,$A0,$00,$50,$00
   .byte $B0,$00,$E0,$00,$18,$00,$E0,$00,$00,$00
 
-; VRAM address of the name on each cast screen.
+; One pointer per cast screen into Text_CastAfterFunky; used once Funky has been beaten.
 CastNameAddresses:
   .byte $49
 
@@ -2495,9 +2491,10 @@ loc_0CB633:
 
 Stripe47:
   .incbin "baserom.sfc",$63636,57  ; tilemap
-; 0CB66F: leftovers in free space
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FE,$FF,$FF,$FF,$FF,$FF
-  .byte $FF
+
+  .res 10,$FF  ; free space
+; 0CB679: leftovers in free space
+  .byte $FE,$FF,$FF,$FF,$FF,$FF,$FF
 
   .res 32,$00  ; free space
 
@@ -2518,8 +2515,10 @@ Stripe47:
   .res 17,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0CB780: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10
+
+  .res 12,$00  ; free space
+; 0CB78C: leftovers in free space
+  .byte $10
 
   .res 19,$00  ; free space
 
@@ -2899,7 +2898,8 @@ JumpTable_0CCA9D:
   .word .loword(loc_0CD1C3)
   .word .loword(loc_0CD002)
 
-Data_0CCAA7:
+; X, Y, tile, attributes of three sprites; bit 4 of the attributes is the size.
+SpeechBubbleSprites:
   .byte $20
 
 Data_0CCAA8:
@@ -2918,7 +2918,7 @@ CastleSceneDrawSpeechBubble:
   ldy #$00
   tyx
 loc_0CCABB:
-  lda Data_0CCAA7,y
+  lda SpeechBubbleSprites,y
   sta $03E0,x
   lda Data_0CCAA8,y
   sta $03E1,x
@@ -4564,7 +4564,8 @@ MopXOffsets:
 CastleSceneDrawMop_Y:
   .byte $F6,$F1,$F3,$F3,$F3,$F4
 
-Data_0CD6F7:
+; X of each of three sprites.
+MopPieceX:
   .byte $1B,$0E,$00
 
 ; Use: added to something else to give sprite buffer, Y.
@@ -4622,7 +4623,7 @@ loc_0CD747:
   tay
   lda $00
   clc
-  adc Data_0CD6F7,x
+  adc MopPieceX,x
   bit $02
   bvc loc_0CD758
   eor #$FF
@@ -4806,14 +4807,17 @@ loc_0CD87F:
   sta $0480
   rts
 
-; 0CD896: leftovers in free space
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$01,$00,$00,$42,$1C
-  .byte $00,$00,$A1,$40,$00,$04,$49,$0B,$00,$00
+
+  .res 10,$FF  ; free space
+
+  .res 16,$00  ; free space
+; 0CD8B0: leftovers in free space
+  .byte $04,$01,$00,$00,$42,$1C,$00,$00,$A1,$40,$00,$04,$49,$0B,$00,$00
 
   .res 32,$FF  ; free space
-; 0CD8E0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0CD8F0: leftovers in free space
   .byte $21,$20,$00,$00,$20,$00,$00,$00,$20,$01,$00,$00,$45,$00,$00,$00
 
 Background_0CD900:

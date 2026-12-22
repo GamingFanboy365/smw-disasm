@@ -10,7 +10,7 @@ the map, the title screen, the castle scenes, the ending, and each player state.
 |---|---|
 | Entry points that ran in the broad runs described above | 1386 of 1508 |
 | Entry points that ran after setting up memory by hand | 96 more |
-| Never ran | 26, all of them only reachable from code that nothing calls |
+| Never ran | 31, all of them only reachable from code that nothing calls (five were found after the runs) |
 | Routines named after a sprite that run when that sprite is present | 135 of 135 |
 | Drawing and effect routines switched off one at a time, where the picture changed | 84 of 115 |
 
@@ -60,6 +60,11 @@ Only reachable from code that nothing calls:
 - `049E9B` Dead_HexToDecimal
 - `05BD7B` Dead_ScrollSetup
 - `05C1AE` Dead_ScrollRun
+- `00D27C` Dead_FollowPipeY
+- `01DF49` Dead_BonusBlockAnimate
+- `02AF29` Dead_RemoveScorePopup
+- `02CE8C` Dead_WallSpringboardDraw
+- `03B857` Dead_DespawnOffscreenRange2
 
 ## Entry points that ran only after a hand-made set-up
 

@@ -203,6 +203,11 @@ No static path reaches these. See `config/dead_code.txt` for the full list.
 | `05B363` | `Dead_ReadLevelFlag` | Reads bit Y of the flags at `$1F02`; in every version |
 | `01C062` | `Dead_RaiseSprite` | Moves a sprite up 76 pixels; in every version |
 | `049253`, `049667` (B) | `Dead_MapSpotDirections`, `Dead_OpenOppositePath` | Only in the US prototype. Map code that would test which directions are open, and open the way back |
+| `00D27C` | `Dead_FollowPipeY` | Adds the player's change in height to the pipe timer |
+| `01DF49` | `Dead_BonusBlockAnimate` | Two instructions jumped over; each bonus block would animate at a different time |
+| `02AF29` | `Dead_RemoveScorePopup` | Clears a score popup |
+| `02CE8C` | `Dead_WallSpringboardDraw` | Lets another bank draw the wall springboard |
+| `03B857` | `Dead_DespawnOffscreenRange2` | One more entry to the despawn routine |
 
 ## Sound
 
@@ -218,6 +223,45 @@ From `python3 tools/sound.py U`, which follows every song and effect the way the
   alone. No request for any of them was found. `docs/sounds.md` lists what every song and effect is used for.
 - **Effects** with no request found: `$1A` and `$1B` on port 0; `$0D` and `$14` on port 3. Port 3 `$0D` is the
   same data as `$0C`. This is a static search, so a request built in an unusual way could be missed.
+
+## Data nothing reads
+
+Found between routines in every version, unless noted. "Nothing" means no reader in the traced code.
+
+- **Spare bit masks**: `00C0AA`, `00C460` (twice), `028000`, `02D4F2` and `04DCAE` repeat the list at `018000`. `00C063` is the same
+  list inverted, `0589BE` has the masks in 16 bits and `0498FB` repeats the map's direction bits.
+- **A blue palette** (`00B64C`): eight colours from blue to cyan, between two palettes that are used.
+- **A grey palette** (`03AED8`): eight colours from black to white, low and high bytes apart, next to Bowser's drawing code.
+- **Large digits** (`008C59`, `05DBD2`): the same list of tiles for halves of the status bar's large digits, twice.
+- **Graphics pointers** (`00B882`): addresses of files `32` and `33`, beside code that has the first one built in.
+- **Stomp sounds** (`01E2C8`), **four tile flips** (`028E7A`) and **sprite numbers** (`0195FC`): copies, or near copies, of used tables.
+- **Spare `RTS`**: nine in eight places, such as `01B851` and `01CCEA`.
+
+Still unexplained. Most look like speeds or offsets left behind when the code beside them changed, but that is a guess:
+
+| Address | Bytes |
+|---|---|
+| `008AC4` | `00 00 00 01 FF FF 00 10 F0` |
+| `009875` | `01 00 FF FF 40 00 C0 01` |
+| `009A4E` | `FF 01 18 30` |
+| `00D0AE` | `7C 00 80 00 00 06 00 01` |
+| `00DB15`, `01F873` | `08 F8` in both |
+| `0192C1` | `FE 02 FF 00` |
+| `019910` | `F0 EE EC` |
+| `01AB6A` | `0C FC EC DC CC` |
+| `01BA95` | `30 54` |
+| `01E421` | `02 03`, then `04` eight times |
+| `01EBB6` | `01 00 FF 00 20 E0 0A 0E` |
+| `01F2FF` | `20 E0` |
+| `01FAB4` | `FF 01 00 80 60 A0 40 D0 D8 C0 C8 0C F4` |
+| `01FAD5` | `00 FC F8 F8 F8 F8 F8 F8` (not in Japan) |
+| `02919D` | `01 00` |
+| `02C799` | `F0 10` |
+| `02CDC4` | `60 00 07 F9 00 01 FF` |
+| `03A592` | `C0 80 60 40 30 20 10` |
+| `05CB0E` | `0A` |
+| `0CA8D1` | `00 10 20 30 40 50 60` |
+| `03FDCE`, `0EF0DB`, `0FEF7C` | One byte after each sound block: `E8`, `E0`, `18` |
 
 ## Stray bytes in free space
 

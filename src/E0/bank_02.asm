@@ -3,7 +3,9 @@
 
 .include "common.inc"
 .segment "BANK02"
-; 028000: no direct reference found
+
+; No reader found.
+Unused_BitMasks3:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 
 DropReserveItem:
@@ -66,12 +68,11 @@ loc_028070:
   rtl
 
 
-; Use: added to something else to give sprite buffer, X.
-BobOmbExplosion_XOffset:
+; Two sets of five stars.
+ExplosionStarX:
   .byte $00,$08,$06,$FA,$F8,$06,$08,$00,$F8,$FA
 
-; Use: added to something else to give sprite buffer, Y.
-BobOmbExplosion_YOffset:
+ExplosionStarY:
   .byte $F8,$FE,$06,$06,$FE,$FA,$02,$08,$02,$FA
 
 BobOmbExplosion_L:
@@ -138,11 +139,11 @@ loc_0280C4:
 loc_0280ED:
   lda $00
   clc
-  adc BobOmbExplosion_XOffset,y
+  adc ExplosionStarX,y
   sta $00
   lda $01
   clc
-  adc BobOmbExplosion_YOffset,y
+  adc ExplosionStarY,y
   sta $01
   dec $02
   bpl loc_0280ED
@@ -1952,7 +1953,9 @@ loc_028E76:
   stz MinorSpriteID,x
   rts
 
-; 028E7A: no direct reference found
+
+; No reader found. The four flips of one tile.
+Unused_FlipAttributes:
   .byte $03,$43,$83,$C3
 
 MinorSprite_03:
@@ -2434,11 +2437,12 @@ loc_0291EC:
   rts
 
 
-Data_0291ED:
+; Sprite table position by slot; the fourth is the first byte of the next table.
+BounceBlockSpriteOffsets:
   .byte $10,$14,$18
 
-; Use: sprite buffer, tile.
-BounceBlockDraw_Tile:
+; Tile of a hit block, by kind.
+BounceBlockTiles:
   .byte $1C,$40,$6B,$2A,$42,$EA,$8A,$40
 
 BounceBlockDraw:
@@ -2465,7 +2469,7 @@ loc_029201:
   lda $16AD,x
   sbc $05
   bne loc_0291EC
-  ldy Data_0291ED,x
+  ldy BounceBlockSpriteOffsets,x
   lda $16A1,x
   sec
   sbc $02
@@ -2481,7 +2485,7 @@ loc_029201:
   sta $0203,y
   lda $1699,x
   tax
-  lda BounceBlockDraw_Tile,x
+  lda BounceBlockTiles,x
   sta $0202,y
   tya
   lsr a
@@ -3096,10 +3100,12 @@ GetCapeHitbox:
   rts
 
 
-Data_0296B8:
+; Sprite table position by slot, from $0200.
+SmokeSpriteOffsets1:
   .byte $20,$24,$28,$2C
 
-Data_0296BC:
+; The same from $0300.
+SmokeSpriteOffsets2:
   .byte $90,$94,$98,$9C
 
 RunSmokeSprite:
@@ -3119,8 +3125,8 @@ loc_0296D7:
   rts
 
 
-; Use: sprite buffer, tile.
-RunSmokeSprite_Tile:
+; Tile by time left / 4.
+SmokePuffTiles:
   .byte $66,$66,$64,$62,$60,$62,$60
 loc_0296DF:
   stz SmokeSpriteID,x
@@ -3142,7 +3148,7 @@ loc_0296F4:
   lda $0D9B
   and #$40
   beq loc_02974A
-  ldy Data_0296BC,x
+  ldy SmokeSpriteOffsets2,x
   lda SmokeSpriteX,x
   sec
   sbc Layer1X
@@ -3173,7 +3179,7 @@ loc_02972D:
   lsr a
   lsr a
   tay
-  lda RunSmokeSprite_Tile,y
+  lda SmokePuffTiles,y
   ply
   sta $0302,y
   tya
@@ -3185,7 +3191,7 @@ loc_02972D:
   rts
 
 loc_02974A:
-  ldy Data_0296B8,x
+  ldy SmokeSpriteOffsets1,x
   lda SmokeSpriteX,x
   sec
   sbc Layer1X
@@ -3216,7 +3222,7 @@ loc_029776:
   lsr a
   lsr a
   tay
-  lda RunSmokeSprite_Tile,y
+  lda SmokePuffTiles,y
   ply
   sta $0202,y
   tya
@@ -3433,7 +3439,7 @@ loc_029921:
 
 
 ; Use: sprite buffer, tile.
-RunSmokeSprite_Tile2:
+RunSmokeSprite_Tile:
   .byte $66,$66,$64,$62,$62
 loc_029927:
   lda SmokeSpriteTimer,x
@@ -3442,7 +3448,7 @@ loc_029927:
   bvc loc_02993E
   lda $140F
   bne loc_02993E
-  ldy Data_0296BC,x
+  ldy SmokeSpriteOffsets2,x
   lda #$F0
   sta $0301,y
 loc_02993E:
@@ -3467,10 +3473,10 @@ loc_02994F:
   and #$40
   bne loc_02999F
 loc_029967:
-  ldy Data_0296BC,x
+  ldy SmokeSpriteOffsets2,x
   bra loc_02996F
 loc_02996C:
-  ldy Data_0296B8,x
+  ldy SmokeSpriteOffsets1,x
 loc_02996F:
   lda SmokeSpriteX,x
   sec
@@ -3486,7 +3492,7 @@ loc_02996F:
   lsr a
   lsr a
   tax
-  lda RunSmokeSprite_Tile2,x
+  lda RunSmokeSprite_Tile,x
   ldx $1698
   sta $0202,y
   tya
@@ -3498,7 +3504,7 @@ loc_02996F:
   rts
 
 loc_02999F:
-  ldy Data_0296BC,x
+  ldy SmokeSpriteOffsets2,x
   lda SmokeSpriteX,x
   sec
   sbc Layer1X
@@ -3513,7 +3519,7 @@ loc_02999F:
   lsr a
   lsr a
   tax
-  lda RunSmokeSprite_Tile2,x
+  lda RunSmokeSprite_Tile,x
   ldx $1698
   sta $0302,y
   tya
@@ -3937,7 +3943,7 @@ ExtSprite_10:
   lsr a
   tay
   lda FrameCounter
-  and Data_029CB0,y
+  and ExtSprite_10_MoveMasks,y
   bne loc_029CAF
   jsr BulletMoveX
   jsr BulletMoveY
@@ -3945,7 +3951,8 @@ loc_029CAF:
   rts
 
 
-Data_029CB0:
+; It moves on frames where these bits are clear, by time left / 4.
+ExtSprite_10_MoveMasks:
   .byte $FF,$07,$01,$00,$00
 
 ExtSprite_0A:
@@ -6255,7 +6262,8 @@ ScorePopupPointsHigh:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01,$03,$00,$00,$00
   .byte $00
 
-Data_02AD9A:
+; It rises on frames where these bits are clear, by time left / 16.
+ScorePopupSlowdown:
   .byte $03,$01,$00,$00
 
 ScorePopupOAMOffset:
@@ -6346,7 +6354,7 @@ loc_02AE38:
   lsr a
   tay
   lda FrameCounter
-  and Data_02AD9A,y
+  and ScorePopupSlowdown,y
   bne loc_02AE5B
   lda $16E7,x
   tay
@@ -6469,8 +6477,12 @@ loc_02AEFC:
   sta $0420,y
   rts
 
-; 02AF29: no direct reference found
-  .byte $9E,$E1,$16,$60
+
+; UNREACHABLE. Clears score popup X.
+Dead_RemoveScorePopup:
+  stz ScoreSpriteID,x
+  rts
+
 
 ; Use: SpriteFrame.
 SpawnRotatingPlatforms_SpriteFrame:
@@ -6702,8 +6714,14 @@ loc_02B07C:
 loc_02B0C8:
   rts
 
-; 02B0C9: no direct reference found
-  .byte $04,$08,$04,$03
+
+; Last start point for each Bullet Bill generator. Read from 12 bytes earlier, as they are generators 12 and 13.
+BulletBillGeneratorLast:
+  .byte $04,$08
+
+; Number of Bullet Bills minus one.
+BulletBillGeneratorCounts:
+  .byte $04,$03
 loc_02B0CD:
   lda EffectFrame
   lsr a
@@ -6730,16 +6748,14 @@ loc_02B0F9:
   rts
 
 
-; Use: added to something else to give SpriteXLow.
-GeneratorSpawnBulletBill_SpriteXLowOffset:
+; Start of each Bullet Bill from the edge of the screen: entries 0-4 for one generator, 5-8 for the other.
+BulletBillGeneratorX:
   .byte $00,$00,$40,$C0,$F0,$00,$00,$F0,$F0
 
-; Use: added to something else to give SpriteYLow.
-GeneratorSpawnBulletBill_SpriteYLowOffset:
+BulletBillGeneratorY:
   .byte $50,$B0,$E0,$E0,$80,$00,$E0,$E0,$00
 
-; Use: SpriteState.
-GeneratorSpawnBulletBill_SpriteState:
+BulletBillGeneratorDirections:
   .byte $00,$00,$02,$02,$01,$05,$04,$07,$06
 
 GeneratorSpawnBulletBill:
@@ -6752,21 +6768,21 @@ GeneratorSpawnBulletBill:
   tyx
   jsl f:InitSpriteTables
   ldx $0D
-  lda GeneratorSpawnBulletBill_SpriteXLowOffset,x
+  lda BulletBillGeneratorX,x
   clc
   adc Layer1X
   sta a:SpriteXLow,y
   lda $1B
   adc #$00
   sta SpriteXHigh,y
-  lda GeneratorSpawnBulletBill_SpriteYLowOffset,x
+  lda BulletBillGeneratorY,x
   clc
   adc Layer1Y
   sta a:SpriteYLow,y
   lda $1D
   adc #$00
   sta SpriteYHigh,y
-  lda GeneratorSpawnBulletBill_SpriteState,x
+  lda BulletBillGeneratorDirections,x
   sta a:SpriteState,y
 loc_02B152:
   rts
@@ -7489,7 +7505,7 @@ loc_02B647:
   rtl
 
 
-Data_02B653:
+PokeySegmentBits:
   .byte $01,$02,$04,$08
 
 ; Use: SpriteState.
@@ -7592,7 +7608,7 @@ loc_02B704:
   ldy #$00
 loc_02B709:
   lda SpriteState,x
-  and Data_02B653,y
+  and PokeySegmentBits,y
   bne loc_02B721
   lda SpriteState,x
   pha
@@ -7946,7 +7962,8 @@ loc_02B944:
 TorpedoTedSmokeXOffsets:
   .byte $F4,$1C
 
-Data_02B950:
+; High bytes for TorpedoTedSmokeXOffsets.
+TorpedoTedSmokeXHigh:
   .byte $FF,$00
 
 TorpedoTedSmoke:
@@ -7975,7 +7992,7 @@ loc_02B969:
   adc TorpedoTedSmokeXOffsets,x
   sta $02
   lda $01
-  adc Data_02B950,x
+  adc TorpedoTedSmokeXHigh,x
   pha
   lda $02
   cmp Layer1X
@@ -8196,7 +8213,8 @@ loc_02BAC0:
 YoshiDrawWing_XOffset:
   .byte $02,$FA,$06,$06
 
-Data_02BB0F:
+; High bytes for YoshiDrawWing_XOffset.
+YoshiWingXHigh:
   .byte $00,$FF,$00,$00
 
 ; Use: added to something else to give sprite buffer, Y.
@@ -8236,7 +8254,7 @@ YoshiDrawWing:
   adc f:YoshiDrawWing_XOffset,x
   sta $00
   lda $04
-  adc f:Data_02BB0F,x
+  adc f:YoshiWingXHigh,x
   pha
   lda $00
   sec
@@ -8876,7 +8894,7 @@ loc_02BFB1:
 RipVanFishSpeedLimits:
   .byte $10,$F0
 
-Data_02BFCA:
+RipVanFishAcceleration:
   .byte $01,$FF
 loc_02BFCC:
   rtl
@@ -8999,7 +9017,7 @@ loc_02C095:
   cmp RipVanFishSpeedLimits,y
   beq loc_02C0AB
   clc
-  adc Data_02BFCA,y
+  adc RipVanFishAcceleration,y
   sta SpriteXSpeed,x
 loc_02C0AB:
   jsr FacePlayerY
@@ -9007,7 +9025,7 @@ loc_02C0AB:
   cmp RipVanFishSpeedLimits,y
   beq loc_02C0BB
   clc
-  adc Data_02BFCA,y
+  adc RipVanFishAcceleration,y
   sta SpriteYSpeed,x
 loc_02C0BB:
   ldy #$00
@@ -10508,7 +10526,9 @@ loc_02CBB9:
 loc_02CBFB:
   rts
 
-; 02CBFC: no direct reference found
+
+; A spare RTS.
+Unused_Return4:
   .byte $60
 
 ; Does nothing.
@@ -10788,7 +10808,7 @@ WallSpringboardMain:
   bpl loc_02CDF1
   stz $1534,x
   ldy $151C,x
-  lda WallSpringboardMain_PlayerYSpeed,y
+  lda WallSpringboardHeldJumpSpeeds,y
   sta PlayerYSpeed
   lda #$08
   sta SoundPort3
@@ -10804,12 +10824,12 @@ loc_02CDFE:
   rtl
 
 
-; Use: PlayerYSpeed.
-WallSpringboardMain_PlayerYSpeed:
+; Launch speed with the jump button pressed in time, by how far it is bent.
+WallSpringboardHeldJumpSpeeds:
   .byte $B6,$B4,$B0,$A8,$A0,$98,$90,$88
 
-; Use: PlayerYSpeed.
-WallSpringboardPlayerContact_PlayerYSpeed:
+; Launch speed otherwise.
+WallSpringboardJumpSpeeds:
   .byte $00,$00,$E8,$E0,$D0,$C8,$C0,$B8
 loc_02CE0F:
   lda SpriteTimerA,x
@@ -10893,8 +10913,12 @@ loc_02CE86:
   stz $1528,x
   rtl
 
-; 02CE8C: no direct reference found
-  .byte $20,$E0,$CE,$6B
+
+; UNREACHABLE. Calls WallSpringboardDraw and returns to another bank.
+Dead_WallSpringboardDraw:
+  jsr WallSpringboardDraw
+  rtl
+
 
 WallSpringboardX:
   .byte $00,$08,$10,$18,$20,$00,$08,$10,$18,$20,$00,$08,$10,$18,$20,$00
@@ -11055,7 +11079,7 @@ loc_02CFAF:
   lda #$08
   sta $1534,x
   ldy SpriteState,x
-  lda WallSpringboardPlayerContact_PlayerYSpeed,y
+  lda WallSpringboardJumpSpeeds,y
   sta PlayerYSpeed
 loc_02CFEA:
   rts
@@ -11867,7 +11891,9 @@ loc_02D4EF:
 .i8
   rts
 
-; 02D4F2: no direct reference found
+
+; No reader found.
+Unused_BitMasks4:
   .byte $80,$40,$20,$10,$08,$04,$02,$01
 
 ; Second copy in the same bank.
@@ -11908,8 +11934,8 @@ loc_02D51D:
 
   .res 31,$00  ; free space
 
-; Use: SoundPort0.
-WigglerMain_SoundPort0:
+; Sound of each stomp in a row, 1 to 7.
+WigglerStompSounds:
   .byte $00,$13,$14,$15,$16,$17,$18,$19
 
 ; Sprite $9F.
@@ -12355,7 +12381,8 @@ loc_02D8A0:
   rts
 
 
-Data_02D8A1:
+; First frame of each thing a bubble carries.
+BubbleContentTiles:
   .byte $A8,$CA,$67,$24
 
 ; Use: sprite buffer, tile.
@@ -12405,7 +12432,7 @@ BubbleMain:
   asl a
   asl a
   asl a
-  lda Data_02D8A1,x
+  lda BubbleContentTiles,x
   bcc loc_02D8E4
   lda BubbleMain_Tile,x
 loc_02D8E4:
@@ -12624,7 +12651,8 @@ HammerBroMain:
   bne loc_02DA6E
   jmp HammerBroDraw
 
-Data_02DA67:
+; A hammer is thrown when these bits of its timer are clear.
+HammerBroThrowMasks:
   .byte $1F,$0F,$0F,$0F,$0F,$0F,$0F
 loc_02DA6E:
   lda FreezeSprites
@@ -12648,7 +12676,7 @@ loc_02DA92:
   and #$40
   sta SpriteFacing,x
   lda $1570,x
-  and Data_02DA67,y
+  and HammerBroThrowMasks,y
   ora SpriteOffscreenX,x
   ora SpriteOffscreenY,x
   ora SpriteTimerA,x
@@ -14995,7 +15023,9 @@ WarpHoleMain:
 loc_02EAF0:
   rts
 
-; 02EAF1: no direct reference found
+
+; A spare RTS.
+Unused_Return5:
   .byte $60
 
 SpawnFeather:
@@ -15252,11 +15282,11 @@ loc_02ECF7:
   and #$01
   phy
   tay
-  lda Data_02ED39,y
+  lda SuperKoopaFlashAttributes,y
   ply
   bra loc_02ED44
 
-Data_02ED39:
+SuperKoopaFlashAttributes:
   .byte $10,$0A
 loc_02ED3B:
   lda SpriteID,x
@@ -15831,7 +15861,8 @@ WigglerShiftHistory:
   rts
 
 
-Data_02F103:
+; Place of each segment in the record of past positions.
+WigglerSegmentOffsets:
   .byte $00,$1E,$3E,$5E,$7E
 
 ; Use: added to something else to give sprite buffer, Y.
@@ -15872,7 +15903,7 @@ loc_02F12D:
   and #$03
   sta $06
   phy
-  ldy Data_02F103,x
+  ldy WigglerSegmentOffsets,x
   lda $08
   beq loc_02F14D
   tya
@@ -16073,7 +16104,7 @@ loc_02F2B5:
   ldy $18D2
   cpy #$08
   bcs loc_02F2C6
-  lda WigglerMain_SoundPort0,y
+  lda WigglerStompSounds,y
   sta SoundPort0
 loc_02F2C6:
   rts
@@ -16158,7 +16189,9 @@ loc_02F321:
 JumpTable_02F337:
   .word .loword(loc_02F342)
   .word .loword(loc_02F38F)
-; 02F33B: no direct reference found
+
+; A spare RTS.
+Unused_Return6:
   .byte $60
 
 YoshiHouseBirdHopCounts:
@@ -17155,7 +17188,8 @@ loc_02F9FF:
 Cluster05FrameMasks:
   .byte $03,$07,$07,$07,$0F,$07,$07,$0F
 
-Data_02FA0A:
+; Sprite table position by slot.
+Cluster05SpriteOffsets:
   .byte $F0,$F4,$F8,$FC
 
 ; Use: sprite buffer, tile.
@@ -17177,7 +17211,7 @@ ClusterSprite_05:
   bne loc_02FA2B
   inc $0F4A,x
 loc_02FA2B:
-  ldy Data_02FA0A,x
+  ldy Cluster05SpriteOffsets,x
   lda ClusterSpriteXLow,x
   sec
   sbc Layer2X

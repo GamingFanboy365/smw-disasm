@@ -51,3 +51,12 @@ B 049667 Dead_OpenOppositePath/16 Would open the direction opposite to the one t
 E0 00D77C 13 CapeFlightFallSpeeds Fall speed each phase is held to, 16 bits here.
 E1 00D77C 13 CapeFlightFallSpeeds Fall speed each phase is held to, 16 bits here.
 SS 05B6DC 364 WorldSelectText Stripe images of the start-world selector.
+J 00C2CE 6 NetDoorTilePointers Two 3-byte pointers.
+E1 00C32F 6 NetDoorTilePointers Two 3-byte pointers.
+E0 00FA32 Dead_ClearAllSprites Zero all twelve sprite status slots.
+E1 00FA32 Dead_ClearAllSprites Zero all twelve sprite status slots.
+J 02CEA6 Dead_WallSpringboardDraw Calls WallSpringboardDraw and returns to another bank.
+J 02E429 Dead_02E429
+J 01D121 1 Unused_Return9 A spare RTS.
+SS 009B24 1 Unused_Return9 A spare RTS.
+SS 009CB2 1 Unused_Return10 A spare RTS.

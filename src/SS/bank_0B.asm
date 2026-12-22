@@ -70,8 +70,10 @@ GFX31:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFDE0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20
+
+  .res 10,$00  ; free space
+; 0BFDEA: leftovers in free space
+  .byte $20
 
   .res 21,$00  ; free space
 
@@ -96,8 +98,10 @@ GFX31:
   .res 24,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0BFF20: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$08,$00,$00,$00,$20,$00,$00,$10
+
+  .res 6,$00  ; free space
+; 0BFF26: leftovers in free space
+  .byte $08,$00,$00,$00,$20,$00,$00,$10
 
   .res 18,$00  ; free space
 

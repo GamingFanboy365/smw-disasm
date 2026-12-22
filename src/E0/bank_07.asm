@@ -140,16 +140,18 @@ Level111_Layer1:
 
 Level111_Layer2:
   .incbin "baserom.sfc",$3A134,69  ; level
-; 07A179: leftovers in free space
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF
+
+  .res 7,$FF  ; free space
 
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07A1C0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$7F
+
+  .res 32,$00  ; free space
+
+  .res 7,$FF  ; free space
+; 07A1E7: leftovers in free space
+  .byte $7F
 
   .res 24,$FF  ; free space
 

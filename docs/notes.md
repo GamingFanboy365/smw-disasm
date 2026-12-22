@@ -21,6 +21,8 @@ program takes its names from the USA one by matching instructions. Names there w
   too short, which made live fireworks code look dead.
 - `LDX #$00` / `BEQ` always branches. Decoding past it produces nonsense.
 - Packed graphics in Japan and Europe Rev 1 look like corruption until the offset order is swapped.
+- **Tables read from before their start.** An index that starts at 1, 8 or 12 makes the operand point into the code or table
+  before the data, so the data looks unread. `CastleLevels`, `BonusBlockDirections` and the Bullet Bill generator tables were found this way.
 
 ## Known limits
 
@@ -63,6 +65,6 @@ with the same instructions in the same order. What still differs is named by han
 
 ## To do
 
-- Explain the last bytes with no known reader. Many are spare copies of bit masks, or lie inside longer tables.
+- Explain the last bytes with no known reader. `docs/unused.md` lists them.
 - Describe more of the tables in `config/inferred.txt` by hand, and move them to `config/data.txt`.
 - Check the song and effect names in `docs/sounds.md` by listening; they come from the code that requests them.

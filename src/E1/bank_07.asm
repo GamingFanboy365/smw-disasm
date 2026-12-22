@@ -141,11 +141,12 @@ Level111_Layer1:
 
 Level111_Layer2:
   .incbin "baserom.sfc",$3A134,69  ; level
-; 07A179: leftovers in free space
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$04,$00,$00,$00,$11,$00,$00,$50
-  .byte $00,$00,$00,$01,$00,$00,$00,$B0,$A4,$00,$00,$2F,$08,$00,$00,$7C
-  .byte $98,$00,$00,$41,$65,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-  .byte $FF,$FF,$FF,$FF,$DF
+
+  .res 7,$FF  ; free space
+; 07A180: leftovers in free space
+  .byte $00,$04,$00,$00,$00,$11,$00,$00,$50,$00,$00,$00,$01,$00,$00,$00
+  .byte $B0,$A4,$00,$00,$2F,$08,$00,$00,$7C,$98,$00,$00,$41,$65,$00,$00
+  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$DF
 
   .res 18,$FF  ; free space
 ; 07A1C0: leftovers in free space
@@ -201,20 +202,26 @@ Level111_Layer2:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07A440: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$10,$00,$00,$00,$00,$20,$00,$01
+
+  .res 5,$00  ; free space
+; 07A445: leftovers in free space
+  .byte $10,$00,$00,$00,$00,$20,$00,$01
 
   .res 19,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07A480: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$40
+
+  .res 9,$00  ; free space
+; 07A489: leftovers in free space
+  .byte $40
 
   .res 22,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07A4C0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$02
+
+  .res 7,$00  ; free space
+; 07A4C7: leftovers in free space
+  .byte $02
 
   .res 24,$00  ; free space
 
@@ -223,8 +230,10 @@ Level111_Layer2:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07A540: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$40
+
+  .res 7,$00  ; free space
+; 07A547: leftovers in free space
+  .byte $40
 
   .res 24,$00  ; free space
 
@@ -936,10 +945,11 @@ Level012_Sprites:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07E7E0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$80
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$5F,$BF
+
+  .res 15,$00  ; free space
+; 07E7EF: leftovers in free space
+  .byte $80,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+  .byte $00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$5F,$BF
 
   .res 18,$FF  ; free space
 ; 07E820: leftovers in free space
@@ -1040,8 +1050,10 @@ Level012_Sprites:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07ECA0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$02
+
+  .res 7,$00  ; free space
+; 07ECA7: leftovers in free space
+  .byte $02
 
   .res 24,$00  ; free space
 
@@ -1056,8 +1068,10 @@ Level012_Sprites:
   .res 27,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07ED60: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$01
+
+  .res 5,$00  ; free space
+; 07ED65: leftovers in free space
+  .byte $01
 
   .res 26,$00  ; free space
 
@@ -1068,8 +1082,10 @@ Level012_Sprites:
   .res 29,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07EDE0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20
+
+  .res 14,$00  ; free space
+; 07EDEE: leftovers in free space
+  .byte $20
 
   .res 17,$00  ; free space
 
@@ -1107,8 +1123,10 @@ Level012_Sprites:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07EFA0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$40
+
+  .res 10,$00  ; free space
+; 07EFAA: leftovers in free space
+  .byte $40
 
   .res 21,$00  ; free space
 
@@ -1592,8 +1610,10 @@ loc_07FC52:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07FD20: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$10
+
+  .res 8,$00  ; free space
+; 07FD28: leftovers in free space
+  .byte $10
 
   .res 23,$00  ; free space
 
@@ -1618,20 +1638,26 @@ loc_07FC52:
   .res 32,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07FEA0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$08
+
+  .res 7,$00  ; free space
+; 07FEA7: leftovers in free space
+  .byte $08
 
   .res 24,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07FEE0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20,$00,$00,$08
+
+  .res 11,$00  ; free space
+; 07FEEB: leftovers in free space
+  .byte $20,$00,$00,$08
 
   .res 17,$00  ; free space
 
   .res 32,$FF  ; free space
-; 07FF20: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20
+
+  .res 10,$00  ; free space
+; 07FF2A: leftovers in free space
+  .byte $20
 
   .res 21,$00  ; free space
 

@@ -2667,7 +2667,8 @@ loc_0DB4C9:
   lda f:TilesetObjects_00_Tiles12,x
   jmp loc_0DB4FD
 
-Data_0DB4D4:
+; Tile used where a ground edge meets block $08.
+GroundTopOverTile08:
   .byte $07,$09
 
 GroundTopOverEdgeTiles:
@@ -2679,7 +2680,7 @@ ObjStoreOverGround:
   lda [$6B],y
   cmp #$08
   bne loc_0DB4E7
-  lda f:Data_0DB4D4,x
+  lda f:GroundTopOverTile08,x
   jmp loc_0DB4EF
 loc_0DB4E7:
   cmp #$0E
@@ -2694,7 +2695,7 @@ loc_0DB4F1:
   rts
 
 
-Data_0DB4F9:
+GroundCornerOverTile0E:
   .byte $0D,$0F
 
 GroundCornerOverEdgeTiles:
@@ -2704,7 +2705,7 @@ loc_0DB4FD:
   lda [$6B],y
   cmp #$0E
   bne loc_0DB50C
-  lda f:Data_0DB4F9,x
+  lda f:GroundCornerOverTile0E,x
   jmp loc_0DB514
 loc_0DB50C:
   cmp #$08
@@ -2811,7 +2812,8 @@ loc_0DB59D:
   rts
 
 
-Data_0DB5A7:
+; First block of a row, by kind.
+TilesetObjects_00_LeftTiles:
   .byte $73,$7A,$85,$88,$C3
 
 ; Use: blocks written to the level.
@@ -2833,7 +2835,7 @@ loc_0DB5B6:
   lsr a
   tax
   jsr ObjHighByte0
-  lda f:Data_0DB5A7,x
+  lda f:TilesetObjects_00_LeftTiles,x
   jmp loc_0DB5D6
 loc_0DB5CF:
   jsr ObjHighByte0
@@ -2985,7 +2987,8 @@ ExtObject_88:
   rts
 
 
-Data_0DB6F4:
+; First block of a column, by kind.
+TilesetObjects_00_TopTiles:
   .byte $94,$8F,$9D,$98,$95,$90,$9E,$99
 
 ; Use: blocks written to the level.
@@ -3003,7 +3006,7 @@ loc_0DB704:
   and #$0F
   tax
   jsr ObjHighByte0
-  lda f:Data_0DB6F4,x
+  lda f:TilesetObjects_00_TopTiles,x
   jmp loc_0DB724
 loc_0DB71D:
   jsr ObjHighByte0
@@ -5017,7 +5020,7 @@ loc_0DDAA9:
   rts
 
 
-Data_0DDAC4:
+TilesetObjects_03_TopTiles:
   .byte $5A,$5B
 
 ; Use: blocks written to the level.
@@ -5035,7 +5038,7 @@ loc_0DDAC8:
   lsr a
   sta $00
   jsr ObjHighByte1
-  lda f:Data_0DDAC4,x
+  lda f:TilesetObjects_03_TopTiles,x
   jmp loc_0DDAE8
 loc_0DDAE1:
   jsr ObjHighByte1
@@ -6359,7 +6362,7 @@ loc_0DECEC:
   rts
 
 
-Data_0DED08:
+TilesetObjects_04_LeftTiles:
   .byte $82,$89,$88
 
 ; Use: blocks written to the level.
@@ -6381,7 +6384,7 @@ loc_0DED11:
   lsr a
   tax
   jsr ObjHighByte0
-  lda f:Data_0DED08,x
+  lda f:TilesetObjects_04_LeftTiles,x
   jmp loc_0DED31
 loc_0DED2A:
   jsr ObjHighByte0
@@ -6419,7 +6422,7 @@ loc_0DED56:
   rts
 
 
-Data_0DED64:
+TilesetObjects_04_TopTiles:
   .byte $83,$78,$79
 
 ; Use: blocks written to the level.
@@ -6437,7 +6440,7 @@ loc_0DED6A:
   and #$0F
   tax
   jsr ObjHighByte0
-  lda f:Data_0DED64,x
+  lda f:TilesetObjects_04_TopTiles,x
   jmp loc_0DED8A
 loc_0DED83:
   jsr ObjHighByte0
@@ -6763,7 +6766,7 @@ loc_0DEFA0:
   rts
 
 
-Data_0DEFA1:
+TilesetObjects_04_LeftTiles2:
   .byte $63,$65
 
 ; Use: blocks written to the level.
@@ -6805,7 +6808,7 @@ loc_0DEFCA:
   jmp loc_0DEFFD
 loc_0DEFDD:
   jsr ObjHighByte1
-  lda f:Data_0DEFA1,x
+  lda f:TilesetObjects_04_LeftTiles2,x
   bne loc_0DEFED
 loc_0DEFE6:
   jsr ObjHighByte0

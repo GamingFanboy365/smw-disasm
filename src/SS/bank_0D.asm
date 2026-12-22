@@ -2667,7 +2667,8 @@ loc_0DB4CA:
   lda f:TilesetObjects_00_Tiles12,x
   jmp loc_0DB4FE
 
-Data_0DB4D5:
+; Tile used where a ground edge meets block $08.
+GroundTopOverTile08:
   .byte $07,$09
 
 GroundTopOverEdgeTiles:
@@ -2679,7 +2680,7 @@ ObjStoreOverGround:
   lda [$6B],y
   cmp #$08
   bne loc_0DB4E8
-  lda f:Data_0DB4D5,x
+  lda f:GroundTopOverTile08,x
   jmp loc_0DB4F0
 loc_0DB4E8:
   cmp #$0E
@@ -2694,7 +2695,7 @@ loc_0DB4F2:
   rts
 
 
-Data_0DB4FA:
+GroundCornerOverTile0E:
   .byte $0D,$0F
 
 GroundCornerOverEdgeTiles:
@@ -2704,7 +2705,7 @@ loc_0DB4FE:
   lda [$6B],y
   cmp #$0E
   bne loc_0DB50D
-  lda f:Data_0DB4FA,x
+  lda f:GroundCornerOverTile0E,x
   jmp loc_0DB515
 loc_0DB50D:
   cmp #$08
@@ -2811,7 +2812,8 @@ loc_0DB59E:
   rts
 
 
-Data_0DB5A8:
+; First block of a row, by kind.
+TilesetObjects_00_LeftTiles:
   .byte $73,$7A,$85,$88,$C3
 
 ; Use: blocks written to the level.
@@ -2833,7 +2835,7 @@ loc_0DB5B7:
   lsr a
   tax
   jsr ObjHighByte0
-  lda f:Data_0DB5A8,x
+  lda f:TilesetObjects_00_LeftTiles,x
   jmp loc_0DB5D7
 loc_0DB5D0:
   jsr ObjHighByte0
@@ -2985,7 +2987,8 @@ ExtObject_88:
   rts
 
 
-Data_0DB6F5:
+; First block of a column, by kind.
+TilesetObjects_00_TopTiles:
   .byte $94,$8F,$9D,$98,$95,$90,$9E,$99
 
 ; Use: blocks written to the level.
@@ -3003,7 +3006,7 @@ loc_0DB705:
   and #$0F
   tax
   jsr ObjHighByte0
-  lda f:Data_0DB6F5,x
+  lda f:TilesetObjects_00_TopTiles,x
   jmp loc_0DB725
 loc_0DB71E:
   jsr ObjHighByte0
@@ -3580,8 +3583,9 @@ loc_0DBB63:
   .byte $02,$02,$00,$00,$83,$04,$02,$00,$20,$00,$08,$00,$80,$00,$00,$00
 
   .res 32,$FF  ; free space
-; 0DBBC0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0DBBD0: leftovers in free space
   .byte $98,$30,$00,$00,$20,$84,$00,$00,$01,$80,$00,$00,$A0,$40,$00,$00
 
   .res 32,$FF  ; free space
@@ -4147,14 +4151,18 @@ loc_0DC606:
   .res 22,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DC660: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10
+
+  .res 11,$00  ; free space
+; 0DC66B: leftovers in free space
+  .byte $10
 
   .res 20,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DC6A0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$04
+
+  .res 9,$00  ; free space
+; 0DC6A9: leftovers in free space
+  .byte $04
 
   .res 22,$00  ; free space
 
@@ -4177,8 +4185,10 @@ loc_0DC606:
   .res 24,$00  ; free space
 
   .res 32,$FF  ; free space
-; 0DC7A0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$08,$00,$00,$00,$A0
+
+  .res 6,$00  ; free space
+; 0DC7A6: leftovers in free space
+  .byte $08,$00,$00,$00,$A0
 
   .res 21,$00  ; free space
 
@@ -4930,31 +4940,36 @@ loc_0DD267:
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$EF,$FF,$FF,$FF,$FF,$FE
 
   .res 18,$FF  ; free space
-; 0DD2E0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0DD2F0: leftovers in free space
   .byte $D8,$0F,$00,$00,$27,$1E,$00,$00,$09,$C3,$00,$00,$24,$2C,$00,$04
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FE
 
   .res 18,$FF  ; free space
-; 0DD320: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0DD330: leftovers in free space
   .byte $59,$41,$00,$00,$0C,$92,$00,$00,$28,$62,$00,$00,$20,$40,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$EF
 
   .res 19,$FF  ; free space
-; 0DD360: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0DD370: leftovers in free space
   .byte $0A,$0C,$00,$00,$A8,$8A,$00,$00,$08,$28,$00,$00,$A0,$20,$00,$00
 
   .res 32,$FF  ; free space
-; 0DD3A0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0DD3B0: leftovers in free space
   .byte $D7,$26,$00,$00,$87,$B0,$00,$08,$88,$0A,$00,$40,$92,$3C,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FB
 
   .res 19,$FF  ; free space
-; 0DD3E0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0DD3F0: leftovers in free space
   .byte $8E,$2D,$00,$00,$8E,$34,$00,$00,$29,$A1,$00,$00,$92,$BC,$00,$00
 
 TileDefs_Set3:
@@ -5103,7 +5118,7 @@ loc_0DDAA9:
   rts
 
 
-Data_0DDAC4:
+TilesetObjects_03_TopTiles:
   .byte $5A,$5B
 
 ; Use: blocks written to the level.
@@ -5121,7 +5136,7 @@ loc_0DDAC8:
   lsr a
   sta $00
   jsr ObjHighByte1
-  lda f:Data_0DDAC4,x
+  lda f:TilesetObjects_03_TopTiles,x
   jmp loc_0DDAE8
 loc_0DDAE1:
   jsr ObjHighByte1
@@ -6031,13 +6046,15 @@ loc_0DE185:
   .byte $FF,$FF,$EF
 
   .res 23,$FF  ; free space
-; 0DE1A0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0DE1B0: leftovers in free space
   .byte $B1,$71,$00,$00,$25,$3A,$00,$40,$88,$4B,$00,$00,$36,$8C,$04,$00
 
   .res 32,$FF  ; free space
-; 0DE1E0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0DE1F0: leftovers in free space
   .byte $C4,$08,$00,$00,$0F,$34,$00,$00,$88,$61,$00,$00,$34,$E4,$00,$14
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$EF
 
@@ -6048,20 +6065,25 @@ loc_0DE185:
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$7F
 
   .res 18,$FF  ; free space
-; 0DE260: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0DE270: leftovers in free space
   .byte $24,$6C,$20,$00,$0D,$9E,$00,$00,$20,$A2,$00,$00,$22,$F8,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7
 
   .res 18,$FF  ; free space
-; 0DE2A0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$40,$00,$00,$00
-  .byte $E9,$05,$00,$00,$A2,$B0,$00,$00,$00,$80,$00,$00,$26,$FC,$00,$00
+
+  .res 12,$00  ; free space
+; 0DE2AC: leftovers in free space
+  .byte $40,$00,$00,$00,$E9,$05,$00,$00,$A2,$B0,$00,$00,$00,$80,$00,$00
+  .byte $26,$FC,$00,$00
 
   .res 32,$FF  ; free space
-; 0DE2E0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$20,$00,$00
-  .byte $A7,$12,$00,$10,$AA,$18,$00,$00,$80,$81,$00,$00,$02,$34,$01,$20
+
+  .res 13,$00  ; free space
+; 0DE2ED: leftovers in free space
+  .byte $20,$00,$00,$A7,$12,$00,$10,$AA,$18,$00,$00,$80,$81,$00,$00,$02
+  .byte $34,$01,$20
 
 TileDefs_Set4:
   .incbin "baserom.sfc",$6E300,1424  ; tiles
@@ -6478,7 +6500,7 @@ loc_0DECED:
   rts
 
 
-Data_0DED09:
+TilesetObjects_04_LeftTiles:
   .byte $82,$89,$88
 
 ; Use: blocks written to the level.
@@ -6500,7 +6522,7 @@ loc_0DED12:
   lsr a
   tax
   jsr ObjHighByte0
-  lda f:Data_0DED09,x
+  lda f:TilesetObjects_04_LeftTiles,x
   jmp loc_0DED32
 loc_0DED2B:
   jsr ObjHighByte0
@@ -6538,7 +6560,7 @@ loc_0DED57:
   rts
 
 
-Data_0DED65:
+TilesetObjects_04_TopTiles:
   .byte $83,$78,$79
 
 ; Use: blocks written to the level.
@@ -6556,7 +6578,7 @@ loc_0DED6B:
   and #$0F
   tax
   jsr ObjHighByte0
-  lda f:Data_0DED65,x
+  lda f:TilesetObjects_04_TopTiles,x
   jmp loc_0DED8B
 loc_0DED84:
   jsr ObjHighByte0
@@ -6882,7 +6904,7 @@ loc_0DEFA1:
   rts
 
 
-Data_0DEFA2:
+TilesetObjects_04_LeftTiles2:
   .byte $63,$65
 
 ; Use: blocks written to the level.
@@ -6924,7 +6946,7 @@ loc_0DEFCB:
   jmp loc_0DEFFE
 loc_0DEFDE:
   jsr ObjHighByte1
-  lda f:Data_0DEFA2,x
+  lda f:TilesetObjects_04_LeftTiles2,x
   bne loc_0DEFEE
 loc_0DEFE7:
   jsr ObjHighByte0
@@ -7031,8 +7053,9 @@ loc_0DF07B:
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$EF
 
   .res 18,$FF  ; free space
-; 0DF0E0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0DF0F0: leftovers in free space
   .byte $C7,$33,$00,$00,$0B,$96,$00,$00,$00,$C9,$00,$00,$80,$20,$00,$00
 
   .res 32,$FF  ; free space
@@ -7053,8 +7076,9 @@ loc_0DF07B:
   .byte $3E,$26,$00,$00,$0B,$B6,$40,$00,$00,$2B,$00,$00,$22,$34,$02,$00
 
   .res 32,$FF  ; free space
-; 0DF1E0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0DF1F0: leftovers in free space
   .byte $A9,$44,$00,$00,$0D,$9C,$00,$00,$88,$CB,$00,$00,$34,$98,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$BF
 
@@ -7065,31 +7089,38 @@ loc_0DF07B:
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7
 
   .res 19,$FF  ; free space
-; 0DF260: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0DF270: leftovers in free space
   .byte $25,$50,$00,$00,$01,$2E,$00,$00,$01,$82,$00,$00,$06,$A8,$00,$00
   .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FB
 
   .res 19,$FF  ; free space
-; 0DF2A0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00,$00,$00,$00,$00,$00
-  .byte $F5,$18,$00,$00,$AF,$00,$00,$00,$00,$83,$00,$00,$36,$5C,$04,$00
+
+  .res 9,$00  ; free space
+; 0DF2A9: leftovers in free space
+  .byte $02,$00,$00,$00,$00,$00,$00,$F5,$18,$00,$00,$AF,$00,$00,$00,$00
+  .byte $83,$00,$00,$36,$5C,$04,$00
 
   .res 32,$FF  ; free space
-; 0DF2E0: leftovers in free space
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+
+  .res 16,$00  ; free space
+; 0DF2F0: leftovers in free space
   .byte $3D,$6F,$00,$40,$2E,$A6,$18,$00,$00,$23,$04,$00,$A4,$20,$00,$00
 
 Text_Cast:
   .incbin "baserom.sfc",$6F300,2889  ; text
-; 0DFE49: no direct reference found
+
+; Names shown instead once Funky has been beaten: PUMPKIN, PIDGIT and MASK KOOPAS. $FFFF means no change. Not in Japan.
+Text_CastAfterFunky:
   .byte $FF,$FF,$52,$C1,$00,$0D,$19,$38,$1E,$38,$16,$38,$19,$38,$14,$38
   .byte $12,$38,$17,$38,$FF,$FF,$53,$2D,$00,$0B,$19,$38,$12,$38,$0D,$38
   .byte $10,$38,$12,$38,$1D,$38,$FF,$FF,$FF,$FF,$53,$2E,$00,$15,$16,$38
   .byte $0A,$38,$1C,$38,$14,$38,$FC,$00,$14,$38,$18,$38,$18,$38,$19,$38
-  .byte $0A,$38,$1C,$38
+  .byte $0A,$38,$1C,$38,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+  .byte $FF,$FF,$FF,$FF,$FF,$FF
 
-  .res 19,$FF  ; free space
+  .res 1,$FF  ; free space
 ; 0DFEA0: leftovers in free space
   .byte $00,$00,$00,$00,$04,$00,$00,$10
 

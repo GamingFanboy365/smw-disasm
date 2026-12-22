@@ -137,6 +137,12 @@ class Source:
             if s.kind[o]: o += 1; continue
             e = o; lim = (o | 0x7fff) + 1
             while e < lim and not s.kind[e]: e += 1
+            if not any(o <= x < e for x in s.refs):     # a short run of filler between two routines
+                k = o
+                while k < e and rom[k] == rom[o] and rom[o] in (0, 0xff): k += 1
+                if k - o >= 5:
+                    for i in range(o, k): s.kind[i] = 3
+                    o = k; continue
             # trailing filler: a long single-byte run up to the end of the gap
             k = e
             while k > o and rom[k-1] == rom[e-1]: k -= 1

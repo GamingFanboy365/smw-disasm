@@ -6,18 +6,20 @@ regenerate it and notes on how the versions differ and what they leave unused.
 ## Progress
 
 <!-- progress -->
-**USA version: 99.9% of the ROM identified**
+**USA version: 99.97% of the ROM identified**
 
-`█████████████████████████` 99.9%
+`█████████████████████████` 99.97%
 
 | Version | Identified | Code | Parsed assets | Jump tables | Documented tables | Free space | Leftovers in free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| J / JC | **99.9%** | 25.4% | 58.7% | 0.8% | 9.2% | 5.8% | 0.0% | 0.0% | 0.1% | 1159/1159 (100%) | yes |
-| U / UC | **99.9%** | 25.4% | 59.1% | 0.8% | 9.3% | 5.3% | 0.0% | 0.0% | 0.1% | 1161/1161 (100%) | yes |
-| E0 | **99.9%** | 25.4% | 59.1% | 0.8% | 9.3% | 5.1% | 0.2% | 0.0% | 0.1% | 1157/1157 (100%) | yes |
-| E1 | **99.9%** | 25.4% | 59.2% | 0.8% | 9.3% | 3.3% | 1.9% | 0.0% | 0.1% | 1157/1157 (100%) | yes |
-| SS | **99.9%** | 25.3% | 59.1% | 0.8% | 9.4% | 3.7% | 1.5% | 0.0% | 0.1% | 1156/1156 (100%) | yes |
-| B | **99.9%** | 25.4% | 59.2% | 0.8% | 9.3% | 2.8% | 2.5% | 0.0% | 0.1% | 1163/1163 (100%) | yes |
+| J / JC | **99.97%** | 25.4% | 58.7% | 0.8% | 9.3% | 5.8% | 0.0% | 19 bytes | 111 bytes | 1165/1165 (100%) | yes |
+| U / UC | **99.97%** | 25.4% | 59.1% | 0.8% | 9.4% | 5.3% | 0.0% | 12 bytes | 117 bytes | 1166/1166 (100%) | yes |
+| E0 | **99.96%** | 25.4% | 59.1% | 0.8% | 9.4% | 5.2% | 0.1% | 12 bytes | 153 bytes | 1163/1163 (100%) | yes |
+| E1 | **99.96%** | 25.4% | 59.2% | 0.8% | 9.4% | 3.5% | 1.7% | 12 bytes | 171 bytes | 1163/1163 (100%) | yes |
+| SS | **99.97%** | 25.3% | 59.1% | 0.8% | 9.5% | 4.1% | 1.2% | 16 bytes | 116 bytes | 1161/1161 (100%) | yes |
+| B | **99.97%** | 25.4% | 59.2% | 0.8% | 9.4% | 2.9% | 2.3% | 12 bytes | 116 bytes | 1168/1168 (100%) | yes |
+
+242 of the USA bytes counted as documented tables are spare data that nothing reads (`Unused_` in the source).
 
 **Sound program:** 100.0% of its 3,646 bytes are code or known tables; 61/61 routines named. Its bytes count as parsed assets above.
 <!-- /progress -->
@@ -25,7 +27,7 @@ regenerate it and notes on how the versions differ and what they leave unused.
 *Identified* means code reached from the hardware vectors (or listed as unreachable), data whose format the
 tools parse completely, jump tables, tables described in `config/data.txt` or named
 automatically from how the code uses them (`config/inferred.txt`), filler, and stray or leftover bytes in places that are
-empty in the USA version. It does not mean everything is
+empty in the USA version. The percentage is rounded down. It does not mean everything is
 **understood**: the names come from reading the code. `docs/testing.md` says how they were tested in an emulator and which never ran.
 Refresh with `python3 tools/progress.py`.
 
