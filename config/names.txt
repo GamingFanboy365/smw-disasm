@@ -867,7 +867,7 @@
 02950B CapeHitsBlocksBothLayers
 02A045 FireballHitWall
 02A1A7 DrawFireballInSlot
-02A317 BoneDraw
+02A317 HammerBoneDraw
 02A9EF FindFreeSpriteSlotBelow
 02AAC0 SpawnClusterGroup
 02AB78 PlaceShooter
@@ -1057,7 +1057,7 @@
 0DB198 ObjPickEdgeTile2
 01DBD4 LineFuzzyDraw Sprite $68.
 01DC54 LineRopeDraw Sprite $64.
-02A178 HammerDraw
+02A178 ReznorFireballDraw
 01DC0B LineGrinderDraw Sprite $67.
 0082C3 InterruptReturn
 00919B StartLevelState Run the walk-in scene, or if there is none and no room was just entered, set $0DC0 to 30.

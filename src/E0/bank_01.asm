@@ -12318,8 +12318,8 @@ ParachutePassengerY:
 ParachuteLandedSprites:
   .byte $0F,$0D
 
-; First entry in the tile list, by frame.
-ParachuteLandingTiles:
+; Set of tile flips to draw with, by frame (SpriteQuadAttributes).
+ParachuteLandingFlips:
   .byte $01,$05,$00
 loc_01D5BA:
   stz $185E
@@ -12397,7 +12397,7 @@ loc_01D649:
   stz SpriteFrame,x
 loc_01D654:
   ldy SpriteFrame,x
-  lda ParachuteLandingTiles,y
+  lda ParachuteLandingFlips,y
   jsr DrawSpriteTiles
   jsr SpriteAndPlayerContact
   lda SpriteTimerA,x
@@ -14169,7 +14169,7 @@ loc_01E343:
   tay
   lda MontyMoleDigFrames,y
   sta SpriteFrame,x
-  lda MontyMoleTiles,y
+  lda MontyMoleFlips,y
   jsr DrawSpriteTiles
   rts
 
@@ -14177,8 +14177,8 @@ loc_01E343:
 MontyMoleDigFrames:
   .byte $01,$02
 
-; First entry in the tile list, by frame.
-MontyMoleTiles:
+; Set of tile flips to draw with, by frame (SpriteQuadAttributes).
+MontyMoleFlips:
   .byte $00,$05
 loc_01E363:
   lda EffectFrame

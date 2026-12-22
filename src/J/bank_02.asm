@@ -4581,20 +4581,21 @@ FireballTiles:
 FireballAttributes:
   .byte $04,$04,$C4,$C4
 
-HammerTiles:
+; Large tile, used only in the rotating boss room.
+ReznorFireballTiles:
   .byte $26,$2A,$26,$2A
 
-HammerAttributes:
+ReznorFireballAttributes:
   .byte $35,$35,$F5,$F5
 
 ExtSprite_02:
   lda FreezeSprites
-  bne HammerDraw
+  bne ReznorFireballDraw
   jsr BulletMoveX
   jsr BulletMoveY
   jsr ExtSpritePlayerContact
 
-HammerDraw:
+ReznorFireballDraw:
   lda $0D9B
   bpl DrawFireball
   jsr DrawFireball
@@ -4605,9 +4606,9 @@ HammerDraw:
   and #$03
   phx
   tax
-  lda HammerTiles,x
+  lda ReznorFireballTiles,x
   sta $0202,y
-  lda HammerAttributes,x
+  lda ReznorFireballAttributes,x
   eor $00
   sta $0203,y
   tya
@@ -4780,7 +4781,7 @@ loc_02A2D2:
   rts
 
 loc_02A2D6:
-  jsr BoneDraw
+  jsr HammerBoneDraw
   lda $0202,y
   cmp #$26
   lda #$80
@@ -4796,10 +4797,11 @@ loc_02A2E4:
   rts
 
 
-BoneTiles:
+; Shared by the Hammer Brother's hammer and the Dry Bones' bone.
+HammerBoneTiles:
   .byte $08,$6D,$6D,$08,$08,$6D,$6D,$08
 
-BoneAttributes:
+HammerBoneAttributes:
   .byte $47,$47,$07,$07,$87,$87,$C7,$C7
 
 ExtSprite_04:
@@ -4818,12 +4820,12 @@ loc_02A319:
 loc_02A31F:
   lda ExtendedSpriteID,x
   cmp #$0B
-  bne BoneDraw
-  jsr HammerDraw
+  bne HammerBoneDraw
+  jsr ReznorFireballDraw
   rts
 
 
-BoneDraw:
+HammerBoneDraw:
   jsr DrawFireball
   ldy ExtendedSpriteOffsets,x
   lda $1765,x
@@ -4833,9 +4835,9 @@ BoneDraw:
   and #$07
   phx
   tax
-  lda f:BoneTiles,x
+  lda f:HammerBoneTiles,x
   sta $0202,y
-  lda f:BoneAttributes,x
+  lda f:HammerBoneAttributes,x
   eor $00
   eor #$40
   ora $64

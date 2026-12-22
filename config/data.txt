@@ -217,8 +217,8 @@
 03B620 60 HitboxHeight
 03B902 128 MagikoopaFadePalettes Eight steps of eight colours.
 03B982 128 BigBooBossFadePalettes Eight steps of eight colours.
-03C626 84 FireworkSparksX1 Final spark positions of the first three fireworks.
-03C67A 84 FireworkSparksX2
+03C626 84 FireworkSparksX Final spark positions of the first three fireworks.
+03C67A 84 FireworkSparksY
 03CC5A 48 PipeBossSpots Pipe used by the boss and the decoys, by random number.
 03D9DE 912 Mode7BossTiles Background tiles of the rotating bosses, one block per frame.
 07F0B4 20 SpriteOAMRow Row of the sprite tile slot table, by sprite memory setting.
@@ -233,8 +233,8 @@
 04E910 44 EventRedrawKind Bit 0: 0 = one block, 1 = a group of tiles.
 04E93C 88 EventRedrawDest Where the block or tiles go.
 04E994 88 EventRedrawSource Block number, or where the tiles are.
-04F6D8 16 LightningX Positions from the screen edge.
-04F6E8 16 LightningY
+04F6D8 16 MapCloudX Where a new cloud appears, from the screen edge.
+04F6E8 16 MapCloudY
 # --- bank 05: text and scrolling
 05A580 16 MessageLineAddresses VRAM address of each message box line.
 05B35B 8 LevelFlagBits
@@ -362,7 +362,7 @@
 04F280 8 SwitchBurstXSpeed Speeds of the blocks thrown from a switch palace.
 04F288 8 SwitchBurstYSpeed
 04F4B2 81 MapWindowText Stripe image.
-04F6D0 8 MapLightningTimes
+04F6D0 8 MapCloudHeights Drawn this far up from its position; picked at random.
 04F6F8 8 BossLightningWait Frames to the next flash, by random number.
 04F700 8 BossLightningStart Brightness at which a flash starts.
 04F833 16 MapSpriteFrameOffset Keeps map sprites out of step with each other.
@@ -993,8 +993,8 @@
 01B031 2 FishTurnMasks Sides that turn a fish around, for sideways and up-and-down fish.
 01B97D 2 NetKoopaTurnMasks Sides that turn a Koopa around, by direction of climbing.
 01D142 4 WallWalkerFrames
-01D5B0 3 ParachuteLandingTiles First entry in the tile list, by frame.
-01E361 2 MontyMoleTiles First entry in the tile list, by frame.
+01D5B0 3 ParachuteLandingFlips Set of tile flips to draw with, by frame (SpriteQuadAttributes).
+01E361 2 MontyMoleFlips Set of tile flips to draw with, by frame (SpriteQuadAttributes).
 01F75C 4 EggHatchTilePages By time left / 8.
 01F760 4 EggHatchTiles By time left / 8.
 0291ED 3 BounceBlockSpriteOffsets Sprite table position by slot; the fourth is the first byte of the next table.
@@ -1632,10 +1632,10 @@
 01DC09 2 LineFuzzyAttributes
 01DC3F 4 LineGrinderYOffsets
 01DC43 4 LineGrinderAttributes
-02A163 4 HammerTiles
-02A167 4 HammerAttributes
-02A2DF 8 BoneTiles
-02A2E7 8 BoneAttributes
+02A163 4 ReznorFireballTiles Large tile, used only in the rotating boss room.
+02A167 4 ReznorFireballAttributes
+02A2DF 8 HammerBoneTiles Shared by the Hammer Brother's hammer and the Dry Bones' bone.
+02A2E7 8 HammerBoneAttributes
 02B8B8 2 TorpedoTedXSpeedLimits
 02B8BA 2 TorpedoTedXAcceleration
 02B8F5 2 TorpedoTedAttributes

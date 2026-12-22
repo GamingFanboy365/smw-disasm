@@ -6253,14 +6253,15 @@ loc_04F6BE:
   rtl
 
 
-MapLightningTimes:
+; Drawn this far up from its position; picked at random.
+MapCloudHeights:
   .byte $70,$7F,$78,$7F,$70,$7F,$78,$7F
 
-; Positions from the screen edge.
-LightningX:
+; Where a new cloud appears, from the screen edge.
+MapCloudX:
   .byte $F0,$FF,$20,$00,$C0,$00,$F0,$FF,$F0,$FF,$80,$00,$F0,$FF,$00,$00
 
-LightningY:
+MapCloudY:
   .byte $70,$00,$60,$01,$58,$01,$B0,$00,$60,$01,$60,$01,$70,$00,$60,$01
 
 ; Frames to the next flash, by random number.
@@ -6328,7 +6329,7 @@ loc_04F770:
   jsr MapSpriteFrameCounter
   and #$07
   tay
-  lda MapLightningTimes,y
+  lda MapCloudHeights,y
   sta MapSpriteHeight,x
   tya
   asl a
@@ -6338,7 +6339,7 @@ loc_04F770:
 .i8
   lda Layer1X
   clc
-  adc LightningX,y
+  adc MapCloudX,y
   sep #$20
 .a8
 .i8
@@ -6350,7 +6351,7 @@ loc_04F770:
 .i8
   lda Layer1Y
   clc
-  adc LightningY,y
+  adc MapCloudY,y
   sep #$20
 .a8
 .i8

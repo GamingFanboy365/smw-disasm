@@ -8594,7 +8594,7 @@ loc_03C618:
 
 
 ; Final spark positions of the first three fireworks.
-FireworkSparksX1:
+FireworkSparksX:
   .byte $14,$28,$38,$20,$30,$4C,$40,$34,$2C,$1C,$08,$0C,$04,$0C,$1C,$24
   .byte $2C,$38,$40,$48,$50,$5C,$5C,$6C,$4C,$58,$24,$78,$64,$70,$78,$7C
   .byte $70,$68,$58,$4C,$40,$34,$24,$04,$18,$2C,$0C,$0C,$14,$18,$1C,$24
@@ -8602,7 +8602,7 @@ FireworkSparksX1:
   .byte $3C,$40,$50,$54,$60,$54,$4C,$5C,$5C,$68,$74,$6C,$7C,$78,$68,$80
   .byte $18,$48,$2C,$1C
 
-FireworkSparksX2:
+FireworkSparksY:
   .byte $1C,$0C,$08,$1C,$14,$08,$14,$24,$28,$2C,$30,$3C,$44,$4C,$44,$34
   .byte $40,$34,$24,$1C,$10,$0C,$18,$18,$2C,$28,$68,$28,$34,$34,$38,$40
   .byte $44,$44,$38,$3C,$44,$48,$4C,$5C,$5C,$54,$64,$74,$74,$88,$80,$94
@@ -8960,7 +8960,7 @@ loc_03CA0D:
   stx $04
   lda $0A
   cmp #$03
-  lda FireworkSparksX1,x
+  lda FireworkSparksX,x
   bcc loc_03CA1B
   lda FireworkLastSparksX,x
 loc_03CA1B:
@@ -8970,7 +8970,7 @@ loc_03CA1B:
   phy
   lda $0A
   cmp #$03
-  lda FireworkSparksX2,x
+  lda FireworkSparksY,x
   bcc loc_03CA2D
   lda FireworkLastSparksY,x
 loc_03CA2D:
@@ -9087,7 +9087,7 @@ loc_03CADC:
   stx $04
   lda $0A
   cmp #$03
-  lda FireworkSparksX1,x
+  lda FireworkSparksX,x
   bcc loc_03CAEA
   lda FireworkLastSparksX,x
 loc_03CAEA:
@@ -9096,7 +9096,7 @@ loc_03CAEA:
   sta $00
   lda $0A
   cmp #$03
-  lda FireworkSparksX2,x
+  lda FireworkSparksY,x
   bcc loc_03CAFB
   lda FireworkLastSparksY,x
 loc_03CAFB:
