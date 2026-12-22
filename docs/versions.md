@@ -1,7 +1,8 @@
 # Version differences
 
 Addresses are USA addresses unless marked. Found by walking two versions in lockstep (`tools/match.py`) and by
-comparing unpacked assets. "Tested" means confirmed by running the ROMs in an emulator.
+comparing unpacked assets. "Tested" means confirmed by running the ROMs in an emulator. `python3 tools/compare.py J` prints the complete list of
+changed instructions and tables for a version; every line of it was read for these notes.
 
 ## Overview
 
@@ -45,6 +46,14 @@ entrances and nearly all tile definitions are the same in every version.
 - After a Game Over, Japan clears three lists with one bit per level: all five dragon coins (`$1F2F`), the hidden 1-Up (`$1F3C`) and the moon
   (`$1FEE`). Every other version has `stz $0006,x` in place of `stz $1F3C,x` (`00977C`), so a hidden 1-Up already collected stays gone. It looks
   like a mistake, as nothing needs `$0006` cleared there. **Tested** in all six.
+- Passing the goal switches off a running enemy generator (`$18B9`, cleared at `00FA89`) in every version but Japan's, where it stays on.
+  **Tested**: with a generator set by hand, it was still on after the goal tape in Japan and off in the other five.
+- A save file with all 96 exits is shown as ★96 in the file menu (`009D6C`), but as a plain 96 in Japan. **Tested** in J, B and U.
+- Castle scenes print eight blocks of text, one every 32 frames, but only four in Japan (`0CD5C9`): 255 frames against 128. **Tested**.
+- The CONTINUE/END window on the map is wider (`MapMenuWindowTargets`: `$68` against `$48`), to fit the longer words.
+- The map code that decides whether to restart the music after a castle scene also checks if the level was already beaten (`048DF0`). Japan and the
+  prototype lack the check, as they lack the L+R re-entry that makes it matter.
+- The file menu is one row lower in Japan and the prototype, whose title screens say © 1990 instead of © 1990, 1991.
 - Message boxes: Japan writes two tile rows per line of text, for the marks above kana (`05B1EC`-`05B22C`).
   Its text format is therefore different, not just its contents.
 - Map level names are drawn by different code for the same reason (`049D0D`-`049D21`).
@@ -166,6 +175,11 @@ No level, graphics, sound or text changes. (E1's text is the same too.) The work
   slower-than-one-pixel movement now goes through the hardware multiplier (`00DC51`).
 - The player's table speeds are 25% higher per frame: 20, 36 and 48 become 25, 45 and 60 (`PlayerTopSpeed`). Speeding up
   and slowing down are raised too. Thrown items go from 46 and 52 to 55 and 62.
+- The run meter fills at the same 2 per frame but is full at 64 instead of 112 (`UpdateRunMeterBy`), so full speed comes after 32 frames instead
+  of 56. That is 0.64 s against 0.93 s, much more than the 50 Hz change needs. E1 corrects it: full at 104, 3 per frame, 35 frames (0.70 s). **Tested**.
+- The item that changes shape (sprite `$81`) does so every 32 frames instead of 64 (`01C321`), which is faster even in real time. **Tested**.
+- The part of a triangle block that launches Yoshi or starts a wall run is 9 pixels wide instead of 8 (`00F01B`), which suits the higher speed.
+- Peach's message prints a letter every 5 frames instead of 8 (`PeachMessageDelays`), and the title demo's button presses are timed again.
 - Cape flight uses 16-bit gravity (`CapeFlightGravity`, `00D745`), about 15% stronger than the USA bytes. The fall limits are the same.
 - In the emulator, holding right gives a top speed of 26 instead of 21, or 46 instead of 37 with the run button. A standing jump with B held
   lasts 46 frames instead of 53 (0.92 s against 0.88 s) and reaches nearly the same height: 63 pixels against 64.
@@ -183,6 +197,11 @@ No level, graphics, sound or text changes. (E1's text is the same too.) The work
   tables, off-screen tests, and boss arena positions.
 - Graphics files 18, 29, 2A and 2B are changed, consistent with a taller title frame.
 - Drawing a level first clears part of the screen with a small stripe image (`LoadLevelClearStripe`, `05809E`). No other version does this.
+- A two-row floor object of the castle tileset (`0DC4C9`) lost its place when its first row ran past the edge of a screen, so the second row was drawn
+  one screen too far on. E1 saves and restores the place. In Chocolate Fortress (level `01B`) this puts back the bottom row of the first screen,
+  which only the taller picture can show. **Tested**: 16 blocks there are empty in the other five versions.
+- An enemy that crosses the water or lava surface below the screen no longer makes a splash (`0191F5`). **Tested** against the other five.
+- The fire in Yoshi's House flickers every 8 frames instead of at random (`02F506`).
 - One castle tile (`$086`, tileset 1) has its top half no longer flipped upside down (`0DBC99`, `0DBC9D`).
 - The unpacker reads back-reference offsets low byte first, as in Japan, and the files are packed to match.
 
@@ -195,6 +214,9 @@ No level, graphics, sound or text changes. (E1's text is the same too.) The work
   screen lists ZONE 1 to ZONE 7, and each starts with its own map progress.
 - The intro message moves on by itself (`05B110` in SS), about 700 frames after it opens. **Tested** by setting the intro flag in
   another level; the USA version waits for a button.
+- Once its text is done, a castle scene waits for any button and leaves by itself after 128 frames (`0CCFE4`). The USA version waits for A, B, X or Y
+  for as long as it takes, and only after a pause of 208 counts. **Tested**: it left 127 frames after the text; no other version did.
+- A Game Over always leads back to the zone menu. The CONTINUE/END window is never opened (`00A0C2`, **tested**) and saved progress is not reloaded (`00A0F3`).
 - Start+Select no longer leaves a beaten level; the routine is gone (`00A25B`). **Tested**.
 - Holding any button pauses the text of a castle scene (`0CC951`), which prints one block every 32 frames. In the last 32 frames it
   ends the wait instead. **Tested**: 255 frames untouched, 347 with a button held for 120 of them. The USA version ignores buttons here.
