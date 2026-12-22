@@ -73,6 +73,7 @@ Graphics, levels, music and sound effects are pulled from your dump at build tim
 | `tools/trace.py` | Finds code by following control flow, tracking register widths |
 | `tools/match.py` | Pairs the same code across versions, so a name given once applies everywhere |
 | `tools/compare.py` | Lists every instruction and table that differs between two versions |
+| `tools/compare_assets.py` | The same for what levels, graphics and other assets contain, wherever they sit |
 | `tools/text.py` | Prints credits, cast, map names and messages, or compares them between versions |
 | `tools/assets.py`, `tools/usage.py` | Parse graphics, levels and sound; report what levels never use |
 | `tools/sound.py`, `tools/spc700.py` | Sound program: disassembler and assembler; parses songs and effects |

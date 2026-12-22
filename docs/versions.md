@@ -23,15 +23,31 @@ but not all, and its sound program is byte-identical to Japan's.
 
 | Level | Change in the USA version |
 |---|---|
-| 009 Donut Plains 2 | One more extended object (`$8E`, a yellow ! block) |
-| 013, 0ED Donut Secret House | Ground and ceiling pieces lengthened from 10 to 16 tiles at the end of the room |
-| 11A Vanilla Dome 1 | One more extended object (`$29`) |
-| 11C Lemmy's Castle | Header timer setting raised: 300 → 400 |
-| 023 Chocolate Island 3 | Two more extended objects (`$86`, arrow signs) |
-| 125 Funky | Six berries changed from object `$1D` to `$1F`; the coin lettering at the end rearranged |
+| 009 Donut Plains 2 | One yellow ! block more (extended object `$8E`), on the second screen |
+| 013, 0ED Donut Secret House | The brick wall at the right end of both rooms is 16 blocks thick instead of 10. In Japan, scrolling right with R shows a gap behind it. **Tested**. Levels 0EC, 0EE and 0F2 use the same two layouts |
+| 11A Vanilla Dome 1 | A turn block on the fifth screen became a turn block that holds a power-up: by the block tables a feather, or a mushroom for a small player (extended object `$29`) |
+| 11C Lemmy's Castle | Time limit raised from 300 to 400. **Tested** |
+| 023 Chocolate Island 3 | Two arrow signs added near the end (extended object `$86`, screen `12`) |
+| 125 Funky | Six berries changed from the ordinary kind (block `045`) to the kind that adds 20 to the timer when Yoshi eats it (`047`), making nine instead of three; the coin lettering at the end rearranged. **Tested** (blocks) |
 | 0F7 Sunken Ghost Ship | Three more sprites (`$78`, 1-Up mushrooms) |
 
-**Graphics.** Files 08, 0D, 10, 27, 28, 29, 2A and 2B differ once unpacked.
+All 512 slots were compared: header, objects, sprites, main entrance and secondary entrance. The other 501 are the same, and no entrance differs in
+any version. The yellow ! block, signs, turn block, wall, berries and lettering were also compared in the loaded levels.
+
+**Graphics.** Eight files differ once unpacked. The others hold the same pictures in every version but Europe Rev 1.
+
+| File | Tiles changed | Change from Japan to the USA |
+|---|---|---|
+| 08 | 8 | Sign on Yoshi's House: ヨッシー → YOSHI |
+| 0D | 63 | Letters of the ending text: kana → lower-case alphabet |
+| 10 | 4 | Flashing sign at Bowser's castle on the map (map sprite `08`): KOOPA → BOWSER |
+| 27 | 12 | Wooden sign in the Reznor fight: BUI BUI, their Japanese name → REZNOR |
+| 28 | 56 | Status bar and menu letters; the shadow of the title logo |
+| 29 | 92 | Menu words, the ★96 mark, and the title logo |
+| 2A | 102 | Message box letters: kana → a bold alphabet |
+| 2B | 19 | A few leftover characters became title screen lettering |
+
+`python3 tools/compare_assets.py J` prints the full list of changed level parts and tiles.
 
 **Unchanged.** All 17 level backgrounds, the map (grid, background, events, paths, pipes), the player graphics, the level
 entrances and nearly all tile definitions are the same in every version.
@@ -48,7 +64,7 @@ entrances and nearly all tile definitions are the same in every version.
   like a mistake, as nothing needs `$0006` cleared there. **Tested** in all six.
 - Passing the goal switches off a running enemy generator (`$18B9`, cleared at `00FA89`) in every version but Japan's, where it stays on.
   **Tested**: with a generator set by hand, it was still on after the goal tape in Japan and off in the other five.
-- A save file with all 96 exits is shown as ★96 in the file menu (`009D6C`), but as a plain 96 in Japan. **Tested** in J, B and U.
+- A save file with all 96 exits is shown as ★96 in the file menu (`009D6C`), but as a plain 96 in Japan. **Tested** in J, B, U and E0. Europe Rev 1 drops the star again.
 - Castle scenes print eight blocks of text, one every 32 frames, but only four in Japan (`0CD5C9`): 255 frames against 128. **Tested**.
 - The CONTINUE/END window on the map is wider (`MapMenuWindowTargets`: `$68` against `$48`), to fit the longer words.
 - The map code that decides whether to restart the music after a castle scene also checks if the level was already beaten (`048DF0`). Japan and the
@@ -155,7 +171,9 @@ In addition, the test that restricts Start+Select to beaten levels is overwritte
 branch around the choice of exit (`00A272`). **Tested**: Start+Select leaves a level that has not been beaten.
 
 Levels 11A, 11C, 023 and 0F7 already match the USA version; 009, 013, 0ED and 125 are still as in Japan (125 has
-the new berries but the old lettering). Title and ending graphics (08, 0D, 28-2B) match neither.
+the new berries but the old lettering). Files 10 and 27 also match the USA version, so the signs already say
+BOWSER and REZNOR. Files 08, 0D and 28-2B match neither version: the YOSHI sign has plain, thin letters without an outline (8 tiles), one letter of the
+ending text differs, the message box alphabet is thin, and the title logo still has Japan's shadow.
 
 **Text.** Credits, map level names and most messages are the same. The changes:
 
@@ -195,7 +213,9 @@ No level, graphics, sound or text changes. (E1's text is the same too.) The work
 
 - Sets the 239-line display bit (`SETINI`, `008A79`), then adjusts everything that depended on 224 lines: window
   tables, off-screen tests, and boss arena positions.
-- Graphics files 18, 29, 2A and 2B are changed, consistent with a taller title frame.
+- Eight tiles are redrawn in four graphics files: a floor edge (18: `43`, `44`, `53`, `54`), the 96 mark (29: `07`, `08`), and one tile each in 2A (`79`)
+  and 2B (`54`). No other graphics, level or sound data differs.
+- A save file with all 96 exits is marked with a plain blue 96, without the star that the other versions outside Japan show. **Tested**.
 - Drawing a level first clears part of the screen with a small stripe image (`LoadLevelClearStripe`, `05809E`). No other version does this.
 - A two-row floor object of the castle tileset (`0DC4C9`) lost its place when its first row ran past the edge of a screen, so the second row was drawn
   one screen too far on. E1 saves and restores the place. In Chocolate Fortress (level `01B`) this puts back the bottom row of the first screen,
