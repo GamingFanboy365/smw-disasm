@@ -12451,7 +12451,8 @@ BubbleAttributes:
 BubbleSizes:
   .byte $02,$02,$02,$02,$00
 
-BubbleSpriteOffsets:
+; First tile of each animation step in BubbleXOffsetsByFrame and BubbleYOffsetsByFrame.
+BubbleFrameStarts:
   .byte $00,$05,$0A,$05
 
 BubbleDraw:
@@ -12462,7 +12463,7 @@ BubbleDraw:
   lsr a
   and #$03
   tay
-  lda BubbleSpriteOffsets,y
+  lda BubbleFrameStarts,y
   sta $02
   lda SpriteOAMIndex,x
   sec
@@ -14492,7 +14493,7 @@ GrowingPipe_L:
 GrowingPipeYSpeeds:
   .byte $00,$F0,$00,$10
 
-; Frames in each state: growing, waiting, shrinking, waiting.
+; Frames in each state: waiting, growing, waiting, shrinking.
 GrowingPipeTimes:
   .byte $20,$40,$20,$40
 
@@ -16894,8 +16895,8 @@ SumoFlameYOffsets:
 SumoFlameTiles:
   .byte $DC,$EC,$CC,$EC,$CC,$DC,$00,$CC
 
-; Used by the disappearing row of ghosts, by timer.
-CandleFlameStates:
+; Stage of the Sumo Brother's flame, by time left / 8: it grows, burns and shrinks.
+SumoFlameStates:
   .byte $03,$03,$03,$03,$02,$01,$00,$00,$00,$00,$00,$00,$01,$02,$03,$03
 
 ClusterSprite_06:
@@ -16909,7 +16910,7 @@ loc_02F928:
   lsr a
   lsr a
   tay
-  lda CandleFlameStates,y
+  lda SumoFlameStates,y
   asl a
   sta $185E
   jsr Cluster06PlayerContact

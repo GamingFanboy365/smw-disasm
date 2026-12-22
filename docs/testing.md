@@ -102,13 +102,21 @@ What was run: all the runs described above, plus set-ups made by hand for tables
 The last 103 tables needed a closer look. For those we stopped at the exact moment of the read, replayed it with and without the change, and
 compared video memory, colours and hardware registers as well as RAM.
 
+Level objects got a test of their own, because the first rule only checked that some block changed. Every byte of a table was
+replaced by its own position in the table, the object was built, and the blocks that appeared showed which entry goes where.
+
+The other names that had only been compared by reading were then read a second time next to the code that uses each table.
+Doubtful ones were checked in the emulator.
+
 | Result | Tables |
 |---|---|
-| The change showed up where the name says, checked by a rule (an "XSpeeds" table changes an X speed) | 903 |
-| Something changed, and the name was compared with it by reading | 836 |
+| The change showed up where the name says, checked by a rule (an "XSpeeds" table changes an X speed) | 793 |
+| Level object tables, each entry traced to the block it draws | 134 |
+| Something changed, and the name was compared with it and with the code by reading | 812 |
 | Named `Unused_`, and never read except after the game had crashed | 28 |
 
-These 25 table names were wrong and have been corrected, with two routines:
+The first two rounds corrected 25 table names and two routines. The second reading corrected the names in the lower part of this
+list, from the pipe on, with one more routine:
 
 | Old name | New name | What the test showed |
 |---|---|---|
@@ -123,11 +131,24 @@ These 25 table names were wrong and have been corrected, with two routines:
 | `MapPlayerDirectionBits` | `MapYoshiPaletteBits` | It changes Yoshi's palette on the map |
 | `MapSkippedLevels` | `MapMusicRestartLevels` | It only decides whether the map music is started |
 | `BonusBlockStartX` | `Unused_BonusBlockX` | Its address is used, but the byte is never read |
+| `Obj10_UpperTiles`, `Obj10_LowerTiles` | `Obj10_MouthTiles`, `Obj10_BodyTiles` | One holds the open end of a sideways pipe, the other the rest |
+| `Obj34Set0_BodyTiles`, `Obj34Set0_EndTiles` | `Obj34Set0_TopTiles`, `Obj34Set0_LowerTiles` | The first is only the top block |
+| `Obj37Set0_UpperTiles`, `Obj37Set0_BottomTiles` | `Obj37Set0_OddRowTiles`, `Obj37Set0_EvenRowTiles` | The rows take turns |
+| `ExtObject87_Tiles`, `ExtObject88_Tiles` | `Obj3CSet0_Tiles`, `Obj39Set0_Tiles` | Drawn by other objects than the ones they were named after |
+| `GroundTopOverEdgeTiles`, `GroundCornerOverEdgeTiles` | `GroundTopOverTile0E`, `GroundCornerOverTile08` | Used where ground meets that block |
+| `TilesetObjectSetOffsets` | `ExtObject71_PictureOffsets` | Picks one of four pictures for extended objects `$71` to `$74` |
+| `CastleSceneScrollSpeeds`, `ScenePlayerWalkFrames`, `SceneWalkBobY`, routine `CastleScenePlayerWalk` | `SceneEggXOffsets`, `SceneEggCarriedY`, `SceneEggBobY`, `CastleSceneEgg` | They place the rescued egg, not the player |
+| `CandleFlameStates` | `SumoFlameStates` | Belongs to the Sumo Brother's flame |
+| `BubbleSpriteOffsets` | `BubbleFrameStarts` | Picks an animation step, not a place in the sprite buffer |
+| `CastleSceneTo192F` | `CastleSceneBackdrops` | Picks the backdrop colour |
+| `Sprite83Acceleration` | `FlyingBlockAcceleration` | Used with the flying block's speed limits |
+| `PipeBossX1`, `PipeBossX2` and ten more like them | `LemmyX`, `WendyX` and so on | The two sets are the two bosses. Comments had called them states, or front and back |
 
 Limits:
 
 - The test shows what a value feeds and when. It does not check every word of a name or comment, such as the order of entries.
-  The gate tables above had passed the first round with the wrong names, so a few others may still be wrong.
+- Wrong names had passed each earlier round, so a few more may still be there. Level objects are the best tested; names
+  compared by reading are the least certain.
 - Limits, end points and masks often changed something nearby (a direction flag, a timer) rather than the value they limit. Those were
   accepted if the code explained it.
 - Some set-ups were made by writing to memory, so "read" does not always mean normal play gets there.

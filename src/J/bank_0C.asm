@@ -2594,7 +2594,7 @@ RunCastleScene:
   beq loc_0CCA18
   dec $144D
 loc_0CCA18:
-  jsr CastleScenePlayerWalk
+  jsr CastleSceneEgg
   lda $13C6
   dec a
   jsl f:JumpThroughTable16
@@ -4544,16 +4544,20 @@ loc_0CD863:
   rts
 
 
-CastleSceneScrollSpeeds:
+; Where the player carries the rescued egg: small, then big.
+SceneEggXOffsets:
   .byte $F7,$F6
 
-ScenePlayerWalkFrames:
+; Height of the carried egg, by power and walking frame.
+SceneEggCarriedY:
   .byte $63,$5F,$62,$5F,$62,$5E
 
-SceneWalkBobY:
+; Height of the egg once it has been put down.
+SceneEggBobY:
   .byte $67,$66,$65,$65,$64,$64,$64,$64,$64,$64,$64,$64,$65,$65,$66,$67
 
-CastleScenePlayerWalk:
+; The rescued egg: carried in, then put down.
+CastleSceneEgg:
   ldx $144A
   bne loc_0CD8BB
   lda $1498
@@ -4568,14 +4572,14 @@ loc_0CD890:
 loc_0CD896:
   lda PlayerX
   clc
-  adc CastleSceneScrollSpeeds,y
+  adc SceneEggXOffsets,y
   sta $144C
   tya
   lsr a
   lda $13DB
   rol a
   tay
-  lda ScenePlayerWalkFrames,y
+  lda SceneEggCarriedY,y
   ldy PlayerX
   cpy #$40
   bcs loc_0CD8D6
@@ -4599,7 +4603,7 @@ loc_0CD8CD:
   lda $144B
   and #$0F
   tay
-  lda SceneWalkBobY,y
+  lda SceneEggBobY,y
 loc_0CD8D6:
   sta $0381
   lda $144C

@@ -1218,11 +1218,12 @@ loc_0DAAA3:
   rts
 
 
-; Pipe on its side, by kind.
-Obj10_UpperTiles:
+; Pipe on its side: the end with the opening. Two bytes per kind, upper and lower. Kinds 0 and 1 open to the left, 2 and 3 to the right.
+Obj10_MouthTiles:
   .byte $3B,$3C,$3B,$3F,$3B,$3C,$3B,$3F
 
-Obj10_LowerTiles:
+; The rest of the same pipe.
+Obj10_BodyTiles:
   .byte $3D,$3E,$3D,$3E,$3D,$3E,$3D,$3E
 loc_0DAAB4:
   ldy $57
@@ -1241,12 +1242,12 @@ loc_0DAAC9:
   cpx #$04
   bpl loc_0DAADA
   jsr ObjHighByte1
-  lda f:Obj10_UpperTiles,x
+  lda f:Obj10_MouthTiles,x
   jsr ObjStoreTile
   jmp loc_0DAAE4
 loc_0DAADA:
   jsr ObjHighByte1
-  lda f:Obj10_LowerTiles,x
+  lda f:Obj10_BodyTiles,x
   jsr ObjStoreTile
 loc_0DAAE4:
   cpx #$04
@@ -1258,7 +1259,7 @@ loc_0DAAEF:
   dec $01
   bne loc_0DAAC9
   jsr ObjHighByte1
-  lda f:Obj10_UpperTiles,x
+  lda f:Obj10_MouthTiles,x
   sta [$6B],y
 loc_0DAAFC:
   lda $00
@@ -2023,12 +2024,15 @@ loc_0DB027:
   rts
 
 
+; First row, by kind.
 ObjGroundEdge_Tiles1:
   .byte $40,$41,$06,$45,$4B,$48,$4C,$01,$03,$B6,$B7,$45,$4B,$48,$4C
 
+; Second row.
 ObjGroundEdge_Tiles2:
   .byte $40,$41,$06,$4B,$4B,$4C,$4C,$40,$41,$4B,$4C,$4B,$4B,$4C,$4C
 
+; All rows below.
 ObjGroundEdge_Tiles3:
   .byte $40,$41,$06,$4B,$4B,$4C,$4C,$40,$41,$4B,$4C,$4B,$4B,$4C,$4C
 
@@ -2653,7 +2657,8 @@ loc_0DB4CA:
 GroundTopOverTile08:
   .byte $07,$09
 
-GroundTopOverEdgeTiles:
+; The same for block $0E.
+GroundTopOverTile0E:
   .byte $1A,$19
 
 ; Pick a joined tile where the block already holds $08 or $0E.
@@ -2667,7 +2672,7 @@ ObjStoreOverGround:
 loc_0DB4E8:
   cmp #$0E
   bne loc_0DB4F2
-  lda f:GroundTopOverEdgeTiles,x
+  lda f:GroundTopOverTile0E,x
 loc_0DB4F0:
   sta $0C
 loc_0DB4F2:
@@ -2680,7 +2685,8 @@ loc_0DB4F2:
 GroundCornerOverTile0E:
   .byte $0D,$0F
 
-GroundCornerOverEdgeTiles:
+; The same for block $08.
+GroundCornerOverTile08:
   .byte $1C,$1B
 loc_0DB4FE:
   sta $0C
@@ -2692,7 +2698,7 @@ loc_0DB4FE:
 loc_0DB50D:
   cmp #$08
   bne loc_0DB517
-  lda f:GroundCornerOverEdgeTiles,x
+  lda f:GroundCornerOverTile08,x
 loc_0DB515:
   sta $0C
 loc_0DB517:
@@ -2829,7 +2835,8 @@ loc_0DB5D7:
   rts
 
 
-ExtObject87_Tiles:
+; Four rows of seven.
+Obj3CSet0_Tiles:
   .byte $07
 
 Data_0DB5E9:
@@ -2853,7 +2860,7 @@ loc_0DB604:
   sta $01
 loc_0DB61D:
   jsr ObjHighByte1
-  lda f:ExtObject87_Tiles,x
+  lda f:Obj3CSet0_Tiles,x
   jsr ObjStoreTile
   inx
   dec $01
@@ -2862,7 +2869,7 @@ loc_0DB61D:
   beq loc_0DB652
 loc_0DB630:
   jsr ObjHighByte1
-  lda f:ExtObject87_Tiles,x
+  lda f:Obj3CSet0_Tiles,x
   jsr ObjStoreTile
   jsr ObjHighByte1
   lda f:Data_0DB5E9,x
@@ -2878,7 +2885,7 @@ loc_0DB652:
   adc #$03
   tax
   jsr ObjHighByte1
-  lda f:ExtObject87_Tiles,x
+  lda f:Obj3CSet0_Tiles,x
   jsr ObjStoreTile
   jmp loc_0DB6B2
 loc_0DB664:
@@ -2889,7 +2896,7 @@ loc_0DB664:
   sta $01
 loc_0DB66E:
   jsr ObjHighByte0
-  lda f:ExtObject87_Tiles,x
+  lda f:Obj3CSet0_Tiles,x
   jsr ObjStoreTile
   inx
   dec $01
@@ -2898,7 +2905,7 @@ loc_0DB66E:
   beq loc_0DB6A3
 loc_0DB681:
   jsr ObjHighByte0
-  lda f:ExtObject87_Tiles,x
+  lda f:Obj3CSet0_Tiles,x
   jsr ObjStoreTile
   jsr ObjHighByte0
   lda f:Data_0DB5E9,x
@@ -2914,7 +2921,7 @@ loc_0DB6A3:
   adc #$03
   tax
   jsr ObjHighByte0
-  lda f:ExtObject87_Tiles,x
+  lda f:Obj3CSet0_Tiles,x
   jsr ObjStoreTile
 loc_0DB6B2:
   inx
@@ -2995,7 +3002,8 @@ loc_0DB725:
   rts
 
 
-ExtObject88_Tiles:
+; Four rows.
+Obj39Set0_Tiles:
   .byte $C4,$C5,$C7,$EC,$ED,$C6,$C7,$EE,$59,$5A,$EF,$C7,$EE,$59,$5B,$5C
 loc_0DB73F:
   ldy $57
@@ -3014,7 +3022,7 @@ loc_0DB752:
   sta $02
 loc_0DB756:
   jsr ObjHighByte1
-  lda f:ExtObject88_Tiles,x
+  lda f:Obj39Set0_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -3033,7 +3041,7 @@ loc_0DB779:
   sta $02
 loc_0DB77D:
   jsr ObjHighByte1
-  lda f:ExtObject88_Tiles,x
+  lda f:Obj39Set0_Tiles,x
   jsr ObjStoreTile
   inx
   dec $02
@@ -3290,10 +3298,12 @@ loc_0DB94E:
   rts
 
 
-Obj37Set0_UpperTiles:
+; First, third, fifth... row; the two tables take turns.
+Obj37Set0_OddRowTiles:
   .byte $BD,$BF
 
-Obj37Set0_BottomTiles:
+; Second, fourth... row.
+Obj37Set0_EvenRowTiles:
   .byte $BE,$C0
 loc_0DB966:
   ldy $57
@@ -3308,13 +3318,13 @@ loc_0DB966:
   sta $00
 loc_0DB975:
   jsr ObjHighByte0
-  lda f:Obj37Set0_UpperTiles,x
+  lda f:Obj37Set0_OddRowTiles,x
   jsr ObjStoreJoinedColumn
   jsr ObjStepDown
   dec $00
   bmi loc_0DB996
   jsr ObjHighByte0
-  lda f:Obj37Set0_BottomTiles,x
+  lda f:Obj37Set0_EvenRowTiles,x
   sta [$6B],y
   jsr ObjStepDown
   dec $00
@@ -3427,10 +3437,12 @@ loc_0DBA37:
   rts
 
 
-Obj34Set0_BodyTiles:
+; Top block, by kind.
+Obj34Set0_TopTiles:
   .byte $5F,$5E,$10,$0F
 
-Obj34Set0_EndTiles:
+; All blocks below it.
+Obj34Set0_LowerTiles:
   .byte $60,$5D,$C5,$C4
 loc_0DBA4C:
   ldy $57
@@ -3444,7 +3456,7 @@ loc_0DBA4C:
   lsr a
   sta $00
   jsr ObjHighByte1
-  lda f:Obj34Set0_BodyTiles,x
+  lda f:Obj34Set0_TopTiles,x
   sta [$6B],y
   jmp loc_0DBA74
 loc_0DBA67:
@@ -3452,7 +3464,7 @@ loc_0DBA67:
   bpl loc_0DBA6E
   jsr ObjHighByte1
 loc_0DBA6E:
-  lda f:Obj34Set0_EndTiles,x
+  lda f:Obj34Set0_LowerTiles,x
   sta [$6B],y
 loc_0DBA74:
   jsr ObjStepDown
@@ -3461,7 +3473,7 @@ loc_0DBA74:
   rts
 
 
-; Six rows of 16.
+; Object $33 of tileset group 0. Six rows of 16.
 ObjWideBlock_Tiles:
   .byte $B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4
   .byte $B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4
@@ -5597,6 +5609,7 @@ loc_0DDEDB:
   rts
 
 
+; Object $37 of tileset group 3.
 ObjFourWide_Tiles:
   .byte $5C
 
@@ -5776,8 +5789,8 @@ ExtObject71_Tiles:
   .byte $73,$74,$75,$7F,$74,$75,$76,$76,$76,$5C,$5D,$5E,$60,$77,$82,$83
   .byte $7A,$85,$86,$81,$78,$79,$84,$7B,$7C,$76,$76,$76
 
-; Offset of each of four 19-byte pictures.
-TilesetObjectSetOffsets:
+; Start of the 19-block picture of each of extended objects $71 to $74.
+ExtObject71_PictureOffsets:
   .byte $00,$13,$26,$39
 
 ExtObject_71:
@@ -5786,7 +5799,7 @@ ExtObject_71:
   sec
   sbc #$71
   tax
-  lda f:TilesetObjectSetOffsets,x
+  lda f:ExtObject71_PictureOffsets,x
   tax
   jsr ObjSavePointer
   lda #$02
@@ -6267,7 +6280,7 @@ ExtObject_8F:
   ldx #$08
   jmp loc_0DE9F5
 
-; Also object $36.
+; Also objects $36 and $2F.
 Obj35Set4_Tiles:
   .byte $92,$5E,$82
 loc_0DECC9:

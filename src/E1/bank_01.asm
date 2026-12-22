@@ -6548,7 +6548,8 @@ SpriteInit_83:
   rts
 
 
-Sprite83Acceleration:
+; Used for both directions.
+FlyingBlockAcceleration:
   .byte $FF,$01
 
 FlyingBlockYSpeedLimits:
@@ -6585,7 +6586,7 @@ loc_01AD87:
   tay
   lda SpriteYSpeed,x
   clc
-  adc Sprite83Acceleration,y
+  adc FlyingBlockAcceleration,y
   sta SpriteYSpeed,x
   cmp FlyingBlockYSpeedLimits,y
   bne loc_01ADBE
@@ -6605,7 +6606,7 @@ loc_01ADBE:
   tay
   lda SpriteXSpeed,x
   clc
-  adc Sprite83Acceleration,y
+  adc FlyingBlockAcceleration,y
   sta SpriteXSpeed,x
   cmp FlyingBlockXSpeedLimits,y
   bne loc_01ADED

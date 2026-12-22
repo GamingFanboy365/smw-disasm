@@ -2454,8 +2454,8 @@ DrawIrisAtScreenCentre:
   sta $01
   jmp DrawCircleWindow
 
-; Copied to $192F, one per scene. Read with a base one byte earlier.
-CastleSceneTo192F:
+; Backdrop colour setting ($192F) of each castle scene. Read with a base one byte earlier.
+CastleSceneBackdrops:
   .byte $02,$00,$04,$01,$00,$06,$04
 
 ; Background palette setting ($1930) of each castle scene.

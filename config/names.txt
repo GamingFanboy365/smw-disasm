@@ -1045,7 +1045,7 @@
 0CD3F4 CastleSceneMoveDebris
 0CD5C6 CastleSceneNextAndFinish
 0CD5C9 CastleSceneFinish
-0CD803 CastleScenePlayerWalk
+0CD803 CastleSceneEgg The rescued egg: carried in, then put down.
 0DA100 DrawExtendedObject_L
 0DA106 RunExtendedObject
 0DA40F DrawStandardObject_L

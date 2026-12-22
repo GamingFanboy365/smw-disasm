@@ -107,7 +107,7 @@
 0CD1F0 13 SceneWipeTiles Stripe image that erases a column of the castle.
 0CD386 16 SceneDebrisYSpeed
 0CD396 16 SceneDebrisXSpeed
-0CD7ED 6 ScenePlayerWalkFrames
+0CD7ED 6 SceneEggCarriedY Height of the carried egg, by power and walking frame.
 # --- bank 00: screen set-up and colours
 008475 31 OAMHighTableOffsets Offset of each group of 16 sprite tiles in the unpacked size table.
 008B57 258 SineTable Quarter wave, 129 words, 256 = 1.
@@ -263,8 +263,8 @@
 0DB102 18 EdgeTilesTo1
 0DB15C 30 EdgeTilesFrom2
 0DB17A 30 EdgeTilesTo2
-0DB5E8 28 ExtObject87_Tiles
-0DB72F 16 ExtObject88_Tiles
+0DB5E8 28 Obj3CSet0_Tiles Four rows of seven.
+0DB72F 16 Obj39Set0_Tiles Four rows.
 0DC26B 126 ExtObject84_Tiles
 0DCE57 16 ExtObject4D_Tiles
 0DE05E 76 ExtObject71_Tiles
@@ -343,8 +343,8 @@
 03B83F 8 DespawnXLow_Bank3
 03B847 8 DespawnXHigh_Bank3
 03C0B6 16 LavaTileOffset
-03D456 23 PipeBossTileCount1 Last sprite tile of each frame, front part.
-03D46D 23 PipeBossTileCount2 The same for the back part.
+03D456 23 LemmyTileCounts Number of the last sprite tile of each frame.
+03D46D 23 WendyTileCounts The same for Wendy.
 03DEBF 8 ClownCarFaceTiles1 Background tiles of the clown car's face, by frame.
 03DEC7 8 ClownCarFaceTiles2
 03DECF 8 ClownCarFaceTiles3
@@ -389,16 +389,16 @@
 0CA3B4 7 EndingEggX
 0CA3BB 7 EndingEggY
 0CD1FD 48 SceneWipeColumns VRAM addresses for wiping the castle away.
-0DBA7C 96 ObjWideBlock_Tiles Six rows of 16.
-0DDEDC 14 ObjFourWide_Tiles
+0DBA7C 96 ObjWideBlock_Tiles Object $33 of tileset group 0. Six rows of 16.
+0DDEDC 14 ObjFourWide_Tiles Object $37 of tileset group 3.
 0DDEFA 32 ObjScreenStart1 Address of each screen, $1B0 apart.
 0DDF1A 32 ObjScreenStart2
 00CE7F 26 PlayerSlidePose Pose on steep slopes, by slope and facing.
 04F665 16 MapSpriteWarmup How many times each map sprite is run before the map is shown.
 048231 16 MapQuakeMasks Frames on which the map shakes.
-0DB039 15 ObjGroundEdge_Tiles1
-0DB048 15 ObjGroundEdge_Tiles2
-0DB057 15 ObjGroundEdge_Tiles3
+0DB039 15 ObjGroundEdge_Tiles1 First row, by kind.
+0DB048 15 ObjGroundEdge_Tiles2 Second row.
+0DB057 15 ObjGroundEdge_Tiles3 All rows below.
 009EE0 16 NewSaveLevelFlags Pairs of map level and flag bits preset in a new game.
 01B2C3 14 PlatformStyle 0 = flat platform, 1 = the other drawing routine, for sprites from $55 on.
 028B78 12 MinorSpriteOAMOffset
@@ -424,7 +424,7 @@
 01AF4A 5 Thwomp_Tiles
 00BAD8 720 ScreenAddressLists Address of each screen of block data, three bytes each. LevelModePtrs1 and 2 point into it.
 # --- tables read from an address before their first byte, found by recording reads in an emulator
-009451 7 CastleSceneTo192F Copied to $192F, one per scene. Read with a base one byte earlier.
+009451 7 CastleSceneBackdrops Backdrop colour setting ($192F) of each castle scene. Read with a base one byte earlier.
 009AC8 3 MenuCursorStep
 00A60D 4 EntrancePlayerFacing Read by SetPlayerEntrance.
 00CB12 258 IrisCurve Half width of the circular window for each line, read by CircleWindowWidth.
@@ -559,17 +559,17 @@
 02C639 2 ChuckHeadFacing Head position for looking left and right.
 02C666 2 ChuckHeadSearchSteps
 02CFFE 5 WallSpringboardBend How far the wall springboard bends, by landing spot.
-02D9D2 4 BubbleSpriteOffsets
+02D9D2 4 BubbleFrameStarts First tile of each animation step in BubbleXOffsetsByFrame and BubbleYOffsetsByFrame.
 02DC37 8 HammerPlatformHitYOffsets How far the platform jumps when hit from below.
 02E3A6 4 GasBubbleYWobble
-02E839 4 GrowingPipeTimes Frames in each state: growing, waiting, shrinking, waiting.
+02E839 4 GrowingPipeTimes Frames in each state: waiting, growing, waiting, shrinking.
 02E83D 4 GrowingPipeTilesLeft Block written on the left side in each state.
 02E841 4 GrowingPipeTilesRight
 02EFEA 4 WigglerHistoryOffsetsLow Each Wiggler has 128 bytes of position history.
 02EFEE 4 WigglerHistoryOffsetsHigh
 02F33C 4 YoshiHouseBirdHopCounts
 02F3E6 4 YoshiHouseBirdSpriteOffsets
-02F90C 16 CandleFlameStates Used by the disappearing row of ghosts, by timer.
+02F90C 16 SumoFlameStates Stage of the Sumo Brother's flame, by time left / 8: it grows, burns and shrinks.
 038007 7 FootballBounceSpeeds Added to X speed on a bounce, by slope.
 039886 4 ReznorAnglesLow Position of each Reznor on the wheel, a quarter turn apart.
 03988A 4 ReznorAnglesHigh
@@ -711,7 +711,7 @@
 0CD6D9 7 MopHandSteps
 0CD6E0 5 MopHandTargets
 0CD6E5 7 MoppingPlayerXTargets
-0CD7EB 2 CastleSceneScrollSpeeds
+0CD7EB 2 SceneEggXOffsets Where the player carries the rescued egg: small, then big.
 0DA8A6 8 ObjectBitMasks
 0DA8AE 3 ItemMemorySetLow Address of each item memory set, less $19F8.
 0DA8B1 3 ItemMemorySetHigh
@@ -724,13 +724,13 @@
 0DB21B 3 GoalGateTilesTop Object $15, any other low size digit. Left post, gap, right post.
 0DB21E 3 GoalGateTilesMiddle
 0DB221 3 GoalGateTilesBottom
-0DB4D7 2 GroundTopOverEdgeTiles
-0DB4FC 2 GroundCornerOverEdgeTiles
+0DB4D7 2 GroundTopOverTile0E The same for block $0E.
+0DB4FC 2 GroundCornerOverTile08 The same for block $08.
 0DB91A 2 SwitchBlockTilesOff "!" blocks whose switch flags are $1F29 and $1F2A, before the switch is pressed.
 0DB91C 2 SwitchBlockTilesOn The same after; only the high byte differs.
 0DDEEA 8 ScatteredPicturePositions Screen position of each copy of a picture.
 0DDEF2 8 ScatteredPicturePages
-0DE0AA 4 TilesetObjectSetOffsets Offset of each of four 19-byte pictures.
+0DE0AA 4 ExtObject71_PictureOffsets Start of the 19-block picture of each of extended objects $71 to $74.
 009460 8 CastleSceneStripes Stripe image shown in each castle scene; $FF for none.
 018526 2 ChuckStartHeadPositions Head position a Chuck starts with, by side.
 01D717 2 SkidDustXOffsets
@@ -848,16 +848,16 @@
 03C8F1 80 FireworkSizes Size at each step of the explosion.
 03C9B9 40 FireworkSparkTiles Ten sparks for each of four steps.
 03CD37 144 PipeBossActionFrames Sixteen steps for each action, by time left / 4.
-03CEF2 138 PipeBossX1 Tile positions by frame. The first set of each table is for all states but 6.
-03CF7C 138 PipeBossX2 For state 6.
-03D006 138 PipeBossY1
-03D090 138 PipeBossY2
-03D11A 138 PipeBossTiles1
-03D1A4 138 PipeBossTiles2
-03D22E 138 PipeBossAttributes1
-03D2B8 138 PipeBossAttributes2
-03D342 138 PipeBossSizes1
-03D3CC 138 PipeBossSizes2
+03CEF2 138 LemmyX Tile positions by frame. The pipe boss's drawing tables come in pairs: Lemmy (SpriteState 5) and Wendy (SpriteState 6).
+03CF7C 138 WendyX
+03D006 138 LemmyY
+03D090 138 WendyY
+03D11A 138 LemmyTiles
+03D1A4 138 WendyTiles
+03D22E 138 LemmyAttributes
+03D2B8 138 WendyAttributes
+03D342 138 LemmySizes
+03D3CC 138 WendySizes
 03D526 334 PeachMessageTiles Tile and attributes of each letter; the positions come first, in another table.
 03D8EC 108 Mode7BlockTiles Four tiles for each 16 x 16 block of the Mode 7 floors.
 03DE4E 64 Mode7BossMap Eight by eight tiles.
@@ -889,7 +889,7 @@
 0CD5FC 19 SceneHammerFlips
 0CD60F 38 SceneHammerX Two for each pose: small and big player.
 0CD635 38 SceneHammerY
-0CD7F3 16 SceneWalkBobY
+0CD7F3 16 SceneEggBobY Height of the egg once it has been put down.
 
 # --- transfer settings, movement and tile tables
 008649 7 ClearLayer3TilesDma DMA registers for clearing the layer 3 tile numbers.
@@ -989,7 +989,7 @@
 00F6A3 4 ScrollDirectionSigns
 019A22 4 SpinningShellFrames
 019E14 4 WingXHigh High bytes for DrawWingTile_XOffset.
-01AD68 2 Sprite83Acceleration
+01AD68 2 FlyingBlockAcceleration Used for both directions.
 01B031 2 FishTurnMasks Sides that turn a fish around, for sideways and up-and-down fish.
 01B97D 2 NetKoopaTurnMasks Sides that turn a Koopa around, by direction of climbing.
 01D142 4 WallWalkerFrames
@@ -1559,8 +1559,8 @@
 0DAA17 5 Obj0F_TopRight
 0DAA1C 5 Obj0F_BottomLeft
 0DAA21 5 Obj0F_BottomRight
-0DAAA4 8 Obj10_UpperTiles Pipe on its side, by kind.
-0DAAAC 8 Obj10_LowerTiles
+0DAAA4 8 Obj10_MouthTiles Pipe on its side: the end with the opening. Two bytes per kind, upper and lower. Kinds 0 and 1 open to the left, 2 and 3 to the right.
+0DAAAC 8 Obj10_BodyTiles The rest of the same pipe.
 0DB066 15 Obj13_FootTiles Last block of a ground edge; $FF is unused.
 0DB3BB 2 Obj17_Tiles
 0DB3DB 4 Obj18_TopTiles Objects $18-$1B; first row.
@@ -1575,10 +1575,10 @@
 0DB6C1 2 Obj3DSet0_Tiles
 0DB6E1 2 ExtObject88_BlockTiles
 0DB6FD 8 Obj3ESet0_LowerTiles
-0DB962 2 Obj37Set0_UpperTiles
-0DB964 2 Obj37Set0_BottomTiles
-0DBA44 4 Obj34Set0_BodyTiles
-0DBA48 4 Obj34Set0_EndTiles
+0DB962 2 Obj37Set0_OddRowTiles First, third, fifth... row; the two tables take turns.
+0DB964 2 Obj37Set0_EvenRowTiles Second, fourth... row.
+0DBA44 4 Obj34Set0_TopTiles Top block, by kind.
+0DBA48 4 Obj34Set0_LowerTiles All blocks below it.
 0DC257 2 ExtObject4B_Tiles
 0DC318 6 ExtObject90_Tiles
 0DC350 4 Obj3DSet1_FirstTiles Also object $37 of set 2.
@@ -1611,7 +1611,7 @@
 0DE957 8 ExtObject57_Tiles
 0DE9E1 12 ExtObject64_Tiles
 0DEC66 2 ExtObject81_Tiles
-0DECC6 3 Obj35Set4_Tiles Also object $36.
+0DECC6 3 Obj35Set4_Tiles Also objects $36 and $2F.
 0DED0C 3 Obj37Set4_MiddleTiles
 0DED0F 3 Obj37Set4_RightTiles
 0DED68 3 Obj39Set4_LowerTiles
