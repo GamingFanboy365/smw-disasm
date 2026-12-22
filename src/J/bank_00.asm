@@ -1602,12 +1602,12 @@ StatusBarDma2:
 StatusBarPlayerNameTiles:
   .byte $40,$41,$42,$43
 
-; Use: sprite buffer, tile.
-DrawReserveItem_Tile:
+; By reserved item; the last is the moon.
+ReserveItemTiles:
   .byte $44,$24,$26,$48,$0E
 
-; Use: sprite buffer, attributes.
-DrawReserveItem_Attributes:
+; The star changes colour every two frames.
+ReserveStarAttributes:
   .byte $00,$02,$04
 
 ; Attributes of the item in the reserve box.
@@ -1983,7 +1983,7 @@ loc_009023:
   and #$03
   phy
   tay
-  lda DrawReserveItem_Attributes,y
+  lda ReserveStarAttributes,y
   ply
   sta $00
 loc_009040:
@@ -1996,7 +1996,7 @@ loc_009040:
   ora $00
   sta $0203,y
   ldx $0DC2
-  lda DrawReserveItem_Tile,x
+  lda ReserveItemTiles,x
   sta $0202,y
   tya
   lsr a
@@ -2220,11 +2220,11 @@ SetupLayerScrollHDMA:
   stz $04BD
   ldx #$04
 loc_00925D:
-  lda SetupLayerScrollHDMA_DMAP5,x
+  lda LayerScrollHDMA5,x
   sta DMAP5,x
-  lda SetupLayerScrollHDMA_DMAP6,x
+  lda LayerScrollHDMA6,x
   sta DMAP6,x
-  lda SetupLayerScrollHDMA_DMAP7,x
+  lda LayerScrollHDMA7,x
   sta DMAP7,x
   dex
   bpl loc_00925D
@@ -2262,16 +2262,16 @@ loc_00928A:
   rts
 
 
-; Use: DMAP5.
-SetupLayerScrollHDMA_DMAP5:
+; Channel 5: layer 1 scroll registers and the table at $04A0.
+LayerScrollHDMA5:
   .byte $02,$0D,$A0,$04,$00
 
-; Use: DMAP6.
-SetupLayerScrollHDMA_DMAP6:
+; Channel 6: layer 2, table at $04AA.
+LayerScrollHDMA6:
   .byte $02,$0F,$AA,$04,$00
 
-; Use: DMAP7.
-SetupLayerScrollHDMA_DMAP7:
+; Channel 7: layer 3, table at $04B4.
+LayerScrollHDMA7:
   .byte $02,$11,$B4,$04,$00
 
 RunGameMode:
@@ -2331,12 +2331,10 @@ BlankScreen:
   rts
 
 
-; Use: sprite buffer, X.
-GameMode_00_X:
+StartupLogoX:
   .byte $60,$70,$80,$90
 
-; Use: sprite buffer, tile.
-GameMode_00_Tile:
+StartupLogoTiles:
   .byte $02,$04,$06,$08
 
 GameMode_00:
@@ -2346,11 +2344,11 @@ GameMode_00:
   ldy #$0C
   ldx #$03
 loc_009333:
-  lda GameMode_00_X,x
+  lda StartupLogoX,x
   sta $0200,y
   lda #$70
   sta $0201,y
-  lda GameMode_00_Tile,x
+  lda StartupLogoTiles,x
   sta $0202,y
   lda #$30
   sta $0203,y
@@ -4730,12 +4728,12 @@ UploadMapAnimatedTiles:
   lda #$7D
   jmp loc_00A3BC
 
-; Use: added to something else to give VMADDH.
-UploadMapTilemapPart_VMADDHOffset:
+; High byte of the screen address of each quarter.
+MapTilemapPartVRAM:
   .byte $00,$04,$08,$0C
 
-; Use: added to A1TH1 each time.
-UploadMapTilemapPart_A1TH1Step:
+; High byte added to the source address for each quarter.
+MapTilemapPartSource:
   .byte $00,$08,$10,$18
 
 UploadMapTilemapPart:
@@ -4744,7 +4742,7 @@ UploadMapTilemapPart:
   stz VMADDL
   lda #$30
   clc
-  adc UploadMapTilemapPart_VMADDHOffset,y
+  adc MapTilemapPartVRAM,y
   sta VMADDH
   ldx #$06
 loc_00A4DA:
@@ -4763,7 +4761,7 @@ loc_00A4DA:
 loc_00A4F3:
   lda A1TH1
   clc
-  adc UploadMapTilemapPart_A1TH1Step,y
+  adc MapTilemapPartSource,y
   sta A1TH1
   lda #$02
   sta MDMAEN
@@ -4772,7 +4770,7 @@ loc_00A4F3:
   stz VMADDL
   lda #$20
   clc
-  adc UploadMapTilemapPart_VMADDHOffset,y
+  adc MapTilemapPartVRAM,y
   sta VMADDH
   ldx #$06
 loc_00A515:
@@ -4860,8 +4858,8 @@ loc_00A59B:
 EntrancePlayerFacing:
   .byte $00,$01,$01,$01
 
-; Use: added to PlayerY each time.
-ResumeLevelMusic_PlayerYStep:
+; 16 bits each, by way of entering.
+PlayerEntranceYOffsets:
   .byte $0D,$00,$F3,$FF,$FE,$FF,$FE,$FF,$00,$00,$00,$00
 
 ; Length of the pipe exit when riding Yoshi, added to the pipe timer.
@@ -5055,7 +5053,7 @@ loc_00A708:
   sta PlayerX
   lda PlayerY
   clc
-  adc ResumeLevelMusic_PlayerYStep,x
+  adc PlayerEntranceYOffsets,x
   sta PlayerY
   sep #$20
 loc_00A733:
@@ -5290,12 +5288,12 @@ loc_00A950:
   rts
 
 
-; Use: VMADDH.
-UploadSpriteGraphics_VMADDH:
+; High byte of the video memory address of each of four files.
+SpriteGraphicsVRAM:
   .byte $78,$70,$68,$60
 
-; Use: VMADDH.
-UploadSpriteGraphics_VMADDH2:
+; The same for the four level files.
+LevelGraphicsVRAM:
   .byte $18,$10,$08,$00
 
 ; Load only the four files that changed.
@@ -5318,7 +5316,7 @@ loc_00A985:
 loc_00A992:
   ldx $0F
   stz VMADDL
-  lda UploadSpriteGraphics_VMADDH,x
+  lda SpriteGraphicsVRAM,x
   sta VMADDH
   ldy $04,x
   lda $0101,x
@@ -5353,7 +5351,7 @@ loc_00A9C6:
 loc_00A9D3:
   ldx $0F
   stz VMADDL
-  lda UploadSpriteGraphics_VMADDH2,x
+  lda LevelGraphicsVRAM,x
   sta VMADDH
   ldy $04,x
   lda $0105,x
@@ -5908,8 +5906,8 @@ LoadMode7BossPalette:
 BackdropChannelShifts:
   .byte $00,$05,$0A
 
-; Use: COLDATA.
-UploadBackdropColour_COLDATA:
+; Selects red, green or blue in the fixed colour register.
+BackdropChannelBits:
   .byte $20,$40,$80
 
 UploadBackdropColour:
@@ -5930,7 +5928,7 @@ loc_00ADF5:
 .a8
 .i8
   and #$1F
-  ora UploadBackdropColour_COLDATA,x
+  ora BackdropChannelBits,x
   sta COLDATA
   dex
   bpl loc_00ADE7
@@ -6766,8 +6764,8 @@ Data_00BE09:
   .byte $00,$10,$BC,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10,$BC,$10,$BC
 
-; Use: Layer1Ptr. Also read by LoadObjects.
-ChangeBlock_Layer1PtrLayer1Ptr:
+; List of level row addresses to use, for layer 1 and layer 2.
+ChangeBlockPointerLists:
   .byte $48
 
 Data_00BE49:
@@ -6821,7 +6819,7 @@ loc_00BE8C:
   lda $1933
   asl a
   tax
-  lda f:ChangeBlock_Layer1PtrLayer1Ptr,x
+  lda f:ChangeBlockPointerLists,x
   sta Layer1Ptr
   lda f:Data_00BE49,x
   sta $66
@@ -9233,8 +9231,8 @@ loc_00D127:
 PipeHorizontalXSpeeds:
   .byte $F8,$08
 
-; Use: PlayerYSpeed.
-PlayerState_05_PlayerYSpeed:
+; With the sideways speeds before it.
+PipeHorizontalYSpeeds:
   .byte $00,$00,$F0
 
 Data_00D132:
@@ -9361,7 +9359,7 @@ loc_00D1EE:
 loc_00D1F9:
   lda PipeHorizontalXSpeeds,y
   sta PlayerXSpeed
-  lda PlayerState_05_PlayerYSpeed,y
+  lda PipeHorizontalYSpeeds,y
   sta PlayerYSpeed
   stz PlayerInAir
   jmp PlayerMove
@@ -10044,8 +10042,8 @@ loc_00D91C:
 SwimStrokePoses:
   .byte $16,$1A,$1A,$18
 
-; Use: PlayerYSpeed.
-PlayerSwimControl_PlayerYSpeed:
+; Fastest upward speed when swimming, by up and down held.
+SwimRiseLimits:
   .byte $E8,$F8,$D0,$D0
 
 PlayerSwimControl:
@@ -10142,9 +10140,9 @@ loc_00D9B3:
   lda #$40
   bra loc_00D9CD
 loc_00D9C5:
-  cmp PlayerSwimControl_PlayerYSpeed,x
+  cmp SwimRiseLimits,x
   bcs loc_00D9CD
-  lda PlayerSwimControl_PlayerYSpeed,x
+  lda SwimRiseLimits,x
 loc_00D9CD:
   sta PlayerYSpeed
   lda PlayerInAir
@@ -10238,8 +10236,8 @@ PlaySwimSound:
 NetClimbSpeeds:
   .byte $10,$08,$F0,$F8
 
-; Use: PlayerYSpeed.
-PlayerControl_PlayerYSpeed:
+; Jumping off a net on land, in water.
+NetJumpSpeeds:
   .byte $B0,$F0
 
 ; Facing in each frame while turning round on a net.
@@ -10351,7 +10349,7 @@ loc_00DB36:
   bpl loc_00DB4C
   lda #$0B
   sta PlayerInAir
-  lda PlayerControl_PlayerYSpeed,y
+  lda NetJumpSpeeds,y
   sta PlayerYSpeed
   lda #$01
   sta SoundPort1
@@ -10607,8 +10605,7 @@ PlayerLowerGraphics:
   .byte $F2,$73,$1F,$C0,$C1,$C2,$83,$D2,$10,$B7,$E4,$B5,$61,$0A,$55,$0D
   .byte $75,$77,$1E,$59,$59,$58,$02,$02,$6D,$6E,$6F,$F3,$68,$6F,$6F,$06
 
-; Use: sprite buffer, attributes.
-DrawPlayer_Attributes:
+PlayerFacingFlip:
   .byte $00,$40
 
 ; Cape record used by each pose.
@@ -10672,8 +10669,8 @@ PlayerSpriteOffsets:
 PlayerCapeSpriteOffsets:
   .byte $08,$CC,$08
 
-; Use: sprite buffer, attributes.
-DrawPlayer_Attributes2:
+; By how far behind things the player is.
+PlayerPriorityBits:
   .byte $E0,$10,$10,$30
 
 DrawPlayer:
@@ -10834,11 +10831,11 @@ loc_00E350:
   lda $64
   ldx $13F9
   beq loc_00E36A
-  lda DrawPlayer_Attributes2,x
+  lda PlayerPriorityBits,x
 loc_00E36A:
   ldy PlayerSpriteOffsets,x
   ldx PlayerFacing
-  ora DrawPlayer_Attributes,x
+  ora PlayerFacingFlip,x
   sta $0303,y
   sta $0307,y
   sta $030F,y
@@ -11343,12 +11340,12 @@ ClearPlayerBlocked:
 WallRunMinXSpeeds:
   .byte $DE,$23
 
-; Use: PlayerXSpeed.
-PlayerWallRun_PlayerXSpeed:
+; Thrown off the wall: right, left.
+WallJumpXSpeeds:
   .byte $20,$E0
 
-; Use: added to PlayerX each time.
-PlayerWallRun_PlayerXStep:
+; 16 bits each; moves the player clear of the wall.
+WallJumpXSteps:
   .byte $08,$00,$F8,$FF
 
 SubmergedSlopeBlocks:
@@ -11420,7 +11417,7 @@ PlayerJumpOffWallRun:
   and #$01
   tay
 loc_00EAE8:
-  lda PlayerWallRun_PlayerXSpeed,y
+  lda WallJumpXSpeeds,y
   sta PlayerXSpeed
   tya
   asl a
@@ -11430,7 +11427,7 @@ loc_00EAE8:
 .i8
   lda PlayerX
   clc
-  adc PlayerWallRun_PlayerXStep,y
+  adc WallJumpXSteps,y
   sta PlayerX
   lda #$0008
   ldy Powerup
@@ -12233,8 +12230,8 @@ HitSideBits:
 BlockContentBits:
   .byte $ED,$F6,$00,$7D,$BE,$00,$6F,$B7
 
-; Use: BlockX.
-HitBlockContents_BlockX:
+; Row of blocks to hit in order: position of each, used to change those left after a mistake.
+BlockRowX:
   .byte $40,$50,$00,$70,$80,$00,$A0,$B0
 
 ; Item for blocks whose contents depend on their column.
@@ -12441,7 +12438,7 @@ loc_00F1EE:
   pha
   lda #$0D
   sta BlockToMake
-  lda f:HitBlockContents_BlockX,x
+  lda f:BlockRowX,x
   sta BlockX
   jsl f:ChangeBlock
   pla
@@ -12686,8 +12683,8 @@ loc_00F379:
 PipeEntryXRange:
   .byte $0A,$FF
 
-; Use: FreezeSprites.
-EnterHorizontalPipe_FreezeSprites:
+; Direction to hold for each way into a pipe.
+PipeEntryButtons:
   .byte $02,$01,$08,$04
 
 EnterVerticalPipe:
@@ -12714,7 +12711,7 @@ loc_00F3A8:
 loc_00F3AA:
   sta PipeTimer
   lda PadHeldA
-  and EnterHorizontalPipe_FreezeSprites,x
+  and PipeEntryButtons,x
   beq loc_00F3DE
   sta FreezeSprites
   and #$01
@@ -14073,8 +14070,8 @@ loc_00FCC0:
   rts
 
 
-; Use: added to something else to give ExtendedSpriteXLow.
-PlayerBlockCollision_ExtendedSpriteXLowOffset:
+; Bubble from the player's mouth, by facing.
+PlayerBubbleXOffsets:
   .byte $02,$0A
 loc_00FCC3:
   lda #$12
@@ -14082,7 +14079,7 @@ loc_00FCC3:
   ldy PlayerFacing
   lda PlayerX
   clc
-  adc PlayerBlockCollision_ExtendedSpriteXLowOffset,y
+  adc PlayerBubbleXOffsets,y
   sta ExtendedSpriteXLow,x
   lda $95
   adc #$00
@@ -14145,12 +14142,11 @@ loc_00FD34:
   rts
 
 
-; Use: added to something else to give MinorSpriteYLow.
-SpawnWaterSplash_MinorSpriteYLowOffset:
+; Small, big; then the same on Yoshi.
+PlayerSplashYOffsets:
   .byte $08,$FC,$10,$04
 
-; Use: added to something else to give MinorSpriteYHigh.
-SpawnWaterSplash_MinorSpriteYHighOffset:
+PlayerSplashYOffsetsHigh:
   .byte $00,$FF,$00,$00
 
 SpawnWaterSplash:
@@ -14178,7 +14174,7 @@ loc_00FD59:
 loc_00FD60:
   lda PlayerY
   clc
-  adc SpawnWaterSplash_MinorSpriteYLowOffset,x
+  adc PlayerSplashYOffsets,x
   php
   and #$F0
   clc
@@ -14187,7 +14183,7 @@ loc_00FD60:
   lda $97
   adc #$00
   plp
-  adc SpawnWaterSplash_MinorSpriteYHighOffset,x
+  adc PlayerSplashYOffsetsHigh,x
   sta MinorSpriteYHigh,y
   plx
   lda PlayerX
@@ -14219,12 +14215,10 @@ loc_00FDAA:
   rts
 
 
-; Use: added to something else to give ExtendedSpriteYLow.
-SpawnWaterSplash_ExtendedSpriteYLowOffset:
+SplashBubbleYOffsets:
   .byte $10,$16,$13,$1C
 
-; Use: added to something else to give ExtendedSpriteXLow.
-SpawnWaterSplash_ExtendedSpriteXLowOffset:
+SplashBubbleXOffsets:
   .byte $00,$04,$0A,$07
 loc_00FDB3:
   lda #$12
@@ -14236,13 +14230,13 @@ loc_00FDB3:
   adc #$F7
   sta $1765,y
   lda PlayerY
-  adc SpawnWaterSplash_ExtendedSpriteYLowOffset,y
+  adc SplashBubbleYOffsets,y
   sta ExtendedSpriteYLow,y
   lda $97
   adc #$00
   sta ExtendedSpriteYHigh,y
   lda PlayerX
-  adc SpawnWaterSplash_ExtendedSpriteXLowOffset,y
+  adc SplashBubbleXOffsets,y
   sta ExtendedSpriteXLow,y
   lda $95
   adc #$00
@@ -14297,8 +14291,8 @@ loc_00FE27:
   rts
 
 
-; Use: ExtendedSpriteXSpeed.
-ThrowFireball_ExtendedSpriteXSpeed:
+; By facing.
+PlayerFireballXSpeeds:
   .byte $FD,$03
 
 ; Start of a fireball, by facing. The second pair is on Yoshi, the third on a ducking Yoshi.
@@ -14332,7 +14326,7 @@ loc_00FE52:
   lda #$30
   sta ExtendedSpriteYSpeed,x
   ldy PlayerFacing
-  lda ThrowFireball_ExtendedSpriteXSpeed,y
+  lda PlayerFireballXSpeeds,y
   sta ExtendedSpriteXSpeed,x
   lda RidingYoshi
   beq loc_00FE7C

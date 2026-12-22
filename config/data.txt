@@ -1026,12 +1026,12 @@
 0CD6D0 3 MopPieceX X of each of three sprites.
 0DB4D5 2 GroundTopOverTile08 Tile used where a ground edge meets block $08.
 0DB4FA 2 GroundCornerOverTile0E
-0DB5A8 5 TilesetObjects_00_LeftTiles First block of a row, by kind.
-0DB6F5 8 TilesetObjects_00_TopTiles First block of a column, by kind.
-0DDAC4 2 TilesetObjects_03_TopTiles
-0DED09 3 TilesetObjects_04_LeftTiles
-0DED65 3 TilesetObjects_04_TopTiles
-0DEFA2 2 TilesetObjects_04_LeftTiles2
+0DB5A8 5 Obj3FSet0_LeftTiles First block of a row, by kind.
+0DB6F5 8 Obj3ESet0_UpperTiles First block of a column, by kind.
+0DDAC4 2 Obj38Set3_UpperTiles
+0DED09 3 Obj37Set4_LeftTiles
+0DED65 3 Obj39Set4_UpperTiles
+0DEFA2 2 Obj31Set4_LeftTiles
 00C9A7 8 CastleLevels Map level of each boss, read from one byte earlier with an index of 1-8. The index picks the castle scene.
 01DDA3 9 BonusBlockDirections Direction each block starts in, $FF for the middle one. Read from one byte earlier with an index of 1-9.
 0DFE49 86 Text_CastAfterFunky Names shown instead once Funky has been beaten: PUMPKIN, PIDGIT and MASK KOOPAS. $FFFF means no change. Not in Japan.
@@ -1217,3 +1217,581 @@
 0CD6D3 3 MopPartYOffsets
 0CD6D6 3 MopTiles
 0CA8D8 7 EndingObjectAttributes From the eighth object on.
+008DF9 5 ReserveItemTiles By reserved item; the last is the moon.
+008DFE 3 ReserveStarAttributes The star changes colour every two frames.
+009313 5 LayerScrollHDMA5 Channel 5: layer 1 scroll registers and the table at $04A0.
+009318 5 LayerScrollHDMA6 Channel 6: layer 2, table at $04AA.
+00931D 5 LayerScrollHDMA7 Channel 7: layer 3, table at $04B4.
+009389 4 StartupLogoX
+00938D 4 StartupLogoTiles
+00A521 4 MapTilemapPartVRAM High byte of the screen address of each quarter.
+00A525 4 MapTilemapPartSource High byte added to the source address for each quarter.
+00A611 12 PlayerEntranceYOffsets 16 bits each, by way of entering.
+00A9D2 4 SpriteGraphicsVRAM High byte of the video memory address of each of four files.
+00A9D6 4 LevelGraphicsVRAM The same for the four level files.
+00AE44 3 BackdropChannelBits Selects red, green or blue in the fixed colour register.
+00BEA8 4 ChangeBlockPointerLists List of level row addresses to use, for layer 1 and layer 2.
+00D18F 3 PipeHorizontalYSpeeds With the sideways speeds before it.
+00D984 4 SwimRiseLimits Fastest upward speed when swimming, by up and down held.
+00DABB 2 NetJumpSpeeds Jumping off a net on land, in water.
+00E18C 2 PlayerFacingFlip
+00E2B9 4 PlayerPriorityBits By how far behind things the player is.
+00EABB 2 WallJumpXSpeeds Thrown off the wall: right, left.
+00EABD 4 WallJumpXSteps 16 bits each; moves the player clear of the wall.
+00F0F8 8 BlockRowX Row of blocks to hit in order: position of each, used to change those left after a mistake.
+00F3E5 4 PipeEntryButtons Direction to hold for each way into a pipe.
+00FD24 2 PlayerBubbleXOffsets Bubble from the player's mouth, by facing.
+00FD9D 4 PlayerSplashYOffsets Small, big; then the same on Yoshi.
+00FDA1 4 PlayerSplashYOffsetsHigh
+00FE0E 4 SplashBubbleYOffsets
+00FE12 4 SplashBubbleXOffsets
+00FE94 2 PlayerFireballXSpeeds By facing.
+0183EF 3 WallFollowerStartSpeeds X speed, then Y speed one byte on.
+01902E 2 SpriteFallSpeedLimits In air, in water.
+019030 2 SpriteGravity In air, in water.
+019134 4 SpriteBlockedBits Right, left, below, above.
+019285 3 SpriteWallPushHigh High byte; overlaps other tables.
+0192C5 2 ConveyorSpriteXSteps Every four frames, by conveyor kind.
+0192C7 2 ConveyorSpriteXStepsHigh
+01961C 8 KoopaFromShellSprites Shell-less Koopa that leaves each kind of shell.
+0197AD 2 KoopaLeaveShellXSpeeds
+019A26 4 SpinningShellFlip
+019A4E 4 SpinKilledSmokeTiles
+019CD3 4 FourTileXOffsets Four 8-pixel tiles in a square.
+019CD7 4 FourTileYOffsets
+019E10 4 WingXOffsets Closed and open, facing right; then left.
+019E18 4 WingYOffsets
+019E1C 4 WingTiles
+019E20 4 WingAttributes
+019E24 4 WingSizes
+019F67 2 DroppedSpriteXOffsets By player facing.
+019F69 2 DroppedSpriteXOffsetsHigh
+019F99 2 DroppedSpriteXSpeeds Added to the player's speed.
+01A35A 7 BabyYoshiEatFrames By time left / 8.
+01A363 2 OffscreenYBits Upper half, lower half.
+01A778 2 KoopaIntoShellXOffsets
+01A77A 2 KoopaIntoShellXOffsetsHigh
+01A839 2 ChainKillXSpeeds Away from the player.
+01AB2D 4 PushPlayerXSteps 16 bits each: right, left.
+01B023 2 StunnedKickXSpeeds Away from the player.
+01B6A3 2 TurnBlockBridgeWaitTimes Before closing and before opening.
+01C616 4 StarPowerupAttributes The star changes colour every two frames.
+01CEB0 4 LudwigRollFrames
+01D057 2 WallBossFireXOffsets By facing.
+01D0BE 2 WallBossFireXSpeeds
+01D7E1 4 LineSearchXOffsets Four corners tested for a line.
+01D7E5 4 LineSearchXOffsetsHigh
+01D7E9 4 LineSearchYOffsets
+01D7ED 4 LineSearchYOffsetsHigh
+01DC3B 4 LineGrinderXOffsets
+01DC47 4 LineRopeMachineTiles Turning motor at the top of the rope.
+01E985 4 LakituCloudVanishTiles Used while it disappears.
+01E989 2 LakituXSpeedLimits
+01E98B 2 LakituYSpeedLimits
+01EA17 2 HatchedYoshiXSpeeds
+01EDE2 2 PlayerOnYoshiHeights Small, big.
+01EE47 13 YoshiHeadYOffsets By Yoshi's frame.
+01EE54 13 YoshiHeadTileYSteps By Yoshi's frame; added after drawing.
+01F2D9 3 YoshiFireXSpeeds Straight, upward, downward.
+01F2DC 3 YoshiFireYSpeeds
+01F301 4 YoshiSpitOutXSpeeds By facing; the second pair is slower.
+01F305 2 YoshiSpitOutXOffsets
+01F307 2 YoshiSpitOutXOffsetsHigh
+01F3D9 2 YoshiSwallowFrames
+01F82D 4 EggShardYOffsets
+01F831 4 EggShardXOffsets
+01F835 4 EggShardYSpeeds
+01F839 4 EggShardXSpeeds
+01FADD 8 TiltBossSlideSpeeds Sliding speed by tilt of the platform.
+01FDA5 2 TiltBossBallXOffsets
+01FEB3 3 TiltBossArmTiles
+01FEB6 6 TiltBossTileSizes Four sizes, then two attribute bytes read by other code.
+01FF53 4 TiltBossFallTiles
+01FF57 4 TiltBossFallFlip
+028510 8 LavaSplashXSpeeds Picked at random.
+028518 8 LavaSplashYSpeeds
+028520 8 LavaSplashTimes
+02873A 4 BounceBlockStartYSpeeds By direction of the hit.
+02873E 4 BounceBlockStartXSpeeds
+028742 4 BrickPieceYOffsets
+028746 4 BrickPieceXOffsets
+02874A 4 BrickPieceYSpeeds
+02874E 4 BrickPieceXSpeeds
+028C09 2 MusicNoteXSpeeds One each side of the player.
+028C0B 2 MusicNoteXOffsets
+028C0D 2 MusicNoteXOffsetsHigh
+028C6A 4 Minor0BTiles By time left / 4.
+028ECC 6 SparkleTiles By time left / 8; the second three are for minor sprite $05. $FF is no tile.
+029392 2 HitFromBelowXSpeeds Away from the player.
+0298C2 4 SmokeSparkleXOffsets
+0298C6 4 SmokeSparkleYOffsets
+029922 5 RunSmokePuffTiles By time left / 4.
+029BDE 2 StompSmokeXOffsets One each side.
+029BE0 2 StompSmokeXOffsetsHigh
+029BE2 2 StompSmokeXSpeeds
+029D6E 12 Ext09XOffsets
+029D86 12 Ext09Tiles
+029D92 3 Ext09Attributes
+029D95 4 Ext09Sizes
+029FA2 1 FireballSlopeYSteps First byte; read on into the next table.
+02A151 2 FireballKillXSpeeds
+02A15B 4 FireballTiles
+02A15F 4 FireballAttributes
+02AF2D 3 RotatingPlatformStartAngles A third of a turn apart.
+02AF87 5 EerieGroupXOffsets
+02AF8C 5 EerieGroupXOffsetsHigh
+02AF91 5 EerieGroupYSpeeds
+02AF96 5 EerieGroupStates Which way each one bobs first.
+02AF9B 2 EerieGroupXSpeeds
+02B153 4 FlyingFishGeneratorX Picked at random: distance from the left of the screen, or flipped.
+02B157 4 FlyingFishGeneratorXSpeeds Picked at random.
+02B1B8 2 GeneratorEdgeXOffsets Just off the left or right of the screen.
+02B1BA 2 GeneratorEdgeXOffsetsHigh
+02B25A 3 BubbleGeneratorContents Picked at random; the end is shared with the next table.
+02B25D 6 DolphinGeneratorXSpeeds By direction; starts with bytes of the offsets.
+02B264 1 DolphinGeneratorYSpeeds First of four picked at random, read on into the next bytes.
+02B2D0 2 EerieGeneratorXOffsets
+02B2D2 2 EerieGeneratorXOffsetsHigh
+02B2D4 2 EerieGeneratorXSpeeds
+02B464 2 LauncherArmXSpeeds
+02B4E9 2 ShooterSmokeXOffsets
+02B824 5 PokeyRemoveMasks Clears the bit of the segment that was hit.
+02B8F0 5 TorpedoTedXOffsets Back half, by facing; the front half's start one byte on.
+02BB0B 4 YoshiWingXOffsets
+02BB13 4 YoshiWingYOffsets
+02BB17 4 YoshiWingTiles
+02BB1B 4 YoshiWingAttributes
+02BB1F 4 YoshiWingSizes
+02BB88 6 DolphinXAcceleration Pairs for sprites $41, $42 and $43.
+02BB8E 6 DolphinXSpeedLimits
+02BC0E 2 DolphinTiles1 Two frames each.
+02BC10 2 DolphinTiles2
+02BC12 2 DolphinTiles3
+02BC8F 8 WallFollowerXSpeeds By direction, clockwise then anticlockwise.
+02BC97 8 WallFollowerYSpeeds
+02BC9F 8 WallFollowerCornerXSpeeds While going round a corner.
+02BCA7 8 WallFollowerCornerYSpeeds
+02BCD7 4 UrchinFrames
+02BE4C 2 FuzzyAttributes
+02BE8D 4 HotheadXOffsets The large kind, four tiles.
+02BE91 4 HotheadYOffsets
+02BE95 8 HotheadTiles
+02BE9D 8 HotheadAttributes
+02BEA5 8 HotheadEyeXOffsets By direction.
+02BEAD 8 HotheadEyeYOffsets
+02C194 2 ChuckRockXOffsets
+02C196 2 ChuckRockXOffsetsHigh
+02C198 2 ChuckRockXSpeeds
+02C460 2 BaseballXOffsets
+02C462 2 BaseballXOffsetsHigh
+02C464 2 BaseballXSpeeds
+02C4B5 8 ChuckKickFrames Football-kicking Chuck, by time left / 4.
+02C57E 2 SplitChuckXSpeeds
+02C79B 2 ChuckBouncePlayerXSpeeds
+02CA93 2 ChuckLeftHandXOffsets By frame.
+02CA95 2 ChuckRightHandXOffsets
+02CA97 2 ChuckHandTiles
+02CA99 2 ChuckHandYOffsets
+02CA9B 2 ChuckHandSizes
+02CAFA 2 ChuckOverheadAttributes Two small tiles drawn above him in one frame, by facing.
+02CD55 4 FlatSwitchPalettes By switch colour.
+02D003 2 DespawnYLimits_Bank2
+02D0D0 2 YoshiBerryXOffsets Where a berry is looked for, by facing.
+02D1F1 2 YoshiEatBerryFrames
+02D211 3 SteerXSpeedLimits
+02D374 2 ScreenCheckYOffsets_Bank2 Height of the point tested, for short and tall sprites.
+02D376 2 OffscreenYBits_Bank2
+02D807 4 BallXOffsets
+02D80B 4 BallYOffsets
+02D80F 4 BallAttributes
+02D8A5 4 BubbleContentTiles2 Second frame of what is inside.
+02D8A9 4 BubbleContentAttributes
+02D9A1 4 BubbleContentSprites Goomba, Bob-omb, Cheep Cheep, mushroom.
+02D9A5 15 BubbleXOffsetsByFrame Three frames of five tiles.
+02D9B4 15 BubbleYOffsetsByFrame
+02DF22 5 SumoFlameXOffsets By step, spreading outwards.
+02DF27 5 SumoFlameXOffsetsHigh
+02E008 3 VolcanoLotusTopTiles By frame.
+02E071 4 VolcanoLotusFireXSpeeds
+02E075 4 VolcanoLotusFireYSpeeds
+02E1F9 4 DirectionalCoinsXSpeeds Up, down, left, right.
+02E1FD 4 DirectionalCoinsYSpeeds
+02E3A2 4 GasBubbleXWobble
+02E520 4 ScalePlatformBlocks Rope added or removed, by direction.
+02E74C 2 JumpingFishXSpeeds
+02E835 4 GrowingPipeYSpeeds Still, up, still, down.
+02E9E6 3 PipeLakituTopTiles By frame.
+02E9E9 3 PipeLakituBottomTiles
+02EB2F 2 SuperKoopaFlyXSpeeds
+02EB89 2 SuperKoopaRunXSpeedLimits The kind that runs before taking off.
+02EB8B 2 SuperKoopaRunXAcceleration
+02ED7F 3 SkullRaftXOffsets The three skulls added behind the first.
+02F3E0 6 YoshiHouseBirdAttributes Two flips, then the four birds' palettes.
+02F4E7 2 FireplaceTopTiles
+02F4E9 2 FireplaceBottomTiles
+02F6A0 12 CastleDoorXOffsets
+02F6AC 12 CastleDoorYOffsets
+02F711 8 GhostDoorYOffsets
+02F719 8 GhostDoorAttributes
+02F837 2 Cluster07BobSteps
+02F839 4 Cluster07BobStepsHigh Two bytes; the rest is read by other code.
+02F8FC 8 SumoFlameYOffsets By stage of the flame.
+02F904 8 SumoFlameTiles
+02F9AA 4 SumoFlameHitboxY By stage of the flame.
+02FBBF 8 ClusterBooTiles
+02FDB8 4 ClusterBatTiles Sprite $E4's bats: waiting, then flying.
+02FEC5 2 Dead_ClusterYLimits
+02FEC9 2 Dead_ClusterXLimits
+03800E 4 FootballBounceYSpeeds Picked at random.
+0384C6 2 BlurpXSpeeds By facing.
+0385F4 2 FlyingTurnBlocksYSpeeds
+0388A0 3 SwooperTiles
+038ABF 2 BowserStatueJumpXSpeeds
+038AC7 2 StatueFireStartXOffsets
+038AC9 2 StatueFireStartXOffsetsHigh
+038C2A 4 CarrotLiftXSpeeds By state.
+038E0E 4 TimedLiftDigits Digit shown, by seconds left.
+038E75 4 MovingCastleBlockTimes
+0390EB 4 FishinBooFlameXOffsets By facing and frame.
+0390EF 4 FishinBooFlameXOffsetsHigh
+03916A 10 FishinBooAttributes
+039174 4 FishinBooFlameTiles
+039178 4 FishinBooFlameFlip
+03917C 4 FishinBooFlameFlip2
+039484 2 SpikePushXSteps
+039486 2 SpikePushXStepsHigh
+039513 4 RexXSpeeds Right, left; then the same when squashed.
+039625 3 RexKilledXSpeeds Away from the player.
+03988E 2 ReznorPushPlayerXSpeeds
+039C6E 3 DinoWallXSteps Moves it out of a wall.
+039C71 3 DinoWallXStepsHigh
+039CA4 4 DinoXSpeeds The large kind, then the small one.
+039D9E 4 DinoFlameXOffsets
+039DA2 4 DinoFlameXOffsetsHigh
+039DAA 4 DinoFlameYOffsets
+039DAE 4 DinoFlameYOffsetsHigh
+039DFE 10 DinoTorchFlameXOffsets Sideways flame, then upward one.
+039E08 10 DinoTorchFlameYOffsets
+039E12 10 DinoTorchFlameTiles
+039E1C 5 DinoTorchAttributes
+039E21 4 DinoTorchBodyTiles By frame.
+039E25 8 DinoRhinoXOffsets
+039E2D 8 DinoRhinoAttributes
+039E35 4 DinoRhinoYOffsets
+039FED 2 BlarggLungeXSpeeds
+03A3D1 8 BowserSparkAttributes
+03A3D9 9 BowserSparkTiles
+03A490 2 BowserHoverXAcceleration
+03A492 2 BowserHoverXSpeedLimits
+03A494 2 BowserHoverYAcceleration
+03A496 2 BowserHoverYSpeedLimits
+03A4EB 2 BowserFacingValues
+03A71F 2 BowserSwingXAcceleration
+03A721 2 BowserSwingXSpeedLimits
+03A725 2 BowserSwingYAcceleration
+03A727 2 BowserSwingYSpeedLimits
+03AB15 2 BowserChaseXAcceleration Following the player.
+03AB17 2 BowserChaseXSpeedLimits
+03AB19 2 BowserChaseYAcceleration
+03AB1B 6 BowserChaseYSpeedLimits Two bytes; the rest is not read here.
+03AB62 2 BowserBounceXSpeeds When his car lands and bounces.
+03AF4C 13 BowserPropellerYOffsets2
+03B013 2 MechakoopaThrowXOffsets Two at a time.
+03B015 2 MechakoopaThrowXOffsetsHigh
+03B017 2 MechakoopaThrowXSpeeds
+03B074 2 BowserPushPlayerXSpeeds
+03B076 2 BowserPushPlayerXSpeedsSlow While $14B1 or $14B6 is set.
+03B211 8 BowlingBallShineXSteps The shine goes round as it rolls.
+03B219 8 BowlingBallShineYSteps
+03B353 2 MechakoopaWakeAttributes Flashes before it gets up.
+03B3EF 2 WindUpKeyXOffsets
+03B3F1 2 WindUpKeyAttributes
+03B3F3 4 WindUpKeyTiles
+03B443 4 BowserItemBoxX
+03B447 4 BowserItemBoxY
+03B44B 4 BowserItemBoxAttributes
+03B75C 2 ScreenCheckYOffsets_Bank3
+03B75E 2 OffscreenYBits_Bank3
+03B83B 2 DespawnYLimits_Bank3
+03C0B2 4 TiltArenaLavaTiles
+03C1C6 2 SteepSlopeXSteps
+03C1C8 2 SteepSlopeXStepsHigh
+03C25B 4 ChainsawBladeTiles
+03C25F 2 ChainsawEngineYOffsets Upright, upside down.
+03C348 4 NinjiJumpSpeeds Four jumps in turn.
+03C493 9 SpotlightTiles The last is used when it is off.
+03C49C 9 SpotlightAttributes
+03C969 4 FireworkRocketTiles By firework number.
+03CBAD 2 FootballXOffsets
+03CBAF 2 FootballXOffsetsHigh
+03CBB1 2 FootballXSpeeds
+03CE56 4 PipeBossDecoyHitFrames By time left / 8.
+03D524 2 PeachMessagePositions First entry; four bytes per letter.
+04FD22 2 MapSpriteHeightStart Only the first byte is read here.
+07F24E 4 GoalStarTiles
+07FC33 4 SparkXSpeeds Four, thrown outwards.
+07FC37 4 SparkYSpeeds
+0CA5D2 4 EndingEggShellTiles
+0CA5D6 4 EndingEggShellAttributes
+0CA5DA 4 EndingEggShellXSpeeds
+0CAA0B 6 EndingTallSpriteTiles Top tiles, then the bottom ones, overlapping.
+0CAA11 4 EndingTallSpriteAttributes
+0CCF3B 7 DistantCastleTiles
+0CCF42 7 DistantCastleAttributes
+0CD423 2 CastleDebrisTiles
+0CD4F4 4 CastleScenePuffTiles
+0DA652 2 ExtObject42_FirstTiles Left blocks of objects $42 and $43.
+0DA654 2 ExtObject42_SecondTiles
+0DA671 2 ExtObject44_Tiles
+0DA6CD 2 ExtObject47_TopTiles Doors: objects $47 and $48.
+0DA6CF 2 ExtObject47_BottomTiles
+0DA7E3 4 ExtObject86_Tiles
+0DA809 2 ExtObject91_TopTiles
+0DA80B 2 ExtObject91_BottomTiles
+0DA83E 2 ExtObject93_TopLeft Objects $93 and $94.
+0DA840 2 ExtObject93_TopRight
+0DA842 2 ExtObject93_BottomLeft
+0DA844 2 ExtObject93_BottomRight
+0DA877 2 ExtObject95_TopTiles Objects $95 and $96.
+0DA879 2 ExtObject95_MiddleTiles
+0DA87B 2 ExtObject95_BottomTiles
+0DAA12 5 Obj0F_TopLeft Upright pipe, by kind.
+0DAA17 5 Obj0F_TopRight
+0DAA1C 5 Obj0F_BottomLeft
+0DAA21 5 Obj0F_BottomRight
+0DAAA4 8 Obj10_UpperTiles Pipe on its side, by kind.
+0DAAAC 8 Obj10_LowerTiles
+0DB066 15 Obj13_FootTiles Last block of a ground edge; $FF is unused.
+0DB3BB 2 Obj17_Tiles
+0DB3DB 4 Obj18_TopTiles Objects $18-$1B; first row.
+0DB3DF 4 Obj18_FillTiles The rows below.
+0DB42B 2 Obj1C_Tiles
+0DB49C 2 Obj1E_Tiles
+0DB569 8 ExtObject68_Tiles
+0DB587 2 ExtObject8E_SolidTiles Once its switch has been pressed.
+0DB589 2 ExtObject8E_OutlineTiles Before that.
+0DB5AD 5 Obj3FSet0_MiddleTiles
+0DB5B2 5 Obj3FSet0_RightTiles
+0DB6C1 2 Obj3DSet0_Tiles
+0DB6E1 2 ExtObject88_BlockTiles
+0DB6FD 8 Obj3ESet0_LowerTiles
+0DB962 2 Obj37Set0_UpperTiles
+0DB964 2 Obj37Set0_BottomTiles
+0DBA44 4 Obj34Set0_BodyTiles
+0DBA48 4 Obj34Set0_EndTiles
+0DC257 2 ExtObject4B_Tiles
+0DC318 6 ExtObject90_Tiles
+0DC350 4 Obj3DSet1_FirstTiles Also object $37 of set 2.
+0DC354 4 Obj3DSet1_SecondTiles
+0DC42C 2 Obj3ESet1_Tiles
+0DC44C 3 Obj3FSet1_Tiles
+0DC46F 3 Obj3CSet1_LeftTiles By row: top, middle, bottom.
+0DC472 3 Obj3CSet1_MiddleTiles
+0DC475 3 Obj3CSet1_RightTiles
+0DCE90 4 ExtObject51_Tiles
+0DCEBE 2 ExtObject55_Tiles
+0DCED8 2 ExtObject56_Tiles
+0DCEF0 2 Obj36Set2_Tiles
+0DCF10 2 Obj37Set1_Tiles Also object $38 of set 2.
+0DCF30 3 Obj38Set1_Tiles Also object $39 of set 2.
+0DD1CB 4 Obj35Set2_LeftTiles
+0DD1CF 4 Obj35Set2_RightTiles
+0DD1D3 6 Obj35Set2_BaseTiles
+0DD24C 2 Obj32Set2_Tiles
+0DDA61 7 ExtObject75_Tiles
+0DDA7A 3 ExtObject7C_TopTiles
+0DDA7D 3 ExtObject7C_BottomTiles
+0DDA9E 4 ExtObject7F_Tiles
+0DDAC6 2 Obj38Set3_LowerTiles
+0DDD26 4 Obj3ESet3_UpperTiles
+0DDD2A 4 Obj3ESet3_BottomTiles
+0DE12C 3 Obj36Set3_LeftTiles By row: top, middle, bottom.
+0DE12F 3 Obj36Set3_MiddleTiles
+0DE132 3 Obj36Set3_RightTiles
+0DE957 8 ExtObject57_Tiles
+0DE9E1 12 ExtObject64_Tiles
+0DEC66 2 ExtObject81_Tiles
+0DECC6 3 Obj35Set4_Tiles Also object $36.
+0DED0C 3 Obj37Set4_MiddleTiles
+0DED0F 3 Obj37Set4_RightTiles
+0DED68 3 Obj39Set4_LowerTiles
+0DED95 4 Obj3ASet4_Tiles
+0DEFA4 2 Obj31Set4_MiddleTiles
+0DEFA6 2 Obj31Set4_RightTiles
+0DF06B 1 Obj2ESet4_Tiles
+018DD7 8 GoombaWingsYOffsets
+018DDF 2 GoombaWingsAttributes
+018DE1 4 GoombaWingsTiles
+018DE5 4 GoombaWingsSizes
+01AF40 5 ThwompXOffsets
+01AF45 5 ThwompYOffsets
+01AF4F 5 ThwompAttributes
+01DB96 4 GrinderXOffsets
+01DB9A 4 GrinderYOffsets
+01DB9E 4 GrinderAttributes
+01DC09 2 LineFuzzyAttributes
+01DC3F 4 LineGrinderYOffsets
+01DC43 4 LineGrinderAttributes
+02A163 4 HammerTiles
+02A167 4 HammerAttributes
+02A2DF 8 BoneTiles
+02A2E7 8 BoneAttributes
+02B8B8 2 TorpedoTedXSpeedLimits
+02B8BA 2 TorpedoTedXAcceleration
+02B8F5 2 TorpedoTedAttributes
+02BF49 5 UrchinXOffsets
+02BF4E 5 UrchinYOffsets
+02BF53 5 UrchinAttributes
+02BF58 4 UrchinTiles
+02C87E 7 ChuckHeadTiles
+02C885 7 ChuckHeadAttributes
+02CB90 6 ChuckShovelXOffsets
+02CB96 2 ChuckShovelAttributes
+02CB98 3 ChuckShovelYOffsets
+02CB9B 3 ChuckShovelTiles
+02CB9E 3 ChuckShovelSizes
+02CCB1 4 WingedCageXOffsets
+02CCB5 4 WingedCageYOffsets
+02CD35 8 FlatSwitchXOffsets
+02CD3D 8 FlatSwitchYOffsets
+02CD45 8 FlatSwitchTiles
+02CD4D 8 FlatSwitchAttributes
+02D840 4 RotatingPlatformXOffsets
+02D844 4 RotatingPlatformTiles
+02D8B5 2 BubbleXSpeeds By facing.
+02D8B7 2 BubbleYAcceleration
+02D8B9 2 BubbleYSpeedLimits
+02D9C3 5 BubbleTiles
+02D9C8 5 BubbleAttributes
+02D9CD 5 BubbleSizes
+02DAE9 4 HammerBroXOffsets
+02DAED 4 HammerBroYOffsets
+02DAF1 8 HammerBroTiles
+02DAF9 4 HammerBroSizes
+02DB54 2 HammerBroPlatformXAcceleration
+02DB56 2 HammerBroPlatformXSpeedLimits
+02DB58 2 HammerBroPlatformYAcceleration
+02DB5A 2 HammerBroPlatformYSpeedLimits
+02DC0F 8 HammerBroPlatformXOffsets
+02DC17 8 HammerBroPlatformYOffsets
+02DC1F 8 HammerBroPlatformTiles
+02DC27 8 HammerBroPlatformAttributes
+02DC2F 8 HammerBroPlatformSizes
+02DD0C 2 SumoBroXSpeeds By facing.
+02E30B 2 GasBubbleXSpeeds By facing.
+02E30D 2 GasBubbleYAcceleration
+02E30F 2 GasBubbleYSpeedLimits
+02E666 4 MovingHoleXOffsets
+02E66A 4 MovingHoleTiles
+02E66E 4 MovingHoleAttributes
+02EEB1 2 CoinCloudYAcceleration
+02EEB3 2 CoinCloudYSpeedLimits
+02F59E 10 GhostHouseExitXOffsets
+02F5B2 10 GhostHouseExitYOffsets
+02F5BC 10 GhostHouseExitTiles
+02F5C6 10 GhostHouseExitAttributes
+02F619 8 EntranceSignXOffsets
+02F621 8 EntranceSignYOffsets
+02F629 8 EntranceSignTiles
+02F631 8 EntranceSignAttributes
+0380FA 2 BigBooBossXAcceleration
+0380FC 2 BigBooBossXSpeedLimits
+0380FE 2 BigBooBossYSpeedLimits
+038100 2 BigBooBossYAcceleration
+038102 4 BigBooBossFrames
+03848A 4 FallingPlatformXOffsets
+03848E 4 FallingPlatformTiles
+0384C4 2 BlurpYSpeedLimits
+0384C8 2 BlurpYAcceleration
+03852B 2 PorcuPufferXAcceleration
+03852D 2 PorcuPufferXSpeedLimits
+038587 8 PorcuPufferXOffsets
+03858F 4 PorcuPufferYOffsets
+038593 8 PorcuPufferTiles
+03859B 8 PorcuPufferAttributes
+038676 10 FlyingTurnBlocksXOffsets
+038680 10 FlyingTurnBlocksYOffsets
+03868A 10 FlyingTurnBlocksTiles
+038694 10 FlyingTurnBlocksAttributes
+03869E 10 FlyingTurnBlocksSizes
+038734 3 LavaPlatformTiles
+038737 3 LavaPlatformAttributes
+03876E 2 MegaMoleXSpeeds By facing.
+03882B 8 MegaMoleXOffsets
+038833 4 MegaMoleYOffsets
+038837 8 MegaMoleTiles
+0388E0 2 SwooperXSpeedLimits
+0388E2 2 SwooperXAcceleration
+038954 2 SlidingKoopaXSpeedLimits
+038956 2 SlidingKoopaXAcceleration
+038B25 6 BowserStatueXOffsets
+038B2B 3 BowserStatueYOffsets
+038B2E 6 BowserStatueTiles
+038B34 3 BowserStatueSizes
+038B37 6 BowserStatueAttributes
+038D0C 6 CarrotLiftXOffsets
+038D12 6 CarrotLiftYOffsets
+038D18 6 CarrotLiftTiles
+038D1E 6 CarrotLiftAttributes
+038DFF 3 TimedLiftXOffsets
+038E02 3 TimedLiftYOffsets
+038E08 3 TimedLiftAttributes
+038E0B 3 TimedLiftSizes
+038E71 4 MovingCastleBlockXSpeeds
+038EA8 4 MovingCastleBlockXOffsets
+038EAC 4 MovingCastleBlockYOffsets
+038EB0 4 MovingCastleBlockTiles
+038EEA 2 StatueFireXSpeeds By facing.
+038F07 4 StatueFireXOffsets
+038F0B 8 StatueFireTiles
+038F13 8 StatueFireAttributes
+038F6D 8 BooStreamTiles
+03905D 2 FishinBooXAcceleration
+03905F 2 FishinBooXSpeedLimits
+039061 2 FishinBooYAcceleration
+039063 2 FishinBooYSpeedLimits
+039156 10 FishinBooYOffsets
+0394B1 10 WoodenSpikeYOffsets
+0394BB 10 WoodenSpikeTiles
+0394C5 10 WoodenSpikeAttributes
+039664 12 RexYOffsets
+039670 12 RexTiles
+03967C 2 RexAttributes
+03972B 2 FishboneXSpeedLimits
+03972D 2 FishboneXAcceleration
+03977E 4 FishboneXOffsets
+039782 2 FishboneYOffsets
+039784 4 FishboneAttributes
+039788 4 FishboneTiles
+039B51 8 ReznorXOffsets
+039B59 4 ReznorYOffsets
+039B5D 12 ReznorTiles
+039B69 12 ReznorAttributes
+03A082 10 BlarggXOffsets
+03A08C 5 BlarggYOffsets
+03A091 10 BlarggTiles
+03A09B 2 BlarggAttributes
+03AF34 8 BowserPropellerXOffsets
+03AF3C 8 BowserPropellerYOffsets
+03AF44 8 BowserPropellerAttributes
+03B161 2 BowlingBallXSpeeds By facing.
+03B1D5 12 BowlingBallXOffsets
+03B1E1 12 BowlingBallYOffsets
+03B1ED 12 BowlingBallTiles
+03B1F9 12 BowlingBallAttributes
+03B205 12 BowlingBallSizes
+03B2A7 2 MechakoopaXSpeeds By facing.
+03B30F 8 MechakoopaXOffsets
+03B347 8 MechakoopaAttributes
+03B34F 4 MechakoopaSizes
+03C261 2 ChainsawAttributes
+03C3B3 12 DryBonesXOffsets
+03C3BF 6 DryBonesAttributes
+03C3C5 9 DryBonesYOffsets
+03C3CE 9 DryBonesTiles
+0CCE40 8 CastleSceneDustTiles
+0CCEA3 4 CastleSceneRocketFlameTiles
+0CCEA7 4 CastleSceneRocketFlameAttributes
+0CCF9F 4 CastleSceneFizzleTiles
+0CD061 4 CastleSceneImpactTiles
+0CD065 4 CastleSceneImpactAttributes

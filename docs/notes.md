@@ -39,7 +39,18 @@ it works on each version separately. Plain tables are listed in `config/data.txt
 code matching. `tools/disasm.py` prints any table it could not place. In Japan these are mostly
 text tables, which differ or don't exist there; in Europe, the gravity tables, which have another format.
 
+## Table names
+
+Every table the tools could find now has a name written by hand in `config/data.txt`, so `config/inferred.txt` is empty. The
+names come from reading the code around each table; most have not been tested in an emulator, so some may be wrong. Names
+ending in `High` are the high bytes that go with the table before them. Level objects are named by number: `Obj3FSet1`
+is object `$3F` in object set 1 (there are five sets, 0-4), and `ExtObject47` is extended object `$47`. The names say
+which block goes where (top, left, end), not what the object looks like.
+
 ## Inferred tables
+
+`tools/infer.py` still names any table that is added to the source without an entry in `config/data.txt`.
+
 
 The ending of an inferred name says what part the value plays: `Step` is added to a variable again and again, `Offset` is
 added to something else to give it, and `Limit` is what it is compared with. A table that ends in a RAM address without a
@@ -66,5 +77,5 @@ with the same instructions in the same order. What still differs is named by han
 ## To do
 
 - Explain the last bytes with no known reader. `docs/unused.md` lists them.
-- Describe more of the tables in `config/inferred.txt` by hand, and move them to `config/data.txt`.
+- Test the table names in `config/data.txt` in an emulator, for example by changing a value and watching the result.
 - Have a person listen to the sounds in `docs/sounds.md`; so far they have only been recorded and measured.

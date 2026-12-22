@@ -6235,7 +6235,7 @@ loc_04F68F:
   ldx #$0D
 loc_04F6B1:
   stz $0E25,x
-  lda InitMapSprites_MapSpriteHeightSpeed
+  lda MapSpriteHeightStart
   dec a
   sta MapSpriteHeightSpeed,x
   lda MapSpriteWarmup,x
@@ -7171,8 +7171,8 @@ MapSpriteSwingSteps:
 MapSpriteSwingLimits:
   .byte $18,$E8,$0A,$F6,$08,$F8,$03,$FD
 
-; Use: MapSpriteHeightSpeed.
-InitMapSprites_MapSpriteHeightSpeed:
+; Only the first byte is read here.
+MapSpriteHeightStart:
   .byte $01,$FF
 
 MapSprite_09:

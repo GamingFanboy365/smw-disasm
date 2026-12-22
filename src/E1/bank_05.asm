@@ -828,7 +828,7 @@ loc_058663:
   and #$00FF
   asl a
   tax
-  lda f:ChangeBlock_Layer1PtrLayer1Ptr,x
+  lda f:ChangeBlockPointerLists,x
   sta $03
   lda f:BlockHighBytePointers,x
   sta $06

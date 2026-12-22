@@ -25,8 +25,8 @@ regenerate it and notes on how the versions differ and what they leave unused.
 <!-- /progress -->
 
 *Identified* means code reached from the hardware vectors (or listed as unreachable), data whose format the
-tools parse completely, jump tables, tables described in `config/data.txt` or named
-automatically from how the code uses them (`config/inferred.txt`), filler, and stray or leftover bytes in places that are
+tools parse completely, jump tables, tables named in `config/data.txt` (by hand, most of them only from
+reading the code), filler, and stray or leftover bytes in places that are
 empty in the USA version. The percentage is rounded down. It does not mean everything is
 **understood**: the names come from reading the code. `docs/testing.md` says how they were tested in an emulator and which never ran.
 Refresh with `python3 tools/progress.py`.

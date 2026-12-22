@@ -1331,16 +1331,13 @@ loc_0CA581:
   rts
 
 
-; Use: sprite buffer, tile.
-EndingMoveEggShells_Tile:
+EndingEggShellTiles:
   .byte $C8,$C8,$D8,$D8
 
-; Use: sprite buffer, attributes.
-EndingMoveEggShells_Attributes:
+EndingEggShellAttributes:
   .byte $26,$66,$26,$66
 
-; Use: SceneXSpeed.
-EndingMoveEggShells_SceneXSpeed:
+EndingEggShellXSpeeds:
   .byte $E8,$18,$F4,$0C
 
 ; Shell pieces of the egg that just hatched.
@@ -1360,7 +1357,7 @@ loc_0CA5A5:
   sec
   sbc #$03
   tay
-  lda EndingMoveEggShells_SceneXSpeed,y
+  lda EndingEggShellXSpeeds,y
   sta SceneXSpeed,x
   jsr EndingMoveY
   jsr EndingMoveX
@@ -1392,9 +1389,9 @@ loc_0CA5CB:
   sec
   sbc #$03
   tay
-  lda EndingMoveEggShells_Tile,y
+  lda EndingEggShellTiles,y
   sta $0202,x
-  lda EndingMoveEggShells_Attributes,y
+  lda EndingEggShellAttributes,y
   sta $0203,x
   ply
   phx
@@ -1893,15 +1890,14 @@ loc_0CA9A9:
   rts
 
 
-; Use: sprite buffer, tile.
-EndingDraw16x32_TileTile:
+; Top tiles, then the bottom ones, overlapping.
+EndingTallSpriteTiles:
   .byte $C4
 
 Data_0CA9BF:
   .byte $E4,$E6,$E8,$CE,$EE
 
-; Use: sprite buffer, attributes.
-EndingDraw16x32_AttributesAttributes:
+EndingTallSpriteAttributes:
   .byte $36
 
 Data_0CA9C5:
@@ -1912,7 +1908,7 @@ EndingDraw16x32:
   lda $0E
   asl a
   tay
-  lda EndingDraw16x32_AttributesAttributes,y
+  lda EndingTallSpriteAttributes,y
   sta $0203,x
   lda Data_0CA9C5,y
   sta $0207,x
@@ -1925,7 +1921,7 @@ EndingDraw16x32:
   clc
   adc #$10
   sta $0205,x
-  lda EndingDraw16x32_TileTile,y
+  lda EndingTallSpriteTiles,y
   sta $0202,x
   lda Data_0CA9BF,y
   sta $0206,x
@@ -3258,8 +3254,7 @@ loc_0CCEA8:
   sta $01
   brl loc_0CCC84
 
-; Use: sprite buffer, tile.
-CastleSceneDrawDust_Tile:
+CastleSceneDustTiles:
   .byte $80,$81,$82,$83,$83,$82,$81,$80
 
 CastleSceneDrawDust:
@@ -3289,7 +3284,7 @@ loc_0CCEEF:
   sta $0204,x
   lda $0B42
   sta $0205,x
-  lda CastleSceneDrawDust_Tile,y
+  lda CastleSceneDustTiles,y
   sta $0206,x
   lda $04
   sta $0207,x
@@ -3315,12 +3310,10 @@ loc_0CCEEF:
   rts
 
 
-; Use: sprite buffer, tile.
-CastleSceneDrawRocketFlame_Tile:
+CastleSceneRocketFlameTiles:
   .byte $C6,$C8,$C6,$C8
 
-; Use: sprite buffer, attributes.
-CastleSceneDrawRocketFlame_Attributes:
+CastleSceneRocketFlameAttributes:
   .byte $25,$25,$65,$65
 
 ; Castle 4 takes off.
@@ -3334,9 +3327,9 @@ CastleSceneDrawRocketFlame:
   and #$06
   lsr a
   tay
-  lda CastleSceneDrawRocketFlame_Tile,y
+  lda CastleSceneRocketFlameTiles,y
   sta $0202,x
-  lda CastleSceneDrawRocketFlame_Attributes,y
+  lda CastleSceneRocketFlameAttributes,y
   sta $0203,x
   txa
   lsr a
@@ -3396,12 +3389,10 @@ loc_0CCFAF:
 loc_0CCFB6:
   brl CastleSceneDrawDistantCastle
 
-; Use: sprite buffer, tile.
-CastleSceneDrawDistantCastle_Tile:
+DistantCastleTiles:
   .byte $B7,$B8,$89,$99,$A9,$B9,$E8
 
-; Use: sprite buffer, attributes.
-CastleSceneDrawDistantCastle_Attributes:
+DistantCastleAttributes:
   .byte $25,$25,$23,$23,$23,$23,$23
 
 ; Castle 4 coming down far away.
@@ -3414,9 +3405,9 @@ CastleSceneDrawDistantCastle:
   sta $0200,x
   lda $0B43
   sta $0201,x
-  lda CastleSceneDrawDistantCastle_Tile,y
+  lda DistantCastleTiles,y
   sta $0202,x
-  lda CastleSceneDrawDistantCastle_Attributes,y
+  lda DistantCastleAttributes,y
   sta $0203,x
   txa
   lsr a
@@ -3449,14 +3440,13 @@ loc_0CD00E:
   sta $01
   brl loc_0CCC84
 
-; Use: sprite buffer, tile.
-CastleSceneDrawFizzle_Tile:
+CastleSceneFizzleTiles:
   .byte $60,$62,$64,$66
 
 ; The first failed blast of castle 5.
 CastleSceneDrawFizzle:
   ldy $1440
-  lda CastleSceneDrawFizzle_Tile,y
+  lda CastleSceneFizzleTiles,y
   sta $0202,x
   ldy #$21
   sta $0203,x
@@ -3557,12 +3547,10 @@ loc_0CD0D2:
   ldx #$08
   brl loc_0CCC84
 
-; Use: sprite buffer, tile.
-CastleSceneDrawImpact_Tile:
+CastleSceneImpactTiles:
   .byte $7C,$7D,$7D,$7C
 
-; Use: sprite buffer, attributes.
-CastleSceneDrawImpact_Attributes:
+CastleSceneImpactAttributes:
   .byte $30,$30,$F0,$F0
 
 ; Four small tiles where the player hits the castle.
@@ -3583,9 +3571,9 @@ loc_0CD0FB:
   sta $0200,x
   lda $01
   sta $0201,x
-  lda CastleSceneDrawImpact_Tile,y
+  lda CastleSceneImpactTiles,y
   sta $0202,x
-  lda CastleSceneDrawImpact_Attributes,y
+  lda CastleSceneImpactAttributes,y
   sta $0203,x
   phx
   txa
@@ -4053,8 +4041,7 @@ loc_0CD499:
   bne loc_0CD474
   brl loc_0CD4A3
 
-; Use: sprite buffer, tile.
-CastleSceneMoveDebris_Tile:
+CastleDebrisTiles:
   .byte $3C,$3D
 loc_0CD4A3:
   ldy #$0E
@@ -4073,7 +4060,7 @@ loc_0CD4A7:
   and #$02
   lsr a
   tay
-  lda CastleSceneMoveDebris_Tile,y
+  lda CastleDebrisTiles,y
   sta $0202,x
   ply
   lda #$22
@@ -4158,8 +4145,7 @@ loc_0CD56B:
   rtl
 
 
-; Use: sprite buffer, tile. Also read by CastleSceneDrawPuffAbove.
-RunCastleScene_Tile:
+CastleScenePuffTiles:
   .byte $89,$99,$A9,$B9
 
 ; Small puff rising from the player, castle 5.
@@ -4204,7 +4190,7 @@ loc_0CD5A1:
   lsr a
   lsr a
   tay
-  lda RunCastleScene_Tile,y
+  lda CastleScenePuffTiles,y
   sta $0202,x
   lda #$33
   sta $0203,x
@@ -4262,7 +4248,7 @@ loc_0CD60D:
   lsr a
   lsr a
   tay
-  lda RunCastleScene_Tile,y
+  lda CastleScenePuffTiles,y
   sta $0202,x
   lda #$33
   sta $0203,x

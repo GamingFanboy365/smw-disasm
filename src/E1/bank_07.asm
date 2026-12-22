@@ -1238,7 +1238,7 @@ GoalTapeDrawStarFrame:
   lsr a
   lsr a
   tax
-  lda f:GoalTapeDrawStarFrame_Tile,x
+  lda f:GoalStarTiles,x
 loc_07F22A:
   sta $0202,y
   plx
@@ -1266,8 +1266,7 @@ loc_07F24A:
   rts
 
 
-; Use: sprite buffer, tile.
-GoalTapeDrawStarFrame_Tile:
+GoalStarTiles:
   .byte $66,$66,$6E,$FF
 
 GoalTapeGiveStars:
@@ -1541,12 +1540,11 @@ WheelSineTable:
   .byte $FA,$FA,$FA,$FA,$FA,$FA,$FA,$FA,$FA,$FA,$FB,$FB,$FB,$FB,$FB,$FB
   .byte $FB,$FB,$FB,$FB,$FB,$FB,$FB,$FB
 
-; Use: ExtendedSpriteXSpeed.
-SpawnSpark_ExtendedSpriteXSpeed:
+; Four, thrown outwards.
+SparkXSpeeds:
   .byte $E0,$20,$E0,$20
 
-; Use: ExtendedSpriteYSpeed.
-SpawnSpark_ExtendedSpriteYSpeed:
+SparkYSpeeds:
   .byte $F0,$F0,$10,$10
 
 ; Four extended sprites ($10) thrown outwards.
@@ -1590,9 +1588,9 @@ loc_07FC52:
   adc #$00
   sta ExtendedSpriteXHigh,y
   plx
-  lda f:SpawnSpark_ExtendedSpriteXSpeed,x
+  lda f:SparkXSpeeds,x
   sta ExtendedSpriteXSpeed,y
-  lda f:SpawnSpark_ExtendedSpriteYSpeed,x
+  lda f:SparkYSpeeds,x
   sta ExtendedSpriteYSpeed,y
   lda #$17
   sta ExtendedSpriteTimer,y
