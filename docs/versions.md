@@ -37,11 +37,11 @@ entrances and nearly all tile definitions are the same in every version.
 
 **Screens.** The castle-scene text and several other stripe images differ, as expected of translated text.
 
-**Sprites.** Yoshi can swallow dolphins (IDs `41`-`43`) in Japan only. Bit 0 of `SpriteAttributes5` makes his tongue bounce off
-(`YoshiTongueHit`); it is clear for them in Japan (`$8C`) and set in every other version (`$8D`). Read from the code, not tested.
+**Sprites.** Yoshi can catch and swallow dolphins (IDs `41`-`43`) in Japan only. **Tested** in all six. Bit 0 of `SpriteAttributes5` makes his tongue bounce off
+(`YoshiTongueHit`); it is clear for them in Japan (`$8C`) and set in every other version (`$8D`).
 
 **Code.**
-- Re-entering a beaten castle by holding L+R (`049141`) is absent from the Japanese version.
+- Re-entering a beaten castle by holding L+R (`049141`) is absent from the Japanese version, and from the prototype. **Tested** in all six.
 - Message boxes: Japan writes two tile rows per line of text, for the marks above kana (`05B1EC`-`05B22C`).
   Its text format is therefore different, not just its contents.
 - Map level names are drawn by different code for the same reason (`049D0D`-`049D21`).
@@ -137,10 +137,10 @@ A US build with the developer controls left on. Five spots differ from retail co
 | `00CC84` | `bra` | `beq` | L+A cycles free movement. **Tested** |
 | `04824B` | `bra` | `beq` | Select on the map cycles Yoshi. **Tested** |
 | `00950A` | `and #$00` | `and #$30` | L+R after a castle scene repeats it, with Up for the next one |
-| `008E6B` | `jsl KillPlayer` | four `nop`s | Running out of time does not kill the player |
+| `008E6B` | `jsl KillPlayer` | four `nop`s | Running out of time does not kill the player. **Tested** |
 
 In addition, the test that restricts Start+Select to beaten levels is overwritten with `nop`s (`00A267`), as is the
-branch around the choice of exit (`00A272`).
+branch around the choice of exit (`00A272`). **Tested**: Start+Select leaves a level that has not been beaten.
 
 Levels 11A, 11C, 023 and 0F7 already match the USA version; 009, 013, 0ED and 125 are still as in Japan (125 has
 the new berries but the old lettering). Title and ending graphics (08, 0D, 28-2B) match neither.
@@ -164,10 +164,12 @@ No level, graphics, sound or text changes. (E1's text is the same too.) The work
 - The player's table speeds are 25% higher per frame: 20, 36 and 48 become 25, 45 and 60 (`PlayerTopSpeed`). Speeding up
   and slowing down are raised too. Thrown items go from 46 and 52 to 55 and 62.
 - Cape flight uses 16-bit gravity (`CapeFlightGravity`, `00D745`), about 15% stronger than the USA bytes. The fall limits are the same.
+- In the emulator, holding right gives a top speed of 26 instead of 21, or 46 instead of 37 with the run button. A standing jump with B held
+  lasts 46 frames instead of 53 (0.92 s against 0.88 s) and reaches nearly the same height: 63 pixels against 64.
 - Jump take-off speeds are not changed (`PlayerJumpSpeeds`). Gravity is instead: 3, 4, 5 and 6 become
   3.45, 4.6, 5.75 and 6.9, so its table needs a fraction byte (before `00D76D`).
 - Walking steps are shown for longer at most speeds (`PlayerWalkFrameTime`; E1 adjusts them again).
-- One unit of the level timer lasts 34 frames instead of 40 (`008D8A`, `008E2D`).
+- One unit of the level timer lasts 35 frames instead of 41 (**tested**; the values at `008D8A` and `008E2D` are one less).
 - Dozens of durations are shortened, among them bosses, the goal walk, and generators.
 - Two pieces of sprite code that skipped every other frame use a finer pattern (`01CA79`, `02FDE0`).
 - The power-up and free-movement developer code is deleted. The rest is still there, unreachable.
@@ -186,10 +188,13 @@ No level, graphics, sound or text changes. (E1's text is the same too.) The work
 - **No saving.** The save routines at `009B80`, `009BA8` and `009BC9` are reduced to a bare `RTL`, and the
   erase-file and file-select screens are replaced by a start-world selector.
 - The selector offers seven start worlds. Each has its own list of beaten map levels (`WorldSelectFlags`, `009D99`) and a
-  41-byte record of map events and player positions (`WorldSelectMapState`, `009DFD`), copied into the save buffer.
-- The intro message moves on by itself after a delay (`05B110` in SS).
-- Start+Select no longer leaves a beaten level; the routine is gone (`00A25B`).
-- Castle scenes can be hurried along with a button (`0CC951`).
+  41-byte record of map events and player positions (`WorldSelectMapState`, `009DFD`), copied into the save buffer. **Tested**: the title
+  screen lists ZONE 1 to ZONE 7, and each starts with its own map progress.
+- The intro message moves on by itself (`05B110` in SS), about 700 frames after it opens. **Tested** by setting the intro flag in
+  another level; the USA version waits for a button.
+- Start+Select no longer leaves a beaten level; the routine is gone (`00A25B`). **Tested**.
+- Holding any button pauses the text of a castle scene (`0CC951`), which prints one block every 32 frames. In the last 32 frames it
+  ends the wait instead. **Tested**: 255 frames untouched, 347 with a button held for 120 of them. The USA version ignores buttons here.
 - The coloured blocks in the Switch Palace message sit 8 pixels lower (`SwitchMessageBlockXY`; the table holds X and Y).
 - Two-player games lose the control for trading lives on the map (`048366`).
 - Yoshi's Island 4's second room (level 1BE) loses a message box, and the Switch Palace text no longer says that

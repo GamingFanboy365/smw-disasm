@@ -26,7 +26,7 @@ What this does and does not show:
   item), or by editing a level in memory. That shows what the routine does, not that normal play reaches it. What each
   one wrote was compared with its name, and none contradicted it.
 - "Entry points" includes extra labels inside routines, so the total is higher than the number of routines in the README.
-- The other versions were not run. Their names are carried over from matching code.
+- The other versions were run later; see [below](#the-other-versions).
 
 ## Entry points that never ran
 
@@ -152,7 +152,7 @@ Limits:
 - Limits, end points and masks often changed something nearby (a direction flag, a timer) rather than the value they limit. Those were
   accepted if the code explained it.
 - Some set-ups were made by writing to memory, so "read" does not always mean normal play gets there.
-- The other versions were not run.
+- The tables were changed one at a time in the USA version only.
 
 Two results from this last group are worth knowing:
 
@@ -189,6 +189,30 @@ byte settles the edges. The other 176 were checked by reading the code, which fo
 - `ChuckArmOffsets` was two tables: `ChuckArmXOffsets` and `ChuckArmYOffsets`.
 
 These 176 rest on reading, not on a recording of every byte.
+
+## The other versions
+
+The names in the Japanese, European, arcade and prototype versions are mostly carried over from the USA version by matching code. To check them, one
+script was run on all six: every level number with the same random button presses, every sprite number, the map, the title screen, the castle
+scenes, the ending and each player state. What each routine wrote and which code read each table were then compared with the USA version.
+
+| | J | E0 | E1 | SS | B |
+|---|---|---|---|---|---|
+| Routines that ran here and in the USA version | 1338 | 1335 | 1334 | 1336 | 1340 |
+| ... and wrote to the same variables | 1298 | 1279 | 1258 | 1301 | 1314 |
+| Tables read in both, always by the same code | 1452 | 1450 | 1446 | 1449 | 1451 |
+
+The 26-76 routines per version that wrote elsewhere were looked over as a list, not traced one by one. Most are run by an interrupt or run other
+routines, act on whatever the random play met, or are known to differ between versions. None pointed to a wrong name.
+About 160 entry points per version did not run in this script, so their names rest on the matching alone. The two digital re-releases, which
+differ by three colours, were not run.
+
+Direct tests of the documented differences are marked **tested** in [versions.md](versions.md). The checks changed these:
+
+- **Two jump tables had an entry too many.** `ClusterSpriteTable` has nine entries; in J and E1 the first two bytes of `Cluster07BobSteps` had
+  been taken for a tenth, `ClusterSprite_09`. The table at `01D11D` has two; everywhere but in J a spare `RTS` and a speed had been taken for a third.
+- **`WallWalkerXSpeeds`** had been called `TiltFloorSpeed`, and started a byte late. It holds the sideways speeds of Morton and Roy.
+- **The arcade castle scenes** are paused by a held button. The notes had said that it hurried them.
 
 ## Drawing and effect routines confirmed by switching them off
 

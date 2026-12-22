@@ -10757,8 +10757,12 @@ loc_02CDCC:
   ldy #$00
   lda #$07
   jmp FinishOAM_Bank2
-; 02CDDE: no direct reference found
-  .byte $60,$00,$07,$F9,$00,$01,$FF
+
+; A spare RTS after a jump.
+Unused_Return9:
+  .byte $60
+; 02CDDF: no direct reference found
+  .byte $00,$07,$F9,$00,$01,$FF
 
 ; Sprites $6B and $6C.
 WallSpringboardMain:
@@ -16827,7 +16831,9 @@ ClusterSpriteTable:
   .word .loword(ClusterSprite_06)
   .word .loword(ClusterSprite_07)
   .word .loword(ClusterSprite_03)
-  .word .loword(ClusterSprite_09)
+
+Cluster07BobSteps:
+  .byte $01,$FF
 
 ; Two bytes; the rest is read by other code.
 Cluster07BobStepsHigh:
@@ -16899,7 +16905,7 @@ loc_02F8B2:
   tay
   lda ClusterSpriteYLow,x
   clc
-  adc ClusterSpriteTable+18,y
+  adc Cluster07BobSteps,y
   sta ClusterSpriteYLow,x
   lda ClusterSpriteYHigh,x
   adc Cluster07BobStepsHigh,y
@@ -17769,8 +17775,6 @@ Dead_ClusterOffscreen:
   lda FrameCounter
   and #$01
   sta $01
-
-ClusterSprite_09:
   tay
   lda Layer1X
   clc

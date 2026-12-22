@@ -411,7 +411,8 @@
 01A61E 7 StompChainSounds Sound for each enemy stomped in a row, read by ScoreForStompChain.
 038000 7 StompChainSounds_Bank3 The same sounds, for Rex.
 01D0DE 56 TiltFloorHeight Floor height for each step of the tilting platform's angle.
-01D123 11 TiltFloorSpeed X speeds; the Y speeds follow, read by the same code.
+01D121 1 Unused_Return11 A spare RTS.
+01D122 12 WallWalkerXSpeeds Four directions for each of three speeds. For Morton and Roy.
 02B31F 6 GeneratorParachuteSprites Sprite numbers: parachuting Goomba or Bob-omb.
 02FF5A 10 ClusterSpriteOAMOffset
 03D7EC 256 Mode7RoomTilemap 16 x 16 background tiles for the boss rooms.
@@ -714,7 +715,7 @@
 01B383 18 PlatformTiles Two sets of nine tiles, for the two kinds of platform.
 01BA97 16 NetDoorEdgeX Moves the edges of the net door as it swings, by time.
 01BAB7 21 NetDoorSpriteTiles Nine tiles for each step of the swing.
-01D12E 16 WallWalkerYSpeeds Four directions for each speed; the entries before them are the X speeds.
+01D12E 16 WallWalkerYSpeeds Four directions for each speed.
 01D4EB 16 ParachuteSwingSpeeds X speed at each of 16 steps of the swing; negated on the way back.
 01D55E 16 ParachuteFrames The next five tables are also read by step of the swing.
 01D56E 16 ParachuteFacing

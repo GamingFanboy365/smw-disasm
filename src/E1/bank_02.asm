@@ -16835,7 +16835,9 @@ ClusterSpriteTable:
   .word .loword(ClusterSprite_06)
   .word .loword(ClusterSprite_07)
   .word .loword(ClusterSprite_03)
-  .word .loword(ClusterSprite_09)
+
+Cluster07BobSteps:
+  .byte $01,$FF
 
 ; Two bytes; the rest is read by other code.
 Cluster07BobStepsHigh:
@@ -16907,7 +16909,7 @@ loc_02F892:
   tay
   lda ClusterSpriteYLow,x
   clc
-  adc ClusterSpriteTable+18,y
+  adc Cluster07BobSteps,y
   sta ClusterSpriteYLow,x
   lda ClusterSpriteYHigh,x
   adc Cluster07BobStepsHigh,y
@@ -17796,8 +17798,6 @@ loc_02FEF8:
 loc_02FEFC:
   ldy $0F86,x
   cpy #$FF
-
-ClusterSprite_09:
   beq loc_02FF08
   lda #$00
   sta $1938,y

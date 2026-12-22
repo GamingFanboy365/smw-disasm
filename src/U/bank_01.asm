@@ -11691,13 +11691,16 @@ loc_01D116:
 JumpTable_01D11D:
   .word .loword(loc_01D146)
   .word .loword(loc_01D23F)
-  .word .loword(loc_01F060)
 
-; X speeds; the Y speeds follow, read by the same code.
-TiltFloorSpeed:
-  .byte $00,$10,$00,$F0,$00,$10,$00,$E8,$00,$18,$00
+; A spare RTS.
+Unused_Return11:
+  .byte $60
 
-; Four directions for each speed; the entries before them are the X speeds.
+; Four directions for each of three speeds. For Morton and Roy.
+WallWalkerXSpeeds:
+  .byte $F0,$00,$10,$00,$F0,$00,$10,$00,$E8,$00,$18,$00
+
+; Four directions for each speed.
 WallWalkerYSpeeds:
   .byte $00,$F0,$00,$10,$00,$F0,$00,$10,$00,$E8,$00,$18,$26,$26,$D8,$D8
 
@@ -11795,7 +11798,7 @@ loc_01D1E1:
   asl a
   adc $1594,x
   tay
-  lda JumpTable_01D11D+5,y
+  lda WallWalkerXSpeeds,y
   sta SpriteXSpeed,x
   lda WallWalkerYSpeeds,y
   sta SpriteYSpeed,x
@@ -15948,7 +15951,6 @@ loc_01F054:
   adc #$14
 loc_01F05E:
   sta $02
-loc_01F060:
   jsr SpriteOffscreen
   bne loc_01F0A0
   lda SpriteXLow,x
