@@ -130,7 +130,7 @@ list, from the pipe on, with one more routine:
 | `PaletteQueueSources`, `PaletteQueueOffsetsLow`, `PaletteQueueOffsetsHigh` | `PaletteQueueBanks`, `PaletteQueueAddressLow`, `PaletteQueueAddressHigh` | Three parts of 24-bit addresses |
 | `MapPlayerDirectionBits` | `MapYoshiPaletteBits` | It changes Yoshi's palette on the map |
 | `MapSkippedLevels` | `MapMusicRestartLevels` | It only decides whether the map music is started |
-| `BonusBlockStartX` | `Unused_BonusBlockX` | Its address is used, but the byte is never read |
+| `BonusBlockStartX` | the last byte of `LineJoinXSpeeds` | Bonus blocks use its address, but count from 1 |
 | `Obj10_UpperTiles`, `Obj10_LowerTiles` | `Obj10_MouthTiles`, `Obj10_BodyTiles` | One holds the open end of a sideways pipe, the other the rest |
 | `Obj34Set0_BodyTiles`, `Obj34Set0_EndTiles` | `Obj34Set0_TopTiles`, `Obj34Set0_LowerTiles` | The first is only the top block |
 | `Obj37Set0_UpperTiles`, `Obj37Set0_BottomTiles` | `Obj37Set0_OddRowTiles`, `Obj37Set0_EvenRowTiles` | The rows take turns |
@@ -178,8 +178,17 @@ into the next points to a boundary in the wrong place, unless the test itself ha
   and `Layer2UpDownRanges` hold pairs that had been listed as two tables. `MapSpriteSwingLimits` has ten entries.
 - **Code taken for data.** `Dead_EraseBossFireball` was the end of `BossFireballOAMOffsets`.
 
-In the recordings, 1,332 tables are read at their first and last byte, 331 miss an end and 79 are not read. The recordings keep only the
-first instruction to read each byte, so a mistake can still hide in the last two groups, or where two routines read the same bytes.
+The recordings cover both ends of most tables; 410 miss one or both. For 234 of those, code or a neighbouring table that is read from its own first
+byte settles the edges. The other 176 were checked by reading the code, which found five more:
+
+- `LineJoinXSpeeds` has 64 entries, like `LineJoinYSpeeds`. Its last byte had been listed as unused.
+- The six `QuakeHitbox` tables are read from index 1, so every value had been one place off.
+- `MapSprite06FrameMasks` and `MapSprite06Stops` are also read from index 1, and `MapSprite06YHigh` has three entries.
+- `CastleSceneBackdrops`, `CastleSceneBackgroundPalettes` and `CastleSceneStripes` start one byte later. Scenes count from 1, and the credits are
+  number 8.
+- `ChuckArmOffsets` was two tables: `ChuckArmXOffsets` and `ChuckArmYOffsets`.
+
+These 176 rest on reading, not on a recording of every byte.
 
 ## Drawing and effect routines confirmed by switching them off
 

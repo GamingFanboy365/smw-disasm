@@ -4576,6 +4576,7 @@ UnusedScrollCommands:
 UnusedScrollSettings:
   .byte $00,$00
 
+; Only the first 28 have a distance in ScrollDistances.
 ScrollCommandDirections:
   .byte $00,$00,$02,$02,$02,$00,$02,$05,$02,$02,$05,$00,$00,$02,$01,$00
   .byte $03,$02,$03,$04,$03,$01,$00,$01,$00,$00,$03,$00,$00,$00,$00
@@ -4662,24 +4663,44 @@ ScrollPathSpeed:
   .byte $07,$07,$07,$07,$08,$08,$08,$08,$08,$08,$10,$08,$40,$08,$04,$08
   .byte $10,$08,$08,$10,$10,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08
 
-; Pairs: minus and plus.
+; Up, then down, words.
 ScrollAcceleration1:
+  .byte $01,$00,$FF,$FF
+
+; Six more pairs; the code only ever uses the first one.
+Unused_ScrollAcceleration1:
   .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF
-  .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF
+  .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF
 
 ScrollAcceleration2:
+  .byte $01,$00,$FF,$FF
+
+; Seven more pairs, never used.
+Unused_ScrollAcceleration2:
   .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF
-  .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$01,$00,$FF,$FF,$04,$00,$FC,$FF
+  .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF,$04,$00,$FC,$FF
 
 ScrollAcceleration3:
-  .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF
+  .byte $01,$00,$FF,$FF
+
+; One more pair, never used.
+Unused_ScrollAcceleration3:
+  .byte $01,$00,$FF,$FF
 
 ScrollAcceleration4:
-  .byte $04,$00,$FC,$FF,$04,$00,$FC,$FF,$04,$00,$FC,$FF,$04,$00,$FC,$FF
-  .byte $01,$00,$FF,$FF,$01,$00,$FF,$FF
+  .byte $04,$00,$FC,$FF
+
+; Five more pairs, never used.
+Unused_ScrollAcceleration4:
+  .byte $04,$00,$FC,$FF,$04,$00,$FC,$FF,$04,$00,$FC,$FF,$01,$00,$FF,$FF
+  .byte $01,$00,$FF,$FF
 
 Layer3ScrollSteps:
-  .byte $04,$00,$FC,$FF,$04,$00,$FC,$FF
+  .byte $04,$00,$FC,$FF
+
+; One more pair, never used.
+Unused_Layer3ScrollSteps:
+  .byte $04,$00,$FC,$FF
 
 LayerScrollSteps:
   .byte $01,$00,$FF,$FF

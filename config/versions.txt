@@ -75,3 +75,4 @@ SS 0EF0DB 1 Unused_AfterSoundData2 After the end marker of a sound block, where 
 SS 0FEF7C 1 Unused_AfterSoundData3 After the end marker of a sound block, where loading stops.
 B 03FDCE 1 Unused_AfterSoundData1 After the end marker of a sound block, where loading stops.
 B 0FEF7C 1 Unused_AfterSoundData3 After the end marker of a sound block, where loading stops.
+J 0093F6 7 CastleSceneStripes Stripe image shown in each castle scene; $FF for none.

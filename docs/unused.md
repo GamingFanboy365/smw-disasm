@@ -106,6 +106,12 @@ a picture of their own. It is drawn as a shell instead. **Tested (USA):** with t
 moves into the player's hands when set to "carried". Tile `$47` then shows pieces of unrelated pictures, so its own
 picture seems to be gone. What the object was is unknown.
 
+### The key, wings and P-balloon block in every fourth column
+
+Extended object `$35` is a "?" block whose item depends on its column: key, wings, P-balloon. There are only three entries, so a block in the
+fourth column reads the bytes after them and creates sprite `$09` in state `$A4`, which does not exist. In the emulator nothing appears and the
+sprite slot stays taken. No level in the USA or Japanese version has the block in such a column.
+
 ### Scroll commands
 
 A scroll command is a sprite entry whose first byte, divided by 4, is a setting. Each unused one was put in level 105
@@ -236,7 +242,8 @@ Found between routines in every version, unless noted. "Nothing" means no reader
 - **Large digits** (`008C59`, `05DBD2`): the same list of tiles for halves of the status bar's large digits, twice.
 - **Graphics pointers** (`00B882`): addresses of files `32` and `33`, beside code that has the first one built in.
 - **Stomp sounds** (`01E2C8`), **four tile flips** (`028E7A`) and **sprite numbers** (`0195FC`): copies, or near copies, of used tables.
-- **A tenth bonus block position** (`01DD90`, `$F0`): the address is used as the start of a list, but the index never reaches 0.
+- **Scroll speed steps** (`05CB63`, `05CB7F`, `05CB9F`, `05CBA7`, `05CBBF`, 80 bytes): five tables hold up to eight copies of the steps for
+  speeding up and slowing down, some of them four times as large. The code only uses the first copy in each.
 - **Spare `RTS`**: ten in nine places, such as `01B851`, `01CCEA` and `02CDC4`.
 
 These match a table that is in use, usually the one right beside them, so they are probably earlier or spare settings:

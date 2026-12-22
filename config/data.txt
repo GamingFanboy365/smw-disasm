@@ -362,13 +362,8 @@
 # --- bank 05
 05C9D1 10 ScrollCommandSettings1 Start values, by scroll command setting.
 05C9DB 10 ScrollCommandSettings2
-05C9E9 31 ScrollCommandDirections
 05CA16 8 ScrollCommandSettings3
 05CA1E 8 ScrollCommandSettings4
-05CB5F 28 ScrollAcceleration1 Pairs: minus and plus.
-05CB7B 32 ScrollAcceleration2
-05CB9B 8 ScrollAcceleration3
-05CBA3 24 ScrollAcceleration4
 05CBC7 28 ScrollDistances
 05CE3A 8 TimeHundreds Hundreds of seconds as words.
 # --- banks 0C and 0D
@@ -408,7 +403,6 @@
 01AF4A 5 Thwomp_Tiles
 00BAD8 720 ScreenAddressLists Address of each screen of block data, three bytes each. LevelModePtrs1 and 2 point into it.
 # --- tables read from an address before their first byte, found by recording reads in an emulator
-009451 7 CastleSceneBackdrops Backdrop colour setting ($192F) of each castle scene. Read with a base one byte earlier.
 009AC8 3 MenuCursorStep
 00A60D 4 EntrancePlayerFacing Read by SetPlayerEntrance.
 00CB12 258 IrisCurve Half width of the circular window for each line, read by CircleWindowWidth.
@@ -419,7 +413,6 @@
 01D0DE 56 TiltFloorHeight Floor height for each step of the tilting platform's angle.
 01D123 11 TiltFloorSpeed X speeds; the Y speeds follow, read by the same code.
 02B31F 6 GeneratorParachuteSprites Sprite numbers: parachuting Goomba or Bob-omb.
-02CB41 18 ChuckArmOffsets X offsets, then tiles, of the arms.
 02FF5A 10 ClusterSpriteOAMOffset
 03D7EC 256 Mode7RoomTilemap 16 x 16 background tiles for the boss rooms.
 04F829 10 MapSpriteSubmaps Submaps on which each map sprite is shown, one bit each.
@@ -432,11 +425,9 @@
 0198A7 2 DrawShellFrame_XSpeed
 01C66D 3 CoinTiles_Small
 029A6E 3 SpinningCoinTiles_Small
-029657 1 GetQuakeHitbox_Offset
 00C29E 144 NetDoorTiles Two pictures of 6 x 6 screen tiles for the turning net door.
 008DF5 4 StatusBarPlayerNameTiles Tiles that replace the player name in the status bar for the second player.
 008E01 5 ReserveItemAttributes Attributes of the item in the reserve box.
-009458 8 CastleSceneBackgroundPalettes Background palette setting ($1930) of each castle scene.
 009B17 3 EraseMenuBits Bit in $0DDE for each save file chosen to be erased.
 009CCE 3 SaveFileOffsetsLow Low byte of each save file's offset in save memory.
 009E7E 4 MenuCursorChoiceBits
@@ -509,11 +500,6 @@
 0288A1 2 YoshiEggContents Sprite in the egg: Yoshi, or a 1-Up if one is already on screen.
 02953C 2 CapeHitYOffsets Offset of the block tested by the cape spin.
 02953E 2 CapeHitXOffsets
-029658 2 QuakeHitboxXHigh High byte of the X offset; for hit blocks and Yoshi's stomp.
-02965A 2 QuakeHitboxWidths
-02965C 2 QuakeHitboxYOffsets
-02965E 2 QuakeHitboxYHigh
-029660 3 QuakeHitboxHeights
 0299E9 8 SpinningCoinSpriteOffsets Offset in the sprite buffer of each coin.
 029D5E 16 ExtSprite09Frames By timer.
 029D7A 12 ExtSprite09YOffsets
@@ -610,7 +596,6 @@
 04F9B0 4 MapSprite02XOffsets Used while it moves right.
 04F9B4 4 MapSprite02YOffsets
 04FB85 3 MapSprite06Bits Bit in $0EF5 for each of these sprites.
-04FB95 3 MapSprite06Stops Position within a block at which each one stops.
 058776 8 WholeLevelMap16Pointers Tile definitions swapped in for some tilesets.
 05B106 2 MessageSizeForText Window size at which the text appears or goes.
 05B108 2 MessageSizeTargets
@@ -647,7 +632,6 @@
 05CA52 10 Layer2UpDownSettings
 05CA5C 5 Layer2UpDownDirections
 05CA61 7 ScrollPathStarts First point of each auto-scroll path.
-05CBBB 8 Layer3ScrollSteps
 05CBC3 4 LayerScrollSteps
 05CBEB 2 Layer3ScrollSpeeds
 05CBF1 4 LayerScrollMaxSpeeds
@@ -697,7 +681,6 @@
 0DDEEA 8 ScatteredPicturePositions Screen position of each copy of a picture.
 0DDEF2 8 ScatteredPicturePages
 0DE0AA 4 ExtObject71_PictureOffsets Start of the 19-block picture of each of extended objects $71 to $74.
-009460 8 CastleSceneStripes Stripe image shown in each castle scene; $FF for none.
 018526 2 ChuckStartHeadPositions Head position a Chuck starts with, by side.
 01D717 2 SkidDustXOffsets
 01E091 2 PodobooFallLimits Fastest fall in each state.
@@ -739,7 +722,6 @@
 01D58E 16 ParachutePassengerXHigh
 01D59E 16 ParachutePassengerY
 01DD11 64 LineJoinYSpeeds Speed on joining a line guide, by kind of line; the second 32 are for the other direction.
-01DD51 63 LineJoinXSpeeds
 01DEE3 36 BonusBlockTiles Four tiles for each frame.
 01E07B 22 PodobooJumpSpeeds By height to climb, in steps of 16 pixels; the last five set a timer instead and use the fastest speed.
 01E76F 16 LakituCloudX Four puffs for each of four frames.
@@ -983,7 +965,6 @@
 04F8C6 2 MapSpriteAcceleration
 04F9A8 4 MapSprite02Tiles
 04FA3A 4 MapSprite03SmokeTiles By time left / 4.
-04FB93 2 MapSprite06FrameMasks
 0CCA83 12 SpeechBubbleSprites X, Y, tile, attributes of three sprites; bit 4 of the attributes is the size.
 0CD6D0 3 MopPieceX X of each of three sprites.
 0DB4D5 2 GroundTopOverTile08 Tile used where a ground edge meets block $08.
@@ -1075,7 +1056,6 @@
 01D4E9 2 ParachuteSwingEnds
 01D5AE 2 ParachuteLandedSprites Goomba, Bob-omb.
 01DB5A 2 GroundGrinderXSpeeds Right, left.
-01DD90 1 Unused_BonusBlockX The code uses this address as a base, but its index runs from 9 to 1, so the byte itself is never read.
 01DE11 4 BonusBlockXSpeeds By side of the ring.
 01DE15 4 BonusBlockYSpeeds
 01E190 4 PodobooTiles
@@ -1100,7 +1080,6 @@
 01FA4E 4 IggyBallTiles
 01FA52 4 IggyBallAttributes
 01FA56 2 IggyBallXSpeeds Right, left.
-0288D6 3 KeyWingsBalloonShellSprites By X position: key, wings, P-balloon; shares its first byte with other tables.
 0288D9 3 KeyWingsBalloonStatus
 028A42 2 BlockPSwitchPalettes Blue, silver, by X position.
 028B84 8 BrickPieceTiles Turning piece, eight steps.
@@ -1168,7 +1147,6 @@
 04FB88 3 MapSprite06X
 04FB8B 3 MapSprite06XHigh
 04FB8E 3 MapSprite06Y
-04FB91 2 MapSprite06YHigh
 04FC1E 4 MapSprite07X Main map, then submap; 16 bits each.
 04FC22 4 MapSprite07Y
 0CCB7C 4 CastleSceneDoorTiles
@@ -1812,3 +1790,31 @@
 05CBF5 10 Layer2UpDownRanges Two bytes for each setting of scroll command $EA: first value of $144E, then the distance.
 0CD6E0 7 MopHandTargets
 0CD6E7 5 MoppingPlayerXTargets Only every other step moves the player.
+# --- boundaries corrected in the second check, of tables not read at both ends
+01DD51 64 LineJoinXSpeeds Rope lifts and other line-guided sprites, by line shape, then the same for the other direction.
+029657 2 QuakeHitboxXOffsets For hit blocks and Yoshi's stomp, by kind, from 1.
+029659 2 QuakeHitboxXHigh
+02965B 2 QuakeHitboxWidths
+02965D 2 QuakeHitboxYOffsets
+02965F 2 QuakeHitboxYHigh
+029661 2 QuakeHitboxHeights
+04FB91 3 MapSprite06YHigh
+04FB94 2 MapSprite06FrameMasks By state, from 1.
+04FB96 2 MapSprite06Stops Position within a block at which it stops, by state, from 1.
+05CB5F 4 ScrollAcceleration1 Up, then down, words.
+05CB63 24 Unused_ScrollAcceleration1 Six more pairs; the code only ever uses the first one.
+05CB7B 4 ScrollAcceleration2
+05CB7F 28 Unused_ScrollAcceleration2 Seven more pairs, never used.
+05CB9B 4 ScrollAcceleration3
+05CB9F 4 Unused_ScrollAcceleration3 One more pair, never used.
+05CBA3 4 ScrollAcceleration4
+05CBA7 20 Unused_ScrollAcceleration4 Five more pairs, never used.
+05CBBB 4 Layer3ScrollSteps
+05CBBF 4 Unused_Layer3ScrollSteps One more pair, never used.
+009451 8 CastleSceneBackdrops Backdrop colour setting ($192F) of each castle scene, from 1. Scene 8 is the credits.
+009459 8 CastleSceneBackgroundPalettes Background palette setting ($1930) of each castle scene.
+009461 7 CastleSceneStripes Stripe image shown in each castle scene; $FF for none.
+02CB41 12 ChuckArmXOffsets By frame, then the same for the other direction.
+02CB4D 6 ChuckArmYOffsets By frame; 0 draws no arm.
+05C9E9 31 ScrollCommandDirections Only the first 28 have a distance in ScrollDistances.
+0288D6 3 KeyWingsBalloonShellSprites By column of the block: key, wings, P-balloon. A block in the fourth column reads past the end; no level has one there.

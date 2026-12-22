@@ -13397,14 +13397,14 @@ LineJoinYSpeeds:
   .byte $10,$00,$F0,$F0,$0C,$04,$10,$F0,$00,$F4,$F4,$FC,$F0,$10,$00,$0C
   .byte $10,$F0,$10,$00,$10,$F0,$08,$08,$F8,$F8,$F0,$F0,$00,$00,$10,$F0
 
+; Rope lifts and other line-guided sprites, by line shape, then the same for the other direction.
 LineJoinXSpeeds:
   .byte $10,$00,$10,$00,$0C,$10,$04,$00,$10,$0C,$0C,$10,$04,$00,$10,$0C
   .byte $10,$10,$08,$08,$08,$08,$10,$10,$10,$10,$00,$00,$10,$10,$10,$10
   .byte $00,$F0,$00,$F0,$F4,$F0,$00,$FC,$F0,$F4,$F4,$F0,$00,$FC,$F0,$F4
   .byte $F0,$F0,$F8,$F8,$F8,$F8,$F0,$F0,$F0,$F0,$00,$00,$F0,$F0,$F0
 
-; The code uses this address as a base, but its index runs from 9 to 1, so the byte itself is never read.
-Unused_BonusBlockX:
+Data_01DD97:
   .byte $F0
 
 ; Positions of the nine bonus game blocks.
@@ -13437,7 +13437,7 @@ loc_01DDBE:
   sta SpriteStatus,x
   lda #$82
   sta a:SpriteID,x
-  lda Unused_BonusBlockX,x
+  lda Data_01DD97,x
   sta SpriteXLow,x
   lda #$00
   sta SpriteXHigh,x

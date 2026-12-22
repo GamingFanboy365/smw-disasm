@@ -1139,7 +1139,7 @@ BlockContentStatus:
   .byte $00,$08,$08,$08,$08,$08,$00,$00,$08,$00,$09,$08,$09,$09,$08,$08
   .byte $09
 
-; By X position: key, wings, P-balloon; shares its first byte with other tables.
+; By column of the block: key, wings, P-balloon. A block in the fourth column reads past the end; no level has one there.
 KeyWingsBalloonShellSprites:
   .byte $80,$7E,$7D
 
@@ -3027,24 +3027,39 @@ loc_029653:
   rts
 
 
-GetQuakeHitbox_Offset:
+; For hit blocks and Yoshi's stomp, by kind, from 1.
+QuakeHitboxXOffsets:
   .byte $FC
 
-; High byte of the X offset; for hit blocks and Yoshi's stomp.
+Data_029658:
+  .byte $E0
+
 QuakeHitboxXHigh:
-  .byte $E0,$FF
+  .byte $FF
+
+Data_02965A:
+  .byte $FF
 
 QuakeHitboxWidths:
-  .byte $FF,$18
+  .byte $18
+
+Data_02965C:
+  .byte $50
 
 QuakeHitboxYOffsets:
-  .byte $50,$FC
+  .byte $FC
+
+Data_02965E:
+  .byte $F8
 
 QuakeHitboxYHigh:
-  .byte $F8,$FF
+  .byte $FF
+
+Data_029660:
+  .byte $FF
 
 QuakeHitboxHeights:
-  .byte $FF,$18,$10
+  .byte $18,$10
 
 GetQuakeHitbox:
   phx
@@ -3055,18 +3070,18 @@ GetQuakeHitbox:
   adc loc_029653+3,x
   sta $00
   lda $16D5,y
-  adc QuakeHitboxXHigh,x
+  adc Data_029658,x
   sta $08
-  lda QuakeHitboxWidths,x
+  lda Data_02965A,x
   sta $02
   lda $16D9,y
   clc
-  adc QuakeHitboxYOffsets,x
+  adc Data_02965C,x
   sta $01
   lda $16DD,y
-  adc QuakeHitboxYHigh,x
+  adc Data_02965E,x
   sta $09
-  lda QuakeHitboxHeights,x
+  lda Data_029660,x
   sta $03
   plx
   rts
@@ -10376,10 +10391,13 @@ loc_02CAFC:
   rts
 
 
-; X offsets, then tiles, of the arms.
-ChuckArmOffsets:
-  .byte $FA,$0A,$06,$00,$00,$01,$0E,$FE,$02,$00,$00,$09,$08,$F4,$F4,$00
-  .byte $00,$F4
+; By frame, then the same for the other direction.
+ChuckArmXOffsets:
+  .byte $FA,$0A,$06,$00,$00,$01,$0E,$FE,$02,$00,$00,$09
+
+; By frame; 0 draws no arm.
+ChuckArmYOffsets:
+  .byte $08,$F4,$F4,$00,$00,$F4
 loc_02CB53:
   phx
   sta $02

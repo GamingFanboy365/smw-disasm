@@ -2457,17 +2457,23 @@ DrawIrisAtScreenCentre:
   sta $01
   jmp DrawCircleWindow
 
-; Backdrop colour setting ($192F) of each castle scene. Read with a base one byte earlier.
+; Backdrop colour setting ($192F) of each castle scene, from 1. Scene 8 is the credits.
 CastleSceneBackdrops:
   .byte $02,$00,$04,$01,$00,$06,$04
 
+Data_009458:
+  .byte $03
+
 ; Background palette setting ($1930) of each castle scene.
 CastleSceneBackgroundPalettes:
-  .byte $03,$06,$05,$06,$03,$03,$06,$06
+  .byte $06,$05,$06,$03,$03,$06,$06
+
+Data_009460:
+  .byte $03
 
 ; Stripe image shown in each castle scene; $FF for none.
 CastleSceneStripes:
-  .byte $03,$FF,$FF,$C9,$0F,$FF,$CC,$C9
+  .byte $FF,$FF,$C9,$0F,$FF,$CC,$C9
 
 GameMode_19:
   jsr ClearLayer3
@@ -2480,7 +2486,7 @@ GameMode_19:
   sta $192B
   lda DrawIrisAtScreenCentre+13,x
   sta $192F
-  lda CastleSceneBackgroundPalettes,x
+  lda Data_009458,x
   sta $1930
   stz $192E
   lda #$01
@@ -2500,7 +2506,7 @@ GameMode_19:
 loc_0094B2:
   lda #$15
   sta MusicPort
-  lda CastleSceneStripes,x
+  lda Data_009460,x
   sta StripeImage
   jsr UploadStripe
   lda #$CF

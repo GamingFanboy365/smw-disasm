@@ -19,7 +19,7 @@ regenerate it and notes on how the versions differ and what they leave unused.
 | SS | **99.98%** | 25.3% | 59.1% | 0.8% | 9.5% | 4.1% | 1.2% | 4 bytes | 75 bytes | 1162/1162 (100%) | yes |
 | B | **99.98%** | 25.4% | 59.2% | 0.8% | 9.4% | 2.9% | 2.3% | 0 bytes | 74 bytes | 1169/1169 (100%) | yes |
 
-278 of the USA bytes counted as documented tables are spare data that nothing reads (`Unused_` in the source).
+357 of the USA bytes counted as documented tables are spare data that nothing reads (`Unused_` in the source).
 
 **Sound program:** 100.0% of its 3,646 bytes are code or known tables; 61/61 routines named. Its bytes count as parsed assets above.
 <!-- /progress -->

@@ -6879,12 +6879,19 @@ MapSprite06Y:
 MapSprite06YHigh:
   .byte $01,$00
 
-MapSprite06FrameMasks:
-  .byte $01,$08
+Data_04FB8B:
+  .byte $01
 
-; Position within a block at which each one stops.
+; By state, from 1.
+MapSprite06FrameMasks:
+  .byte $08
+
+Data_04FB8D:
+  .byte $02
+
+; Position within a block at which it stops, by state, from 1.
 MapSprite06Stops:
-  .byte $02,$0F,$00
+  .byte $0F,$00
 
 MapSprite_06:
   lda $0DF5,x
@@ -6921,7 +6928,7 @@ loc_04FBD0:
   ldy $0DF5,x
   lda MapSpriteXLow,x
   and #$0F
-  cmp MapSprite06Stops,y
+  cmp Data_04FB8D,y
   bne loc_04FBF8
   dec $0DF5,x
   lda #$04
@@ -6929,7 +6936,7 @@ loc_04FBD0:
   lda #$60
   sta $0E25,x
 loc_04FBF8:
-  lda MapSprite06FrameMasks,y
+  lda Data_04FB8B,y
   ldy #$22
   and $0E05,x
   bne loc_04FC04
