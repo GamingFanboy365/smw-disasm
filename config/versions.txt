@@ -1,7 +1,7 @@
 # Names for one version only, where its code or data differs too much to be matched with the USA version.
 #   VERSION address name [comment]          routine; a name starting with Dead_ marks unreachable code (/16: runs in 16-bit mode)
 #   VERSION address size name [comment]     table
-J 0084BB 172 StripeImagePointers Address of each stripe image, three bytes each, indexed by StripeImage.
+J 0084B9 174 StripeImagePointers Address of each stripe image, three bytes each, indexed by StripeImage.
 J 009CD2 16 FileSelectMarks Tiles added to the file menu, two bytes each.
 J 009CE2 DrawFileSelectText Draw the file menu with each file's state.
 J 00CC3F DebugMoveAxis
@@ -13,6 +13,7 @@ J 049A84 283 LevelNameText Pieces of level names. See docs/formats.md.
 J 049B9F 38 LevelNamePieces1 Offset of each first piece.
 J 049BC5 28 LevelNamePieces2 Offset of each middle piece.
 J 049BE1 22 LevelNamePieces3 Offset of each last piece.
+J 049BF7 4 LevelNameConnectors Offsets of what joins two pieces: the particle NO, or nothing. Bits 14-15 of the name word pick the first joint, bit 13 the second.
 J 05A580 8 MessageLineAddresses VRAM address of each message box line.
 J 05B2A9 175 FileSelectText Stripe images of the file menus.
 J 03AE5F 76 PeachMessageDelays Frames to wait after each letter.
@@ -57,7 +58,7 @@ E0 00FA32 Dead_ClearAllSprites Zero all twelve sprite status slots.
 E1 00FA32 Dead_ClearAllSprites Zero all twelve sprite status slots.
 J 02CEA6 Dead_WallSpringboardDraw Calls WallSpringboardDraw and returns to another bank.
 J 02E429 Dead_02E429
-SS 009B24 1 Unused_Return9 A spare RTS.
+SS 009B24 1 Unused_ReturnSS A spare RTS.
 SS 009CB2 1 Unused_Return10 A spare RTS.
 J 0EF0F3 1 Unused_AfterSoundData2 After the end marker of a sound block, where loading stops. $98 here, $E0 in most versions.
 B 0EF0F3 1 Unused_AfterSoundData2 After the end marker of a sound block, where loading stops. $98 here, $E0 in most versions.
@@ -75,3 +76,6 @@ SS 0FEF7C 1 Unused_AfterSoundData3 After the end marker of a sound block, where 
 B 03FDCE 1 Unused_AfterSoundData1 After the end marker of a sound block, where loading stops.
 B 0FEF7C 1 Unused_AfterSoundData3 After the end marker of a sound block, where loading stops.
 J 0093F6 7 CastleSceneStripes Stripe image shown in each castle scene; $FF for none.
+SS 009BFC 2 WorldSelectEnds One past the last choice and one before the first.
+SS 009BFE 2 WorldSelectWraps Where the cursor goes from there: first choice, last choice.
+SS 02CDC4 1 Unused_Return9 A spare RTS after a jump.

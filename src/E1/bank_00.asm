@@ -6225,7 +6225,7 @@ loc_00B074:
 loc_00B097:
   rts
 
-; 00B098: no direct reference found
+; 00B098: leftovers in free space
   .byte $A0,$44,$00,$00,$24,$82,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
   .byte $FF,$EF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
 
@@ -13659,14 +13659,14 @@ PlayerOnTiltedFloor:
 
 
   .res 11,$00  ; free space
-; 00F9F0: no direct reference found
+; 00F9F0: leftovers in free space
   .byte $E0,$07,$00,$00,$D8,$24,$00,$00,$03,$C4,$00,$00,$50,$42,$00,$00
   .byte $FF,$FF,$FF,$FF,$FE,$FF,$FF,$FF,$BF,$ED
 
   .res 22,$FF  ; free space
 
   .res 16,$00  ; free space
-; 00FA30: no direct reference found
+; 00FA30: leftovers in free space
   .byte $20,$12
 
 ; UNREACHABLE. Zero all twelve sprite status slots.

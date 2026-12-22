@@ -272,7 +272,7 @@ These 27 bytes fit something the game uses. The fit comes from their values and 
 | `01FAB4` | `FF 01`, `00 80` | The same as two Koopaling tables, `WallWalkerSideSteps` and `KoopalingFlipBits`. It sits beside the Koopaling code |
 | `01EBBA` | `20 E0` | The same as the spare spitting speed at `01F2FF`, also among Yoshi's tables |
 
-Still unexplained, 47 bytes. The remarks are guesses from the shape and the place:
+No known use, 47 bytes, the same in every version. The remarks are guesses from the shape and the place:
 
 | Address | Bytes | Remark |
 |---|---|---|

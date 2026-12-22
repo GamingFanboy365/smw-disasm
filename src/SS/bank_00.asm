@@ -3348,7 +3348,7 @@ RunSaveMenu_L:
 
 
 ; A spare RTS.
-Unused_Return9:
+Unused_ReturnSS:
   .byte $60
 
 SaveMenuInput_L:
@@ -3453,10 +3453,12 @@ WorldSelectStripe:
 WorldSelectDigits:
   .byte $06,$46,$86,$C6,$10,$50,$90
 
-Data_009BFC:
+; One past the last choice and one before the first.
+WorldSelectEnds:
   .byte $07,$FF
 
-Data_009BFE:
+; Where the cursor goes from there: first choice, last choice.
+WorldSelectWraps:
   .byte $00,$06
 
 GameMode_08:
@@ -3490,9 +3492,9 @@ GameMode_08:
   dey
 loc_009C2D:
   tya
-  cmp Data_009BFC,x
+  cmp WorldSelectEnds,x
   bne loc_009C36
-  ldy Data_009BFE,x
+  ldy WorldSelectWraps,x
 loc_009C36:
   sty $1443
 loc_009C39:

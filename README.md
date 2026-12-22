@@ -6,29 +6,33 @@ regenerate it and notes on how the versions differ and what they leave unused.
 ## Progress
 
 <!-- progress -->
-**USA version: 99.99% of the ROM identified**
+**USA version: 100.00% accounted for, 99.97% purpose known**
 
-`█████████████████████████` 99.99%
+`█████████████████████████` 100.00% accounted for
 
-| Version | Identified | Code | Parsed assets | Jump tables | Documented tables | Free space | Leftovers in free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| J / JC | **99.98%** | 25.4% | 58.7% | 0.8% | 9.3% | 5.8% | 0.0% | 6 bytes | 47 bytes | 1166/1166 (100%) | yes |
-| U / UC | **99.99%** | 25.4% | 59.1% | 0.8% | 9.4% | 5.3% | 0.0% | 0 bytes | 47 bytes | 1167/1167 (100%) | yes |
-| E0 | **99.98%** | 25.4% | 59.1% | 0.8% | 9.4% | 5.1% | 0.1% | 0 bytes | 83 bytes | 1164/1164 (100%) | yes |
-| E1 | **99.98%** | 25.4% | 59.2% | 0.8% | 9.4% | 3.5% | 1.7% | 0 bytes | 102 bytes | 1164/1164 (100%) | yes |
-| SS | **99.99%** | 25.3% | 59.1% | 0.8% | 9.5% | 4.1% | 1.2% | 4 bytes | 48 bytes | 1162/1162 (100%) | yes |
-| B | **99.99%** | 25.4% | 59.2% | 0.8% | 9.4% | 2.9% | 2.3% | 0 bytes | 47 bytes | 1169/1169 (100%) | yes |
+`████████████████████████░` 99.97% purpose known
+
+| Version | Accounted for | Purpose known | Code | Parsed assets | Jump tables | Documented tables | Free space | Leftovers in free space | Purpose only likely | No known use | Named routines | Rebuilds exactly |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| J / JC | **100.00%** | **99.97%** | 25.4% | 58.7% | 0.8% | 9.3% | 5.8% | 0.0% | 58 bytes | 47 bytes | 1166/1166 (100%) | yes |
+| U / UC | **100.00%** | **99.97%** | 25.4% | 59.1% | 0.8% | 9.4% | 5.3% | 0.0% | 58 bytes | 47 bytes | 1167/1167 (100%) | yes |
+| E0 | **100.00%** | **99.97%** | 25.4% | 59.1% | 0.8% | 9.4% | 5.1% | 0.1% | 58 bytes | 47 bytes | 1164/1164 (100%) | yes |
+| E1 | **100.00%** | **99.97%** | 25.4% | 59.2% | 0.8% | 9.4% | 3.5% | 1.7% | 58 bytes | 47 bytes | 1164/1164 (100%) | yes |
+| SS | **100.00%** | **99.97%** | 25.3% | 59.1% | 0.8% | 9.5% | 4.1% | 1.2% | 58 bytes | 47 bytes | 1162/1162 (100%) | yes |
+| B | **100.00%** | **99.97%** | 25.4% | 59.2% | 0.8% | 9.4% | 2.9% | 2.3% | 58 bytes | 47 bytes | 1169/1169 (100%) | yes |
 
 385 of the USA bytes counted as documented tables are spare data that nothing reads (`Unused_` in the source).
 
 **Sound program:** 100.0% of its 3,646 bytes are code or known tables; 61/61 routines named. Its bytes count as parsed assets above.
 <!-- /progress -->
 
-*Identified* means code reached from the hardware vectors (or listed as unreachable), data whose format the
-tools parse completely, jump tables, tables named in `config/data.txt` (by hand, from reading the
-code), filler, and stray or leftover bytes in places that are
-empty in the USA version. The percentage is rounded down. It does not mean everything is
-**understood**: the names come from reading the code. `docs/testing.md` says how they were tested in an emulator and which never ran.
+*Accounted for* means that each byte is code, data in a known format, a table named in `config/data.txt`, filler, a leftover in an empty
+place, or listed in `docs/unused.md` as having no known use. It does not mean that every byte is understood.
+
+*Purpose known* leaves out the bytes with no known use, and spare tables whose purpose is only likely. Nothing in the game reads either kind.
+Stray bytes in empty places count as known, because they are not part of the game; where they came from is mostly unknown.
+
+Both figures are rounded down. Names come from reading the code; `docs/testing.md` says how they were tested in an emulator and which never ran.
 Refresh with `python3 tools/progress.py`.
 
 ## Versions

@@ -171,8 +171,13 @@ class Source:
             while e < lim and not s.kind[e]: e += 1
             i = bisect.bisect_right(keys, snes(o)) - 1; d = {0}
             if i >= 0 and keys[i] >> 16 == snes(o) >> 16: d.add(back[i][1] - keys[i])
+            if i + 1 < len(keys) and keys[i+1] >> 16 == snes(o) >> 16: d.add(back[i+1][1] - keys[i+1])
+            if i >= 0 and i + 1 < len(keys) and keys[i] >> 16 == keys[i+1] >> 16 == snes(o) >> 16:
+                # the same neighbours on both sides, with nothing but filler between them in the USA version
+                a, b = pc(back[i][1]) + o - pc(keys[i]), pc(back[i+1][1])
+                if a < b and all(k == 3 for k in ref.kind[a:b]): s.kind[o:e] = bytes([7]) * (e - o); o = e; continue
             for x in d:
-                if sum(0 <= q + x < 0x80000 and ref.kind[q + x] == 3 for q in range(o, e)) >= 0.9 * (e - o):
+                if sum(0 <= q + x < 0x80000 and ref.kind[q + x] == 3 for q in range(o, e)) >= 0.8 * (e - o):
                     for q in range(o, e): s.kind[q] = 7
                     break
             o = e

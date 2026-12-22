@@ -17929,7 +17929,7 @@ loc_02FFD9:
   sta SpriteYSpeed,x
   rts
 
-; 02FFDC: no direct reference found
+; 02FFDC: leftovers in free space
   .byte $FF,$FF,$FF,$FF,$00,$00,$54,$00,$00,$00,$08,$22,$00,$00,$00,$04
   .byte $00,$00,$28,$00,$00,$00,$00,$88,$00,$00,$21,$01,$00,$00,$08,$00
   .byte $00,$00,$40,$51

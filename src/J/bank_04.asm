@@ -3027,7 +3027,8 @@ LevelNamePieces3:
   .byte $1A,$01,$EF,$00,$F3,$00,$F7,$00,$FB,$00,$FF,$00,$03,$01,$07,$01
   .byte $0E,$01,$14,$01,$16,$01
 
-Data_049BF7:
+; Offsets of what joins two pieces: the particle NO, or nothing. Bits 14-15 of the name word pick the first joint, bit 13 the second.
+LevelNameConnectors:
   .byte $19,$01,$1A,$01
 
 ; Up to three pieces of text, padded to 19 characters. See docs/formats.md.
@@ -3071,7 +3072,7 @@ DrawMapLevelName:
   and #$0003
   asl a
   tay
-  lda Data_049BF7,y
+  lda LevelNameConnectors,y
   tay
   sep #$20
 .a8
@@ -3108,7 +3109,7 @@ loc_049C51:
   and #$0001
   asl a
   tay
-  lda Data_049BF7,y
+  lda LevelNameConnectors,y
   tay
   sep #$20
 .a8

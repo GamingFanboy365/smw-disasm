@@ -10765,7 +10765,9 @@ loc_02CDB2:
   ldy #$00
   lda #$07
   jmp FinishOAM_Bank2
-; 02CDC4: no direct reference found
+
+; A spare RTS after a jump.
+Unused_Return9:
   .byte $60
 
 ; No reader found. Fits steps for none, right and left: 0, 7, -7, then 0, 1, -1. DebugMoveSteps is in the same order.

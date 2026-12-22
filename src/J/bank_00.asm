@@ -666,14 +666,14 @@ loc_008487:
   rts
 
 
-Data_0084B9:
+; Address of each stripe image, three bytes each, indexed by StripeImage.
+StripeImagePointers:
   .byte $7D
 
 Data_0084BA:
   .byte $83
 
-; Address of each stripe image, three bytes each, indexed by StripeImage.
-StripeImagePointers:
+Data_0084BB:
   .byte $7F,$2C,$AF,$05,$00,$A4,$04,$A8,$AC,$05,$F2,$B3,$05,$00,$BC,$0C
   .byte $58,$B3,$05,$9F,$81,$04,$E0,$81,$04,$91,$F4,$04,$B3,$B3,$05,$4C
   .byte $C3,$0C,$0D,$C3,$0C,$C6,$C2,$0C,$85,$C2,$0C,$4A,$C4,$0C,$03,$C4
@@ -689,11 +689,11 @@ StripeImagePointers:
 ; Stripe image number $12.
 UploadStripe:
   ldy StripeImage
-  lda Data_0084B9,y
+  lda StripeImagePointers,y
   sta $00
   lda Data_0084BA,y
   sta $01
-  lda StripeImagePointers,y
+  lda Data_0084BB,y
   sta $02
   jsr WriteStripe
   lda StripeImage
