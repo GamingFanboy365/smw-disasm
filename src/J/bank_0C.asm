@@ -4388,8 +4388,12 @@ MopHandSteps:
 MopHandTargets:
   .byte $34,$68,$34,$68,$34
 
+Data_0CD763:
+  .byte $68,$34
+
+; Only every other step moves the player.
 MoppingPlayerXTargets:
-  .byte $68,$34,$B0,$00,$C0,$00,$C0
+  .byte $B0,$00,$C0,$00,$C0
 
 ; Castle 6.
 CastleSceneDrawMop:
@@ -4512,7 +4516,7 @@ loc_0CD827:
   sta PlayerPose
 loc_0CD838:
   lda PlayerX
-  cmp MoppingPlayerXTargets,x
+  cmp Data_0CD763,x
   beq loc_0CD847
   inc a
   sta PlayerX

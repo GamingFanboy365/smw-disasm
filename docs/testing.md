@@ -166,6 +166,21 @@ Two tables had been cut short in the source, which made their ends look unused. 
 - `BowserThrowAngle` has 64 entries, not 20. One full throw reads all of them, and the second half tilts the clown car the other way.
 - The last byte of `ScrollPathY` is the end point of the camera path in level `0C8`. It is read all through the last stretch.
 
+## Where tables start and end
+
+Every recorded read was matched to the instruction that made it, and then to the table the byte belongs to. A reader that runs from one table
+into the next points to a boundary in the wrong place, unless the test itself had set an impossible index. 17 places in the source were wrong:
+
+- **Index from 1 or 2.** The code names an address before the table, so the first bytes had been given to the wrong table: `PlayerCollisionPointsX`
+  and `Y`, the four `ExtSpriteHitbox` tables, `BounceBlockTiles`, `YoshiColourOrder`, `PlayerPriorityBits`, `ChuckHurtTimes`, `SteerXSpeedLimits`,
+  `SpriteWallPush`, `ScorePopupAttributes`, `MoppingPlayerXTargets`, `TileAnimSwitch` and `BossRoomType`.
+- **Records split up.** `MapSpriteStart` is 13 entries of five bytes, and the start positions of map sprite `0A` come after it. `Layer2LoopRanges`
+  and `Layer2UpDownRanges` hold pairs that had been listed as two tables. `MapSpriteSwingLimits` has ten entries.
+- **Code taken for data.** `Dead_EraseBossFireball` was the end of `BossFireballOAMOffsets`.
+
+In the recordings, 1,332 tables are read at their first and last byte, 331 miss an end and 79 are not read. The recordings keep only the
+first instruction to read each byte, so a mistake can still hide in the last two groups, or where two routines read the same bytes.
+
 ## Drawing and effect routines confirmed by switching them off
 
 `BallAndChainDrawBall`, `BanzaiBillDraw`, `HammerBoneDraw`, `BonusBlockDraw`, `BooDraw`, `BooDraw_L`, `BowlingBallDraw`, `BowserStatueDraw`, `BubbleDraw`, `CarrotLiftDraw`, `ChuckDraw`, `ChuckDrawBody`, `ChuckDrawHead`, `Cluster06Draw`, `DinoDraw`, `DolphinDraw`, `DrawFireball`, `DrawFlatPlatform`, `DrawFlyingKoopa`, `DrawGoombaWings`, `DrawKoopaWings`, `DrawPlatformByID`, `DrawSprite16x32UpsideDown`, `DrawSprite16x32_L`, `DrawSpriteTiles_L`, `DrawWing`, `DrawWingTile`, `DrawWingedGoomba`, `DrawWings`, `DryBonesDraw`, `DryBonesDraw_L`, `FallingPlatformDraw`, `FireworkDrawRocket`, `FireworkDrawSparks`, `FishboneDraw`, `FishinBooDraw`, `FlyingTurnBlocksDraw`, `GasBubbleDraw`, `GhostHouseExitDraw`, `GoalTapeDraw`, `GrinderDraw`, `GrowingPipeDraw`, `HammerBroPlatformDraw`, `LakituCloudDraw`, `LavaPlatformDraw`, `LineRopeDraw`, `MagicDraw`, `MechakoopaDraw`, `MechakoopaDrawKey`, `MechakoopaDraw_L`, `MegaMoleDraw`, `MovingCastleBlockDraw`, `MovingHoleDraw`, `PeachDrawFrame`, `PipeLakituDraw`, `PorcuPufferDraw`, `ReflectingFireballDraw`, `RexDraw`, `RotatingPlatformDraw`, `ScalePlatformDraw`, `SpawnRandomSparkle`, `SpawnShooterSmoke`, `SpawnSmokeAtBlock`, `SpawnSparkle`, `SpawnSparkleEveryFourFrames`, `SpotlightDrawMarker`, `SumoBroDraw`, `SuperKoopaDraw`, `ThwompDraw`, `TimedLiftDraw`, `TorpedoTedDraw`, `TorpedoTedSmoke`, `TurnBlockBridgeDraw`, `UrchinDraw`, `VolcanoLotusDraw`, `WallFollowerDraw`, `WallSpringboardDraw`, `WoodenSpikeDraw`, `YoshiDraw`, `YoshiDrawBody`, `YoshiHouseBirdDraw`, `YoshiHouseSmokeDraw`, `YoshiHouseSmokeMain`, `YoshiHouseSmoke_L`

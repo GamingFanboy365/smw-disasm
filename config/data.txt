@@ -59,8 +59,6 @@
 05A590 23 MessageLevels Level for each message; bit 7 selects the second box.
 05A5A7 50 MessageOffsets
 05B93B 48 TileAnimDestinations Video addresses the animated tiles are copied to, three per frame.
-05B96B 18 TileAnimKind 0: always the same, 1: depends on a switch or timer, 2: depends on the tileset.
-05B97D 14 TileAnimSwitch Which timer a switched animation watches.
 05B98B 14 TileAnimTileset Offset to the animation set for each tileset.
 05B999 160 TileAnimFrames RAM address of each frame, four frames per animation.
 05BA39 256 Mode7TileAnimFrames RAM addresses of the animated lava and boss-room tiles.
@@ -172,9 +170,6 @@
 00E53D 33 SlopeDirection Way each shape pushes sliding things; 0 = none.
 00E55E 106 SlopeShapes1 Slope shape of each block from $16E on.
 00E5C8 106 SlopeShapes2 The same for the other tilesets.
-00E632 510 SlopeHeights Height at each of 16 columns, per shape.
-00E830 108 PlayerCollisionPointsX Points tested around the player, words.
-00E89C 108 PlayerCollisionPointsY
 00EAC1 26 SubmergedSlopeBlocks
 # --- bank 00: blocks hit from below or by the cape
 00F05C 36 HitBlockBounceType Goes to $04, the kind of bounce block.
@@ -303,7 +298,6 @@
 00DAF1 36 NetDoorXSpeed Sideways speed steps while the player goes round with a net door.
 00F6B3 12 CameraScrollTargets Where the player should sit on screen, by scroll mode.
 00F6BF 12 CameraScrollSteps
-00F8DF 13 TiltPlatformSlope Slope under the player, by position on the platform.
 00FADF 28 GoalItemSprites Item given at the goal, by what the player holds and has in reserve.
 00FAFB 5 GoalItemSameAsReserve Sprite for each reserve item; when the reward is the same, a 1-Up ($78) is given.
 # --- banks 01 to 03 and 07
@@ -319,10 +313,6 @@
 01DFC1 24 BonusLines The eight lines of three blocks.
 01F60A 16 YoshiTongueX Start of the tongue, by frame and facing.
 01F61A 8 YoshiTongueY
-02A4E9 10 ExtSpriteHitboxX Contact box of the player-harming extended sprites.
-02A4F3 12 ExtSpriteHitboxY
-02A4FF 12 ExtSpriteHitboxWidth
-02A50B 12 ExtSpriteHitboxHeight
 02AA0B 20 Cluster07Start1 Packed starting positions, two per byte.
 02AA1F 20 Cluster07Start2
 02C864 26 ChuckHeadOAMOffset Added to the sprite slot, so the head goes behind or in front of the body.
@@ -391,7 +381,6 @@
 0DDEFA 32 ObjScreenStart1 Address of each screen, $1B0 apart.
 0DDF1A 32 ObjScreenStart2
 00CE7F 26 PlayerSlidePose Pose on steep slopes, by slope and facing.
-04F665 16 MapSpriteWarmup How many times each map sprite is run before the map is shown.
 048231 16 MapQuakeMasks Frames on which the map shakes.
 0DB039 15 ObjGroundEdge_Tiles1 First row, by kind.
 0DB048 15 ObjGroundEdge_Tiles2 Second row.
@@ -402,7 +391,6 @@
 039160 10 FishinBoo_Tiles
 02F5A8 10 GhostHouseExitXHigh
 01EBB4 2 LakituAcceleration
-01F137 14 BerryEffects Bit 1 goes to $141E, bit 0 to $18E7.
 01DC4B 9 LineRopeTiles
 03CC40 8 PipeBossSpotY
 048CDE 8 MapYoshiPaletteBits OAM palette bits for Yoshi on the map, two bytes for each of the four Yoshi colours.
@@ -426,17 +414,14 @@
 00CB12 258 IrisCurve Half width of the circular window for each line, read by CircleWindowWidth.
 00CDA9 4 PlayerRideFrames
 00CE79 6 CapeFrames Six cape pictures, read by AnimateCape.
-00E908 2 ReadNextCollisionPoint_Offset
 01A61E 7 StompChainSounds Sound for each enemy stomped in a row, read by ScoreForStompChain.
 038000 7 StompChainSounds_Bank3 The same sounds, for Rex.
 01D0DE 56 TiltFloorHeight Floor height for each step of the tilting platform's angle.
 01D123 11 TiltFloorSpeed X speeds; the Y speeds follow, read by the same code.
-02ADD9 11 ScorePopupLives Extra lives for the highest popups, then their left halves' tiles.
 02B31F 6 GeneratorParachuteSprites Sprite numbers: parachuting Goomba or Bob-omb.
 02CB41 18 ChuckArmOffsets X offsets, then tiles, of the arms.
 02FF5A 10 ClusterSpriteOAMOffset
 03D7EC 256 Mode7RoomTilemap 16 x 16 background tiles for the boss rooms.
-04F625 39 MapSpriteStart Five bytes each: sprite number, X, Y.
 04F829 10 MapSpriteSubmaps Submaps on which each map sprite is shown, one bit each.
 04FD0A 6 MapSpriteSwingMask
 0CD5D9 16 CastleSceneHammerPose
@@ -444,14 +429,10 @@
 00F0F0 8 BlockContentBits
 00C5E1 7 CastleScenePose Player pose, read by PlayerState_0C.
 00C848 40 NoYoshiIntroInput Player input for the scene before a castle or ghost house: pairs of buttons and frames, ended by $FF.
-00F8EC 6 BossRoomType Compared with $12 by SetupMode7BossRoom.
-019284 1 SpriteBlockCollision_Offset
 0198A7 2 DrawShellFrame_XSpeed
 01C66D 3 CoinTiles_Small
 029A6E 3 SpinningCoinTiles_Small
-02A517 2 GetExtSpriteHitbox_Height
 029657 1 GetQuakeHitbox_Offset
-02D210 1 FloatingSpriteAcceleration
 00C29E 144 NetDoorTiles Two pictures of 6 x 6 screen tiles for the turning net door.
 008DF5 4 StatusBarPlayerNameTiles Tiles that replace the player name in the status bar for the second player.
 008E01 5 ReserveItemAttributes Attributes of the item in the reserve box.
@@ -522,7 +503,6 @@
 01EDE4 10 YoshiPlayerHeights Height of the player above Yoshi in each frame.
 01EDEE 3 YoshiWalkFrameOrder
 01EDF5 4 YoshiWalkFrameTimes Frames each step lasts, by speed.
-01F145 6 YoshiColourOrder Row of shell powers for each Yoshi colour.
 0283C8 4 FlameSpriteOffsets Offset in the sprite buffer of each candle flame.
 0283CC 2 FallingPillarSpriteOffsets
 028789 9 BounceBlockAttributes
@@ -623,8 +603,6 @@
 04F507 4 LivesArrowTiles2
 04F50B 4 LivesArrowTiles3
 04F50F 4 LivesArrowTiles4
-04F64C 6 MapSprite0AXOffsets By submap.
-04F652 19 MapSprite0AYOffsets By submap; the last bytes are read with other tables.
 04F8A6 8 MapSprite01XOffsets Of its second part.
 04F8AE 8 MapSprite01YOffsets
 04F8B6 8 MapSprite01XRange Distance from the player at which it turns back.
@@ -672,11 +650,7 @@
 05CBBB 8 Layer3ScrollSteps
 05CBC3 4 LayerScrollSteps
 05CBEB 2 Layer3ScrollSpeeds
-05CBED 1 Layer2LoopStartValue First value of $1450 for scroll command $EF.
-05CBEE 3 Layer2LoopDistances
 05CBF1 4 LayerScrollMaxSpeeds
-05CBF5 1 Layer2UpDownStartValue First value of $144E for scroll command $EA.
-05CBF6 9 Layer2UpDownDistances
 05CC61 5 SecondPlayerNameTiles
 05CE42 10 TensTable Multiples of ten, for turning the timer into a number.
 05CEC2 4 BonusCountSteps Amount taken from the bonus each frame.
@@ -703,8 +677,6 @@
 0CCEDB 7 CastleFizzleTimes
 0CD6C4 6 MopXOffsets
 0CD6D9 7 MopHandSteps
-0CD6E0 5 MopHandTargets
-0CD6E5 7 MoppingPlayerXTargets
 0CD7EB 2 SceneEggXOffsets Where the player carries the rescued egg: small, then big.
 0DA8A6 8 ObjectBitMasks
 0DA8AE 3 ItemMemorySetLow Address of each item memory set, less $19F8.
@@ -940,7 +912,6 @@
 01EE06 13 YoshiSecondPartFrames
 028072 10 ExplosionStarX Two sets of five stars.
 02807C 10 ExplosionStarY
-0291F0 8 BounceBlockTiles Tile of a hit block, by kind.
 0296D8 7 SmokePuffTiles Tile by time left / 4.
 02B0FA 9 BulletBillGeneratorX Start of each Bullet Bill from the edge of the screen: entries 0-4 for one generator, 5-8 for the other.
 02B103 9 BulletBillGeneratorY
@@ -961,7 +932,6 @@
 04DBC8 7 SubmapMusic Song of each submap.
 04DC02 7 SubmapTilesets Tileset of each submap.
 04FD10 10 MapSpriteSwingSteps
-04FD1A 8 MapSpriteSwingLimits
 05CBE3 8 ScrollPathDivisors Speed the distance is divided by.
 05D760 6 NoYoshiIntroTilesets Tilesets that get a scene in front of the entrance.
 05D790 6 NoYoshiIntroPlayerY Player height in each of those scenes.
@@ -976,7 +946,6 @@
 00DAB7 4 NetClimbSpeeds Climbing speed: out of and in water, for each direction.
 00DC78 4 WalkFrameCounts Last walking frame, by power-up.
 00E2B2 4 PlayerSpriteOffsets Sprite table position of the player, by layer priority.
-00E2B6 3 PlayerCapeSpriteOffsets The same for the cape.
 00E90A 3 SideBlockedFlags Bits for PlayerBlocked, by side.
 00E90D 4 WallPushX Pixel to move the player out of a wall, 16 bits.
 00EAB9 2 WallRunMinXSpeeds Speed needed to run up a wall, by side.
@@ -991,7 +960,6 @@
 01E361 2 MontyMoleFlips Set of tile flips to draw with, by frame (SpriteQuadAttributes).
 01F75C 4 EggHatchTilePages By time left / 8.
 01F760 4 EggHatchTiles By time left / 8.
-0291ED 3 BounceBlockSpriteOffsets Sprite table position by slot; the fourth is the first byte of the next table.
 0296B8 4 SmokeSpriteOffsets1 Sprite table position by slot, from $0200.
 0296BC 4 SmokeSpriteOffsets2 The same from $0300.
 029CB0 5 ExtSprite_10_MoveMasks It moves on frames where these bits are clear, by time left / 4.
@@ -1100,7 +1068,6 @@
 01C9D6 2 SwingPlatformAcceleration
 01C9D8 2 SwingPlatformSpeedLimits
 01CEAE 2 LudwigRollXSpeedLimits Rolling in his shell towards the player: right, left.
-01D439 9 BossFireballOAMOffsets By sprite slot.
 01D442 4 BossFireballXOffsets Facing right, then left.
 01D446 4 BossFireballTiles
 01D44A 4 BossFireballAttributes
@@ -1167,8 +1134,6 @@
 02C580 2 BouncingChuckXSpeeds Sprite $93: right, left.
 02C69F 4 ChuckChargeXSpeeds Right, left; then the faster pair.
 02C6A3 4 ChuckChargeFrames
-02C73D 6 ChuckHurtFrames
-02C743 7 ChuckHurtTimes Frames for each hurt step.
 02F031 4 WigglerXSpeeds Right, left; then the same when angry.
 02F108 4 WigglerWalkYOffsets Bob of each segment.
 02F10C 4 WigglerSegmentTiles
@@ -1228,7 +1193,6 @@
 00D984 4 SwimRiseLimits Fastest upward speed when swimming, by up and down held.
 00DABB 2 NetJumpSpeeds Jumping off a net on land, in water.
 00E18C 2 PlayerFacingFlip
-00E2B9 4 PlayerPriorityBits By how far behind things the player is.
 00EABB 2 WallJumpXSpeeds Thrown off the wall: right, left.
 00EABD 4 WallJumpXSteps 16 bits each; moves the player clear of the wall.
 00F0F8 8 BlockRowX Row of blocks to hit in order: position of each, used to change those left after a mistake.
@@ -1243,7 +1207,6 @@
 01902E 2 SpriteFallSpeedLimits In air, in water.
 019030 2 SpriteGravity In air, in water.
 019134 4 SpriteBlockedBits Right, left, below, above.
-019285 3 SpriteWallPushHigh High byte; overlaps other tables.
 0192C5 2 ConveyorSpriteXSteps Every four frames, by conveyor kind.
 0192C7 2 ConveyorSpriteXStepsHigh
 01961C 8 KoopaFromShellSprites Shell-less Koopa that leaves each kind of shell.
@@ -1387,7 +1350,6 @@
 02D003 2 DespawnYLimits_Bank2
 02D0D0 2 YoshiBerryXOffsets Where a berry is looked for, by facing.
 02D1F1 2 YoshiEatBerryFrames
-02D211 3 SteerXSpeedLimits
 02D374 2 ScreenCheckYOffsets_Bank2 Height of the point tested, for short and tall sprites.
 02D376 2 OffscreenYBits_Bank2
 02D807 4 BallXOffsets
@@ -1516,7 +1478,6 @@
 03CBB1 2 FootballXSpeeds
 03CE56 4 PipeBossDecoyHitFrames By time left / 8.
 03D524 2 PeachMessagePositions First entry; four bytes per letter.
-04FD22 2 MapSpriteHeightStart Only the first byte is read here.
 07F24E 4 GoalStarTiles
 07FC33 4 SparkXSpeeds Four, thrown outwards.
 07FC37 4 SparkYSpeeds
@@ -1815,3 +1776,39 @@
 03FDCE 1 Unused_AfterSoundData1 After the end marker of a sound block, where loading stops.
 0EF0DB 1 Unused_AfterSoundData2 After the end marker of a sound block, where loading stops.
 0FEF7C 1 Unused_AfterSoundData3 After the end marker of a sound block, where loading stops.
+# --- boundaries corrected by comparing every table with the bytes its code reads
+00E632 512 SlopeHeights Height at each of 16 columns, per shape.
+00E832 108 PlayerCollisionPointsX Points tested around the player, words. The index starts at 2, so the code names an address two bytes lower.
+00E89E 108 PlayerCollisionPointsY
+00F8DF 9 TiltPlatformSlope Slope under the player, by position on the platform.
+00F8E8 10 BossRoomType Compared with $12 by SetupMode7BossRoom. A word for each value of $13FC.
+00E2B6 4 PlayerCapeSpriteOffsets The same for the cape.
+00E2BA 3 PlayerPriorityBits By how far behind things the player is, from 1.
+019284 2 SpriteWallPush Pixels a sprite is pushed out of a wall: wall on the right, on the left.
+019286 2 SpriteWallPushHigh
+01F137 16 BerryEffects A row of four for each colour of Yoshi. Bit 1 goes to $141E, bit 0 to $18E7.
+01F147 4 YoshiColourOrder Row of BerryEffects for each Yoshi colour.
+0291ED 4 BounceBlockSpriteOffsets Sprite table position by slot.
+0291F1 7 BounceBlockTiles Tile of a hit block, by kind, from 1.
+02A4E9 12 ExtSpriteHitboxX Contact box of the player-harming extended sprites, by kind, from 2.
+02A4F5 12 ExtSpriteHitboxY
+02A501 12 ExtSpriteHitboxWidth
+02A50D 12 ExtSpriteHitboxHeight
+02ADD9 9 ScorePopupLives Extra lives for the highest popups, from popup $0D.
+02ADE2 2 ScorePopupAttributes For popups $0E and $0F; lower ones use 8. Popup $10 would read the instruction after this.
+02C73D 7 ChuckHurtFrames
+02C744 6 ChuckHurtTimes Frames for each hurt step after the first.
+02D210 2 FloatingSpriteAcceleration Right, left.
+02D212 2 SteerXSpeedLimits Right, left.
+01D439 5 BossFireballOAMOffsets By sprite slot.
+04F625 65 MapSpriteStart Five bytes each: sprite number, X, Y.
+04F666 6 MapSprite0AXOffsets Words, for the last three map sprite slots.
+04F66C 6 MapSprite0AYOffsets
+04F672 3 MapSpriteWarmup How many times each of the last three map sprites is run before the map is shown.
+04FD1A 10 MapSpriteSwingLimits The code that sets up the map also takes a starting speed from the ninth byte.
+05B96B 24 TileAnimKind 0: always the same, 1: depends on a switch or timer, 2: depends on the tileset.
+05B983 8 TileAnimSwitch Which timer a switched animation watches, for animations 6 to 13.
+05CBED 4 Layer2LoopRanges Two bytes for each setting of scroll command $EF: first value of $1450, then the distance.
+05CBF5 10 Layer2UpDownRanges Two bytes for each setting of scroll command $EA: first value of $144E, then the distance.
+0CD6E0 7 MopHandTargets
+0CD6E7 5 MoppingPlayerXTargets Only every other step moves the player.

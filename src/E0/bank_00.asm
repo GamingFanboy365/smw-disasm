@@ -469,7 +469,7 @@ loc_00835C:
   lda $13FC
   asl a
   tax
-  lda Data_00F8D8,x
+  lda BossRoomType,x
   cmp #$2A
   bne loc_008371
   ldy #$2D
@@ -3104,7 +3104,7 @@ loc_009960:
   asl a
   tax
   ldy #$02C0
-  lda Data_00F8D8,x
+  lda BossRoomType,x
   bpl loc_009975
   ldy #$FB80
 loc_009975:
@@ -10678,9 +10678,12 @@ PlayerSpriteOffsets:
 PlayerCapeSpriteOffsets:
   .byte $08,$CC,$08
 
-; By how far behind things the player is.
+Data_00E2A9:
+  .byte $E0
+
+; By how far behind things the player is, from 1.
 PlayerPriorityBits:
-  .byte $E0,$10,$10,$30
+  .byte $10,$10,$30
 
 DrawPlayer:
   phb
@@ -10840,7 +10843,7 @@ loc_00E3A0:
   lda $64
   ldx $13F9
   beq loc_00E3BA
-  lda PlayerPriorityBits,x
+  lda Data_00E2A9,x
 loc_00E3BA:
   ldy PlayerSpriteOffsets,x
   ldx PlayerFacing
@@ -11061,18 +11064,24 @@ SlopeHeights:
   .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$10,$10,$10,$10,$10,$10,$10
   .byte $F0,$F2,$F4,$F6,$F8,$FA,$FC,$FE,$00,$02,$04,$06,$08,$0A
 
-; Points tested around the player, words.
+Data_00E820:
+  .byte $0C,$0E
+
+; Points tested around the player, words. The index starts at 2, so the code names an address two bytes lower.
 PlayerCollisionPointsX:
-  .byte $0C,$0E,$08,$00,$0E,$00,$0E,$00,$08,$00,$05,$00,$0B,$00,$08,$00
-  .byte $02,$00,$02,$00,$08,$00,$0B,$00,$05,$00,$08,$00,$0E,$00,$0E,$00
-  .byte $08,$00,$05,$00,$0B,$00,$08,$00,$02,$00,$02,$00,$08,$00,$0B,$00
-  .byte $05,$00,$08,$00,$0E,$00,$0E,$00,$08,$00,$05,$00,$0B,$00,$08,$00
-  .byte $02,$00,$02,$00,$08,$00,$0B,$00,$05,$00,$08,$00,$0E,$00,$0E,$00
-  .byte $08,$00,$05,$00,$0B,$00,$08,$00,$02,$00,$02,$00,$08,$00,$0B,$00
-  .byte $05,$00,$10,$00,$20,$00,$07,$00,$00,$00,$F0,$FF
+  .byte $08,$00,$0E,$00,$0E,$00,$08,$00,$05,$00,$0B,$00,$08,$00,$02,$00
+  .byte $02,$00,$08,$00,$0B,$00,$05,$00,$08,$00,$0E,$00,$0E,$00,$08,$00
+  .byte $05,$00,$0B,$00,$08,$00,$02,$00,$02,$00,$08,$00,$0B,$00,$05,$00
+  .byte $08,$00,$0E,$00,$0E,$00,$08,$00,$05,$00,$0B,$00,$08,$00,$02,$00
+  .byte $02,$00,$08,$00,$0B,$00,$05,$00,$08,$00,$0E,$00,$0E,$00,$08,$00
+  .byte $05,$00,$0B,$00,$08,$00,$02,$00,$02,$00,$08,$00,$0B,$00,$05,$00
+  .byte $10,$00,$20,$00,$07,$00,$00,$00,$F0,$FF
+
+Data_00E88C:
+  .byte $08,$00
 
 PlayerCollisionPointsY:
-  .byte $08,$00,$18,$00,$1A,$00,$16,$00
+  .byte $18,$00,$1A,$00,$16,$00
 
 Data_00E894:
   .byte $10,$00,$20,$00,$20,$00,$18,$00,$1A,$00,$16,$00,$10,$00,$20,$00
@@ -11081,10 +11090,7 @@ Data_00E894:
   .byte $13,$00,$30,$00,$30,$00,$1D,$00,$28,$00,$19,$00,$13,$00,$30,$00
   .byte $30,$00,$1A,$00,$28,$00,$16,$00,$10,$00,$30,$00,$30,$00,$1A,$00
   .byte $28,$00,$16,$00,$10,$00,$30,$00,$30,$00,$18,$00,$18,$00,$18,$00
-  .byte $18,$00,$18,$00
-
-ReadNextCollisionPoint_Offset:
-  .byte $18,$00
+  .byte $18,$00,$18,$00,$18,$00
 
 ; Bits for PlayerBlocked, by side.
 SideBlockedFlags:
@@ -12770,11 +12776,11 @@ ReadNextCollisionPoint:
 .i8
   lda PlayerX
   clc
-  adc PlayerCollisionPointsX,x
+  adc Data_00E820,x
   sta BlockX
   lda PlayerY
   clc
-  adc PlayerCollisionPointsY,x
+  adc Data_00E88C,x
   sta BlockY
 
 ReadBlockAtPoint:
@@ -13463,12 +13469,9 @@ loc_00F8CE:
 TiltPlatformSlope:
   .byte $0C,$0C,$08,$00,$20,$04,$0A,$0D,$0D
 
-Data_00F8D8:
-  .byte $2A,$00,$2A,$00
-
-; Compared with $12 by SetupMode7BossRoom.
+; Compared with $12 by SetupMode7BossRoom. A word for each value of $13FC.
 BossRoomType:
-  .byte $12,$00,$00,$00,$ED,$FF
+  .byte $2A,$00,$2A,$00,$12,$00,$00,$00,$ED,$FF
 
 KeepPlayerInBossArena:
 .a8
@@ -13487,9 +13490,9 @@ KeepPlayerInBossArena:
 .a16
 .i8
   lda PlayerY
-  cmp Data_00F8D8,x
+  cmp BossRoomType,x
   bpl loc_00F90E
-  lda Data_00F8D8,x
+  lda BossRoomType,x
   sta PlayerY
   sep #$20
 .a8
@@ -13504,7 +13507,7 @@ loc_00F90E:
 .a8
 .i8
   plx
-  lda Data_00F8D8,x
+  lda BossRoomType,x
   cmp #$2A
   bne loc_00F93D
   rep #$20

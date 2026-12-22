@@ -6095,18 +6095,26 @@ MapSpriteStart:
   .byte $38,$00,$8A,$01,$00,$58,$00,$7A,$00,$08,$88,$01,$18,$00,$09,$48
   .byte $01,$FC,$FF,$00,$80,$00,$00
 
-; By submap.
-MapSprite0AXOffsets:
+Data_04F644:
   .byte $01,$00,$50,$00,$40,$01
 
-; By submap; the last bytes are read with other tables.
-MapSprite0AYOffsets:
+Data_04F64A:
   .byte $03,$00,$00,$00,$00,$0A,$40,$00,$98,$00,$0A,$60,$00,$F8,$00,$0A
   .byte $40,$01,$58
 
-; How many times each map sprite is run before the map is shown.
+Data_04F65D:
+  .byte $01
+
+; Words, for the last three map sprite slots.
+MapSprite0AXOffsets:
+  .byte $30,$00,$00,$01,$10,$FF
+
+MapSprite0AYOffsets:
+  .byte $20,$00,$70,$FF,$10,$00
+
+; How many times each of the last three map sprites is run before the map is shown.
 MapSpriteWarmup:
-  .byte $01,$30,$00,$00,$01,$10,$FF,$20,$00,$70,$FF,$10,$00,$01,$40,$80
+  .byte $01,$40,$80
 
 InitMapSprites:
   phb
@@ -6142,10 +6150,10 @@ loc_04F687:
   ldx #$0D
 loc_04F6A9:
   stz $0E25,x
-  lda MapSpriteHeightStart
+  lda Data_04FD1A
   dec a
   sta MapSpriteHeightSpeed,x
-  lda MapSpriteWarmup,x
+  lda Data_04F65D,x
 loc_04F6B6:
   pha
   stx $0DDE
@@ -7078,11 +7086,11 @@ MapSpriteSwingMask:
 MapSpriteSwingSteps:
   .byte $01,$FF,$01,$FF,$01,$FF,$01,$FF,$01,$FF
 
+; The code that sets up the map also takes a starting speed from the ninth byte.
 MapSpriteSwingLimits:
   .byte $18,$E8,$0A,$F6,$08,$F8,$03,$FD
 
-; Only the first byte is read here.
-MapSpriteHeightStart:
+Data_04FD1A:
   .byte $01,$FF
 
 MapSprite_09:
@@ -7150,11 +7158,11 @@ loc_04FD86:
 .i8
   lda $00
   clc
-  adc MapSprite0AXOffsets,y
+  adc Data_04F644,y
   sta $00
   lda $02
   clc
-  adc MapSprite0AYOffsets,y
+  adc Data_04F64A,y
   sta $02
   sep #$20
 loc_04FD9D:

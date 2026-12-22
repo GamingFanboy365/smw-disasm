@@ -2723,7 +2723,7 @@ loc_0191BE:
   adc loc_01927B+20,y
   sta SpriteXLow,x
   lda SpriteXHigh,x
-  adc SpriteWallPushHigh,y
+  adc Data_019291,y
   sta SpriteXHigh,x
   lda SpriteXSpeed,x
   bne loc_0191ED
@@ -2817,12 +2817,15 @@ loc_01927B:
   rts
 
 
-SpriteBlockCollision_Offset:
+; Pixels a sprite is pushed out of a wall: wall on the right, on the left.
+SpriteWallPush:
   .byte $FC
 
-; High byte; overlaps other tables.
+Data_019291:
+  .byte $04
+
 SpriteWallPushHigh:
-  .byte $04,$FF,$00
+  .byte $FF,$00
 loc_019294:
   lda SpriteXSpeed,x
   beq loc_0192CC
@@ -12144,7 +12147,13 @@ loc_01D43A:
 
 ; By sprite slot.
 BossFireballOAMOffsets:
-  .byte $A8,$B0,$B8,$C0,$C8,$9E,$C8,$14,$60
+  .byte $A8,$B0,$B8,$C0,$C8
+
+; UNREACHABLE. Erases the sprite and returns. Nothing jumps here.
+Dead_EraseBossFireball:
+  stz SpriteStatus,x
+  rts
+
 
 ; Facing right, then left.
 BossFireballXOffsets:
@@ -16065,13 +16074,16 @@ loc_01F136:
   rts
 
 
-; Bit 1 goes to $141E, bit 0 to $18E7.
+; A row of four for each colour of Yoshi. Bit 1 goes to $141E, bit 0 to $18E7.
 BerryEffects:
   .byte $00,$00,$01,$02,$00,$00,$01,$02,$01,$01,$01,$03,$02,$02
 
-; Row of shell powers for each Yoshi colour.
+Data_01F145:
+  .byte $03,$02
+
+; Row of BerryEffects for each Yoshi colour.
 YoshiColourOrder:
-  .byte $03,$02,$02,$03,$01,$00
+  .byte $02,$03,$01,$00
 loc_01F14B:
   lda $1B95
   beq loc_01F155
@@ -16098,7 +16110,7 @@ loc_01F173:
   lsr a
   and #$07
   tay
-  lda YoshiColourOrder,y
+  lda Data_01F145,y
   asl a
   asl a
   sta $00
@@ -16108,7 +16120,7 @@ loc_01F173:
   lsr a
   and #$07
   tay
-  lda YoshiColourOrder,y
+  lda Data_01F145,y
   ora $00
   tay
   lda BerryEffects,y

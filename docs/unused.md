@@ -208,6 +208,7 @@ No static path reaches these. See `config/dead_code.txt` for the full list.
 | `02AF29` | `Dead_RemoveScorePopup` | Clears a score popup |
 | `02CE8C` | `Dead_WallSpringboardDraw` | Lets another bank draw the wall springboard |
 | `03B857` | `Dead_DespawnOffscreenRange2` | One more entry to the despawn routine |
+| `01D43E` | `Dead_EraseBossFireball` | Erases a boss fireball and returns; four bytes that had been taken for the end of a table |
 
 ## Sound
 

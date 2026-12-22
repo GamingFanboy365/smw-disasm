@@ -2472,9 +2472,12 @@ TileAnimKind:
   .byte $00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$01,$01,$02,$02
   .byte $02,$02
 
-; Which timer a switched animation watches.
+Data_05B97D:
+  .byte $02,$00,$00,$00,$00,$00
+
+; Which timer a switched animation watches, for animations 6 to 13.
 TileAnimSwitch:
-  .byte $02,$00,$00,$00,$00,$00,$00,$00,$00,$01,$00,$02,$02,$00
+  .byte $00,$00,$00,$01,$00,$02,$02,$00
 
 ; Offset to the animation set for each tileset.
 TileAnimTileset:
@@ -2550,7 +2553,7 @@ loc_05BB67:
   beq loc_05BB88
   dex
   bne loc_05BB81
-  ldx TileAnimSwitch,y
+  ldx Data_05B97D,y
   ldy PSwitchTimer,x
   beq loc_05BB88
   clc
@@ -3022,7 +3025,7 @@ loc_05BED6:
   tya
   asl a
   tay
-  lda Layer2LoopStartValue,y
+  lda Layer2LoopRanges,y
   and #$00FF
   cpx #$01
   beq loc_05BEF7
@@ -3069,7 +3072,7 @@ loc_05BF30:
   tya
   asl a
   tay
-  lda Layer2UpDownStartValue,y
+  lda Layer2UpDownRanges,y
   and #$00FF
   cpx #$01
   beq loc_05BF51
@@ -4004,7 +4007,7 @@ loc_05C54F:
   tya
   asl a
   tay
-  lda Layer2LoopDistances,y
+  lda Data_05CBEE,y
   and #$00FF
   sta $00
   lda $1456
@@ -4089,7 +4092,7 @@ loc_05C5EB:
   tya
   asl a
   tay
-  lda Layer2UpDownDistances,y
+  lda Data_05CBF6,y
   and #$00FF
   sta $00
   lda $1456
@@ -4708,21 +4711,21 @@ Data_05CBE5:
 Layer3ScrollSpeeds:
   .byte $04,$04
 
-; First value of $1450 for scroll command $EF.
-Layer2LoopStartValue:
+; Two bytes for each setting of scroll command $EF: first value of $1450, then the distance.
+Layer2LoopRanges:
   .byte $60
 
-Layer2LoopDistances:
+Data_05CBEE:
   .byte $42,$D0,$B2
 
 LayerScrollMaxSpeeds:
   .byte $80,$80,$80,$80
 
-; First value of $144E for scroll command $EA.
-Layer2UpDownStartValue:
+; Two bytes for each setting of scroll command $EA: first value of $144E, then the distance.
+Layer2UpDownRanges:
   .byte $90
 
-Layer2UpDownDistances:
+Data_05CBF6:
   .byte $72,$60,$42,$20,$10,$40,$22,$20,$10
 
 CourseClearScreen_L:

@@ -12,12 +12,12 @@ regenerate it and notes on how the versions differ and what they leave unused.
 
 | Version | Identified | Code | Parsed assets | Jump tables | Documented tables | Free space | Leftovers in free space | Referenced, format not documented | Unexplained | Named routines | Rebuilds exactly |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| J / JC | **99.98%** | 25.4% | 58.7% | 0.8% | 9.3% | 5.8% | 0.0% | 7 bytes | 75 bytes | 1165/1165 (100%) | yes |
-| U / UC | **99.98%** | 25.4% | 59.1% | 0.8% | 9.4% | 5.3% | 0.0% | 0 bytes | 74 bytes | 1166/1166 (100%) | yes |
-| E0 | **99.97%** | 25.4% | 59.1% | 0.8% | 9.4% | 5.1% | 0.1% | 0 bytes | 110 bytes | 1163/1163 (100%) | yes |
-| E1 | **99.97%** | 25.4% | 59.2% | 0.8% | 9.4% | 3.5% | 1.7% | 0 bytes | 129 bytes | 1163/1163 (100%) | yes |
-| SS | **99.98%** | 25.3% | 59.1% | 0.8% | 9.5% | 4.1% | 1.2% | 4 bytes | 75 bytes | 1161/1161 (100%) | yes |
-| B | **99.98%** | 25.4% | 59.2% | 0.8% | 9.4% | 2.9% | 2.3% | 0 bytes | 74 bytes | 1168/1168 (100%) | yes |
+| J / JC | **99.98%** | 25.4% | 58.7% | 0.8% | 9.3% | 5.8% | 0.0% | 7 bytes | 75 bytes | 1166/1166 (100%) | yes |
+| U / UC | **99.98%** | 25.4% | 59.1% | 0.8% | 9.4% | 5.3% | 0.0% | 0 bytes | 74 bytes | 1167/1167 (100%) | yes |
+| E0 | **99.97%** | 25.4% | 59.1% | 0.8% | 9.4% | 5.1% | 0.1% | 0 bytes | 110 bytes | 1164/1164 (100%) | yes |
+| E1 | **99.97%** | 25.4% | 59.2% | 0.8% | 9.4% | 3.5% | 1.7% | 0 bytes | 129 bytes | 1164/1164 (100%) | yes |
+| SS | **99.98%** | 25.3% | 59.1% | 0.8% | 9.5% | 4.1% | 1.2% | 4 bytes | 75 bytes | 1162/1162 (100%) | yes |
+| B | **99.98%** | 25.4% | 59.2% | 0.8% | 9.4% | 2.9% | 2.3% | 0 bytes | 74 bytes | 1169/1169 (100%) | yes |
 
 278 of the USA bytes counted as documented tables are spare data that nothing reads (`Unused_` in the source).
 

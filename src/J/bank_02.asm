@@ -2425,13 +2425,16 @@ loc_0291F4:
   rts
 
 
-; Sprite table position by slot; the fourth is the first byte of the next table.
+; Sprite table position by slot.
 BounceBlockSpriteOffsets:
   .byte $10,$14,$18
 
-; Tile of a hit block, by kind.
+Data_0291F8:
+  .byte $1C
+
+; Tile of a hit block, by kind, from 1.
 BounceBlockTiles:
-  .byte $1C,$40,$6B,$2A,$42,$EA,$8A,$40
+  .byte $40,$6B,$2A,$42,$EA,$8A,$40
 
 BounceBlockDraw:
   ldy #$00
@@ -2473,7 +2476,7 @@ loc_029209:
   sta $0203,y
   lda $1699,x
   tax
-  lda f:BounceBlockTiles,x
+  lda f:Data_0291F8,x
   sta $0202,y
   tya
   lsr a
@@ -5075,21 +5078,27 @@ loc_02A4FA:
   rts
 
 
-; Contact box of the player-harming extended sprites.
+; Contact box of the player-harming extended sprites, by kind, from 2.
 ExtSpriteHitboxX:
   .byte $03,$03,$04,$03,$04,$00,$00,$00,$04,$03
 
+Data_02A50D:
+  .byte $03,$03
+
 ExtSpriteHitboxY:
-  .byte $03,$03,$03,$03,$04,$03,$04,$00,$00,$00,$02,$03
+  .byte $03,$03,$04,$03,$04,$00,$00,$00,$02,$03
+
+Data_02A519:
+  .byte $03,$03
 
 ExtSpriteHitboxWidth:
-  .byte $03,$03,$01,$01,$08,$01,$08,$00,$00,$0F,$08,$01
+  .byte $01,$01,$08,$01,$08,$00,$00,$0F,$08,$01
+
+Data_02A525:
+  .byte $01,$01
 
 ExtSpriteHitboxHeight:
-  .byte $01,$01,$01,$01,$08,$01,$08,$00,$00,$0F,$0C,$01
-
-GetExtSpriteHitbox_Height:
-  .byte $01,$01
+  .byte $01,$01,$08,$01,$08,$00,$00,$0F,$0C,$01,$01,$01
 
 GetExtSpriteHitbox:
   ldy ExtendedSpriteID,x
@@ -5100,16 +5109,16 @@ GetExtSpriteHitbox:
   lda ExtendedSpriteXHigh,x
   adc #$00
   sta $0A
-  lda ExtSpriteHitboxWidth,y
+  lda Data_02A519,y
   sta $06
   lda ExtendedSpriteYLow,x
   clc
-  adc ExtSpriteHitboxY,y
+  adc Data_02A50D,y
   sta $05
   lda ExtendedSpriteYHigh,x
   adc #$00
   sta $0B
-  lda ExtSpriteHitboxHeight,y
+  lda Data_02A525,y
   sta $07
   rts
 
@@ -6284,9 +6293,13 @@ loc_02ADEB:
   rts
 
 
-; Extra lives for the highest popups, then their left halves' tiles.
+; Extra lives for the highest popups, from popup $0D.
 ScorePopupLives:
-  .byte $01,$02,$03,$05,$05,$0A,$0F,$14,$19,$04,$06
+  .byte $01,$02,$03,$05,$05,$0A,$0F,$14,$19
+
+; For popups $0E and $0F; lower ones use 8. Popup $10 would read the instruction after this.
+ScorePopupAttributes:
+  .byte $04,$06
 loc_02ADFF:
   dec $16FF,x
   cmp #$2A
@@ -9930,9 +9943,12 @@ loc_02C743:
 ChuckHurtFrames:
   .byte $0A,$0B,$0A,$0C,$0D,$0C
 
-; Frames for each hurt step.
+Data_02C74A:
+  .byte $0C
+
+; Frames for each hurt step after the first.
 ChuckHurtTimes:
-  .byte $0C,$10,$10,$04,$08,$10,$18
+  .byte $10,$10,$04,$08,$10,$18
 loc_02C751:
   ldy $1570,x
   lda SpriteTimerA,x
@@ -9941,7 +9957,7 @@ loc_02C751:
   iny
   cpy #$07
   beq loc_02C77E
-  lda ChuckHurtTimes,y
+  lda Data_02C74A,y
   sta SpriteTimerA,x
 loc_02C767:
   lda ChuckHurtFrames,y
@@ -11335,11 +11351,16 @@ RemoveBerryTile:
   rtl
 
 
+; Right, left.
 FloatingSpriteAcceleration:
   .byte $01
 
+Data_02D22D:
+  .byte $FF
+
+; Right, left.
 SteerXSpeedLimits:
-  .byte $FF,$10,$F0
+  .byte $10,$F0
 
 SteerFloatingSprite:
   lda PadHeldA
@@ -11360,13 +11381,13 @@ loc_02D244:
   cpy #$01
   bne loc_02D254
   lda SpriteXSpeed,x
-  cmp SteerXSpeedLimits,y
+  cmp Data_02D22D,y
   beq loc_02D263
   bpl loc_02D236
   bra loc_02D25D
 loc_02D254:
   lda SpriteXSpeed,x
-  cmp SteerXSpeedLimits,y
+  cmp Data_02D22D,y
   beq loc_02D263
   bmi loc_02D236
 loc_02D25D:
