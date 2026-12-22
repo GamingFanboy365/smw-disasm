@@ -1819,3 +1819,11 @@
 02CB4D 6 ChuckArmYOffsets By frame; 0 draws no arm.
 05C9E9 31 ScrollCommandDirections Only the first 28 have a distance in ScrollDistances.
 0288D6 3 KeyWingsBalloonShellSprites By column of the block: key, wings, P-balloon. A block in the fourth column reads past the end; no level has one there.
+008AC4 9 Unused_Mode7PadSteps No reader found. Fits steps for none, right and left on the D-pad: 0, 1, -1 (16 bits, high byte first), then 0, 16, -16.
+02CDC5 6 Unused_PadSteps No reader found. Fits steps for none, right and left: 0, 7, -7, then 0, 1, -1. DebugMoveSteps is in the same order.
+02919D 2 Unused_OnOffFlip No reader found. Fits the opposite of each ON/OFF switch state; the code above flips $14AF with an EOR.
+00DB15 2 Unused_NetWaterClimbSpeeds No reader found. The same two speeds as climbing in water in NetClimbSpeeds.
+01F873 2 Unused_ChaseSpeedLimits No reader found. Same values as ChaseSpeedLimits, used by the ghosts nearby.
+01FAB4 2 Unused_WallWalkerSideSteps No reader found. Same values as WallWalkerSideSteps.
+01FAB6 2 Unused_KoopalingFlipBits No reader found. Same values as KoopalingFlipBits.
+01EBBA 2 Unused_YoshiSpitOutXSpeeds2 No reader found. Same values as Unused_YoshiSpitOutXSpeeds.

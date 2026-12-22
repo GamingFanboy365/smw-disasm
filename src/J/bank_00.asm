@@ -1331,7 +1331,9 @@ SineMirror:
 ; Where each quarter turn starts in SineTable.
 SineStart:
   .byte $00,$00,$02,$00,$00,$00,$02,$00
-; 008A59: no direct reference found
+
+; No reader found. Fits steps for none, right and left on the D-pad: 0, 1, -1 (16 bits, high byte first), then 0, 16, -16.
+Unused_Mode7PadSteps:
   .byte $00,$00,$00,$01,$FF,$FF,$00,$10,$F0
 
 UpdateMode7Matrix:
@@ -10275,7 +10277,9 @@ NetDoorXSpeed:
   .byte $20,$01,$40,$01,$2A,$01,$2A,$01,$30,$01,$33,$01,$32,$01,$34,$01
   .byte $36,$01,$38,$01,$3A,$01,$3B,$01,$45,$01,$45,$01,$45,$01,$45,$01
   .byte $45,$01,$45,$01
-; 00DAB5: no direct reference found
+
+; No reader found. The same two speeds as climbing in water in NetClimbSpeeds.
+Unused_NetWaterClimbSpeeds:
   .byte $08,$F8
 loc_00DAB7:
   stz PlayerInAir

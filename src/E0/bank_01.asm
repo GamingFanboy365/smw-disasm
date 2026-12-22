@@ -15344,7 +15344,13 @@ loc_01EBB0:
 LakituAcceleration:
   .byte $01,$FF
 ; 01EBB6: no direct reference found
-  .byte $01,$00,$FF,$00,$20,$E0,$0A,$0E
+  .byte $01,$00,$FF,$00
+
+; No reader found. Same values as Unused_YoshiSpitOutXSpeeds.
+Unused_YoshiSpitOutXSpeeds2:
+  .byte $20,$E0
+; 01EBBC: no direct reference found
+  .byte $0A,$0E
 
 ; After the player is knocked off.
 YoshiRunAwayXSpeeds:
@@ -17085,7 +17091,9 @@ loc_01F867:
 loc_01F86C:
   jsl f:InitSpriteTables
   jmp loc_01A2B5
-; 01F873: no direct reference found
+
+; No reader found. Same values as ChaseSpeedLimits, used by the ghosts nearby.
+Unused_ChaseSpeedLimits:
   .byte $08,$F8
 
 SpriteInit_12:
@@ -17429,8 +17437,16 @@ loc_01FAA3:
 loc_01FAB3:
   rts
 
-; 01FAB4: no direct reference found
-  .byte $FF,$01,$00,$80,$60,$A0,$40,$D0,$D8,$C0,$C8,$0C,$F4
+
+; No reader found. Same values as WallWalkerSideSteps.
+Unused_WallWalkerSideSteps:
+  .byte $FF,$01
+
+; No reader found. Same values as KoopalingFlipBits.
+Unused_KoopalingFlipBits:
+  .byte $00,$80
+; 01FAB8: no direct reference found
+  .byte $60,$A0,$40,$D0,$D8,$C0,$C8,$0C,$F4
 
 SpriteMain_29:
   lda SpriteState,x

@@ -260,22 +260,36 @@ These match a table that is in use, usually the one right beside them, so they a
 Single bytes after the end markers of three sound blocks (`03FDCE`, `0EF0DB`, `0FEF7C`) are not part of the data: loading stops before
 them. The second one differs between versions (`E0` or `98`) although the sound data before it is the same.
 
-Still unexplained, 74 bytes. The remarks are guesses from the shape and the place:
+These 27 bytes fit something the game uses. The fit comes from their values and their place; no code confirms it:
+
+| Address | Bytes | What it fits |
+|---|---|---|
+| `008AC4` | `00 00 00 01 FF FF 00 10 F0` | Steps for none, right and left on the D-pad, slow (0, 1, -1) and fast (0, 16, -16). `DebugMoveSteps`, the developers' free movement, has the same order and the same slow and fast halves. It is beside the code that rotates and scales the background, so it may have adjusted that by hand |
+| `02CDC5` | `00 07 F9 00 01 FF` | The same layout: 0, 7, -7 and 0, 1, -1. What it moved is unknown |
+| `02919D` | `01 00` | The opposite of each ON/OFF switch state. The routine just above flips the switch with an instruction instead |
+| `00DB15` | `08 F8` | The speeds for climbing in water, in front of the climbing code. `NetClimbSpeeds` holds them now |
+| `01F873` | `08 F8` | The same as `ChaseSpeedLimits`, the speed limit of the ghosts that follow the player, a few routines further on |
+| `01FAB4` | `FF 01`, `00 80` | The same as two Koopaling tables, `WallWalkerSideSteps` and `KoopalingFlipBits`. It sits beside the Koopaling code |
+| `01EBBA` | `20 E0` | The same as the spare spitting speed at `01F2FF`, also among Yoshi's tables |
+
+Still unexplained, 47 bytes. The remarks are guesses from the shape and the place:
 
 | Address | Bytes | Remark |
 |---|---|---|
-| `008AC4` | `00 00 00 01 FF FF 00 10 F0` | Beside the code that rotates and scales the background. 0, 1, -1 and 0, 16, -16 would fit slow and fast steps for left and right on the D-pad |
 | `009A4E` | `FF 01 18 30` | Beside the boss room code. Steps of -1 and 1, then two limits? |
-| `00D0AE` | `7C 00 80 00 00 06 00 01` | Between throwing fireballs and losing a life |
-| `00DB15`, `01F873` | `08 F8` in both | 8 and -8: a speed or offset for right and left |
+| `00D0AE` | `7C 00 80 00 00 06 00 01` | Four 16-bit numbers, `$007C $0080 $0600 $0100`, between throwing fireballs and losing a life |
 | `019910` | `F0 EE EC` | Beside the code for thrown sprites. Three small negative numbers |
-| `01AB6A` | `0C FC EC DC CC` | Five numbers, each 16 less than the one before, like the heights of five stacked blocks |
+| `01AB6A` | `0C FC EC DC CC` | 12, -4, -20, -36, -52: each 16 less than the one before, like the heights of five stacked blocks |
 | `01BA95` | `30 54` | Beside the net door, which is sprite `$54` |
-| `01E421` | `02 03`, then `04` eight times | Right after the walking speeds of the Dry Bones |
-| `01EBB6` | `01 00 FF 00 20 E0 0A 0E` | Among Yoshi's speeds. `20 E0` is 32 and -32 |
-| `01FAB4` | `FF 01 00 80 60 A0 40 D0 D8 C0 C8 0C F4` | Beside the Koopaling code. Could be steps of -1 and 1, four X positions around the middle of the screen, four jump speeds and a walking speed for each side |
-| `02919D` | `01 00` | Beside the code for hit blocks |
-| `02CDC5` | `00 07 F9 00 01 FF` | Beside the wall springboard: 0, 7, -7 and 0, 1, -1 |
+| `01E421` | `02 03`, then `04` eight times | Looks like animation frames that end on the last one. It follows the walking speeds of the Dry Bones, where the entry for the missing sprite `$36` also points |
+| `01EBB6` | `01 00 FF 00` | Among Yoshi's tables. 1 and 255 in 16 bits, or 1 and -1 with a 0 after each |
+| `01EBBC` | `0A 0E` | Also there |
+| `01FAB8` | `60 A0 40 D0 D8 C0 C8 0C F4` | The rest of the Koopaling group. Three times or positions, four upward speeds and a pair of 12 and -12? |
+
+Both groups were checked in four ways, and none found a reader: no instruction names an address in them, and those that name one up to
+ten bytes in front (`SineStart`, `DryBonesXSpeeds`, `LakituAcceleration`) read the table that starts there; no other data in the same bank holds a pointer to them; they are the same in all six versions, so no version still uses them differently; and in the
+emulator recordings only bulk copies that ran through whole banks, code included, ever touched them. They can't be tested further, because
+nothing happens when they change.
 
 ## Stray bytes in free space
 

@@ -2376,7 +2376,9 @@ loc_029199:
 loc_02919C:
   rts
 
-; 02919D: no direct reference found
+
+; No reader found. Fits the opposite of each ON/OFF switch state; the code above flips $14AF with an EOR.
+Unused_OnOffFlip:
   .byte $01,$00
 
 BounceBlockSetFinalTile:
@@ -10764,7 +10766,11 @@ loc_02CDB2:
   lda #$07
   jmp FinishOAM_Bank2
 ; 02CDC4: no direct reference found
-  .byte $60,$00,$07,$F9,$00,$01,$FF
+  .byte $60
+
+; No reader found. Fits steps for none, right and left: 0, 7, -7, then 0, 1, -1. DebugMoveSteps is in the same order.
+Unused_PadSteps:
+  .byte $00,$07,$F9,$00,$01,$FF
 
 ; Sprites $6B and $6C.
 WallSpringboardMain:
