@@ -98,6 +98,9 @@ class Source:
     def layout(s):
         t, rom = s.t, s.rom
         s.kind = bytearray(0x80000)      # 0 unknown 1 code 2 asset 3 fill 4 jump table 5 referenced data 6 documented table 7 leftovers in free space
+        # sprite $36's routine pointer leads into the Dry Bones' speeds, not to code
+        for a in [a for a in t.ins if a >> 16 == 1 and rom[pc(a):pc(a)+12] == b'\x08\xf8\2\3' + b'\4'*8]:
+            for q in (a, a + 1): t.owner.pop(q, None); t.ins.pop(q, None)
         for a in t.owner: s.kind[pc(a)] = 1
         s.asset = {}
         for st, en, k, lab in s.assets:

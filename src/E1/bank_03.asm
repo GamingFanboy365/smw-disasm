@@ -5110,16 +5110,12 @@ BowserThrowFrames:
   .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0A,$08,$06,$04,$02,$00
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
-; Rotation while it throws; $FF = level.
+; Rotation while it throws, by time left / 4; $FF = level.
 BowserThrowAngle:
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10,$20,$30,$40,$50,$60
-  .byte $80,$A0,$C0,$E0
-
-  .res 17,$FF  ; free space
-; 03A592: no direct reference found
-  .byte $C0,$80,$60,$40,$30,$20,$10
-
-  .res 20,$00  ; free space
+  .byte $80,$A0,$C0,$E0,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+  .byte $FF,$FF,$FF,$FF,$FF,$C0,$80,$60,$40,$30,$20,$10,$00,$00,$00,$00
+  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
 BowserAttack:
   lda $14B1
@@ -10715,7 +10711,9 @@ SPC_Music_03E400:
 
 SPC_Start_03FDCA:
   .incbin "baserom.sfc",$1FDCA,4  ; sound
-; 03FDCE: no direct reference found
+
+; After the end marker of a sound block, where loading stops.
+Unused_AfterSoundData1:
   .byte $E8
 
   .res 17,$00  ; free space

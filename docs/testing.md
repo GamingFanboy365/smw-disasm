@@ -161,6 +161,11 @@ Two results from this last group are worth knowing:
 - `Dead_Cluster...`, `MusicNote...`, `DebugMoveSteps`, `ScrollDistances` and `ScrollAcceleration2` belong to code nothing calls. We ran that code
   by force; normal play never reads them.
 
+Two tables had been cut short in the source, which made their ends look unused. Both were confirmed in the emulator:
+
+- `BowserThrowAngle` has 64 entries, not 20. One full throw reads all of them, and the second half tilts the clown car the other way.
+- The last byte of `ScrollPathY` is the end point of the camera path in level `0C8`. It is read all through the last stretch.
+
 ## Drawing and effect routines confirmed by switching them off
 
 `BallAndChainDrawBall`, `BanzaiBillDraw`, `HammerBoneDraw`, `BonusBlockDraw`, `BooDraw`, `BooDraw_L`, `BowlingBallDraw`, `BowserStatueDraw`, `BubbleDraw`, `CarrotLiftDraw`, `ChuckDraw`, `ChuckDrawBody`, `ChuckDrawHead`, `Cluster06Draw`, `DinoDraw`, `DolphinDraw`, `DrawFireball`, `DrawFlatPlatform`, `DrawFlyingKoopa`, `DrawGoombaWings`, `DrawKoopaWings`, `DrawPlatformByID`, `DrawSprite16x32UpsideDown`, `DrawSprite16x32_L`, `DrawSpriteTiles_L`, `DrawWing`, `DrawWingTile`, `DrawWingedGoomba`, `DrawWings`, `DryBonesDraw`, `DryBonesDraw_L`, `FallingPlatformDraw`, `FireworkDrawRocket`, `FireworkDrawSparks`, `FishboneDraw`, `FishinBooDraw`, `FlyingTurnBlocksDraw`, `GasBubbleDraw`, `GhostHouseExitDraw`, `GoalTapeDraw`, `GrinderDraw`, `GrowingPipeDraw`, `HammerBroPlatformDraw`, `LakituCloudDraw`, `LavaPlatformDraw`, `LineRopeDraw`, `MagicDraw`, `MechakoopaDraw`, `MechakoopaDrawKey`, `MechakoopaDraw_L`, `MegaMoleDraw`, `MovingCastleBlockDraw`, `MovingHoleDraw`, `PeachDrawFrame`, `PipeLakituDraw`, `PorcuPufferDraw`, `ReflectingFireballDraw`, `RexDraw`, `RotatingPlatformDraw`, `ScalePlatformDraw`, `SpawnRandomSparkle`, `SpawnShooterSmoke`, `SpawnSmokeAtBlock`, `SpawnSparkle`, `SpawnSparkleEveryFourFrames`, `SpotlightDrawMarker`, `SumoBroDraw`, `SuperKoopaDraw`, `ThwompDraw`, `TimedLiftDraw`, `TorpedoTedDraw`, `TorpedoTedSmoke`, `TurnBlockBridgeDraw`, `UrchinDraw`, `VolcanoLotusDraw`, `WallFollowerDraw`, `WallSpringboardDraw`, `WoodenSpikeDraw`, `YoshiDraw`, `YoshiDrawBody`, `YoshiHouseBirdDraw`, `YoshiHouseSmokeDraw`, `YoshiHouseSmokeMain`, `YoshiHouseSmoke_L`

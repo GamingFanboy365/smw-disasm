@@ -6554,9 +6554,11 @@ loc_04F99F:
 MapSprite02Tiles:
   .byte $4E,$4F,$5E,$4F
 
-Data_04F9A4:
+; Used while it moves left.
+MapSprite02XOffsetsLeft:
   .byte $08,$07,$04,$07
 
+; Used while it moves right.
 MapSprite02XOffsets:
   .byte $00,$01,$04,$01
 
@@ -6608,7 +6610,7 @@ loc_04F9ED:
   lsr a
   and #$03
   tay
-  lda Data_04F9A4,y
+  lda MapSprite02XOffsetsLeft,y
   bit MapSpriteXSpeed,x
   bmi loc_04FA0A
   lda MapSprite02XOffsets,y

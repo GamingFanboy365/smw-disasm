@@ -77,6 +77,7 @@ class Trace:
             if t['done']: continue
             if t['n'] == SIZES.get(s.rom[off(a)-10:off(a)-3]): t['done'] = True; continue
             k = t['kind']; i = t['n']; p = a + k*i
+            if s.rom[off(p):off(p)+8] == b'\0\xfc' + b'\xf8'*6: t['done'] = True; continue   # speeds that look like pointers in J
             tg = [s.tent(a, t, j) for j in range(i)]
             lim = min([g for g in tg if g >= a + k] + [(a | 0xffff) + 1])
             tgt = s.tent(a, t, i) if p + k <= lim else 0

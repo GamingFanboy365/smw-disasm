@@ -1737,7 +1737,9 @@ loc_0CA87E:
   bne loc_0CA858
   rts
 
-; 0CA884: no direct reference found
+
+; No reader found. Seven steps of 16, beside the code for the seven objects of the ending.
+Unused_EndingObjectSpacing:
   .byte $00,$10,$20,$30,$40,$50,$60
 
 ; From the eighth object on.

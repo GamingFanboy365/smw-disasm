@@ -4344,15 +4344,23 @@ loc_029F8F:
 FireballBounceSpeeds:
   .byte $00,$B8,$C0,$C8,$D0,$D8,$E0,$E8,$F0
 
-; First byte; read on into the next table.
+; How far a fireball is lifted when it bounces, by slope.
 FireballSlopeYSteps:
   .byte $00
 
 Data_029FB3:
   .byte $05,$03
 
-ExtSpriteOAMOffset1:
-  .byte $02,$02,$02,$02,$02,$02,$F8,$FC,$A0,$A4
+Data_029FB5:
+  .byte $02,$02,$02,$02,$02,$02
+
+; Place in the sprite buffer of the player's two fireballs, extended sprites 8 and 9.
+FireballOAMOffsets:
+  .byte $F8,$FC
+
+; The same in boss rooms.
+FireballOAMOffsetsBossRoom:
+  .byte $A0,$A4
 
 ExtSprite_05:
   lda FreezeSprites
@@ -4440,7 +4448,7 @@ FireballHitWall:
   lda #$0F
   jmp loc_02A4FA
 loc_02A05F:
-  ldy ExtSpriteOAMOffset1,x
+  ldy Data_029FB5,x
   lda ExtendedSpriteXSpeed,x
   and #$80
   lsr a
@@ -4914,7 +4922,7 @@ loc_02A381:
 loc_02A3C5:
   jml f:loc_02A223
 loc_02A3C9:
-  ldy ExtSpriteOAMOffset1,x
+  ldy Data_029FB5,x
   lda ExtendedSpriteXLow,x
   sec
   sbc Layer1X
@@ -6902,34 +6910,50 @@ loc_02B276:
   rts
 
 
-; Picked at random; the end is shared with the next table.
+; Picked at random.
 BubbleGeneratorContents:
   .byte $00
 
 Data_02B278:
   .byte $01,$02
 
-; By direction; starts with bytes of the offsets.
+Data_02B27A:
+  .byte $00
+
+; From the left edge of the screen: generator 5 starts on the right, 6 on the left.
+DolphinGeneratorXOffsets:
+  .byte $10,$E0
+
+DolphinGeneratorXOffsetsHigh:
+  .byte $01,$FF
+
 DolphinGeneratorXSpeeds:
-  .byte $00,$10,$E0,$01,$FF,$E8
+  .byte $E8
 
 Data_02B280:
   .byte $18
 
-; First of four picked at random, read on into the next bytes.
+; Picked at random.
 DolphinGeneratorYSpeeds:
   .byte $F0
 
-; Slot at which each dolphin generator stops looking for a free one; only some entries are used.
+Data_02B282:
+  .byte $E0,$00,$10
+
+; Sprite slot at which each generator starts looking for a free one.
+DolphinGeneratorFirstSlots:
+  .byte $04,$09
+
+; Slot at which it stops.
 DolphinGeneratorLastSlots:
-  .byte $E0,$00,$10,$04,$09,$FF,$04
+  .byte $FF,$04
 loc_02B289:
   lda EffectFrame
   and #$1F
   bne loc_02B2EC
   ldy $18B9
   ldx Data_02B280,y
-  lda DolphinGeneratorLastSlots,y
+  lda Data_02B282,y
   sta $00
 loc_02B29A:
   lda SpriteStatus,x
@@ -6966,7 +6990,7 @@ loc_02B2A5:
   lda $1B
   adc Data_02B278,y
   sta SpriteXHigh,x
-  lda DolphinGeneratorXSpeeds,y
+  lda Data_02B27A,y
   sta SpriteXSpeed,x
   inc $151C,x
 loc_02B2EC:
@@ -9954,7 +9978,9 @@ loc_02C79B:
   sta SpriteState,x
   rts
 
-; 02C7A0: no direct reference found
+
+; No reader found. Laid out like ChuckBouncePlayerXSpeeds, but half as fast and the other way round.
+Unused_ChuckBouncePlayerXSpeeds:
   .byte $F0,$10
 
 ChuckBouncePlayerXSpeeds:

@@ -2965,7 +2965,9 @@ RunFirstLevelFrame:
   jsl f:$7F8000
   rts
 
-; 00980A: no direct reference found
+
+; No reader found. Turn one step right or left, then stop at angle $040 or $1C0, 16 bits each. The tilting platform of the first boss uses its own steps and stops, TiltArenaAngleStepsLow and TiltArenaAngleTargets.
+Unused_TiltSteps:
   .byte $01,$00,$FF,$FF,$40,$00,$C0,$01
 
 RunMode7BossLayers:
@@ -9232,14 +9234,15 @@ loc_00D127:
 PipeHorizontalXSpeeds:
   .byte $F8,$08
 
-; With the sideways speeds before it.
+; Left, right, up, down. The sideways table before it is read on into the two zeros here.
 PipeHorizontalYSpeeds:
   .byte $00,$00,$F0
 
 Data_00D132:
   .byte $10
 
-Data_00D133:
+; Which parts of the player are hidden in a sideways pipe: going in, first and later, then coming out, first and later.
+PipeHiddenTiles:
   .byte $00,$63,$1C,$00
 
 PlayerState_05:
@@ -9291,7 +9294,7 @@ loc_00D17B:
 loc_00D18D:
 .a8
 .i8
-  lda Data_00D133,y
+  lda PipeHiddenTiles,y
 loc_00D190:
   sta $78
   bra loc_00D1CD

@@ -12,7 +12,9 @@ SPC_Samples_0F8054:
 
 SPC_Start_0FEF78:
   .incbin "baserom.sfc",$7EF78,4  ; sound
-; 0FEF7C: no direct reference found
+
+; After the end marker of a sound block, where loading stops.
+Unused_AfterSoundData3:
   .byte $18
 
   .res 4227,$00  ; free space

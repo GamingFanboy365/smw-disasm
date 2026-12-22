@@ -3249,10 +3249,10 @@ loc_05C05F:
 .i8
   lda $1442,x
   tay
-  lda ScrollPathX,y
+  lda Data_05CA6E,y
   and #$00FF
   sta $04
-  lda ScrollPathY,y
+  lda Data_05CABE,y
   and #$00FF
   sta $06
   lda $1456
@@ -3263,7 +3263,7 @@ loc_05C05F:
   lda $1464,x
   sta $02
   ldx #$02
-  lda Data_05CA6F,y
+  lda ScrollPathX,y
   and #$00FF
   cmp $04
   bne loc_05C098
@@ -3287,7 +3287,7 @@ loc_05C0A9:
   stx $08
 loc_05C0AD:
   ldx #$00
-  lda Data_05CABF,y
+  lda ScrollPathY,y
   and #$00FF
   cmp $06
   bne loc_05C0BD
@@ -4639,28 +4639,27 @@ ScrollPathStarts:
 ScrollPathLengths:
   .byte $16,$05,$0A,$03,$07,$11
 
-; Camera path points for automatic scrolling, in tiles.
-ScrollPathX:
+Data_05CA6E:
   .byte $09
 
-Data_05CA6F:
+; Camera path points for automatic scrolling, in tiles. The point before the current one is read from one byte earlier.
+ScrollPathX:
   .byte $00,$09,$14,$1C,$24,$28,$33,$3C,$43,$4B,$54,$60,$67,$74,$77,$7B
   .byte $83,$8A,$8D,$90,$99,$A0,$B0,$00,$09,$14,$2C,$3C,$B0,$00,$09,$11
   .byte $1D,$2C,$32,$41,$48,$63,$6B,$70,$00,$27,$37,$70,$00,$07,$12,$27
   .byte $32,$48,$5B,$70,$00,$20,$28,$3A,$40,$5F,$66,$6B,$6B,$80,$80,$89
   .byte $92,$96,$9A,$9E,$A0,$B0,$00,$10,$1A,$20,$2B,$30,$3B,$40,$4B
 
-ScrollPathY:
+Data_05CABE:
   .byte $50
 
-Data_05CABF:
+; The last byte is the last point of the last path, in level 0C8.
+ScrollPathY:
   .byte $0C,$0C,$06,$0B,$08,$0C,$03,$02,$09,$03,$09,$02,$06,$06,$07,$05
   .byte $08,$05,$0A,$04,$08,$04,$04,$0C,$0C,$07,$07,$05,$05,$0C,$0C,$08
   .byte $0C,$0C,$07,$07,$0A,$0A,$0C,$0C,$00,$00,$0A,$0A,$00,$00,$09,$09
   .byte $03,$03,$0C,$0C,$0C,$0C,$08,$08,$05,$05,$02,$02,$09,$09,$01,$01
-  .byte $01,$02,$03,$07,$08,$08,$0C,$0C,$02,$02,$0A,$0A,$02,$02,$0A
-; 05CB0E: no direct reference found
-  .byte $0A
+  .byte $01,$02,$03,$07,$08,$08,$0C,$0C,$02,$02,$0A,$0A,$02,$02,$0A,$0A
 
 ; Speed between points.
 ScrollPathSpeed:

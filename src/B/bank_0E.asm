@@ -22,8 +22,12 @@ SPC_Music_0EAEEE:
 
 SPC_Start_0EF0EF:
   .incbin "baserom.sfc",$770EF,4  ; sound
-; 0EF0F3: leftovers in free space
-  .incbin "baserom.sfc",$770F3,2045
+
+; After the end marker of a sound block, where loading stops. $98 here, $E0 in most versions.
+Unused_AfterSoundData2:
+  .byte $98
+; 0EF0F4: leftovers in free space
+  .incbin "baserom.sfc",$770F4,2044
 
   .res 48,$00  ; free space
 ; 0EF920: leftovers in free space

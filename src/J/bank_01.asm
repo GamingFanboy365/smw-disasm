@@ -1037,7 +1037,7 @@ SpriteMainTable:
   .word .loword(SpriteMain_33)
   .word .loword(SpriteMain_34)
   .word .loword(SpriteMain_35)
-  .word .loword(SpriteMain_36)
+  .word .loword(DryBonesXSpeeds)
   .word .loword(SpriteMain_37)
   .word .loword(SpriteMain_38)
   .word .loword(SpriteMain_38)
@@ -2848,8 +2848,14 @@ loc_0192BA:
 loc_0192C0:
   rts
 
-; 0192C1: no direct reference found
-  .byte $FE,$02,$FF,$00
+
+; No reader found. Laid out like ConveyorSpriteXSteps, but two pixels a step instead of one, left first.
+Unused_ConveyorSpriteXSteps:
+  .byte $FE,$02
+
+; No reader found.
+Unused_ConveyorSpriteXStepsHigh:
+  .byte $FF,$00
 
 ; Every four frames, by conveyor kind.
 ConveyorSpriteXSteps:
@@ -14290,9 +14296,9 @@ loc_01E41C:
   rts
 
 
-SpriteMain_36:
-  php
-  sed
+; Right, left. The table of sprite routines points here for sprite $36, which has no routine.
+DryBonesXSpeeds:
+  .byte $08,$F8
 ; 01E421: no direct reference found
   .byte $02,$03,$04,$04,$04,$04,$04,$04,$04,$04
 
@@ -14379,10 +14385,10 @@ loc_01E4C0:
   jmp loc_01E5B6
 loc_01E4CA:
   ldy SpriteFacing,x
-  lda SpriteMain_36,y
+  lda DryBonesXSpeeds,y
   eor $15B8,x
   asl a
-  lda SpriteMain_36,y
+  lda DryBonesXSpeeds,y
   bcc loc_01E4DD
   clc
   adc $15B8,x
@@ -16281,7 +16287,9 @@ loc_01F2E2:
 loc_01F301:
   rts
 
-; 01F302: no direct reference found
+
+; No reader found. Laid out like YoshiSpitOutXSpeeds, with a speed between the two in use.
+Unused_YoshiSpitOutXSpeeds:
   .byte $20,$E0
 
 ; By facing; the second pair is slower.
@@ -16572,7 +16580,6 @@ loc_01F4D5:
   and #$40
   bne loc_01F500
   lda $190F,y
-loc_01F4F8:
   and #$20
   beq loc_01F500
   lda #$F8
@@ -17147,7 +17154,6 @@ loc_01F8F2:
   jmp loc_01F9D1
 loc_01F8F5:
   jsr FacePlayerX
-loc_01F8F8:
   lda SpriteTimerA,x
   bne loc_01F917
   lda #$20
@@ -17419,14 +17425,14 @@ JumpTable_01FACA:
   .word .loword(loc_01FAF8)
   .word .loword(loc_01CD2A)
   .word .loword(loc_01CD2A)
-  .word .loword(loc_01FC00)
-  .word .loword(loc_01F8F8)
-  .word .loword(loc_01F8F8)
-  .word .loword(loc_01F8F8)
-  .word .loword(loc_01F8F8)
-  .word .loword(loc_01F4F8)
-; 01FAE4: no direct reference found
-  .byte $F0,$F0,$EC,$EC
+
+; No reader found. Laid out like TiltBossSlideSpeeds, but gentler and zero on level ground.
+Unused_TiltBossSlideSpeeds:
+  .byte $00,$FC,$F8,$F8,$F8,$F8,$F8,$F8
+
+; Sliding speed by tilt of the platform.
+TiltBossSlideSpeeds:
+  .byte $F8,$F8,$F8,$F4,$F0,$F0,$EC,$EC
 
 TiltBossWalkFrames:
   .byte $00,$01,$02,$00,$01,$02,$00,$01,$02,$00,$01,$02,$00,$01,$02,$01
@@ -17553,13 +17559,13 @@ loc_01FBDC:
   lda $37
   bne loc_01FBEA
   ldy $00
-  lda JumpTable_01FACA+22,y
+  lda TiltBossSlideSpeeds,y
   eor #$FF
   inc a
   bra loc_01FBEF
 loc_01FBEA:
   ldy $01
-  lda JumpTable_01FACA+22,y
+  lda TiltBossSlideSpeeds,y
 loc_01FBEF:
   asl a
   asl a
@@ -17571,7 +17577,6 @@ loc_01FBF1:
   inc $1570,x
 loc_01FBFD:
   lda $1570,x
-loc_01FC00:
   lsr a
   lsr a
   and #$0F

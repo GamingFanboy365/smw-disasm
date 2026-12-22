@@ -22,10 +22,14 @@ SPC_Music_0EAED6:
 
 SPC_Start_0EF0D7:
   .incbin "baserom.sfc",$770D7,4  ; sound
-; 0EF0DB: leftovers in free space
-  .byte $E0,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00,$00
-  .byte $00,$00,$00,$00,$00
+
+; After the end marker of a sound block, where loading stops.
+Unused_AfterSoundData2:
+  .byte $E0
+
+  .res 28,$00  ; free space
+; 0EF0F8: leftovers in free space
+  .byte $02,$00,$00,$00,$00,$00,$00,$00
 
   .res 20,$FF  ; free space
 ; 0EF114: leftovers in free space

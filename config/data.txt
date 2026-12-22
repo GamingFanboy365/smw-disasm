@@ -64,8 +64,6 @@
 05B98B 14 TileAnimTileset Offset to the animation set for each tileset.
 05B999 160 TileAnimFrames RAM address of each frame, four frames per animation.
 05BA39 256 Mode7TileAnimFrames RAM addresses of the animated lava and boss-room tiles.
-05CA6E 80 ScrollPathX Camera path points for automatic scrolling, in tiles.
-05CABE 80 ScrollPathY
 05CB0F 80 ScrollPathSpeed Speed between points.
 05D608 93 LevelEvent Map event that beating each map level sets off. $FF: none.
 05D708 4 EntranceLayer1Y
@@ -208,7 +206,6 @@
 0393A4 75 CreatingBlockPathLate Path read when the map position byte at $1F11 is 1 or more.
 03A265 20 BowserEntranceAngle Goes to $1429 by zoom.
 03A52D 64 BowserThrowFrames Frame of the clown car while it throws.
-03A56D 20 BowserThrowAngle Rotation while it throws; $FF = level.
 03A64D 20 BowserHurtAngle Rotation after a hit.
 03A8BE 24 PeachRiseOffset Height of Peach out of the clown car.
 03B56C 60 HitboxX Left edge of each contact box, from the sprite's position.
@@ -404,7 +401,6 @@
 028B78 12 MinorSpriteOAMOffset
 039160 10 FishinBoo_Tiles
 02F5A8 10 GhostHouseExitXHigh
-029FA5 10 ExtSpriteOAMOffset1
 01EBB4 2 LakituAcceleration
 01F137 14 BerryEffects Bit 1 goes to $141E, bit 0 to $18E7.
 01DC4B 9 LineRopeTiles
@@ -547,7 +543,6 @@
 02A7F6 3 SpriteLoadLineLow Distance ahead of or behind the camera at which sprites are loaded, low bytes.
 02A7F9 3 SpriteLoadLineHigh High bytes of the above.
 02AA68 4 EerieGroupXPositions
-02B265 7 DolphinGeneratorLastSlots Slot at which each dolphin generator stops looking for a free one; only some entries are used.
 02B630 6 PokeyHitboxes Value of $1662 (hitbox) for each number of segments left.
 02B665 13 PokeyDropHeights Height still to drop after a segment is lost, by timer.
 02B829 5 PokeyDropOffsets
@@ -634,7 +629,7 @@
 04F8AE 8 MapSprite01YOffsets
 04F8B6 8 MapSprite01XRange Distance from the player at which it turns back.
 04F8BE 8 MapSprite01YRange
-04F9B0 4 MapSprite02XOffsets
+04F9B0 4 MapSprite02XOffsets Used while it moves right.
 04F9B4 4 MapSprite02YOffsets
 04FB85 3 MapSprite06Bits Bit in $0EF5 for each of these sprites.
 04FB95 3 MapSprite06Stops Position within a block at which each one stops.
@@ -674,7 +669,6 @@
 05CA52 10 Layer2UpDownSettings
 05CA5C 5 Layer2UpDownDirections
 05CA61 7 ScrollPathStarts First point of each auto-scroll path.
-05CA68 6 ScrollPathLengths Number of points in each path.
 05CBBB 8 Layer3ScrollSteps
 05CBC3 4 LayerScrollSteps
 05CBEB 2 Layer3ScrollSpeeds
@@ -1231,7 +1225,6 @@
 00A9D6 4 LevelGraphicsVRAM The same for the four level files.
 00AE44 3 BackdropChannelBits Selects red, green or blue in the fixed colour register.
 00BEA8 4 ChangeBlockPointerLists List of level row addresses to use, for layer 1 and layer 2.
-00D18F 3 PipeHorizontalYSpeeds With the sideways speeds before it.
 00D984 4 SwimRiseLimits Fastest upward speed when swimming, by up and down held.
 00DABB 2 NetJumpSpeeds Jumping off a net on land, in water.
 00E18C 2 PlayerFacingFlip
@@ -1333,7 +1326,6 @@
 029D86 12 Ext09Tiles
 029D92 3 Ext09Attributes
 029D95 4 Ext09Sizes
-029FA2 1 FireballSlopeYSteps First byte; read on into the next table.
 02A151 2 FireballKillXSpeeds
 02A15B 4 FireballTiles
 02A15F 4 FireballAttributes
@@ -1347,9 +1339,6 @@
 02B157 4 FlyingFishGeneratorXSpeeds Picked at random.
 02B1B8 2 GeneratorEdgeXOffsets Just off the left or right of the screen.
 02B1BA 2 GeneratorEdgeXOffsetsHigh
-02B25A 3 BubbleGeneratorContents Picked at random; the end is shared with the next table.
-02B25D 6 DolphinGeneratorXSpeeds By direction; starts with bytes of the offsets.
-02B264 1 DolphinGeneratorYSpeeds First of four picked at random, read on into the next bytes.
 02B2D0 2 EerieGeneratorXOffsets
 02B2D2 2 EerieGeneratorXOffsetsHigh
 02B2D4 2 EerieGeneratorXSpeeds
@@ -1795,3 +1784,34 @@
 0CCF9F 4 CastleSceneFizzleTiles
 0CD061 4 CastleSceneImpactTiles
 0CD065 4 CastleSceneImpactAttributes
+# --- tables whose ends were wrong at first: the game reads them from an address before their start, or past what looked like the end
+03A56D 64 BowserThrowAngle Rotation while it throws, by time left / 4; $FF = level.
+05CA68 7 ScrollPathLengths Number of points in each path.
+05CA6F 80 ScrollPathX Camera path points for automatic scrolling, in tiles. The point before the current one is read from one byte earlier.
+05CABF 80 ScrollPathY The last byte is the last point of the last path, in level 0C8.
+00D18F 4 PipeHorizontalYSpeeds Left, right, up, down. The sideways table before it is read on into the two zeros here.
+00D193 4 PipeHiddenTiles Which parts of the player are hidden in a sideways pipe: going in, first and later, then coming out, first and later.
+01E41F 2 DryBonesXSpeeds Right, left. The table of sprite routines points here for sprite $36, which has no routine.
+029FA2 9 FireballSlopeYSteps How far a fireball is lifted when it bounces, by slope.
+029FAB 2 FireballOAMOffsets Place in the sprite buffer of the player's two fireballs, extended sprites 8 and 9.
+029FAD 2 FireballOAMOffsetsBossRoom The same in boss rooms.
+02B25A 4 BubbleGeneratorContents Picked at random.
+02B25E 2 DolphinGeneratorXOffsets From the left edge of the screen: generator 5 starts on the right, 6 on the left.
+02B260 2 DolphinGeneratorXOffsetsHigh
+02B262 2 DolphinGeneratorXSpeeds
+02B264 4 DolphinGeneratorYSpeeds Picked at random.
+02B268 2 DolphinGeneratorFirstSlots Sprite slot at which each generator starts looking for a free one.
+02B26A 2 DolphinGeneratorLastSlots Slot at which it stops.
+04F9AC 4 MapSprite02XOffsetsLeft Used while it moves left.
+# --- bytes nothing reads that match a table in use
+009875 8 Unused_TiltSteps No reader found. Turn one step right or left, then stop at angle $040 or $1C0, 16 bits each. The tilting platform of the first boss uses its own steps and stops, TiltArenaAngleStepsLow and TiltArenaAngleTargets.
+0192C1 2 Unused_ConveyorSpriteXSteps No reader found. Laid out like ConveyorSpriteXSteps, but two pixels a step instead of one, left first.
+0192C3 2 Unused_ConveyorSpriteXStepsHigh No reader found.
+01F2FF 2 Unused_YoshiSpitOutXSpeeds No reader found. Laid out like YoshiSpitOutXSpeeds, with a speed between the two in use.
+01FAD5 8 Unused_TiltBossSlideSpeeds No reader found. Laid out like TiltBossSlideSpeeds, but gentler and zero on level ground.
+02C799 2 Unused_ChuckBouncePlayerXSpeeds No reader found. Laid out like ChuckBouncePlayerXSpeeds, but half as fast and the other way round.
+02CDC4 1 Unused_Return9 A spare RTS after a jump.
+0CA8D1 7 Unused_EndingObjectSpacing No reader found. Seven steps of 16, beside the code for the seven objects of the ending.
+03FDCE 1 Unused_AfterSoundData1 After the end marker of a sound block, where loading stops.
+0EF0DB 1 Unused_AfterSoundData2 After the end marker of a sound block, where loading stops.
+0FEF7C 1 Unused_AfterSoundData3 After the end marker of a sound block, where loading stops.

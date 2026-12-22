@@ -60,3 +60,18 @@ J 02E429 Dead_02E429
 J 01D121 1 Unused_Return9 A spare RTS.
 SS 009B24 1 Unused_Return9 A spare RTS.
 SS 009CB2 1 Unused_Return10 A spare RTS.
+J 0EF0F3 1 Unused_AfterSoundData2 After the end marker of a sound block, where loading stops. $98 here, $E0 in most versions.
+B 0EF0F3 1 Unused_AfterSoundData2 After the end marker of a sound block, where loading stops. $98 here, $E0 in most versions.
+J 03FDCE 1 Unused_AfterSoundData1 After the end marker of a sound block, where loading stops.
+J 0FEF7C 1 Unused_AfterSoundData3 After the end marker of a sound block, where loading stops.
+E0 03FDCE 1 Unused_AfterSoundData1 After the end marker of a sound block, where loading stops.
+E0 0EF0DB 1 Unused_AfterSoundData2 After the end marker of a sound block, where loading stops.
+E0 0FEF7C 1 Unused_AfterSoundData3 After the end marker of a sound block, where loading stops.
+E1 03FDCE 1 Unused_AfterSoundData1 After the end marker of a sound block, where loading stops.
+E1 0EF0DB 1 Unused_AfterSoundData2 After the end marker of a sound block, where loading stops.
+E1 0FEF7C 1 Unused_AfterSoundData3 After the end marker of a sound block, where loading stops.
+SS 03FDCE 1 Unused_AfterSoundData1 After the end marker of a sound block, where loading stops.
+SS 0EF0DB 1 Unused_AfterSoundData2 After the end marker of a sound block, where loading stops.
+SS 0FEF7C 1 Unused_AfterSoundData3 After the end marker of a sound block, where loading stops.
+B 03FDCE 1 Unused_AfterSoundData1 After the end marker of a sound block, where loading stops.
+B 0FEF7C 1 Unused_AfterSoundData3 After the end marker of a sound block, where loading stops.

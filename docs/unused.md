@@ -75,7 +75,7 @@ The pictures and behaviour below come from placing each one in a level in an emu
 |---|---|---|
 | `$12` | Empty: its routine returns at once | does nothing |
 | `$1A` | Upright Piranha Plant; shares its main routine with the upside-down `$2A` | works, with the wrong graphics in the sets tried. Also in the unreferenced rooms above |
-| `$36` | No working routine: its table entry points into the middle of a data table at `01E41F` | was not run |
+| `$36` | No working routine: its table entry points at the walking speeds of the Dry Bones (`01E41F`) | was not run |
 | `$56`, `$58` | Rock platforms, moving sideways and up and down; same routine as `$55` and `$57` | works |
 | `$5C` | Floating platform; same routine as `$5B` and `$5D` | appears, then drops out of view; the level tried has no water |
 | `$5E` | Wide grassy platform that starts moving right when the player lands on it | works, graphics set not found. Also in the unreferenced rooms |
@@ -113,7 +113,7 @@ A scroll command is a sprite entry whose first byte, divided by 4, is a setting.
 
 | ID | What happens |
 |---|---|
-| `$E7` | The same as `$E8`, which levels do use: the screen scrolls by itself along a preset path |
+| `$E7` | The same as `$E8`, which levels do use: the screen scrolls by itself along a preset path. `$E8` has five settings, and no version's levels use settings 1 and 2, so paths 3, 4 and 5 of the seven in `ScrollPathStarts` are never seen |
 | `$EB` | The second layer slides up (setting 0) or down (setting 1), picking up speed, and wraps around for ever |
 | `$EC` | The first layer scrolls right by itself at half a pixel per frame. The second layer is held still |
 | `$ED` | After a wait of about a second and a half, the second layer moves 144 pixels and stops. The code also makes it shake by a pixel late in the wait |
@@ -236,33 +236,38 @@ Found between routines in every version, unless noted. "Nothing" means no reader
 - **Graphics pointers** (`00B882`): addresses of files `32` and `33`, beside code that has the first one built in.
 - **Stomp sounds** (`01E2C8`), **four tile flips** (`028E7A`) and **sprite numbers** (`0195FC`): copies, or near copies, of used tables.
 - **A tenth bonus block position** (`01DD90`, `$F0`): the address is used as the start of a list, but the index never reaches 0.
-- **Spare `RTS`**: nine in eight places, such as `01B851` and `01CCEA`.
+- **Spare `RTS`**: ten in nine places, such as `01B851`, `01CCEA` and `02CDC4`.
 
-Still unexplained. Most look like speeds or offsets left behind when the code beside them changed, but that is a guess:
+These match a table that is in use, usually the one right beside them, so they are probably earlier or spare settings:
 
-| Address | Bytes |
-|---|---|
-| `008AC4` | `00 00 00 01 FF FF 00 10 F0` |
-| `009875` | `01 00 FF FF 40 00 C0 01` |
-| `009A4E` | `FF 01 18 30` |
-| `00D0AE` | `7C 00 80 00 00 06 00 01` |
-| `00DB15`, `01F873` | `08 F8` in both |
-| `0192C1` | `FE 02 FF 00` |
-| `019910` | `F0 EE EC` |
-| `01AB6A` | `0C FC EC DC CC` |
-| `01BA95` | `30 54` |
-| `01E421` | `02 03`, then `04` eight times |
-| `01EBB6` | `01 00 FF 00 20 E0 0A 0E` |
-| `01F2FF` | `20 E0` |
-| `01FAB4` | `FF 01 00 80 60 A0 40 D0 D8 C0 C8 0C F4` |
-| `01FAD5` | `00 FC F8 F8 F8 F8 F8 F8` (not in Japan) |
-| `02919D` | `01 00` |
-| `02C799` | `F0 10` |
-| `02CDC4` | `60 00 07 F9 00 01 FF` |
-| `03A592` | `C0 80 60 40 30 20 10` |
-| `05CB0E` | `0A` |
-| `0CA8D1` | `00 10 20 30 40 50 60` |
-| `03FDCE`, `0EF0DB`, `0FEF7C` | One byte after each sound block: `E8`, `E0`, `18` |
+| Address | Bytes | What it looks like |
+|---|---|---|
+| `009875` | `01 00 FF FF 40 00 C0 01` | Turning steps of +1 and -1 and stops at angle `$040` and `$1C0`: a platform tilting 45 degrees each way. The tilting platform in Iggy's and Larry's rooms has the same kind of table with stops at `$018`, `$1E7`, `$028` and `$1D7`, so it leans much less |
+| `01FAD5` | `00 FC F8 F8 F8 F8 F8 F8` | Sliding speeds for the boss on that platform. Gentler than the ones in use, and zero on level ground |
+| `0192C1` | `FE 02 FF 00` | Conveyor belt steps for enemies: two pixels a step, where the table after it has one |
+| `01F2FF` | `20 E0` | A speed for things Yoshi spits out, between the two in use (`$30` and `$10`) |
+| `02C799` | `F0 10` | How fast the player bounces off a Chuck: half of the speed in use, in the other direction |
+| `0CA8D1` | `00 10 20 30 40 50 60` | Seven steps of 16 beside the code for the seven eggs of the ending |
+
+Single bytes after the end markers of three sound blocks (`03FDCE`, `0EF0DB`, `0FEF7C`) are not part of the data: loading stops before
+them. The second one differs between versions (`E0` or `98`) although the sound data before it is the same.
+
+Still unexplained, 74 bytes. The remarks are guesses from the shape and the place:
+
+| Address | Bytes | Remark |
+|---|---|---|
+| `008AC4` | `00 00 00 01 FF FF 00 10 F0` | Beside the code that rotates and scales the background. 0, 1, -1 and 0, 16, -16 would fit slow and fast steps for left and right on the D-pad |
+| `009A4E` | `FF 01 18 30` | Beside the boss room code. Steps of -1 and 1, then two limits? |
+| `00D0AE` | `7C 00 80 00 00 06 00 01` | Between throwing fireballs and losing a life |
+| `00DB15`, `01F873` | `08 F8` in both | 8 and -8: a speed or offset for right and left |
+| `019910` | `F0 EE EC` | Beside the code for thrown sprites. Three small negative numbers |
+| `01AB6A` | `0C FC EC DC CC` | Five numbers, each 16 less than the one before, like the heights of five stacked blocks |
+| `01BA95` | `30 54` | Beside the net door, which is sprite `$54` |
+| `01E421` | `02 03`, then `04` eight times | Right after the walking speeds of the Dry Bones |
+| `01EBB6` | `01 00 FF 00 20 E0 0A 0E` | Among Yoshi's speeds. `20 E0` is 32 and -32 |
+| `01FAB4` | `FF 01 00 80 60 A0 40 D0 D8 C0 C8 0C F4` | Beside the Koopaling code. Could be steps of -1 and 1, four X positions around the middle of the screen, four jump speeds and a walking speed for each side |
+| `02919D` | `01 00` | Beside the code for hit blocks |
+| `02CDC5` | `00 07 F9 00 01 FF` | Beside the wall springboard: 0, 7, -7 and 0, 1, -1 |
 
 ## Stray bytes in free space
 
