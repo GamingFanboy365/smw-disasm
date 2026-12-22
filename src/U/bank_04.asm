@@ -2153,12 +2153,12 @@ loc_049411:
 MapPathSpeeds:
   .byte $0D,$08
 
-; Use: Layer1X.
-CentreMapOnPlayer_Layer1X:
+; Smallest X and Y of the main map's camera.
+MapCameraMin:
   .byte $EF,$FF,$D7,$FF
 
-; Use: Layer1X.
-CentreMapOnPlayer_Layer1X2:
+; Largest X and Y.
+MapCameraMax:
   .byte $11,$01,$31,$01
 
 ; The bit for each direction, 16 bits.
@@ -2735,14 +2735,14 @@ loc_04985E:
   sec
   sbc #$0080
   bpl loc_049870
-  cmp CentreMapOnPlayer_Layer1X,y
+  cmp MapCameraMin,y
   bcs loc_049878
-  lda CentreMapOnPlayer_Layer1X,y
+  lda MapCameraMin,y
   bra loc_049878
 loc_049870:
-  cmp CentreMapOnPlayer_Layer1X2,y
+  cmp MapCameraMax,y
   bcc loc_049878
-  lda CentreMapOnPlayer_Layer1X2,y
+  lda MapCameraMax,y
 loc_049878:
   sta Layer1X,x
   sta Layer2X,x
@@ -6423,12 +6423,10 @@ MapSprite01YRange:
 MapSpriteAcceleration:
   .byte $01,$FF
 
-; Use: compared with MapSpriteXSpeed. Also read by MapSprite_02.
-MapSpriteAccelerate_MapSpriteXSpeedLimit:
+MapSpriteXSpeedLimits:
   .byte $10,$F0
 
-; Use: compared with MapSpriteHeightSpeed.
-MapSprite_01_MapSpriteHeightSpeedLimit:
+MapSprite01HeightSpeedLimits:
   .byte $10,$F0
 
 MapSprite_01:
@@ -6490,7 +6488,7 @@ loc_04F928:
   clc
   adc MapSpriteAcceleration,y
   sta MapSpriteHeightSpeed,x
-  cmp MapSprite_01_MapSpriteHeightSpeedLimit,y
+  cmp MapSprite01HeightSpeedLimits,y
   bne loc_04F945
   lda $0E05,x
   eor #$01
@@ -6549,7 +6547,7 @@ loc_04F998:
   lda MapSpriteXSpeed,x
   clc
   adc MapSpriteAcceleration,y
-  cmp MapSpriteAccelerate_MapSpriteXSpeedLimit,y
+  cmp MapSpriteXSpeedLimits,y
   beq loc_04F9A7
   sta MapSpriteXSpeed,x
 loc_04F9A7:
@@ -6585,7 +6583,7 @@ loc_04F9C8:
   lda MapSpriteXSpeed,x
   clc
   adc MapSpriteAcceleration,y
-  cmp MapSpriteAccelerate_MapSpriteXSpeedLimit,y
+  cmp MapSpriteXSpeedLimits,y
   beq loc_04F9D7
   sta MapSpriteXSpeed,x
 loc_04F9D7:
@@ -6635,20 +6633,17 @@ loc_04FA27:
   clc
   jmp DrawMapSpriteNext
 
-; Use: MapSpriteXLow.
-MapSprite_03_MapSpriteXLow:
+; By map level $4E-$50.
+MapSprite03X:
   .byte $70,$50,$B0
 
-; Use: MapSpriteXHigh.
-MapSprite_03_MapSpriteXHigh:
+MapSprite03XHigh:
   .byte $00,$01,$00
 
-; Use: MapSpriteYLow.
-MapSprite_03_MapSpriteYLow:
+MapSprite03Y:
   .byte $CF,$8F,$7F
 
-; Use: MapSpriteYHigh.
-MapSprite_03_MapSpriteYHigh:
+MapSprite03YHigh:
   .byte $00,$00,$01
 
 ; By time left / 4.
@@ -6664,13 +6659,13 @@ MapSprite_03:
   cmp #$03
   bcs loc_04FA82
   tay
-  lda MapSprite_03_MapSpriteXLow,y
+  lda MapSprite03X,y
   sta MapSpriteXLow,x
-  lda MapSprite_03_MapSpriteXHigh,y
+  lda MapSprite03XHigh,y
   sta MapSpriteXHigh,x
-  lda MapSprite_03_MapSpriteYLow,y
+  lda MapSprite03Y,y
   sta MapSpriteYLow,x
-  lda MapSprite_03_MapSpriteYHigh,y
+  lda MapSprite03YHigh,y
   sta MapSpriteYHigh,x
   jsr MapSpriteFrameCounter
   lsr a
@@ -6865,20 +6860,16 @@ loc_04FB84:
 MapSprite06Bits:
   .byte $80,$40,$20
 
-; Use: MapSpriteXLow.
-MapSprite_06_MapSpriteXLow:
+MapSprite06X:
   .byte $30,$10,$C0
 
-; Use: MapSpriteXHigh.
-MapSprite_06_MapSpriteXHigh:
+MapSprite06XHigh:
   .byte $01,$01,$01
 
-; Use: MapSpriteYLow.
-MapSprite_06_MapSpriteYLow:
+MapSprite06Y:
   .byte $7F,$7F,$8F
 
-; Use: MapSpriteYHigh.
-MapSprite_06_MapSpriteYHigh:
+MapSprite06YHigh:
   .byte $01,$00
 
 MapSprite06FrameMasks:
@@ -6901,13 +6892,13 @@ MapSprite_06:
   lda $0EF5
   and MapSprite06Bits,y
   bne loc_04FB84
-  lda MapSprite_06_MapSpriteXLow,y
+  lda MapSprite06X,y
   sta MapSpriteXLow,x
-  lda MapSprite_06_MapSpriteXHigh,y
+  lda MapSprite06XHigh,y
   sta MapSpriteXHigh,x
-  lda MapSprite_06_MapSpriteYLow,y
+  lda MapSprite06Y,y
   sta MapSpriteYLow,x
-  lda MapSprite_06_MapSpriteYHigh,y
+  lda MapSprite06YHigh,y
   sta MapSpriteYHigh,x
   lda #$02
   sta $0DF5,x
@@ -6949,15 +6940,14 @@ loc_04FC1D:
   rts
 
 
-; Use: MapSpriteXLow; MapSpriteXHigh.
-MapSprite_07_MapSpriteXLowMapSpriteXHigh:
+; Main map, then submap; 16 bits each.
+MapSprite07X:
   .byte $38
 
 Data_04FC1F:
   .byte $00,$68,$00
 
-; Use: MapSpriteYLow; MapSpriteYHigh.
-MapSprite_07_MapSpriteYLowMapSpriteYHigh:
+MapSprite07Y:
   .byte $8A
 
 Data_04FC23:
@@ -6978,11 +6968,11 @@ MapSprite_07:
   lda $1F11,y
   asl a
   tay
-  lda MapSprite_07_MapSpriteXLowMapSpriteXHigh,y
+  lda MapSprite07X,y
   sta MapSpriteXLow,x
   lda Data_04FC1F,y
   sta MapSpriteXHigh,x
-  lda MapSprite_07_MapSpriteYLowMapSpriteYHigh,y
+  lda MapSprite07Y,y
   sta MapSpriteYLow,x
   lda Data_04FC23,y
   sta MapSpriteYHigh,x

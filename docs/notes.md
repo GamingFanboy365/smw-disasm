@@ -67,4 +67,4 @@ with the same instructions in the same order. What still differs is named by han
 
 - Explain the last bytes with no known reader. `docs/unused.md` lists them.
 - Describe more of the tables in `config/inferred.txt` by hand, and move them to `config/data.txt`.
-- Check the song and effect names in `docs/sounds.md` by listening; they come from the code that requests them.
+- Have a person listen to the sounds in `docs/sounds.md`; so far they have only been recorded and measured.

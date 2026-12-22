@@ -1146,12 +1146,11 @@ BlockContentStatus:
   .byte $00,$08,$08,$08,$08,$08,$00,$00,$08,$00,$09,$08,$09,$09,$08,$08
   .byte $09
 
-; Use: SpriteID.
-SpawnBlockContents_SpriteID:
+; By X position: key, wings, P-balloon; shares its first byte with other tables.
+KeyWingsBalloonShellSprites:
   .byte $80,$7E,$7D
 
-; Use: SpriteStatus.
-SpawnBlockContents_SpriteStatus:
+KeyWingsBalloonStatus:
   .byte $09,$08,$08
 loc_0288DC:
   ldy $05
@@ -1269,9 +1268,9 @@ loc_0289A5:
   lsr a
   lsr a
   tay
-  lda SpawnBlockContents_SpriteStatus,y
+  lda KeyWingsBalloonStatus,y
   sta SpriteStatus,x
-  lda SpawnBlockContents_SpriteID,y
+  lda KeyWingsBalloonShellSprites,y
   sta SpriteID,x
   pha
   jsl f:InitSpriteTables
@@ -1348,13 +1347,13 @@ loc_028A2A:
   and #$01
   sta $151C,x
   tay
-  lda SpawnBlockContents_SpriteAttributes,y
+  lda BlockPSwitchPalettes,y
   sta SpriteAttributes,x
   jsl f:SpawnSmokeAtBlock
   bra loc_028A0D
 
-; Use: SpriteAttributes.
-SpawnBlockContents_SpriteAttributes:
+; Blue, silver, by X position.
+BlockPSwitchPalettes:
   .byte $06,$02
 
 SpawnSmokeAtBlock:
@@ -1525,12 +1524,11 @@ MinorSprite_00:
 MinorSpriteOAMOffset:
   .byte $50,$54,$58,$5C,$60,$64,$68,$6C,$70,$74,$78,$7C
 
-; Use: sprite buffer, tile.
-MinorSprite_01_Tile:
+; Turning piece, eight steps.
+BrickPieceTiles:
   .byte $3C,$3D,$3D,$3C,$3C,$3D,$3D,$3C
 
-; Use: sprite buffer, attributes.
-MinorSprite_01_Attributes:
+BrickPieceAttributes:
   .byte $00,$00,$80,$80,$80,$C0,$40,$00
 
 RunMinorSprite:
@@ -1716,8 +1714,8 @@ loc_028C6E:
   rts
 
 
-; Use: sprite buffer, tile.
-MinorSprite_0A_Tile:
+; By slot.
+BooStreamTrailTiles:
   .byte $88,$A8,$AA,$8C,$8E,$AE,$88,$A8,$AA,$8C,$8E,$AE
 
 MinorSprite_0A:
@@ -1764,7 +1762,7 @@ loc_028CFF:
   cmp #$F0
   bcs loc_028D62
   sta $0201,y
-  lda MinorSprite_0A_Tile,x
+  lda BooStreamTrailTiles,x
   sta $0202,y
   lda MinorSpriteXSpeed,x
   lsr a
@@ -1783,8 +1781,8 @@ loc_028D41:
   rts
 
 
-; Use: sprite buffer, tile.
-MinorSprite_07_Tile:
+; By age / 2.
+WaterSplashTiles:
   .byte $68,$68,$6A,$6A,$6A,$62,$62,$62,$64,$64,$64,$64,$66
 
 MinorSprite_07:
@@ -1846,7 +1844,7 @@ loc_028D8B:
   bcc loc_028DB6
   ldx #$0C
 loc_028DB6:
-  lda MinorSprite_07_Tile,x
+  lda WaterSplashTiles,x
   ldx $1698
   sta $0202,y
   lda $64
@@ -1865,8 +1863,8 @@ loc_028DD6:
   rts
 
 
-; Use: sprite buffer, tile.
-MinorSprite_06_Tile:
+; By time left.
+SleepLetterTiles:
   .byte $F1,$F0,$E1,$E0
 
 MinorSprite_06:
@@ -1937,7 +1935,7 @@ loc_028E56:
   lsr a
   and #$03
   tax
-  lda MinorSprite_06_Tile,x
+  lda SleepLetterTiles,x
 loc_028E66:
   sta $0202,y
   tya
@@ -2052,8 +2050,8 @@ loc_028F11:
   rts
 
 
-; Use: sprite buffer, tile.
-MinorSprite_04_Tile:
+; By time left / 8.
+PodobooTrailTiles:
   .byte $D7,$C7,$D6,$C6
 
 MinorSprite_04:
@@ -2086,7 +2084,7 @@ loc_028F4D:
   lsr a
   lsr a
   tax
-  lda MinorSprite_04_Tile,x
+  lda PodobooTrailTiles,x
   sta $0202,y
   lda $64
   ora #$05
@@ -2171,14 +2169,14 @@ loc_028FDD:
   adc $1698
   and #$07
   tax
-  lda MinorSprite_01_Tile,x
+  lda BrickPieceTiles,x
   sta $0202,y
   pla
   beq loc_029018
   lda FrameCounter
   and #$0E
 loc_029018:
-  eor MinorSprite_01_Attributes,x
+  eor BrickPieceAttributes,x
   ora $64
   sta $0203,y
   ldx $1698
@@ -2233,8 +2231,8 @@ JumpTable_029062:
   .word .loword(loc_0290DE)
   .word .loword(loc_029076)
 
-; Use: added to BounceBlockYSpeed each time.
-RunBounceBlock_BounceBlockYSpeedStep:
+; By direction of the hit.
+BounceBlockYSteps:
   .byte $13,$00,$00,$ED
 loc_029076:
   lda FreezeSprites
@@ -2264,7 +2262,7 @@ loc_0290A8:
   ldy $16C9,x
   lda BounceBlockYSpeed,x
   clc
-  adc RunBounceBlock_BounceBlockYSpeedStep,y
+  adc BounceBlockYSteps,y
   sta BounceBlockYSpeed,x
   jsr BounceBlockDraw
 loc_0290BB:
@@ -2281,20 +2279,19 @@ loc_0290CD:
   rts
 
 
-; Use: added to BounceBlockYSpeed each time.
-RunBounceBlock_BounceBlockYSpeedStep2:
+; By direction of the hit; blocks that push the player.
+PushedBlockYSteps:
   .byte $10,$00,$00,$F0
 
-; Use: added to BounceBlockXSpeed each time.
-RunBounceBlock_BounceBlockXSpeedStep:
+PushedBlockXSteps:
   .byte $00,$F0,$10,$00
 
-; Use: PlayerYSpeed.
-RunBounceBlock_PlayerYSpeed:
+; $80 = leave alone.
+PushedBlockPlayerYSpeeds:
   .byte $80,$80,$80,$00
 
-; Use: PlayerXSpeed.
-RunBounceBlock_PlayerXSpeed:
+; $80 = leave alone.
+PushedBlockPlayerXSpeeds:
   .byte $80,$E0,$20,$80
 loc_0290DE:
   jsr BounceBlockDraw
@@ -2308,12 +2305,12 @@ loc_0290DE:
   lda $16C9,x
   and #$03
   tay
-  lda RunBounceBlock_PlayerYSpeed,y
+  lda PushedBlockPlayerYSpeeds,y
   cmp #$80
   beq loc_029102
   sta PlayerYSpeed
 loc_029102:
-  lda RunBounceBlock_PlayerXSpeed,y
+  lda PushedBlockPlayerXSpeeds,y
   cmp #$80
   beq loc_02910B
   sta PlayerXSpeed
@@ -2325,11 +2322,11 @@ loc_02910B:
   tay
   lda BounceBlockYSpeed,x
   clc
-  adc RunBounceBlock_BounceBlockYSpeedStep2,y
+  adc PushedBlockYSteps,y
   sta BounceBlockYSpeed,x
   lda BounceBlockXSpeed,x
   clc
-  adc RunBounceBlock_BounceBlockXSpeedStep,y
+  adc PushedBlockXSteps,y
   sta BounceBlockXSpeed,x
   lda $16C9,x
   and #$03
@@ -3880,8 +3877,8 @@ loc_029C00:
   rts
 
 
-; Use: sprite buffer, tile.
-ExtSprite_0F_Tile:
+; By time left.
+StompSmokeTiles:
   .byte $66,$64,$62,$60,$60,$60,$60,$60,$60,$60,$60
 
 ExtSprite_0F:
@@ -3899,7 +3896,7 @@ ExtSprite_0F:
   and #$C0
   ora #$32
   sta $0203,y
-  lda ExtSprite_0F_Tile,x
+  lda StompSmokeTiles,x
   sta $0202,y
   tya
   lsr a
@@ -4155,8 +4152,8 @@ loc_029E35:
   rts
 
 
-; Use: ExtendedSpriteYSpeed.
-ExtSprite_08_ExtendedSpriteYSpeed:
+; Down, still, up: the arm that lowers a Torpedo Ted.
+LauncherArmYSpeeds:
   .byte $08,$00,$F8
 loc_029E39:
   stz ExtendedSpriteID,x
@@ -4177,7 +4174,7 @@ loc_029E4E:
   phy
   lda FreezeSprites
   bne loc_029E5C
-  lda ExtSprite_08_ExtendedSpriteYSpeed,y
+  lda LauncherArmYSpeeds,y
   sta ExtendedSpriteYSpeed,x
   jsr BulletMoveY
 loc_029E5C:
@@ -4204,8 +4201,8 @@ loc_029E6B:
   rts
 
 
-; Use: sprite buffer, tile.
-ExtSprite_07_Tile:
+; By time left.
+LavaSplashTiles:
   .byte $D7,$C7,$D6,$C6
 
 ExtSprite_07:
@@ -4244,7 +4241,7 @@ loc_029E9D:
   nop
   and #$03
   tax
-  lda ExtSprite_07_Tile,x
+  lda LavaSplashTiles,x
   sta $0202,y
   lda $64
   ora #$05
@@ -4263,8 +4260,8 @@ loc_029EE6:
   rts
 
 
-; Use: sprite buffer, X.
-ExtSprite_12_X:
+; Sideways wobble.
+BubbleXOffsets:
   .byte $00,$01,$00,$FF
 
 ExtSprite_12:
@@ -4310,7 +4307,7 @@ loc_029F2A:
   lsr a
   lsr a
   tay
-  lda ExtSprite_12_X,y
+  lda BubbleXOffsets,y
   sta $00
   ldy ExtendedSpriteOffsets,x
   lda $0200,y
@@ -4708,8 +4705,7 @@ loc_02A211:
   rts
 
 
-; Use: sprite buffer, tile.
-ExtSprite_03_Tile:
+HoppingFlameTrailTiles:
   .byte $AC,$AD
 
 ExtSprite_03:
@@ -4733,7 +4729,7 @@ loc_02A232:
   lsr a
   and #$01
   tax
-  lda ExtSprite_03_Tile,x
+  lda HoppingFlameTrailTiles,x
   sta $0202,y
   lda $0203,y
   and #$3F
@@ -4880,12 +4876,11 @@ BoneDraw:
 loc_02A344:
   jmp loc_02A211
 
-; Use: sprite buffer, tile.
-ExtSprite_01_Tile:
+; By time left / 4.
+SmokeSpriteTiles:
   .byte $66,$64,$60,$62
 
-; Use: sprite buffer, attributes.
-ExtSprite_01_Attributes:
+SmokePuffFlips:
   .byte $00,$40,$C0,$80
 
 ExtSprite_01:
@@ -4919,14 +4914,14 @@ loc_02A36C:
   lsr a
   lsr a
   tax
-  lda ExtSprite_01_Tile,x
+  lda SmokeSpriteTiles,x
   sta $0202,y
   lda EffectFrame
   lsr a
   lsr a
   and #$03
   tax
-  lda ExtSprite_01_Attributes,x
+  lda SmokePuffFlips,x
   ora $64
   sta $0203,y
   tya
@@ -4958,14 +4953,14 @@ loc_02A3B1:
   lsr a
   lsr a
   tax
-  lda ExtSprite_01_Tile,x
+  lda SmokeSpriteTiles,x
   sta $0302,y
   lda EffectFrame
   lsr a
   lsr a
   and #$03
   tax
-  lda ExtSprite_01_Attributes,x
+  lda SmokePuffFlips,x
   ora $64
   sta $0303,y
   ldx CurrentSprite
@@ -7056,8 +7051,7 @@ loc_02B31E:
 GeneratorParachuteSprites:
   .byte $3F,$40,$3F,$3F,$40,$40
 
-; Use: SpriteXSpeed.
-RunGenerator_SpriteXSpeed4:
+GeneratorSlowXSpeeds:
   .byte $FA,$FB,$FC,$FD
 loc_02B329:
   lda EffectFrame
@@ -7099,7 +7093,7 @@ loc_02B348:
   lsr a
   and #$03
   tay
-  lda RunGenerator_SpriteXSpeed4,y
+  lda GeneratorSlowXSpeeds,y
   sta SpriteXSpeed,x
   lda $1B
   plp
@@ -7510,20 +7504,19 @@ loc_02B647:
 PokeySegmentBits:
   .byte $01,$02,$04,$08
 
-; Use: SpriteState.
-PokeyMain_SpriteState:
+; Segments below the missing one stay where they are.
+PokeyKeepBelowMasks:
   .byte $00,$01,$03,$07
 
-; Use: SpriteState.
-PokeyMain_SpriteState2:
+; Segments above it move down one place.
+PokeyDropAboveMasks:
   .byte $FF,$FE,$FC,$F8
 
-; Use: added to something else to give sprite buffer, X.
-PokeyMain_XOffset:
+PokeyWobbleXOffsets:
   .byte $00,$01,$00,$FF
 
-; Use: SpriteXSpeed.
-PokeyMain_SpriteXSpeed:
+; Right, left.
+PokeyXSpeeds:
   .byte $02,$FE
 
 ; Height still to drop after a segment is lost, by timer.
@@ -7582,7 +7575,7 @@ loc_02B6AF:
   sta SpriteFacing,x
 loc_02B6CF:
   ldy SpriteFacing,x
-  lda PokeyMain_SpriteXSpeed,y
+  lda PokeyXSpeeds,y
   sta SpriteXSpeed,x
   jsr SpriteMoveX_Bank2
   jsr SpriteMoveY_Bank2
@@ -7614,11 +7607,11 @@ loc_02B709:
   bne loc_02B721
   lda SpriteState,x
   pha
-  and PokeyMain_SpriteState,y
+  and PokeyKeepBelowMasks,y
   sta $00
   pla
   lsr a
-  and PokeyMain_SpriteState2,y
+  and PokeyDropAboveMasks,y
   ora $00
   sta SpriteState,x
 loc_02B721:
@@ -7660,7 +7653,7 @@ loc_02B74B:
 loc_02B760:
   lda $00
   clc
-  adc PokeyMain_XOffset,x
+  adc PokeyWobbleXOffsets,x
   sta $0300,y
   ldx $06
   lda $01
@@ -9108,12 +9101,11 @@ loc_02C12D:
   rts
 
 
-; Use: SpriteTimerA.
-ChuckMain_SpriteTimerA:
+; Frames for each digging step.
+DiggingChuckTimes:
   .byte $30,$20,$0A,$30
 
-; Use: SpriteFrame.
-ChuckMain_SpriteFrame:
+DiggingChuckFrames:
   .byte $05,$0E,$0F,$10
 loc_02C13A:
   lda SpriteTimerB,x
@@ -9138,7 +9130,7 @@ loc_02C156:
   and #$03
   sta $1570,x
   tay
-  lda ChuckMain_SpriteTimerA,y
+  lda DiggingChuckTimes,y
   sta SpriteTimerA,x
   cpy #$01
   bne loc_02C181
@@ -9153,7 +9145,7 @@ loc_02C17E:
   jsr ChuckThrowRock
 loc_02C181:
   ldy $1570,x
-  lda ChuckMain_SpriteFrame,y
+  lda DiggingChuckFrames,y
   sta SpriteFrame,x
   ldy SpriteFacing,x
   lda ChuckHeadPositions1,y
@@ -9253,8 +9245,8 @@ loc_02C217:
   rts
 
 
-; Use: SpriteYSpeed.
-ChuckMain_SpriteYSpeed:
+; On land, in water.
+ChuckFallSpeedLimits:
   .byte $40,$10
 
 ; Added to Y speed each frame, in air and in water.
@@ -9385,9 +9377,9 @@ loc_02C31A:
   clc
   adc ChuckFallSteps,y
   bmi loc_02C328
-  cmp ChuckMain_SpriteYSpeed,y
+  cmp ChuckFallSpeedLimits,y
   bcc loc_02C328
-  lda ChuckMain_SpriteYSpeed,y
+  lda ChuckFallSpeedLimits,y
 loc_02C328:
   tay
   bmi loc_02C334
@@ -9470,12 +9462,11 @@ loc_02C3AF:
   rts
 
 
-; Use: SpriteTimerA.
-ChuckMain_SpriteTimerA2:
+; Depends on its position.
+BaseballChuckWaitTimes:
   .byte $7F,$BF,$FF,$DF
 
-; Use: SpriteFrame.
-ChuckMain_SpriteFrame2:
+BaseballChuckThrowFrames:
   .byte $18,$19,$14,$14
 
 ; Frames of one action, by time left / 4.
@@ -9510,7 +9501,7 @@ loc_02C3FE:
   lda SpriteTimerA,x
   bne loc_02C40C
   ldy $187B,x
-  lda ChuckMain_SpriteTimerA2,y
+  lda BaseballChuckWaitTimes,y
   sta SpriteTimerA,x
 loc_02C40C:
   lda SpriteTimerA,x
@@ -9528,7 +9519,7 @@ loc_02C419:
   lsr a
   and #$03
   tay
-  lda ChuckMain_SpriteFrame2,y
+  lda BaseballChuckThrowFrames,y
   sta SpriteFrame,x
   lda SpriteTimerA,x
   and #$1F
@@ -9622,7 +9613,7 @@ loc_02C479:
 
 
 ; Use: SpriteFrame.
-ChuckMain_SpriteFrame3:
+ChuckMain_SpriteFrame:
   .byte $00,$00,$11,$11,$11,$11,$00,$00
 loc_02C4BD:
   stz SpriteFrame,x
@@ -9644,7 +9635,7 @@ loc_02C4D5:
   lsr a
   lsr a
   tay
-  lda ChuckMain_SpriteFrame3,y
+  lda ChuckMain_SpriteFrame,y
   sta SpriteFrame,x
 loc_02C4E2:
   rts
@@ -9738,8 +9729,8 @@ loc_02C57D:
 ChuckSplit_SpriteXSpeed:
   .byte $10,$F0
 
-; Use: SpriteXSpeed.
-ChuckMain_SpriteXSpeed:
+; Sprite $93: right, left.
+BouncingChuckXSpeeds:
   .byte $20,$E0
 loc_02C582:
   jsr ChuckFacePlayer
@@ -9751,7 +9742,7 @@ loc_02C582:
   cmp #$93
   bne loc_02C5A7
   jsr FacePlayerX_Bank2b
-  lda ChuckMain_SpriteXSpeed,y
+  lda BouncingChuckXSpeeds,y
   sta SpriteXSpeed,x
   lda #$B0
   sta SpriteYSpeed,x
@@ -9892,12 +9883,11 @@ loc_02C69B:
   rts
 
 
-; Use: SpriteXSpeed.
-ChuckMain_SpriteXSpeed2:
+; Right, left; then the faster pair.
+ChuckChargeXSpeeds:
   .byte $10,$F0,$18,$E8
 
-; Use: SpriteFrame.
-ChuckMain_SpriteFrame4:
+ChuckChargeFrames:
   .byte $12,$13,$12,$13
 loc_02C6A7:
   lda SpriteBlocked,x
@@ -9952,7 +9942,7 @@ loc_02C70C:
   iny
   iny
 loc_02C70E:
-  lda ChuckMain_SpriteXSpeed2,y
+  lda ChuckChargeXSpeeds,y
   sta SpriteXSpeed,x
 loc_02C713:
   lda FrameCounter
@@ -9963,7 +9953,7 @@ loc_02C71B:
   lsr a
   and #$03
   tay
-  lda ChuckMain_SpriteFrame4,y
+  lda ChuckChargeFrames,y
   sta SpriteFrame,x
   rts
 
@@ -9981,12 +9971,11 @@ loc_02C73C:
   rts
 
 
-; Use: SpriteFrame.
-ChuckMain_SpriteFrame5:
+ChuckHurtFrames:
   .byte $0A,$0B,$0A,$0C,$0D,$0C
 
-; Use: SpriteTimerA.
-ChuckMain_SpriteTimerA3:
+; Frames for each hurt step.
+ChuckHurtTimes:
   .byte $0C,$10,$10,$04,$08,$10,$18
 loc_02C74A:
   ldy $1570,x
@@ -9996,10 +9985,10 @@ loc_02C74A:
   iny
   cpy #$07
   beq loc_02C777
-  lda ChuckMain_SpriteTimerA3,y
+  lda ChuckHurtTimes,y
   sta SpriteTimerA,x
 loc_02C760:
-  lda ChuckMain_SpriteFrame5,y
+  lda ChuckHurtFrames,y
   sta SpriteFrame,x
   lda #$02
   cpy #$05
@@ -15750,8 +15739,8 @@ Wiggler_L:
   rtl
 
 
-; Use: SpriteXSpeed.
-WigglerMain_SpriteXSpeed:
+; Right, left; then the same when angry.
+WigglerXSpeeds:
   .byte $08,$F8,$10,$F0
 
 ; Sprite $86.
@@ -15799,7 +15788,7 @@ loc_02F086:
   iny
   iny
 loc_02F090:
-  lda WigglerMain_SpriteXSpeed,y
+  lda WigglerXSpeeds,y
   sta SpriteXSpeed,x
   inc SpriteYSpeed,x
   jsl f:SpriteBlockCollision_L
@@ -15867,12 +15856,11 @@ WigglerShiftHistory:
 WigglerSegmentOffsets:
   .byte $00,$1E,$3E,$5E,$7E
 
-; Use: added to something else to give sprite buffer, Y.
-WigglerMain_YOffset:
+; Bob of each segment.
+WigglerWalkYOffsets:
   .byte $00,$01,$02,$01
 
-; Use: sprite buffer, tile.
-WigglerMain_Tile:
+WigglerSegmentTiles:
   .byte $C4,$C6,$C8,$C6
 loc_02F110:
   jsr GetSpriteDrawInfo_Bank2
@@ -15928,7 +15916,7 @@ loc_02F14D:
   sbc Layer1Y
   ldx $06
   sec
-  sbc WigglerMain_YOffset,x
+  sbc WigglerWalkYOffsets,x
   sta $0301,y
   plx
   phx
@@ -15936,7 +15924,7 @@ loc_02F14D:
   cpx #$00
   beq loc_02F178
   ldx $06
-  lda WigglerMain_Tile,x
+  lda WigglerSegmentTiles,x
 loc_02F178:
   sta $0302,y
   plx
@@ -15971,7 +15959,7 @@ loc_02F186:
   tax
   lda $0304,y
   clc
-  adc WigglerMain_XStep2,x
+  adc WigglerAngryXOffsets,x
   plx
   sta $0300,y
   lda $0305,y
@@ -15987,7 +15975,7 @@ loc_02F1C7:
   tax
   lda $0304,y
   clc
-  adc WigglerMain_XStep,x
+  adc WigglerFlowerXOffsets,x
   plx
   sta $0300,y
   lda $0305,y
@@ -16123,12 +16111,11 @@ loc_02F2D2:
   rts
 
 
-; Use: added to sprite buffer, X each time.
-WigglerMain_XStep:
+; Facing right, left.
+WigglerFlowerXOffsets:
   .byte $00,$08
 
-; Use: added to sprite buffer, X each time.
-WigglerMain_XStep2:
+WigglerAngryXOffsets:
   .byte $04,$04
 
 WigglerDropFlower:
@@ -16199,12 +16186,11 @@ Unused_Return6:
 YoshiHouseBirdHopCounts:
   .byte $02,$03,$05,$01
 
-; Use: SpriteXSpeed.
-YoshiHouseBirdMain_SpriteXSpeed:
+YoshiHouseBirdXSpeeds:
   .byte $08,$F8
 loc_02F342:
   ldy SpriteFacing,x
-  lda YoshiHouseBirdMain_SpriteXSpeed,y
+  lda YoshiHouseBirdXSpeeds,y
   sta SpriteXSpeed,x
   stz SpriteFrame,x
   lda SpriteYSpeed,x
@@ -16288,8 +16274,7 @@ loc_02F3CE:
   rts
 
 
-; Use: sprite buffer, tile.
-YoshiHouseBirdDraw_Tile:
+YoshiHouseBirdTiles:
   .byte $D2,$D3,$D0,$D1,$9B
 
 ; Use: sprite buffer, attributes.
@@ -16326,7 +16311,7 @@ YoshiHouseBirdDraw:
   phx
   lda SpriteFrame,x
   tax
-  lda YoshiHouseBirdDraw_Tile,x
+  lda YoshiHouseBirdTiles,x
   sta $0202,y
   plx
   lda $02
@@ -17194,12 +17179,10 @@ Cluster05FrameMasks:
 Cluster05SpriteOffsets:
   .byte $F0,$F4,$F8,$FC
 
-; Use: sprite buffer, tile.
-ClusterSprite_05_Tile:
+CandleFlameTiles:
   .byte $E2,$E4,$E2,$E4
 
-; Use: sprite buffer, attributes.
-ClusterSprite_05_Attributes:
+CandleFlameAttributes:
   .byte $09,$09,$49,$49
 
 ClusterSprite_05:
@@ -17227,9 +17210,9 @@ loc_02FA2B:
   lda $0F4A,x
   and #$03
   tax
-  lda ClusterSprite_05_Tile,x
+  lda CandleFlameTiles,x
   sta $0302,y
-  lda ClusterSprite_05_Attributes,x
+  lda CandleFlameAttributes,x
   sta $0303,y
   plx
   tya
@@ -17424,12 +17407,10 @@ loc_02FBBA:
   rts
 
 
-; Use: added to ClusterSpriteXSpeed each time.
-ClusterSprite_03_ClusterSpriteXSpeedStep:
+BooCeilingXAcceleration:
   .byte $01,$FF
 
-; Use: compared with ClusterSpriteXSpeed.
-ClusterSprite_03_ClusterSpriteXSpeedLimit:
+BooCeilingXSpeedLimits:
   .byte $08,$F8
 
 ; Use: sprite buffer, tile.
@@ -17596,9 +17577,9 @@ loc_02FCE2:
   tay
   lda ClusterSpriteXSpeed,x
   clc
-  adc ClusterSprite_03_ClusterSpriteXSpeedStep,y
+  adc BooCeilingXAcceleration,y
   sta ClusterSpriteXSpeed,x
-  cmp ClusterSprite_03_ClusterSpriteXSpeedLimit,y
+  cmp BooCeilingXSpeedLimits,y
   bne loc_02FD1A
   inc $0F4A,x
   lda $148D

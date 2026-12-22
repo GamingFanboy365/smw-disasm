@@ -2564,12 +2564,11 @@ loc_03926C:
   rts
 
 
-; Use: SpriteXSpeed.
-CreatingBlockMain_SpriteXSpeed:
+; Right, left, down, up, stopped.
+CreatingBlockXSpeeds:
   .byte $10,$F0,$00,$00,$00
 
-; Use: SpriteYSpeed.
-CreatingBlockMain_SpriteYSpeed:
+CreatingBlockYSpeeds:
   .byte $00,$00,$10,$F0,$00
 
 ; New direction after a touch, by the sides touched.
@@ -2606,9 +2605,9 @@ loc_0392BD:
 loc_0392C0:
   lda FreezeSprites
   bne loc_03932B
-  lda CreatingBlockMain_SpriteXSpeed,y
+  lda CreatingBlockXSpeeds,y
   sta SpriteXSpeed,x
-  lda CreatingBlockMain_SpriteYSpeed,y
+  lda CreatingBlockYSpeeds,y
   sta SpriteYSpeed,x
   jsl f:SpriteMoveY_L
   jsl f:SpriteMoveX_L
@@ -6091,12 +6090,11 @@ BowserSpawnPeach:
   rts
 
 
-; Use: added to something else to give sprite buffer, Y.
-PeachMain_YOffset:
+; Top and bottom half of the player.
+KissedPlayerYOffsets:
   .byte $01,$11
 
-; Use: sprite buffer, tile.
-PeachMain_Tile:
+KissedPlayerTiles:
   .byte $6E,$88
 
 ; Sprite $7C.
@@ -6151,9 +6149,9 @@ loc_03ACEB:
   sta $0300,y
   lda PlayerScreenY
   clc
-  adc PeachMain_YOffset,x
+  adc KissedPlayerYOffsets,x
   sta $0301,y
-  lda PeachMain_Tile,x
+  lda KissedPlayerTiles,x
   sta $0302,y
   plx
   lda PlayerFacing
@@ -6274,8 +6272,7 @@ SpritePlayerHitboxTest:
   rts
 
 
-; Use: SpriteXSpeed.
-PeachMain_SpriteXSpeed:
+PeachWalkXSpeeds:
   .byte $08,$F8,$F8,$08
 loc_03ADDD:
   lda EffectFrame
@@ -6298,7 +6295,7 @@ loc_03ADF9:
   eor #$01
   tay
 loc_03ADFF:
-  lda PeachMain_SpriteXSpeed,y
+  lda PeachWalkXSpeeds,y
   sta SpriteXSpeed,x
   eor #$FF
   inc a
@@ -8779,24 +8776,23 @@ FireworkLastSparksY:
   .byte $60,$59,$4C,$51,$48,$4F,$56,$67,$5B,$68,$75,$7D,$87,$8A,$7A,$6B
   .byte $70,$82,$73,$92
 
-; Use: SpriteXLow.
-PeachMain_SpriteXLow:
+; By firework number.
+FireworkStartX:
   .byte $60,$B0,$40,$80
 
-; Use: SoundPort0.
-FireworkMain_SoundPort0:
+; Port 0, by firework number: left, none, left, both speakers.
+FireworkRiseSounds:
   .byte $26,$00,$26,$28
 
-; Use: SoundPort3.
-FireworkMain_SoundPort3:
+; Port 3: the second firework, right speaker.
+FireworkRiseSounds3:
   .byte $00,$2B,$00,$00
 
-; Use: SoundPort0.
-FireworkMain_SoundPort02:
+; Port 0, as above.
+FireworkBurstSounds:
   .byte $27,$00,$27,$29
 
-; Use: SoundPort3.
-FireworkMain_SoundPort32:
+FireworkBurstSounds3:
   .byte $00,$2C,$00,$00
 
 ; Backdrop colour during the ending of the last battle, low bytes.
@@ -8865,7 +8861,7 @@ loc_03C7D0:
   tax
   lda FinaleFlashFlags,x
   sta $1FEB
-  lda PeachMain_SpriteXLow,x
+  lda FireworkStartX,x
   sta a:SpriteXLow,y
   plx
   inc $1534,x
@@ -8889,12 +8885,12 @@ JumpTable_03C81C:
   .word .loword(loc_03C88D)
   .word .loword(loc_03C941)
 
-; Use: SpriteYSpeed.
-FireworkMain_SpriteYSpeed:
+; By firework number.
+FireworkRiseSpeeds:
   .byte $E4,$E6,$E4,$E2
 loc_03C828:
   ldy $1534,x
-  lda FireworkMain_SpriteYSpeed,y
+  lda FireworkRiseSpeeds,y
   sta SpriteYSpeed,x
   lda #$25
   sta SoundPort3
@@ -8908,17 +8904,16 @@ loc_03C828:
 FireworkExpandSpeeds:
   .byte $14,$0C,$10,$15
 
-; Use: SpriteTurnTimer.
-FireworkMain_SpriteTurnTimer:
+FireworkBurstTimes:
   .byte $08,$10,$0C,$05
 loc_03C845:
   lda SpriteTimerC,x
   cmp #$01
   bne loc_03C85B
   ldy $1534,x
-  lda FireworkMain_SoundPort0,y
+  lda FireworkRiseSounds,y
   sta SoundPort0
-  lda FireworkMain_SoundPort3,y
+  lda FireworkRiseSounds3,y
   sta SoundPort3
 loc_03C85B:
   jsl f:SpriteMoveY_L
@@ -8935,7 +8930,7 @@ loc_03C869:
   ldy $1534,x
   lda FireworkExpandSpeeds,y
   sta $151C,x
-  lda FireworkMain_SpriteTurnTimer,y
+  lda FireworkBurstTimes,y
   sta SpriteTurnTimer,x
   lda #$08
   sta $156D
@@ -8951,9 +8946,9 @@ loc_03C88D:
   dec a
   bne loc_03C8A2
   ldy $1534,x
-  lda FireworkMain_SoundPort02,y
+  lda FireworkBurstSounds,y
   sta SoundPort0
-  lda FireworkMain_SoundPort32,y
+  lda FireworkBurstSounds3,y
   sta SoundPort3
 loc_03C8A2:
   jsr FireworkExpand

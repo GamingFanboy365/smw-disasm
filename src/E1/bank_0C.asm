@@ -1743,8 +1743,8 @@ loc_0CA8CB:
 ; 0CA8D1: no direct reference found
   .byte $00,$10,$20,$30,$40,$50,$60
 
-; Use: sprite buffer, attributes.
-EndingDrawObjects_Attributes:
+; From the eighth object on.
+EndingObjectAttributes:
   .byte $68,$26,$24,$6A,$28,$64,$26
 
 EndingDrawObjects:
@@ -1778,7 +1778,7 @@ loc_0CA911:
   tay
   lda #$EA
   sta $0202,x
-  lda EndingDrawObjects_Attributes,y
+  lda EndingObjectAttributes,y
   sta $0203,x
   ply
 loc_0CA923:
@@ -3029,8 +3029,7 @@ loc_0CCB64:
   rts
 
 
-; Use: sprite buffer, tile.
-RunCastleScene_Tile:
+CastleSceneDoorTiles:
   .byte $86,$87,$96,$97
 loc_0CCB80:
   ldx #$60
@@ -3118,7 +3117,7 @@ loc_0CCC08:
   sta $0380,x
   lda $01
   sta $0381,x
-  lda RunCastleScene_Tile,y
+  lda CastleSceneDoorTiles,y
   sta $0382,x
   lda #$2D
   sta $0383,x
@@ -4322,7 +4321,7 @@ loc_0CD4ED:
 
 
 ; Use: sprite buffer, tile. Also read by CastleSceneDrawPuffAbove.
-RunCastleScene_Tile2:
+RunCastleScene_Tile:
   .byte $89,$99,$A9,$B9
 
 ; Small puff rising from the player, castle 5.
@@ -4367,7 +4366,7 @@ loc_0CD523:
   lsr a
   lsr a
   tay
-  lda RunCastleScene_Tile2,y
+  lda RunCastleScene_Tile,y
   sta $0202,x
   lda #$33
   sta $0203,x
@@ -4425,7 +4424,7 @@ loc_0CD58F:
   lsr a
   lsr a
   tay
-  lda RunCastleScene_Tile2,y
+  lda RunCastleScene_Tile,y
   sta $0202,x
   lda #$33
   sta $0203,x
@@ -4543,20 +4542,18 @@ loc_0CD6C3:
 MopXOffsets:
   .byte $E7,$E6,$E6,$EA,$E6,$E7
 
-; Use: sprite buffer, Y.
-CastleSceneDrawMop_Y:
+; By step of the swing.
+MopYOffsets:
   .byte $F6,$F1,$F3,$F3,$F3,$F4
 
 ; X of each of three sprites.
 MopPieceX:
   .byte $1B,$0E,$00
 
-; Use: added to something else to give sprite buffer, Y.
-CastleSceneDrawMop_YOffset:
+MopPartYOffsets:
   .byte $15,$08,$00
 
-; Use: sprite buffer, tile.
-CastleSceneDrawMop_Tile:
+MopTiles:
   .byte $8E,$8E,$8C
 
 MopHandSteps:
@@ -4590,7 +4587,7 @@ loc_0CD70A:
   tay
   lda MopXOffsets,y
   sta $00
-  lda CastleSceneDrawMop_Y,y
+  lda MopYOffsets,y
   sta $01
   lda PlayerFacing
   lsr a
@@ -4617,11 +4614,11 @@ loc_0CD731:
   sta $0340,y
   lda $01
   clc
-  adc CastleSceneDrawMop_YOffset,x
+  adc MopPartYOffsets,x
   clc
   adc PlayerY
   sta $0341,y
-  lda CastleSceneDrawMop_Tile,x
+  lda MopTiles,x
   sta $0342,y
   lda $02
   sta $0343,y

@@ -1062,3 +1062,158 @@
 02F33B 1 Unused_Return6 A spare RTS.
 039624 1 Unused_Return7 A spare RTS.
 039F37 1 Unused_Return8 A spare RTS.
+00D18D 2 PipeHorizontalXSpeeds Player speed in a sideways pipe: left, right.
+00D201 2 PipeEntryXSteps Moves the player to the middle of a pipe: left, right.
+00D980 4 SwimStrokePoses By time left in the stroke / 4.
+018335 4 YoshiEggPalettes Colour by X position / 16.
+01834C 2 BooStreamStartXSpeeds Right, left.
+0183A0 4 ExplodingBlockContents Sprite inside, by X position / 16: Cheep Cheep, Goomba, two Koopas.
+0183B3 2 ScalePlatformGaps Distance to the other platform, by X position.
+018466 2 PSwitchPalettes Blue, silver, by X position.
+0188EC 4 WalkingSpriteXSpeeds Right, left; then the same for the faster kinds.
+01A6D7 2 KoopaKickXSpeeds Speed given to a kicked sprite: right, left.
+018CBA 2 FlyingKoopaAcceleration
+018CBC 2 FlyingKoopaTurnSpeeds Speed at which it turns round.
+018E6E 4 PiranhaPlantYSpeeds By state: hidden, rising, out, sinking.
+018E72 4 PiranhaPlantStateTimes Frames spent in each state.
+01AD6A 2 FlyingBlockYSpeedLimits
+01AD6C 2 FlyingBlockXSpeedLimits
+01B012 2 FlyingFishStartXSpeeds Right, left.
+01B01D 2 FishSwimXSpeeds Sideways right and left; read on into the next table (no X speed) for the vertical kind.
+01B01F 4 FishSwimYSpeeds None twice for the sideways kind, then down and up.
+01B025 4 FishFlopYSpeeds Picked at random when it flops on land.
+01B1B1 3 SurfaceFishJumpSpeeds By jump number: two low ones, then a high one.
+01B212 4 FloatingSpikeBallXSpeeds Slow pair, then fast pair, by X position.
+01B268 2 FlyingPlatformAcceleration
+01B26A 2 FlyingPlatformTurnSpeeds
+01B65A 4 FloatingSpikeBallXOffsets By quarter of the ball.
+01B65E 4 FloatingSpikeBallYOffsets
+01B662 4 FloatingSpikeBallAttributes
+01B93C 2 NetKoopaXSpeeds Right, left.
+01BC34 4 MagicPalettes Changes every 4 frames.
+01BE69 3 MagikoopaFrames
+01BE6C 2 MagikoopaWandXOffsets Facing right, left.
+01C0A5 2 GoalTapeYSpeeds Down, up.
+01C1EE 2 PBalloonAcceleration
+01C1F0 2 PBalloonYSpeedLimits
+01C313 4 RandomPowerupSprites Mushroom, flower, feather, star.
+01C345 4 MovingCoinAttributes
+01C6E6 2 FeatherXAcceleration
+01C6E8 2 FeatherXSpeedLimits
+01C6EA 3 FeatherYSpeeds Added to 6; depends on which way it drifts.
+01C9B7 4 SwingPlatformXOffsets By 16-pixel part.
+01C9BB 4 SwingPlatformTiles
+01C9D6 2 SwingPlatformAcceleration
+01C9D8 2 SwingPlatformSpeedLimits
+01CEAE 2 LudwigRollXSpeedLimits Rolling in his shell towards the player: right, left.
+01D439 9 BossFireballOAMOffsets By sprite slot.
+01D442 4 BossFireballXOffsets Facing right, then left.
+01D446 4 BossFireballTiles
+01D44A 4 BossFireballAttributes
+01D4E7 2 ParachuteSwingSteps
+01D4E9 2 ParachuteSwingEnds
+01D5AE 2 ParachuteLandedSprites Goomba, Bob-omb.
+01DB5A 2 GroundGrinderXSpeeds Right, left.
+01DD90 1 BonusBlockStartX First byte; the rest of the list is read with the tables after it.
+01DE11 4 BonusBlockXSpeeds By side of the ring.
+01DE15 4 BonusBlockYSpeeds
+01E190 4 PodobooTiles
+01E194 4 PodobooAttributes
+01E35F 2 MontyMoleDigFrames
+01E38F 2 MontyMoleWalkXSpeeds The kind that keeps walking and hopping: right, left.
+01E391 2 MontyMoleChaseXSpeedLimits The kind that follows the player.
+01E43C 2 DryBonesHeadXOffsets
+01EBBE 2 YoshiRunAwayXSpeeds After the player is knocked off.
+01EBC0 2 DismountYoshiXSpeeds Player speed when getting off Yoshi on the ground.
+01EC5B 2 YoshiSpitXSpeeds
+01EC5D 2 YoshiSpitXOffsets
+01EC5F 2 YoshiSpitXOffsetsHigh
+01EDF1 2 YoshiPlayerXOffsets Position of Yoshi relative to the rider.
+01EDF3 2 YoshiPlayerXOffsetsHigh
+01F88C 2 EerieXSpeeds Right, left.
+01F88E 2 EerieYSpeedLimits
+01F8D1 4 BigBooPeekFrames Uncovering its face and covering it again.
+01FA37 3 BooTiles
+01FA3A 3 BooPalettes
+01FA4C 2 IggyBallFlip By direction.
+01FA4E 4 IggyBallTiles
+01FA52 4 IggyBallAttributes
+01FA56 2 IggyBallXSpeeds Right, left.
+0288D6 3 KeyWingsBalloonShellSprites By X position: key, wings, P-balloon; shares its first byte with other tables.
+0288D9 3 KeyWingsBalloonStatus
+028A42 2 BlockPSwitchPalettes Blue, silver, by X position.
+028B84 8 BrickPieceTiles Turning piece, eight steps.
+028B8C 8 BrickPieceAttributes
+028CB8 12 BooStreamTrailTiles By slot.
+028D42 13 WaterSplashTiles By age / 2.
+028DD7 4 SleepLetterTiles By time left.
+028F2B 4 PodobooTrailTiles By time left / 8.
+029072 4 BounceBlockYSteps By direction of the hit.
+0290CE 4 PushedBlockYSteps By direction of the hit; blocks that push the player.
+0290D2 4 PushedBlockXSteps
+0290D6 4 PushedBlockPlayerYSpeeds $80 = leave alone.
+0290DA 4 PushedBlockPlayerXSpeeds $80 = leave alone.
+029C33 11 StompSmokeTiles By time left.
+029E36 3 LauncherArmYSpeeds Down, still, up: the arm that lowers a Torpedo Ted.
+029E82 4 LavaSplashTiles By time left.
+029EEA 4 BubbleXOffsets Sideways wobble.
+02A217 2 HoppingFlameTrailTiles
+02A347 4 SmokeSpriteTiles By time left / 4.
+02A34B 4 SmokePuffFlips
+02B325 4 GeneratorSlowXSpeeds
+02B657 4 PokeyKeepBelowMasks Segments below the missing one stay where they are.
+02B65B 4 PokeyDropAboveMasks Segments above it move down one place.
+02B65F 4 PokeyWobbleXOffsets
+02B663 2 PokeyXSpeeds Right, left.
+02C132 4 DiggingChuckTimes Frames for each digging step.
+02C136 4 DiggingChuckFrames
+02C228 2 ChuckFallSpeedLimits On land, in water.
+02C3B3 4 BaseballChuckWaitTimes Depends on its position.
+02C3B7 4 BaseballChuckThrowFrames
+02C580 2 BouncingChuckXSpeeds Sprite $93: right, left.
+02C69F 4 ChuckChargeXSpeeds Right, left; then the faster pair.
+02C6A3 4 ChuckChargeFrames
+02C73D 6 ChuckHurtFrames
+02C743 7 ChuckHurtTimes Frames for each hurt step.
+02F031 4 WigglerXSpeeds Right, left; then the same when angry.
+02F108 4 WigglerWalkYOffsets Bob of each segment.
+02F10C 4 WigglerSegmentTiles
+02F2D3 2 WigglerFlowerXOffsets Facing right, left.
+02F2D5 2 WigglerAngryXOffsets
+02F340 2 YoshiHouseBirdXSpeeds
+02F3DB 5 YoshiHouseBirdTiles
+02FA0E 4 CandleFlameTiles
+02FA12 4 CandleFlameAttributes
+02FBBB 2 BooCeilingXAcceleration
+02FBBD 2 BooCeilingXSpeedLimits
+03926F 5 CreatingBlockXSpeeds Right, left, down, up, stopped.
+039274 5 CreatingBlockYSpeeds
+03AC93 2 KissedPlayerYOffsets Top and bottom half of the player.
+03AC95 2 KissedPlayerTiles
+03ADD9 4 PeachWalkXSpeeds
+03C776 4 FireworkStartX By firework number.
+03C77A 4 FireworkRiseSounds Port 0, by firework number: left, none, left, both speakers.
+03C77E 4 FireworkRiseSounds3 Port 3: the second firework, right speaker.
+03C782 4 FireworkBurstSounds Port 0, as above.
+03C786 4 FireworkBurstSounds3
+03C824 4 FireworkRiseSpeeds By firework number.
+03C841 4 FireworkBurstTimes
+049416 4 MapCameraMin Smallest X and Y of the main map's camera.
+04941A 4 MapCameraMax Largest X and Y.
+04F8C8 2 MapSpriteXSpeedLimits
+04F8CA 2 MapSprite01HeightSpeedLimits
+04FA2E 3 MapSprite03X By map level $4E-$50.
+04FA31 3 MapSprite03XHigh
+04FA34 3 MapSprite03Y
+04FA37 3 MapSprite03YHigh
+04FB88 3 MapSprite06X
+04FB8B 3 MapSprite06XHigh
+04FB8E 3 MapSprite06Y
+04FB91 2 MapSprite06YHigh
+04FC1E 4 MapSprite07X Main map, then submap; 16 bits each.
+04FC22 4 MapSprite07Y
+0CCB7C 4 CastleSceneDoorTiles
+0CD6CA 6 MopYOffsets By step of the swing.
+0CD6D3 3 MopPartYOffsets
+0CD6D6 3 MopTiles
+0CA8D8 7 EndingObjectAttributes From the eighth object on.

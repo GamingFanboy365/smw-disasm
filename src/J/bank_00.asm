@@ -9229,8 +9229,8 @@ loc_00D127:
   rts
 
 
-; Use: PlayerXSpeed.
-PlayerState_05_PlayerXSpeed:
+; Player speed in a sideways pipe: left, right.
+PipeHorizontalXSpeeds:
   .byte $F8,$08
 
 ; Use: PlayerYSpeed.
@@ -9308,8 +9308,8 @@ loc_00D19C:
 PipeXTargets:
   .byte $0A,$06
 
-; Use: added to PlayerX each time.
-PlayerState_06_PlayerXStep:
+; Moves the player to the middle of a pipe: left, right.
+PipeEntryXSteps:
   .byte $FF,$01
 
 PlayerState_06:
@@ -9329,7 +9329,7 @@ PlayerState_06:
 loc_00D1C0:
   lda PlayerX
   clc
-  adc PlayerState_06_PlayerXStep,x
+  adc PipeEntryXSteps,x
   sta PlayerX
 loc_00D1C8:
   lda #$21
@@ -9359,7 +9359,7 @@ loc_00D1EE:
   lda #$04
   sta SoundPort0
 loc_00D1F9:
-  lda PlayerState_05_PlayerXSpeed,y
+  lda PipeHorizontalXSpeeds,y
   sta PlayerXSpeed
   lda PlayerState_05_PlayerYSpeed,y
   sta PlayerYSpeed
@@ -10040,8 +10040,8 @@ loc_00D91C:
   rts
 
 
-; Use: PlayerPose.
-PlayerSwimControl_PlayerPose:
+; By time left in the stroke / 4.
+SwimStrokePoses:
   .byte $16,$1A,$1A,$18
 
 ; Use: PlayerYSpeed.
@@ -10215,7 +10215,7 @@ loc_00DA2D:
   lsr a
   and #$03
   tay
-  lda PlayerSwimControl_PlayerPose,y
+  lda SwimStrokePoses,y
 loc_00DA3F:
   ldy HeldItem
   beq loc_00DA45

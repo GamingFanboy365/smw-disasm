@@ -13,10 +13,7 @@
 00A9D6 4 UploadSpriteGraphics_VMADDH2 Use: VMADDH.
 00AE44 3 UploadBackdropColour_COLDATA Use: COLDATA.
 00BEA8 4 ChangeBlock_Layer1PtrLayer1Ptr Use: Layer1Ptr. Also read by LoadObjects.
-00D18D 2 PlayerState_05_PlayerXSpeed Use: PlayerXSpeed.
 00D18F 3 PlayerState_05_PlayerYSpeed Use: PlayerYSpeed.
-00D201 2 PlayerState_06_PlayerXStep Use: added to PlayerX each time.
-00D980 4 PlayerSwimControl_PlayerPose Use: PlayerPose.
 00D984 4 PlayerSwimControl_PlayerYSpeed Use: PlayerYSpeed.
 00DABB 2 PlayerControl_PlayerYSpeed Use: PlayerYSpeed.
 00E18C 2 DrawPlayer_Attributes Use: sprite buffer, attributes.
@@ -31,21 +28,11 @@
 00FE0E 4 SpawnWaterSplash_ExtendedSpriteYLowOffset Use: added to something else to give ExtendedSpriteYLow.
 00FE12 4 SpawnWaterSplash_ExtendedSpriteXLowOffset Use: added to something else to give ExtendedSpriteXLow.
 00FE94 2 ThrowFireball_ExtendedSpriteXSpeed Use: ExtendedSpriteXSpeed.
-018335 4 SpriteInit_2C_SpriteAttributes Use: SpriteAttributes.
-01834C 2 SpriteInit_B0_SpriteXSpeed Use: SpriteXSpeed.
-0183A0 4 SpriteInit_4C_SpriteState Use: SpriteState.
-0183B3 2 SpriteInit_8F_SpriteStateOffset Use: added to something else to give SpriteState.
 0183EF 3 SetWallFollowerSpeed_SpriteXSpeedSpriteYSpeed Use: SpriteXSpeed; SpriteYSpeed.
-018466 2 SpriteInit_3E_SpriteAttributes Use: SpriteAttributes.
-0188EC 4 SpriteMain_00_SpriteXSpeed Use: SpriteXSpeed. Also read by SpriteMain_08, UpdateBobOmbFuse.
-018CBA 2 SpriteMain_0B_SpriteYSpeedOffset Use: added to something else to give SpriteYSpeed.
-018CBC 2 SpriteMain_0B_SpriteXSpeedLimit Use: compared with SpriteXSpeed.
 018DD7 8 DrawGoombaWings_YOffset Use: added to something else to give sprite buffer, Y.
 018DDF 2 DrawGoombaWings_Attributes Use: sprite buffer, attributes.
 018DE1 4 DrawGoombaWings_Tile Use: sprite buffer, tile.
 018DE5 4 DrawGoombaWings_Size Use: sprite buffer, size bit and ninth bit of X.
-018E6E 4 SpriteMain_1A_SpriteYSpeed Use: SpriteYSpeed.
-018E72 4 SpriteMain_1A_SpriteTimerA Use: SpriteTimerA.
 01902E 2 SpriteMoveWithGravity_SpriteYSpeed Use: SpriteYSpeed.
 019030 2 SpriteMoveWithGravity_SpriteYSpeedStep Use: added to SpriteYSpeed each time.
 019134 4 SetBlockedBit_SpriteBlocked Use: SpriteBlocked.
@@ -68,62 +55,23 @@
 019F99 2 CarriedSpriteMain_SpriteXSpeedOffset Use: added to something else to give SpriteXSpeed.
 01A35A 7 StunnedSpriteByID_SpriteFrame Use: SpriteFrame.
 01A363 2 GetSpriteDrawInfo_SpriteOffscreenY Use: SpriteOffscreenY.
-01A6D7 2 SpriteMain_00_SpriteXSpeed2 Use: SpriteXSpeed.
 01A778 2 KoopaEntersShell_SpriteXLowStep Use: added to SpriteXLow each time.
 01A77A 2 KoopaEntersShell_SpriteXHighStep Use: added to SpriteXHigh each time.
 01A839 2 KillSpriteInChain_SpriteXSpeed Use: SpriteXSpeed.
 01AB2D 4 PushPlayerAway_PlayerXStep Use: added to PlayerX each time.
-01AD6A 2 SpriteMain_83_SpriteYSpeedLimit Use: compared with SpriteYSpeed.
-01AD6C 2 SpriteMain_83_SpriteXSpeedLimit Use: compared with SpriteXSpeed.
 01AF40 5 ThwompDraw_XOffset Use: added to something else to give sprite buffer, X.
 01AF45 5 ThwompDraw_YOffset Use: added to something else to give sprite buffer, Y.
 01AF4F 5 ThwompDraw_Attributes Use: sprite buffer, attributes.
-01B012 2 SpriteInit_17_SpriteXSpeed Use: SpriteXSpeed.
-01B01D 2 SpriteMain_15_SpriteXSpeed Use: SpriteXSpeed.
-01B01F 4 SpriteMain_15_SpriteYSpeed Use: SpriteYSpeed.
 01B023 2 KickStunnedSprite_SpriteXSpeed Use: SpriteXSpeed.
-01B025 4 SpriteMain_15_SpriteYSpeed2 Use: SpriteYSpeed.
-01B1B1 3 SpriteMain_18_SpriteYSpeed Use: SpriteYSpeed.
-01B212 4 SpriteInit_A4_SpriteXSpeed Use: SpriteXSpeed.
-01B268 2 SpriteMain_55_SpriteYSpeedStep Use: added to SpriteYSpeed each time.
-01B26A 2 SpriteMain_55_SpriteXSpeedLimit Use: compared with SpriteXSpeed.
-01B65A 4 SpriteMain_A4_XOffset Use: added to something else to give sprite buffer, X.
-01B65E 4 SpriteMain_A4_YOffset Use: added to something else to give sprite buffer, Y.
-01B662 4 SpriteMain_A4_Attributes Use: sprite buffer, attributes.
 01B6A3 2 TurnBlockBridgeExtend_SpriteTimerA Use: SpriteTimerA. Also read by HorizontalBridgeExtend.
-01B93C 2 SpriteInit_24_SpriteXSpeed Use: SpriteXSpeed.
-01BC34 4 SpriteMain_20_SpriteAttributes Use: SpriteAttributes.
-01BE69 3 SpriteMain_1F_SpriteFrame Use: SpriteFrame.
-01BE6C 2 SpriteMain_1F_XOffset Use: added to something else to give sprite buffer, X.
-01C0A5 2 SpriteMain_7B_SpriteYSpeed Use: SpriteYSpeed.
-01C1EE 2 SpriteMain_7D_SpriteYSpeedStep Use: added to SpriteYSpeed each time.
-01C1F0 2 SpriteMain_7D_SpriteYSpeedLimit Use: compared with SpriteYSpeed.
-01C313 4 StunnedSpriteByID_SpriteID Use: SpriteID. Also read by SpriteMain_81, YoshiMouthState.
-01C345 4 SpriteMain_21_Attributes Use: sprite buffer, attributes.
 01C616 4 PowerupDraw_Attributes Use: sprite buffer, attributes.
-01C6E6 2 SpriteMain_77_SpriteXSpeedStep Use: added to SpriteXSpeed each time.
-01C6E8 2 SpriteMain_77_SpriteXSpeedLimit Use: compared with SpriteXSpeed.
-01C6EA 3 SpriteMain_77_SpriteYSpeed Use: SpriteYSpeed.
-01C9B7 4 SpriteMain_5F_XOffset Use: added to something else to give sprite buffer, X.
-01C9BB 4 SpriteMain_5F_Tile Use: sprite buffer, tile.
-01C9D6 2 SpriteMain_5F_To1504Step Use: added to $1504 each time.
-01C9D8 2 SpriteMain_5F_Var1504Limit Use: compared with $1504.
-01CEAE 2 SpriteMain_29_SpriteXSpeedLimit Use: compared with SpriteXSpeed.
 01CEB0 4 SpriteMain_29_SpriteFrame Use: SpriteFrame.
 01D057 2 WallBossSpitFire_SpriteXLowOffset Use: added to something else to give SpriteXLow.
 01D0BE 2 WallBossSpitFire_SpriteXSpeed Use: SpriteXSpeed.
-01D439 9 SpriteMain_34_SpriteOAMIndex Use: SpriteOAMIndex.
-01D442 4 SpriteMain_34_XOffset Use: added to something else to give sprite buffer, X.
-01D446 4 SpriteMain_34_Tile Use: sprite buffer, tile.
-01D44A 4 SpriteMain_34_Attributes Use: sprite buffer, attributes.
-01D4E7 2 SpriteMain_3F_SpriteXSpeed Use: SpriteXSpeed. Also read by SpriteMain_29.
-01D4E9 2 SpriteMain_3F_Var1570Limit Use: compared with $1570.
-01D5AE 2 SpriteMain_3F_SpriteID Use: SpriteID.
 01D7E1 4 LineGuidedFindLine_SpriteXLowOffset Use: added to SpriteXLow.
 01D7E5 4 LineGuidedFindLine_SpriteXHighOffset Use: added to SpriteXHigh.
 01D7E9 4 LineGuidedFindLine_SpriteYLowOffset Use: added to SpriteYLow.
 01D7ED 4 LineGuidedFindLine_SpriteYHighOffset Use: added to SpriteYHigh.
-01DB5A 2 SpriteMain_B4_SpriteXSpeed Use: SpriteXSpeed.
 01DB96 4 GrinderDraw_XOffset Use: added to something else to give sprite buffer, X.
 01DB9A 4 GrinderDraw_YOffset Use: added to something else to give sprite buffer, Y.
 01DB9E 4 GrinderDraw_Attributes Use: sprite buffer, attributes.
@@ -132,27 +80,11 @@
 01DC3F 4 LineGrinderDraw_YOffset Use: added to something else to give sprite buffer, Y.
 01DC43 4 LineGrinderDraw_Attributes Use: sprite buffer, attributes.
 01DC47 4 LineRopeDraw_Tile Use: sprite buffer, tile.
-01DD90 1 SpriteInit_82_SpriteXLow Use: SpriteXLow.
-01DE11 4 SpriteMain_82_SpriteXSpeed Use: SpriteXSpeed.
-01DE15 4 SpriteMain_82_SpriteYSpeed Use: SpriteYSpeed.
-01E190 4 SpriteMain_33_Tile Use: sprite buffer, tile.
-01E194 4 SpriteMain_33_Attributes Use: sprite buffer, attributes.
-01E35F 2 SpriteMain_4D_SpriteFrame Use: SpriteFrame.
-01E38F 2 SpriteMain_4D_SpriteXSpeed Use: SpriteXSpeed.
-01E391 2 SpriteMain_4D_SpriteXSpeedLimit Use: compared with SpriteXSpeed.
-01E43C 2 SpriteMain_30_XStep Use: added to sprite buffer, X each time.
 01E985 4 LakituCloudDraw_Tile Use: sprite buffer, tile.
 01E989 2 LakituCloudMove_SpriteXSpeedLimit Use: compared with SpriteXSpeed.
 01E98B 2 LakituCloudMove_SpriteYSpeedLimit Use: compared with SpriteYSpeed.
 01EA17 2 SpawnYoshi_SpriteXSpeed Use: SpriteXSpeed.
-01EBBE 2 YoshiSpriteContact_SpriteXSpeed Use: SpriteXSpeed.
-01EBC0 2 SpriteMain_35_PlayerXSpeed Use: PlayerXSpeed.
-01EC5B 2 SpriteMain_35_SpriteXSpeed Use: SpriteXSpeed.
-01EC5D 2 SpriteMain_35_SpriteXLowStep Use: added to SpriteXLow each time.
-01EC5F 2 SpriteMain_35_SpriteXHighStep Use: added to SpriteXHigh each time.
 01EDE2 2 PlacePlayerOnYoshiY_PlayerYOffset Use: added to something else to give PlayerY.
-01EDF1 2 AnimateYoshi_SpriteXLowOffset Use: added to something else to give SpriteXLow.
-01EDF3 2 AnimateYoshi_SpriteXHighOffset Use: added to something else to give SpriteXHigh.
 01EE47 13 YoshiDrawBody_SpriteYLowStep Use: added to SpriteYLow each time.
 01EE54 13 YoshiDrawBody_YStep Use: added to sprite buffer, Y each time.
 01F2D9 3 YoshiSpitsFire_ExtendedSpriteXSpeed Use: ExtendedSpriteXSpeed.
@@ -165,15 +97,6 @@
 01F831 4 YoshiEggShards_MinorSpriteXLowOffset Use: added to something else to give MinorSpriteXLow.
 01F835 4 YoshiEggShards_MinorSpriteYSpeed Use: MinorSpriteYSpeed.
 01F839 4 YoshiEggShards_MinorSpriteXSpeed Use: MinorSpriteXSpeed.
-01F88C 2 SpriteInit_38_SpriteXSpeed Use: SpriteXSpeed.
-01F88E 2 SpriteMain_38_SpriteYSpeedLimit Use: compared with SpriteYSpeed.
-01F8D1 4 SpriteMain_28_SpriteFrame Use: SpriteFrame.
-01FA37 3 SpriteMain_28_Tile Use: sprite buffer, tile.
-01FA3A 3 SpriteMain_28_Attributes Use: sprite buffer, attributes.
-01FA4C 2 SpriteMain_A7_Attributes Use: sprite buffer, attributes.
-01FA4E 4 SpriteMain_A7_Tile Use: sprite buffer, tile.
-01FA52 4 SpriteMain_A7_Attributes2 Use: sprite buffer, attributes.
-01FA56 2 SpriteMain_A7_SpriteXSpeed Use: SpriteXSpeed.
 01FADD 8 SpriteMain_29_SpriteXSpeed Use: SpriteXSpeed.
 01FDA5 2 TiltBossThrowBall_SpriteXLowOffset Use: added to something else to give SpriteXLow.
 01FEB3 3 TiltBossDraw_Tile Use: sprite buffer, tile.
@@ -189,25 +112,11 @@
 028746 4 SpawnBrickPieces_MinorSpriteXLowOffset Use: added to something else to give MinorSpriteXLow.
 02874A 4 SpawnBrickPieces_MinorSpriteYSpeed Use: MinorSpriteYSpeed.
 02874E 4 SpawnBrickPieces_MinorSpriteXSpeed Use: MinorSpriteXSpeed.
-0288D6 3 SpawnBlockContents_SpriteID Use: SpriteID.
-0288D9 3 SpawnBlockContents_SpriteStatus Use: SpriteStatus.
-028A42 2 SpawnBlockContents_SpriteAttributes Use: SpriteAttributes.
-028B84 8 MinorSprite_01_Tile Use: sprite buffer, tile.
-028B8C 8 MinorSprite_01_Attributes Use: sprite buffer, attributes.
 028C09 2 SpawnMusicNote_MinorSpriteXSpeed Use: MinorSpriteXSpeed.
 028C0B 2 SpawnMusicNote_MinorSpriteXLowOffset Use: added to something else to give MinorSpriteXLow.
 028C0D 2 SpawnMusicNote_MinorSpriteXHighOffset Use: added to something else to give MinorSpriteXHigh.
 028C6A 4 MinorSprite_0B_Tile Use: sprite buffer, tile.
-028CB8 12 MinorSprite_0A_Tile Use: sprite buffer, tile.
-028D42 13 MinorSprite_07_Tile Use: sprite buffer, tile.
-028DD7 4 MinorSprite_06_Tile Use: sprite buffer, tile.
 028ECC 6 MinorSprite_02_Tile Use: sprite buffer, tile.
-028F2B 4 MinorSprite_04_Tile Use: sprite buffer, tile.
-029072 4 RunBounceBlock_BounceBlockYSpeedStep Use: added to BounceBlockYSpeed each time.
-0290CE 4 RunBounceBlock_BounceBlockYSpeedStep2 Use: added to BounceBlockYSpeed each time.
-0290D2 4 RunBounceBlock_BounceBlockXSpeedStep Use: added to BounceBlockXSpeed each time.
-0290D6 4 RunBounceBlock_PlayerYSpeed Use: PlayerYSpeed.
-0290DA 4 RunBounceBlock_PlayerXSpeed Use: PlayerXSpeed.
 029392 2 HitSpriteFromBelow_SpriteXSpeed Use: SpriteXSpeed.
 0298C2 4 RunSmokeSprite_MinorSpriteXLowOffset Use: added to something else to give MinorSpriteXLow.
 0298C6 4 RunSmokeSprite_MinorSpriteYLowOffset Use: added to something else to give MinorSpriteYLow.
@@ -215,25 +124,18 @@
 029BDE 2 SpawnStompSmoke_ExtendedSpriteXLowOffset Use: added to something else to give ExtendedSpriteXLow.
 029BE0 2 SpawnStompSmoke_ExtendedSpriteXHighOffset Use: added to something else to give ExtendedSpriteXHigh.
 029BE2 2 SpawnStompSmoke_ExtendedSpriteXSpeed Use: ExtendedSpriteXSpeed.
-029C33 11 ExtSprite_0F_Tile Use: sprite buffer, tile.
 029D6E 12 ExtSprite_09_XOffset Use: added to something else to give sprite buffer, X.
 029D86 12 ExtSprite_09_Tile Use: sprite buffer, tile.
 029D92 3 ExtSprite_09_Attributes Use: sprite buffer, attributes.
 029D95 4 ExtSprite_09_Size Use: sprite buffer, size bit and ninth bit of X.
-029E36 3 ExtSprite_08_ExtendedSpriteYSpeed Use: ExtendedSpriteYSpeed.
-029E82 4 ExtSprite_07_Tile Use: sprite buffer, tile.
-029EEA 4 ExtSprite_12_X Use: sprite buffer, X.
 029FA2 1 ExtSprite_05_ExtendedSpriteYLowStep Use: added to ExtendedSpriteYLow each time.
 02A151 2 FireballHitsSprites_SpriteXSpeed Use: SpriteXSpeed.
 02A15B 4 DrawFireballForRoom_Tile Use: sprite buffer, tile. Also read by DrawFireballInSlot.
 02A15F 4 DrawFireballForRoom_Attributes Use: sprite buffer, attributes. Also read by DrawFireballInSlot.
 02A163 4 HammerDraw_Tile Use: sprite buffer, tile.
 02A167 4 HammerDraw_Attributes Use: sprite buffer, attributes.
-02A217 2 ExtSprite_03_Tile Use: sprite buffer, tile.
 02A2DF 8 BoneDraw_Tile Use: sprite buffer, tile.
 02A2E7 8 BoneDraw_Attributes Use: sprite buffer, attributes.
-02A347 4 ExtSprite_01_Tile Use: sprite buffer, tile.
-02A34B 4 ExtSprite_01_Attributes Use: sprite buffer, attributes.
 02AF2D 3 SpawnRotatingPlatforms_SpriteFrame Use: SpriteFrame.
 02AF87 5 SpawnEerieGroup_SpriteXLowOffset Use: added to something else to give SpriteXLow.
 02AF8C 5 SpawnEerieGroup_SpriteXHighOffset Use: added to something else to give SpriteXHigh.
@@ -250,13 +152,8 @@
 02B2D0 2 RunGenerator_SpriteXLowOffset2 Use: added to something else to give SpriteXLow.
 02B2D2 2 RunGenerator_SpriteXHighOffset2 Use: added to something else to give SpriteXHigh.
 02B2D4 2 RunGenerator_SpriteXSpeed3 Use: SpriteXSpeed.
-02B325 4 RunGenerator_SpriteXSpeed4 Use: SpriteXSpeed.
 02B464 2 RunShooter_ExtendedSpriteXSpeed Use: ExtendedSpriteXSpeed.
 02B4E9 2 SpawnShooterSmoke_SmokeSpriteXOffset Use: added to something else to give SmokeSpriteX.
-02B657 4 PokeyMain_SpriteState Use: SpriteState.
-02B65B 4 PokeyMain_SpriteState2 Use: SpriteState.
-02B65F 4 PokeyMain_XOffset Use: added to something else to give sprite buffer, X.
-02B663 2 PokeyMain_SpriteXSpeed Use: SpriteXSpeed.
 02B824 5 PokeyRemoveSegment_SpriteState Use: SpriteState.
 02B8B8 2 TorpedoTedMain_SpriteXSpeedLimit Use: compared with SpriteXSpeed.
 02B8BA 2 TorpedoTedMain_SpriteXSpeedStep Use: added to SpriteXSpeed each time.
@@ -288,24 +185,14 @@
 02BF4E 5 UrchinDraw_YOffset Use: added to something else to give sprite buffer, Y.
 02BF53 5 UrchinDraw_Attributes Use: sprite buffer, attributes.
 02BF58 4 UrchinDraw_Tile Use: sprite buffer, tile.
-02C132 4 ChuckMain_SpriteTimerA Use: SpriteTimerA.
-02C136 4 ChuckMain_SpriteFrame Use: SpriteFrame.
 02C194 2 ChuckThrowRock_SpriteXLowOffset Use: added to something else to give SpriteXLow.
 02C196 2 ChuckThrowRock_SpriteXHighOffset Use: added to something else to give SpriteXHigh.
 02C198 2 ChuckThrowRock_SpriteXSpeed Use: SpriteXSpeed.
-02C228 2 ChuckMain_SpriteYSpeed Use: SpriteYSpeed.
-02C3B3 4 ChuckMain_SpriteTimerA2 Use: SpriteTimerA.
-02C3B7 4 ChuckMain_SpriteFrame2 Use: SpriteFrame.
 02C460 2 ChuckThrowBaseball_ExtendedSpriteXLowOffset Use: added to something else to give ExtendedSpriteXLow.
 02C462 2 ChuckThrowBaseball_ExtendedSpriteXHighOffset Use: added to something else to give ExtendedSpriteXHigh.
 02C464 2 ChuckThrowBaseball_ExtendedSpriteXSpeed Use: ExtendedSpriteXSpeed.
-02C4B5 8 ChuckMain_SpriteFrame3 Use: SpriteFrame.
+02C4B5 8 ChuckMain_SpriteFrame Use: SpriteFrame.
 02C57E 2 ChuckSplit_SpriteXSpeed Use: SpriteXSpeed.
-02C580 2 ChuckMain_SpriteXSpeed Use: SpriteXSpeed.
-02C69F 4 ChuckMain_SpriteXSpeed2 Use: SpriteXSpeed.
-02C6A3 4 ChuckMain_SpriteFrame4 Use: SpriteFrame.
-02C73D 6 ChuckMain_SpriteFrame5 Use: SpriteFrame.
-02C743 7 ChuckMain_SpriteTimerA3 Use: SpriteTimerA.
 02C79B 2 ChuckPlayerContact_PlayerXSpeed Use: PlayerXSpeed.
 02C87E 7 ChuckDrawHead_Tile Use: sprite buffer, tile.
 02C885 7 ChuckDrawHead_Attributes Use: sprite buffer, attributes.
@@ -388,13 +275,6 @@
 02ED7F 3 SkullRaftInit_SpriteXLowStep Use: added to SpriteXLow each time.
 02EEB1 2 CoinCloudMain_SpriteYSpeedStep Use: added to SpriteYSpeed each time.
 02EEB3 2 CoinCloudMain_SpriteYSpeedLimit Use: compared with SpriteYSpeed.
-02F031 4 WigglerMain_SpriteXSpeed Use: SpriteXSpeed.
-02F108 4 WigglerMain_YOffset Use: added to something else to give sprite buffer, Y.
-02F10C 4 WigglerMain_Tile Use: sprite buffer, tile.
-02F2D3 2 WigglerMain_XStep Use: added to sprite buffer, X each time.
-02F2D5 2 WigglerMain_XStep2 Use: added to sprite buffer, X each time.
-02F340 2 YoshiHouseBirdMain_SpriteXSpeed Use: SpriteXSpeed.
-02F3DB 5 YoshiHouseBirdDraw_Tile Use: sprite buffer, tile.
 02F3E0 6 YoshiHouseBirdDraw_AttributesAttributes Use: sprite buffer, attributes.
 02F4E7 2 YoshiHouseFireplaceDraw_Tile Use: sprite buffer, tile.
 02F4E9 2 YoshiHouseFireplaceDraw_Tile2 Use: sprite buffer, tile.
@@ -415,10 +295,6 @@
 02F8FC 8 Cluster06Draw_Y Use: sprite buffer, Y.
 02F904 8 Cluster06Draw_Tile Use: sprite buffer, tile.
 02F9AA 4 Cluster06PlayerContact_ClusterSpriteYLowOffset Use: added to ClusterSpriteYLow.
-02FA0E 4 ClusterSprite_05_Tile Use: sprite buffer, tile.
-02FA12 4 ClusterSprite_05_Attributes Use: sprite buffer, attributes.
-02FBBB 2 ClusterSprite_03_ClusterSpriteXSpeedStep Use: added to ClusterSpriteXSpeed each time.
-02FBBD 2 ClusterSprite_03_ClusterSpriteXSpeedLimit Use: compared with ClusterSpriteXSpeed.
 02FBBF 8 ClusterSpriteDraw_Tile Use: sprite buffer, tile.
 02FDB8 4 ClusterSpriteDraw_Tile2 Use: sprite buffer, tile.
 02FEC5 2 Dead_ClusterOffscreen_Layer1XOffset Use: added to Layer1X.
@@ -496,8 +372,6 @@
 039174 4 FishinBooDraw_Tile Use: sprite buffer, tile.
 039178 4 FishinBooDraw_Attributes2 Use: sprite buffer, attributes.
 03917C 4 FishinBooDraw_Attributes3 Use: sprite buffer, attributes.
-03926F 5 CreatingBlockMain_SpriteXSpeed Use: SpriteXSpeed.
-039274 5 CreatingBlockMain_SpriteYSpeed Use: SpriteYSpeed.
 039484 2 WoodenSpikePlayerContact_PlayerXStep Use: added to PlayerX each time.
 039486 2 WoodenSpikePlayerContact_PlayerXStep2 Use: added to PlayerX each time.
 0394B1 10 WoodenSpikeDraw_YOffset Use: added to something else to give sprite buffer, Y.
@@ -555,9 +429,6 @@
 03AB19 2 BowserMain_SpriteYSpeedStep3 Use: added to SpriteYSpeed each time.
 03AB1B 6 BowserMain_SpriteYSpeedLimit3 Use: compared with SpriteYSpeed.
 03AB62 2 BowserMain_SpriteXSpeed Use: SpriteXSpeed.
-03AC93 2 PeachMain_YOffset Use: added to something else to give sprite buffer, Y.
-03AC95 2 PeachMain_Tile Use: sprite buffer, tile.
-03ADD9 4 PeachMain_SpriteXSpeed Use: SpriteXSpeed.
 03AF34 8 BowserDrawPropeller_XOffset Use: added to something else to give sprite buffer, X.
 03AF3C 8 BowserDrawPropeller_YOffset Use: added to something else to give sprite buffer, Y.
 03AF44 8 BowserDrawPropeller_Attributes Use: sprite buffer, attributes.
@@ -602,33 +473,12 @@
 03C3CE 9 DryBonesDraw_Tile Use: sprite buffer, tile.
 03C493 9 SpotlightDrawMarker_Tile Use: sprite buffer, tile.
 03C49C 9 SpotlightDrawMarker_Attributes Use: sprite buffer, attributes.
-03C776 4 PeachMain_SpriteXLow Use: SpriteXLow.
-03C77A 4 FireworkMain_SoundPort0 Use: SoundPort0.
-03C77E 4 FireworkMain_SoundPort3 Use: SoundPort3.
-03C782 4 FireworkMain_SoundPort02 Use: SoundPort0.
-03C786 4 FireworkMain_SoundPort32 Use: SoundPort3.
-03C824 4 FireworkMain_SpriteYSpeed Use: SpriteYSpeed.
-03C841 4 FireworkMain_SpriteTurnTimer Use: SpriteTurnTimer.
 03C969 4 FireworkDrawRocket_Tile Use: sprite buffer, tile.
 03CBAD 2 ChuckKickFootball_SpriteXLowOffset Use: added to something else to give SpriteXLow.
 03CBAF 2 ChuckKickFootball_SpriteXHighOffset Use: added to something else to give SpriteXHigh.
 03CBB1 2 ChuckKickFootball_SpriteXSpeed Use: SpriteXSpeed.
 03CE56 4 PipeBossMain_SpriteFrame Use: SpriteFrame.
 03D524 2 DrawPeachMessage_X Use: sprite buffer, X.
-049416 4 CentreMapOnPlayer_Layer1X Use: Layer1X.
-04941A 4 CentreMapOnPlayer_Layer1X2 Use: Layer1X.
-04F8C8 2 MapSpriteAccelerate_MapSpriteXSpeedLimit Use: compared with MapSpriteXSpeed. Also read by MapSprite_02.
-04F8CA 2 MapSprite_01_MapSpriteHeightSpeedLimit Use: compared with MapSpriteHeightSpeed.
-04FA2E 3 MapSprite_03_MapSpriteXLow Use: MapSpriteXLow.
-04FA31 3 MapSprite_03_MapSpriteXHigh Use: MapSpriteXHigh.
-04FA34 3 MapSprite_03_MapSpriteYLow Use: MapSpriteYLow.
-04FA37 3 MapSprite_03_MapSpriteYHigh Use: MapSpriteYHigh.
-04FB88 3 MapSprite_06_MapSpriteXLow Use: MapSpriteXLow.
-04FB8B 3 MapSprite_06_MapSpriteXHigh Use: MapSpriteXHigh.
-04FB8E 3 MapSprite_06_MapSpriteYLow Use: MapSpriteYLow.
-04FB91 2 MapSprite_06_MapSpriteYHigh Use: MapSpriteYHigh.
-04FC1E 4 MapSprite_07_MapSpriteXLowMapSpriteXHigh Use: MapSpriteXLow; MapSpriteXHigh.
-04FC22 4 MapSprite_07_MapSpriteYLowMapSpriteYHigh Use: MapSpriteYLow; MapSpriteYHigh.
 04FD22 2 InitMapSprites_MapSpriteHeightSpeed Use: MapSpriteHeightSpeed.
 07F24E 4 GoalTapeDrawStarFrame_Tile Use: sprite buffer, tile.
 07FC33 4 SpawnSpark_ExtendedSpriteXSpeed Use: ExtendedSpriteXSpeed.
@@ -636,10 +486,8 @@
 0CA5D2 4 EndingMoveEggShells_Tile Use: sprite buffer, tile.
 0CA5D6 4 EndingMoveEggShells_Attributes Use: sprite buffer, attributes.
 0CA5DA 4 EndingMoveEggShells_SceneXSpeed Use: SceneXSpeed.
-0CA8D8 7 EndingDrawObjects_Attributes Use: sprite buffer, attributes.
 0CAA0B 6 EndingDraw16x32_TileTile Use: sprite buffer, tile.
 0CAA11 4 EndingDraw16x32_AttributesAttributes Use: sprite buffer, attributes.
-0CCB7C 4 RunCastleScene_Tile Use: sprite buffer, tile.
 0CCE40 8 CastleSceneDrawDust_Tile Use: sprite buffer, tile.
 0CCEA3 4 CastleSceneDrawRocketFlame_Tile Use: sprite buffer, tile.
 0CCEA7 4 CastleSceneDrawRocketFlame_Attributes Use: sprite buffer, attributes.
@@ -649,10 +497,7 @@
 0CD061 4 CastleSceneDrawImpact_Tile Use: sprite buffer, tile.
 0CD065 4 CastleSceneDrawImpact_Attributes Use: sprite buffer, attributes.
 0CD423 2 CastleSceneMoveDebris_Tile Use: sprite buffer, tile.
-0CD4F4 4 RunCastleScene_Tile2 Use: sprite buffer, tile. Also read by CastleSceneDrawPuffAbove.
-0CD6CA 6 CastleSceneDrawMop_Y Use: sprite buffer, Y.
-0CD6D3 3 CastleSceneDrawMop_YOffset Use: added to something else to give sprite buffer, Y.
-0CD6D6 3 CastleSceneDrawMop_Tile Use: sprite buffer, tile.
+0CD4F4 4 RunCastleScene_Tile Use: sprite buffer, tile. Also read by CastleSceneDrawPuffAbove.
 0DA652 2 ExtObject_42_Tiles Use: blocks written to the level.
 0DA654 2 ExtObject_42_Tiles2 Use: blocks written to the level.
 0DA671 2 ExtObject_44_Tiles Use: blocks written to the level.

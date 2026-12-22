@@ -222,7 +222,7 @@ From `python3 tools/sound.py U`, which follows every song and effect the way the
 - **Songs `$04` and `$0F`** in the level bank are the same as `$16` and `$10`, and song `$0C` in the credits bank stands
   alone. No request for any of them was found. `docs/sounds.md` lists what every song and effect is used for.
 - **Effects** with no request found: `$1A` and `$1B` on port 0; `$0D` and `$14` on port 3. Port 3 `$0D` is the
-  same data as `$0C`. This is a static search, so a request built in an unusual way could be missed.
+  same data as `$0C`. The others work: `$1A` and `$1B` are short bursts of noise, `$14` is two runs of falling notes. This is a static search, so a request built in an unusual way could be missed.
 
 ## Data nothing reads
 
